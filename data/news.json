@@ -1,29 +1,227 @@
 {
-  "updatedAt": "2026-11-28T18:17:42.897Z",
+  "updatedAt": "2026-11-29T18:44:37.596Z",
   "brief": {
-    "date": "2026-11-28",
-    "headline": "66 new GTA VI stories today",
+    "date": "2026-11-29",
+    "headline": "59 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: GTA 6’s Criminal Profile Isn’t a Morality Spectrum – It’s an RPG Class System",
-        "url": "https://www.ign.com/articles/gta-6s-criminal-profile-isnt-a-morality-spectrum-its-an-rpg-class-system"
+        "text": "GameSpot: GTA 6 Modders Are Trying To Vibe-Code A PC Port, And It’s Not Going Well",
+        "url": "https://www.gamespot.com/articles/gta-6-modders-are-trying-to-vibe-code-a-pc-port-and-its-not-going-well/"
       },
       {
-        "text": "IGN: Raylo's Black Friday Deals Mean You Can Get A PS5 With GTA 6 & Other Consoles Right Away at Under £20 a Month",
-        "url": "https://www.ign.com/articles/raylos-black-friday-gaming-console-deals"
-      },
-      {
-        "text": "IGN: The Sony PlayStation DualSense Edge Controller Drops to $152 Exclusively at Lenovo for Black Friday",
-        "url": "https://www.ign.com/articles/sony-playstation-dualsense-edge-controller-deal-black-friday-sale-2026"
+        "text": "GameSpot: The Witcher 4 Wants To Be The GTA 6 Of The Witcher Franchise",
+        "url": "https://www.gamespot.com/articles/the-witcher-4-wants-to-be-the-gta-6-of-the-witcher-franchise/"
       },
       {
         "text": "GameSpot: Call Of Duty’s 19-Year Sales Streak Continues",
         "url": "https://www.gamespot.com/articles/call-of-dutys-19-year-sales-streak-continues/"
+      },
+      {
+        "text": "GameSpot: Just Like GTA 6, The Witcher 4 Has A PlayStation Deal",
+        "url": "https://www.gamespot.com/articles/just-like-gta-6-the-witcher-4-has-a-playstation-deal/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "d34aed2e49c45ab5",
+      "title": "I’ve Never Liked GTA Games. GTA 6 Changed My Mind",
+      "url": "https://www.polygon.com/patch-notes-gta-6-convert/",
+      "source": "Polygon",
+      "publishedAt": "2026-11-29T15:00:17.000Z",
+      "summary": "Rockstar Games' series left me cold until Grand Theft Auto 6 melted my defences and showed me what the games really are",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ba0d5866d231db9d",
+      "title": "GTA 6 Caused An Underrated Carly Rae Jepsen Song To Blow Up On The Charts",
+      "url": "https://www.polygon.com/gta-6-carly-rae-jepsen-song-popularity/",
+      "source": "Polygon",
+      "publishedAt": "2026-11-29T14:53:25.000Z",
+      "summary": "Run Away With Me is getting a new wave of fans after being featured in GTA 6",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "7beda9169de5bdaa",
+      "title": "GTA VI’s Instagram clone is a time waster that’s worth your time",
+      "url": "https://www.theverge.com/games/1043287/gta-6-instagram-snapmatic-doomscrolling-memes-quests",
+      "source": "The Verge",
+      "publishedAt": "2026-11-29T14:00:00.000Z",
+      "summary": "I don't like Instagram.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "b8fa25e92f426012",
+      "title": "Feature: 12 Particularly Useful GTA 6 Tips The Game Hardly Tells You About",
+      "url": "https://www.purexbox.com/features/12-particularly-useful-gta-6-tips-the-game-hardly-tells-you-about",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-11-29T14:00:00.000Z",
+      "summary": "Quality-of-life features to make your experience better!",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "95786f79fcd0e7be",
+      "title": "Grand Theft Auto 6 is what happens when fidelity becomes game design",
+      "url": "https://www.eurogamer.net/gta-6-fidelity-design-beauty",
+      "source": "Eurogamer",
+      "publishedAt": "2026-11-29T13:05:50.000Z",
+      "summary": "I'll be honest: I am a bit of a fidelity hater.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "8b48e26ebd6e8f56",
+      "title": "Cyber Monday GTA 6 deals LIVE: Here's how to save money on the game, controllers, headsets, and more",
+      "url": "https://www.gamesradar.com/live/news/cyber-monday-gta-6-deals-live/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-11-29T12:47:55.000Z",
+      "summary": "I'm keeping track of all the best Cyber Monday GTA 6 deals, from game discounts to controllers, headsets, chairs, and more.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "3db14ac7ec5abfdf",
+      "title": "Rockstar \"completely rewrote the vehicle simulation for every vehicle type\" in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-completely-rewrote-the-vehicle-simulation-for-every-vehicle-type-in-gta-6-all-to-make-things-even-more-realistic/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-11-29T11:03:25.000Z",
+      "summary": "\"We can get a higher-fidelity experience because of this\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "2ac9fcc44166fcf3",
+      "title": "Grand Theft Auto 6 took so long to make partly because of all the different ways Jason and Lucia can hold stuff: 'It was a massive pain'",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-6-took-so-long-to-make-partly-because-of-all-the-different-ways-jason-and-lucia-can-hold-stuff-it-was-a-massive-pain/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-11-29T10:49:23.000Z",
+      "summary": "\"We made three versions for all item interactions\".",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "014899af8f9e5e41",
+      "title": "GTA 6 Fans Fear Drone Racing May Stand Between Them and the Game's Platinum Trophy",
+      "url": "https://www.pushsquare.com/news/2026/11/gta-6-fans-fear-drone-racing-may-stand-between-them-and-the-games-platinum-trophy",
+      "source": "Push Square",
+      "publishedAt": "2026-11-29T01:00:00.000Z",
+      "summary": "Drone on. GTA 6’s Platinum Trophy will require real dedication, as you’ll need to do and see virtually everything in the game to unlock it.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "9e6e16160df48c81",
+      "title": "GTA 6 Another Life walkthrough",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-another-life-walkthrough/",
+      "source": "VGC",
+      "publishedAt": "2026-11-28T23:14:55.000Z",
+      "summary": "How to complete Another Life in GTA 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "093b16cf5d00941a",
+      "title": "GTA 6 Ocean Beach walkthrough",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-ocean-beach-walkthrough/",
+      "source": "VGC",
+      "publishedAt": "2026-11-28T23:14:52.000Z",
+      "summary": "How to complete Ocean Beach in GTA 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "6f8c973ab0138f21",
+      "title": "Rockstar knows GTA 6 players might 'reject' the morality system, but believes it 'changes what GTA can be'",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/rockstar-knows-gta-6-players-might-reject-the-morality-system-but-believes-it-changes-what-gta-can-be/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-11-28T20:46:21.000Z",
+      "summary": "Rockstar North co-studio head Rob Nelson said it was designed for players who choose to engage with it.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "81fe2559beb666f5",
+      "title": "9 Days After Release, One Player Has 100% Completed GTA 6’s Mythic Achievement",
+      "url": "https://insider-gaming.com/gta-6-mythic-achievement-unlocked/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-11-28T20:23:48.000Z",
+      "summary": "Nine days after its release, one player has already achieved GTA 6's Mythic Achievement on Xbox.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "973e255cf0bb5888",
+      "title": "How to Find the Gold Pegassi Lustrous Toros in GTA 6—Blinged Up Vehicle Locations",
+      "url": "https://insider-gaming.com/where-to-find-the-gold-pegassi-lustrous-toros-in-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-11-28T19:35:05.000Z",
+      "summary": "A quick guide on how to find the Pegassi Lustrous Toros in GTA 6 for the Blinged Up challenge.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "d7bee2ea17a777e1",
+      "title": "GTA 6 The Cartel Heist walkthrough: How to get the Perfect Heist ending and save Nicole",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-the-cartel-heist-walkthrough-save-nicole-perfect-ending/",
+      "source": "VGC",
+      "publishedAt": "2026-11-28T19:20:51.000Z",
+      "summary": "How to get the Perfect Heist ending and save Nicole in The Cartel Heist",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "a32789235cfb34e5",
+      "title": "GTA 6 money glitch earns you $1M in 5 minutes, but it's so easy it'll probably be fixed soon",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/new-gta-6-money-glitch-stash-bag-dupe/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-11-28T18:29:10.000Z",
+      "summary": "Try it while you can.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "9832904ad0590e46",
+      "title": "How to Find the Pegassi Gold Rush Tempesta in GTA 6—Blinged Up Vehicle Locations",
+      "url": "https://insider-gaming.com/how-to-find-the-pegassi-gold-rush-tempesta-in-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-11-28T18:27:44.000Z",
+      "summary": "A quick guide on how to find the Pegassi Gold Rush Tempesta in GTA 6 for the Blinged Up challenge.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "badeb7d43133e783",
+      "title": "All GTA 6 Lucia Naked Glitches, Sex Guides & Romance Options",
+      "url": "https://insider-gaming.com/gta-6-lucia-naked-glitches-sex/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-11-28T18:17:20.000Z",
+      "summary": "We've put together a complete hub for the naked variety of GTA 6 content, from naked Lucia glitches to how to have sex and much more.",
+      "tags": [
+        "tips"
+      ]
+    },
     {
       "id": "309cd00cba83f89d",
       "title": "Lucia Bottomless Nude Glitch Method, Explained",
@@ -2047,211 +2245,6 @@
       "summary": "The GTA 5 feature is missing this time around",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "1de815fbb10eb7a9",
-      "title": "Someone counted all 5,588 buildings in GTA 6, and it turns out you can go inside 28% of them",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/someone-counted-all-5-588-buildings-in-gta-6-and-it-turns-out-you-can-go-inside-28-percent-of-them/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-25T16:24:15.000Z",
-      "summary": "Maybe even more will open up for Online, too.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "12ea3ac75ea5c0f1",
-      "title": "How to steal the Pegassi Infernus in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-pegassi-infernus-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-25T16:10:20.000Z",
-      "summary": "Pilfer the '96 Infernus from the police lockup for Randy.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "906aad70a39e9af0",
-      "title": "Grand Theft Auto 6 Is Out, and There Are Already Black Friday GTA 6 Deals",
-      "url": "https://www.ign.com/articles/grand-theft-auto-6-is-out-and-there-are-already-black-friday-gta-6-deals",
-      "source": "IGN",
-      "publishedAt": "2026-11-25T16:10:03.000Z",
-      "summary": "GTA 6 is already down to £53.85 at ShopTo, with £16 off Xbox copies, cheaper PS5 options, and up to £22 off the Ultimate Edition ahead of Black Friday.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ba66eb0217ab3444",
-      "title": "PS5 And Xbox Series X|S Console Sales Surged Just Before GTA 6 Came Out",
-      "url": "https://www.gamespot.com/articles/ps5-and-xbox-series-xs-console-sales-surged-just-before-gta-6-came-out/",
-      "source": "GameSpot",
-      "publishedAt": "2026-11-25T16:05:50.000Z",
-      "summary": "Rockstar's Grand Theft Auto 6 is finally here, and to play the game natively, you need a PlayStation 5 or Xbox Series X|S.",
-      "tags": [
-        "secrets",
-        "reviews",
-        "business"
-      ]
-    },
-    {
-      "id": "9d801df9cbcafff9",
-      "title": "Everything you should do before the final mission of Chapter 2 in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-chapter-2-final-mission/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-25T16:00:47.000Z",
-      "summary": "Need to know when Chapter 2 of GTA 6 ends?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "7ae339830f768823",
-      "title": "Is GTA 6 Too Easy? Rockstar Weighs In",
-      "url": "https://www.gamespot.com/articles/is-gta-6-too-easy-rockstar-weighs-in/",
-      "source": "GameSpot",
-      "publishedAt": "2026-11-25T15:36:59.000Z",
-      "summary": "Grand Theft Auto 6 is finally here, and one of the things people are talking about is the game's difficulty level .",
-      "tags": [
-        "reviews",
-        "launch"
-      ]
-    },
-    {
-      "id": "6fb919266e21513b",
-      "title": "GTA 6 Pegassi Infernus location",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-pegassi-infernus/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-25T15:35:41.000Z",
-      "summary": "Among others, Randy's client is looking for a Pegassi Infernus in GTA 6, so here's where to look for one",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b075a30afdec8e59",
-      "title": "GTA 6: Here's Why You Should Go Back to Jason's House After Chapter 1",
-      "url": "https://www.ign.com/articles/gta-6-heres-why-you-should-go-back-to-jasons-house-after-chapter-1",
-      "source": "IGN",
-      "publishedAt": "2026-11-25T15:32:01.000Z",
-      "summary": "Here’s why you should go back to Jason’s house after chapter 1 of GTA 6.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "cebe38cc788eac0c",
-      "title": "Feature: Seven Improvements We'd Still Love To See In GTA 6",
-      "url": "https://www.purexbox.com/features/seven-improvements-wed-still-love-to-see-in-gta-6",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-11-25T15:30:00.000Z",
-      "summary": "Grander Theft Auto. There's no two ways about it: GTA VI is a blummin' brilliant game, well worthy of its universally acclaimed 99 Metacritic score.",
-      "tags": [
-        "reviews"
-      ]
-    },
-    {
-      "id": "5005cc7fa3cfb751",
-      "title": "The Outrage Over Jason Buying Lucia Flowers Is GTA 6's Dumbest Controversy",
-      "url": "https://www.ign.com/articles/the-outrage-over-jason-buying-lucia-flowers-is-gta-6s-dumbest-controversy",
-      "source": "IGN",
-      "publishedAt": "2026-11-25T15:27:13.000Z",
-      "summary": "Some corners of the internet are furious Rockstar has apparently turned its crime simulator into a game about being a considerate boyfriend, while others are…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b1860c7711dc6e1f",
-      "title": "GTA 6 recompilers and vibe-coders implore AI chatbots to 'work faster' and 'make no mistakes' as they race to get the game running on PC",
-      "url": "https://www.eurogamer.net/grand-theft-auto-6-gen-ai-chatbots-work-faster-prompts",
-      "source": "Eurogamer",
-      "publishedAt": "2026-11-25T15:19:10.000Z",
-      "summary": "Things continue to get messy in the community of players working on getting Grand Theft Auto 6 working on PC.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "7eda75130b4ba9ac",
-      "title": "Every GTA 6 fence location and where to find them",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-fences/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-25T15:15:06.000Z",
-      "summary": "Here’s where you can sell cars, narcotics, jewelry, and marked bills at every stage of the game",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2bed91d4ac739f2b",
-      "title": "Witcher 4 Won’t Be A PS5 Exclusive After New Deal With PlayStation",
-      "url": "https://www.gamespot.com/articles/witcher-4-wont-be-a-ps5-exclusive-after-new-deal-with-playstation/",
-      "source": "GameSpot",
-      "publishedAt": "2026-11-25T15:03:19.000Z",
-      "summary": "CD Projekt Red and Sony Interactive Entertainment just announced a marketing deal for The Witcher 4 , but that doesn't mean the game will be exclusive to…",
-      "tags": [
-        "online",
-        "launch"
-      ]
-    },
-    {
-      "id": "86f052df3a535d08",
-      "title": "You Should Go Back To Your Old House After GTA 6’s Second Chapter",
-      "url": "https://kotaku.com/grand-theft-auto-6-dolores-snake-alive-where-to-find-2001000332",
-      "source": "Kotaku",
-      "publishedAt": "2026-11-25T15:00:37.000Z",
-      "summary": "There’s something waiting for you to discover after you’ve been gone a while",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "20a317a3f539de2d",
-      "title": "GTA 6’s Fake Tunnel Is A Great Way To Turn Your Muscle Car Into Scrap Metal",
-      "url": "https://www.gamespot.com/articles/gta-6-fake-tunnel-is-a-great-way-to-turn-your-muscle-car-into-scrap-metal/",
-      "source": "GameSpot",
-      "publishedAt": "2026-11-25T14:55:37.000Z",
-      "summary": "GTA 6 has no shortage of forces trying to put a damper on your crime spree, but the long arm of the law might be the least of your worries if you're planning…",
-      "tags": [
-        "easter-egg",
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "efb34c81aefcf195",
-      "title": "Unofficial GTA 6 PC race is the \"most ridiculous dumpster fire ever,\" says former Destiny 2 dev",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/unofficial-gta-6-pc-race-is-the-most-ridiculous-dumpster-fire-ever-says-former-destiny-2-dev-just-a-bunch-of-kids-hitting-their-head-on-a-wall/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-25T14:53:40.000Z",
-      "summary": "The ex-Bungie dev speculates those involved could be spending thousands of dollars on their AI usage",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "242a1c5f1582a182",
-      "title": "The Normal Person’s Guide To Understanding Grand Theft Auto 6",
-      "url": "https://kotaku.com/the-non-gamers-guide-to-grand-theft-auto-6-all-your-questions-even-silly-ones-answered-2001000011",
-      "source": "Kotaku",
-      "publishedAt": "2026-11-25T14:47:02.000Z",
-      "summary": "What even is this big game that everyone around you is suddenly talking and post about?",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "a922acba7fbf2185",
-      "title": "GTA 6 Causes PS5 Consoles to Sell Out in US Before Black Friday",
-      "url": "https://www.pushsquare.com/news/2026/11/gta-6-causes-ps5-consoles-to-sell-out-in-us-before-black-friday",
-      "source": "Push Square",
-      "publishedAt": "2026-11-25T14:30:00.000Z",
-      "summary": "Good luck getting one.",
-      "tags": [
-        "business",
-        "launch"
       ]
     }
   ]
