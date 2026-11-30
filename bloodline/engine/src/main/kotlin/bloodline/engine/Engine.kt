@@ -271,15 +271,18 @@ class Engine(
         val family = LinkedHashMap(s.family)
         var historyBudget = cfg.historyLookupsPerScan
         var traceBudget = cfg.funderTracesPerScan
+        // These lookups are extras: when the APIs are slow, whatever is left waits for the next scan.
+        val lookupsUntil = started + 3 * 60_000L
         for (dev in all.mapNotNull { it.dev }.distinct()) {
             var rec = records[dev] ?: CreatorRecord(dev, started)
             val mints = all.first { it.dev == dev }.audit?.devMints
+            val inTime = clock() < lookupsUntil
             // Jupiter's counts settle 10+ coin wallets; only the in-between ones need their history read.
-            if ((mints == null || mints in 2..10) && started - rec.pastCheckedAt > 3 * 3_600_000L && historyBudget > 0) {
+            if ((mints == null || mints in 2..10) && started - rec.pastCheckedAt > 3 * 3_600_000L && historyBudget > 0 && inTime) {
                 historyBudget--
                 attempt(errors, "pump.fun history") { pump.createdBy(dev, 20) }?.let { rec = rec.copy(past = it, pastCheckedAt = started) }
             }
-            if (!rec.traced && (mints == null || mints <= 3) && traceBudget > 0) {
+            if (!rec.traced && (mints == null || mints <= 3) && traceBudget > 0 && inTime) {
                 traceBudget--
                 attempt(errors, "funder trace") { tracer.trace(dev, family) }?.let { r ->
                     rec = rec.copy(traced = true, funder = r.funder, funderLabel = r.label, hub = r.hub, busy = r.creatorBusy)
@@ -309,20 +312,39 @@ class Engine(
         }
         while (family.size > 5_000) family.remove(family.keys.first())
 
-        // 5. Quick fake-token check for everything, then strategy screens.
+        // 5. Quick fake-token check for everything, then strategy screens. Each strategy with room to
+        // buy gets its own deep-check slots for its best-looking candidates, so a busy hour of new
+        // launches can't crowd out the strategy that buys older tokens, or the other way round.
         val reports = HashMap<String, Report>()
         for (t in all) reports[t.mint] = radar.assess(Evidence(t, lineages[t.mint], solUsd = solUsd), started)
         val strategies = cfg.strategies.filter { it.enabled }
         val wants = LinkedHashMap<String, MutableList<StrategyConfig>>()
+        val tallies = LinkedHashMap<String, ScreenTally>()
+        val trusted = learner.trusted()
         for (strat in strategies) {
             val universe = if (strat.universe == "new") fresh else trending.values.toList()
+            val reasons = HashMap<String, Int>()
+            val passed = ArrayList<Token>()
             for (t in universe) {
-                if (Entry.screen(strat, t, lineages[t.mint], reports[t.mint], started).ok) wants.getOrPut(t.mint) { mutableListOf() } += strat
+                val d = Entry.screen(strat, t, lineages[t.mint], reports[t.mint], started)
+                when {
+                    !d.ok -> reasons.merge(d.key, 1, Int::plus)
+                    s.positions.any { it.mint == t.mint && it.strategy == strat.id } -> reasons.merge("already holding it", 1, Int::plus)
+                    else -> passed += t
+                }
             }
+            val acc = s.accounts.first { it.strategy == strat.id }
+            val open = s.positions.count { it.strategy == strat.id && it.mode == Mode.PAPER }
+            val room = Risk.canOpen(strat, acc, equity(strat.id), open, started)
+            tallies[strat.id] = ScreenTally(strat.id, strat.name, universe.size, passed.size, blocked = room.why.takeUnless { room.ok }, reasons = reasons)
+            if (!room.ok) continue
+            passed.sortedByDescending { t -> if (trusted) learner.predict(Features.of(t, lineages[t.mint], reports[t.mint], started)) else Entry.momentum(t) }
+                .take(DEEP_SLOTS_PER_STRATEGY)
+                .forEach { t -> wants.getOrPut(t.mint) { mutableListOf() } += strat }
         }
 
         // 6. Deep check: on-chain mint and curve, Shield, and a real round-trip quote.
-        val candidates = wants.keys.take(15)
+        val candidates = wants.keys.toList()
         val deep = (candidates + fresh.map { it.mint }.filter { it !in wants }.take(cfg.deepChecksPerScan)).distinct()
         val mintInfo = attempt(errors, "RPC mints") { rpc.mints(deep) }.orEmpty()
         val curveKeys = deep.mapNotNull { byMint[it]?.bondingCurve }
@@ -378,26 +400,37 @@ class Engine(
         // 8. Trade: each strategy takes its best candidates that passed everything.
         var opened = 0
         for (strat in strategies) {
-            val picks = wants.filterValues { strat in it }.keys.mapNotNull { m ->
+            val tally = tallies[strat.id] ?: continue
+            if (tally.blocked != null) continue
+            val reasons = HashMap(tally.reasons)
+            fun pass(why: String) = reasons.merge(why, 1, Int::plus).let { null }
+            val mine = wants.filterValues { strat in it }.keys
+            val picks = mine.mapNotNull { m ->
                 val t = byMint[m] ?: return@mapNotNull null
                 val rep = reports[m] ?: return@mapNotNull null
-                if (!rep.deep || !Entry.confirm(strat, rep).ok) return@mapNotNull null
-                if (s.positions.any { it.mint == m && it.strategy == strat.id }) return@mapNotNull null
+                if (!rep.deep) return@mapNotNull pass("full check didn't finish")
+                val ok = Entry.confirm(strat, rep)
+                if (!ok.ok) return@mapNotNull pass(ok.key)
                 val p = rows.firstOrNull { it.mint == m }?.predicted ?: learner.predict(Features.of(t, lineages[m], rep, started))
-                if (strat.useLearner && learner.trusted()) {
+                if (strat.useLearner && trusted) {
                     val bar = learner.topThreshold()
-                    if (bar != null && p < bar) return@mapNotNull null
+                    if (bar != null && p < bar) return@mapNotNull pass("below the learner's bar")
                 }
-                Triple(t, rep, if (learner.trusted()) p else Entry.momentum(t))
+                Triple(t, rep, if (trusted) p else Entry.momentum(t))
             }.sortedByDescending { it.third }
+            var bought = 0
             for ((t, rep, _) in picks) {
                 val acc = s.accounts.first { it.strategy == strat.id }
                 val open = s.positions.count { it.strategy == strat.id && it.mode == Mode.PAPER }
                 if (!Risk.canOpen(strat, acc, equity(strat.id), open, started).ok) break
                 val lin = lineages[t.mint] ?: continue
-                if (openPaper(strat, t, lin, rep, "auto", errors) != null) opened++
+                if (openPaper(strat, t, lin, rep, "auto", errors) != null) {
+                    opened++
+                    bought++
+                }
                 if (settings.live.enabled && settings.live.strategy == strat.id) openLive(strat, t, lin, rep, errors)
             }
+            tallies[strat.id] = tally.copy(fullyChecked = mine.count { reports[it]?.deep == true }, passedFullCheck = picks.size, bought = bought, reasons = reasons)
         }
 
         val summary = ScanSummary(
@@ -413,6 +446,8 @@ class Engine(
             opened = opened,
             tookMs = clock() - started,
             errors = errors.distinct().take(12),
+            trendingSeen = trending.size,
+            screens = tallies.values.toList(),
         )
         _state.update { it.copy(lastScanAt = started, lastScan = summary, scans = it.scans + 1) }
         log(
@@ -941,5 +976,8 @@ class Engine(
     companion object {
         /** About a week of finished rows at ~2,700 a day. */
         const val KEEP_DONE = 20_000
+
+        /** How many of its best-looking candidates each strategy gets fully checked per scan. */
+        const val DEEP_SLOTS_PER_STRATEGY = 8
     }
 }

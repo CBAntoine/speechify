@@ -124,6 +124,12 @@ Both also move the stop to break-even once a trade has run, give up on trades go
 for the day after losing 10 to 15% of the account, and pause after a run of losses. Everything is
 adjustable under **More**.
 
+Each scan, every strategy with room for another position gets its 8 best-looking candidates through
+the full check (on-chain data, Shield and a real round-trip quote), so a busy hour of launches can't
+starve the survivor strategy. A strategy that's already full spends no checks. **Home → Last scan**
+shows each strategy's funnel (how many tokens fit its screen, were fully checked, passed and were
+bought) and the most common reasons it passed on the rest.
+
 **Paper trades are priced like real ones.** Every buy and sell uses a live Jupiter quote for the
 exact size, including pool fees and price impact, plus Jupiter's fee, network fees and the token
 account's rent, then takes 1% more off for the price moving while a real order would land. A $30
@@ -183,6 +189,7 @@ The same engine runs from a terminal, so it can keep collecting history on a com
 cd bloodline
 ./gradlew :engine:run --args="run"                         # keep going (Ctrl-C to stop)
 ./gradlew :engine:run --args="run --minutes 120 --scan-every 30"
+./gradlew :engine:run --args="scan"                        # one scan, with each strategy's funnel and time per API
 ./gradlew :engine:run --args="check <token address>"       # full fake-token check
 ./gradlew :engine:run --args="scorecard"
 ./gradlew :engine:run --args="csv experiment.csv"

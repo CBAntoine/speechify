@@ -51,7 +51,9 @@ class BotService : Service() {
         val bot = BloodlineApp.bot
         work = scope.launch {
             val pm = getSystemService(POWER_SERVICE) as PowerManager
-            val lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bloodline:tick").apply { acquire(8 * 60_000L) }
+            // A scan usually takes 2 to 3 minutes; when the free APIs are rate-limiting it can take
+            // several times that. The lock is released as soon as the work is done.
+            val lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bloodline:tick").apply { acquire(15 * 60_000L) }
             try {
                 when (action) {
                     ACTION_SCAN -> bot.engine.scan()

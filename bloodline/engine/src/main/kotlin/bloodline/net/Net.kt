@@ -83,7 +83,7 @@ class Pace(private val minIntervalMs: Long) {
  * JSON over HTTP with a polite pace per host, retries on 429/5xx (honouring Retry-After) and
  * counters for the status screen.
  */
-class Net(private val transport: Transport = UrlTransport()) {
+class Net(private val transport: Transport = UrlTransport(), private val paced: Boolean = true) {
     val json = Json { ignoreUnknownKeys = true; isLenient = true; explicitNulls = false }
 
     private val paces = HashMap<String, Pace>()
@@ -100,7 +100,18 @@ class Net(private val transport: Transport = UrlTransport()) {
     val requests = AtomicLong()
     val failures = AtomicLong()
 
-    private fun pace(host: String): Pace = synchronized(paces) { paces.getOrPut(host) { Pace(intervals[host] ?: 250L) } }
+    /** Per host: requests, failures, and time spent waiting on answers (not on our own pacing). */
+    class HostStats {
+        val requests = AtomicLong()
+        val failures = AtomicLong()
+        val millis = AtomicLong()
+    }
+
+    private val stats = java.util.concurrent.ConcurrentHashMap<String, HostStats>()
+
+    fun hostStats(): Map<String, HostStats> = stats.toMap()
+
+    private fun pace(host: String): Pace = synchronized(paces) { paces.getOrPut(host) { Pace(if (paced) intervals[host] ?: 250L else 0L) } }
 
     suspend fun get(url: String, headers: Map<String, String> = emptyMap(), errorBody: Boolean = false): JsonElement =
         call("GET", url, null, headers, errorBody)
@@ -115,22 +126,29 @@ class Net(private val transport: Transport = UrlTransport()) {
     private suspend fun call(method: String, url: String, body: String?, headers: Map<String, String>, errorBody: Boolean): JsonElement {
         val host = runCatching { URI(url).host }.getOrNull() ?: "?"
         val pace = pace(host)
+        val hs = stats.getOrPut(host) { HostStats() }
         var attempt = 0
         while (true) {
             pace.await()
             requests.incrementAndGet()
+            hs.requests.incrementAndGet()
+            val sentAt = System.currentTimeMillis()
             val res = try {
                 transport.send(method, url, body, headers)
             } catch (e: IOException) {
                 failures.incrementAndGet()
+                hs.failures.incrementAndGet()
                 if (attempt++ < 2) {
                     delay(800L * attempt)
                     continue
                 }
                 throw e
+            } finally {
+                hs.millis.addAndGet(System.currentTimeMillis() - sentAt)
             }
             if (res.code == 429 || res.code in 500..599) {
                 failures.incrementAndGet()
+                hs.failures.incrementAndGet()
                 // Jupiter says when its window resets (epoch seconds); others send Retry-After.
                 val reset = res.headers["x-ratelimit-reset"]?.trim()?.toLongOrNull()?.let { r ->
                     (if (r > 100_000_000_000L) r else r * 1000) - System.currentTimeMillis() + 250

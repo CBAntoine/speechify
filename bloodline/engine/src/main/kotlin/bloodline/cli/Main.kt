@@ -52,7 +52,15 @@ fun main(args: Array<String>) = runBlocking {
         "scan" -> {
             val s = engine.scan()
             println("Scan took ${s.tookMs / 1000}s: ${s.newClassified} launches + ${s.trending} trending · rotten ${s.rotten} · unknown ${s.unknown} · clean ${s.clean} · fake ${s.fake} · danger ${s.danger} · deep-checked ${s.deepChecked} · bought ${s.opened}")
+            println("Older tokens looked at: ${s.trendingSeen}")
+            for (t in s.screens) {
+                println("  ${t.name}: ${t.summary()}")
+                t.reasonsLine(6)?.let { println("    $it") }
+            }
             s.errors.forEach { println("  source error: $it") }
+            for ((host, h) in engine.net.hostStats().entries.sortedByDescending { it.value.millis.get() }) {
+                println("  $host: ${h.requests.get()} requests, ${h.failures.get()} failed, ${h.millis.get() / 1000}s waiting on answers")
+            }
             printStatus(engine)
         }
         "tick" -> {

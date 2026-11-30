@@ -8,10 +8,11 @@ import bloodline.model.Report
 import bloodline.model.StrategyConfig
 import bloodline.model.Token
 
-data class Decision(val ok: Boolean, val why: String) {
+/** [key] is a short label without numbers, so a scan can count how often each reason came up. */
+data class Decision(val ok: Boolean, val why: String, val key: String = why) {
     companion object {
         val YES = Decision(true, "")
-        fun no(why: String) = Decision(false, why)
+        fun no(why: String, key: String = why) = Decision(false, why, key)
     }
 }
 
@@ -19,32 +20,34 @@ data class Decision(val ok: Boolean, val why: String) {
 object Entry {
     fun screen(cfg: StrategyConfig, t: Token, lineage: Lineage?, light: Report?, now: Long): Decision {
         val age = t.ageMin(now) ?: return Decision.no("unknown age")
-        if (age < cfg.minAgeMin) return Decision.no("too new (${age.toInt()} min)")
+        if (age < cfg.minAgeMin) return Decision.no("too new (${age.toInt()} min)", "too new")
         if (age > cfg.maxAgeMin) return Decision.no("too old")
         if (t.verified && cfg.universe == "trending" && (t.mcapUsd ?: 0.0) > 50_000_000) return Decision.no("established token")
-        if ((t.liquidityUsd ?: 0.0) < cfg.minLiquidityUsd) return Decision.no("liquidity under \$${cfg.minLiquidityUsd.toInt()}")
-        if ((t.holders ?: 0) < cfg.minHolders) return Decision.no("fewer than ${cfg.minHolders} holders")
+        if ((t.liquidityUsd ?: 0.0) < cfg.minLiquidityUsd) return Decision.no("liquidity under \$${cfg.minLiquidityUsd.toInt()}", "thin liquidity")
+        if ((t.holders ?: 0) < cfg.minHolders) return Decision.no("fewer than ${cfg.minHolders} holders", "too few holders")
         val top = t.audit?.topHoldersPct
-        if (top != null && age > 5 && top > cfg.maxTopHoldersPct) return Decision.no("top holders own ${top.toInt()}%")
+        if (top != null && age > 5 && top > cfg.maxTopHoldersPct) return Decision.no("top holders own ${top.toInt()}%", "top holders own too much")
         if (cfg.excludeRotten && lineage?.cohort == Cohort.ROTTEN) return Decision.no("rotten bloodline")
         if (cfg.minOrganicScore > 0 && (t.organicScore ?: 0.0) < cfg.minOrganicScore) return Decision.no("low organic activity")
         if (cfg.universe == "trending") {
             val ch = t.s1h?.priceChange ?: return Decision.no("no 1h data")
-            if (ch < cfg.minChange1hPct) return Decision.no("not rising (${ch.toInt()}% 1h)")
-            if (ch > cfg.maxChange1hPct) return Decision.no("already up ${ch.toInt()}% in 1h")
+            if (ch < cfg.minChange1hPct) return Decision.no("not rising (${ch.toInt()}% 1h)", "not rising")
+            if (ch > cfg.maxChange1hPct) return Decision.no("already up ${ch.toInt()}% in 1h", "already ran up")
             if (cfg.requireNetBuyers && (t.s1h.numNetBuyers ?: 0) <= 0) return Decision.no("more sellers than buyers")
         }
-        if (light != null && light.verdict > cfg.maxVerdict) return Decision.no("verdict ${light.verdict}")
+        if (light != null && light.verdict > cfg.maxVerdict) return Decision.no("verdict ${light.verdict}", "rated ${light.verdict.name.lowercase()}")
         return Decision.YES
     }
 
     /** After the on-chain and round-trip checks. */
     fun confirm(cfg: StrategyConfig, deep: Report): Decision {
-        if (deep.verdict > cfg.maxVerdict) return Decision.no("verdict ${deep.verdict}: ${deep.flags.firstOrNull()?.title ?: ""}")
+        if (deep.verdict > cfg.maxVerdict) {
+            return Decision.no("verdict ${deep.verdict}: ${deep.flags.firstOrNull()?.title ?: ""}", "rated ${deep.verdict.name.lowercase()} on the full check")
+        }
         val rt = deep.roundTrip ?: return Decision.no("no round-trip test")
         if (!rt.sellable) return Decision.no("can't sell back")
         val r = rt.returnPct ?: return Decision.no("round trip unpriced")
-        if (r < -cfg.maxRoundTripLossPct) return Decision.no("round trip loses ${-r.toInt()}%")
+        if (r < -cfg.maxRoundTripLossPct) return Decision.no("round trip loses ${-r.toInt()}%", "round trip too costly")
         return Decision.YES
     }
 

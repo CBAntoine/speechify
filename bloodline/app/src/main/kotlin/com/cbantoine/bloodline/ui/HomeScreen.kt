@@ -106,10 +106,15 @@ fun HomeScreen(st: EngineState, openToken: (String) -> Unit, goTab: (String) -> 
             item {
                 Section("Last scan · ${Fmt.ago(s.at)}") {
                     KeyValue("New launches classified", "${s.newClassified}")
-                    KeyValue("Older tokens with activity", "${s.trending}")
+                    KeyValue("Older tokens with activity", "${maxOf(s.trendingSeen, s.trending)}")
                     KeyValue("Rotten · unknown · clean", "${s.rotten} · ${s.unknown} · ${s.clean}")
                     KeyValue("Fake tokens caught", "${s.fake}", Palette.verdict(bloodline.model.Verdict.FAKE))
                     KeyValue("Bought", "${s.opened}")
+                    for (t in s.screens) {
+                        Text(t.name, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
+                        Hint(t.summary())
+                        t.reasonsLine()?.let { Hint(it) }
+                    }
                     if (s.errors.isNotEmpty()) Hint("Sources that didn't answer: " + s.errors.joinToString("; ") { it.substringBefore(":") })
                     TextButton(onClick = { goTab("tokens") }) { Text("See the tokens") }
                 }

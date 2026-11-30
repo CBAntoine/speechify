@@ -22,7 +22,8 @@ class E2eReceiver : BroadcastReceiver() {
                     "scan" -> {
                         bot.engine.updateSettings { it.copy(newPerScan = 50, deepChecksPerScan = 15, funderTracesPerScan = 5, historyLookupsPerScan = 10) }
                         val s = bot.engine.scan()
-                        "scan ok classified=${s.newClassified + s.trending} rotten=${s.rotten} unknown=${s.unknown} clean=${s.clean} fake=${s.fake} opened=${s.opened} errors=${s.errors.size}"
+                        "scan ok classified=${s.newClassified + s.trending} rotten=${s.rotten} unknown=${s.unknown} clean=${s.clean} fake=${s.fake} opened=${s.opened} errors=${s.errors.size}" +
+                            s.screens.joinToString("") { t -> " ${t.strategy}=${t.passedScreen}/${t.considered}fit,${t.fullyChecked}checked,${t.bought}bought" }
                     }
                     "check" -> {
                         val r = bot.engine.inspect(intent.getStringExtra("mint") ?: error("no mint"))

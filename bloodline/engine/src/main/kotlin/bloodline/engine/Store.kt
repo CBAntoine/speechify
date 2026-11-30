@@ -48,7 +48,37 @@ data class ScanSummary(
     val opened: Int,
     val tookMs: Long,
     val errors: List<String> = emptyList(),
+    /** Older tokens the survivor strategy looked at, including ones already being followed. */
+    val trendingSeen: Int = 0,
+    val screens: List<ScreenTally> = emptyList(),
 )
+
+/** What one strategy made of a scan: how many tokens it looked at, how far they got, and why the rest didn't. */
+@Serializable
+data class ScreenTally(
+    val strategy: String,
+    val name: String,
+    val considered: Int,
+    val passedScreen: Int,
+    val fullyChecked: Int = 0,
+    val passedFullCheck: Int = 0,
+    val bought: Int = 0,
+    /** Set when the strategy couldn't buy at all this scan: its open positions are full, it's paused, and so on. */
+    val blocked: String? = null,
+    /** Why tokens were passed over, most common first. */
+    val reasons: Map<String, Int> = emptyMap(),
+) {
+    fun topReasons(n: Int = 3): List<Pair<String, Int>> = reasons.entries.sortedByDescending { it.value }.take(n).map { it.key to it.value }
+
+    /** "12 of 98 fit its screen · 8 fully checked · 3 passed · 1 bought", or why it couldn't buy. */
+    fun summary(): String {
+        val fit = "$passedScreen of $considered fit its screen"
+        return if (blocked != null) "not buying ($blocked) · $fit" else "$fit · $fullyChecked fully checked · $passedFullCheck passed · $bought bought"
+    }
+
+    fun reasonsLine(n: Int = 3): String? =
+        topReasons(n).takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "Most often passed over: ") { (why, count) -> "$why ($count)" }
+}
 
 /** Everything the bot remembers between runs, except finished experiment rows (see [Store.appendDone]). */
 @Serializable
