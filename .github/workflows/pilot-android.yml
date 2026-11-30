@@ -1,0 +1,142 @@
+name: Pilot for Android
+
+# Builds Pilot (the app that runs your phone for you, by voice or text), runs its tests, tries the
+# e2e build in an Android emulator against a stand-in for Claude's API, and publishes Pilot.apk on
+# the "Pilot for Android" release.
+on:
+  push:
+    paths:
+      - "pilot/**"
+      - ".github/workflows/pilot-android.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pilot-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Build, test, and try it in an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: pilot
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform 37.2 and build tools 37
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Unit tests (screen reading, safety rules, the agent loop against a stand-in API)
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Build Pilot.apk and the e2e build
+        env:
+          PILOT_VERSION_CODE: ${{ github.run_number }}
+          PILOT_VERSION_NAME: 1.0.${{ github.run_number }}
+          # Optional: the repository's own signing key, so new versions install over old ones.
+          KEYSTORE_B64: ${{ secrets.PILOT_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PILOT_KEYSTORE_PASSWORD }}
+        run: |
+          export PILOT_KEYSTORE="$RUNNER_TEMP/pilot.jks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$PILOT_KEYSTORE"
+            export PILOT_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
+          else
+            export PILOT_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$PILOT_KEYSTORE" -storepass "$PILOT_KEYSTORE_PASSWORD" -alias pilot \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Pilot"
+          fi
+          ./gradlew --no-daemon :app:assembleRelease :app:assembleE2e
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/out/Pilot.apk"
+          cp app/build/outputs/apk/e2e/app-e2e.apk "$GITHUB_WORKSPACE/out/pilot-e2e.apk"
+          ls -la "$GITHUB_WORKSPACE/out"
+
+      - name: Check Pilot.apk with Android's own tools
+        run: |
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          "$BT/apksigner" verify --verbose "$GITHUB_WORKSPACE/out/Pilot.apk" | grep -E "^(Verifies|Verified using v2)"
+          "$BT/aapt2" dump badging "$GITHUB_WORKSPACE/out/Pilot.apk" | grep -E "^(package|sdkVersion|targetSdkVersion|launchable-activity)"
+
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Try it on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          working-directory: .
+          script: bash pilot/ci/emulator-test.sh out/pilot-e2e.apk out/emulator
+
+      - name: Keep the apps and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-android-${{ github.run_number }}
+          path: |
+            out/
+            pilot/app/build/reports/tests/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish Pilot.apk
+    needs: [android]
+    if: github.ref == 'refs/heads/ccr-0d14b373-seeleo' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-android-${{ github.run_number }}
+          path: art
+
+      - name: Replace the "Pilot for Android" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: 1.0.${{ github.run_number }}
+          OWN_KEY: ${{ secrets.PILOT_KEYSTORE_B64 != '' }}
+        run: |
+          if [ "$OWN_KEY" = "true" ]; then
+            UPDATE="Already have Pilot? Install this one over it: your settings stay."
+          else
+            UPDATE="Already have Pilot? Uninstall it first (press and hold its icon, then Uninstall), then install this one: each build is signed afresh, so Android won't install it over the old one. You'll add your API key and turn on its access again."
+          fi
+          gh release delete pilot-android --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create pilot-android art/out/Pilot.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Pilot for Android" \
+            --notes "Pilot runs your Android phone for you: tell it what to do by voice or text, and it uses your apps the way you would (Claude does the thinking, with your own API key).
+
+          To install: on your phone, tap Pilot.apk below, open the download, and allow installing if Android asks. Needs Android 8 or newer. Then open Pilot and follow its Setup screen. The README in pilot/ explains each permission.
+
+          $UPDATE
+
+          This is Pilot $VERSION, built from ${GITHUB_SHA::7}, after its unit tests passed and the e2e build carried out real tasks in an Android 15 emulator."

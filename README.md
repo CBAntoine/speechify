@@ -70,3 +70,7 @@ Map data © OpenStreetMap contributors (ODbL) via OpenFreeMap and OpenMapTiles. 
 - pitches them within compliance rules, handles replies and Stripe payment, and launches the site
 
 You run it by talking to **Atlas**, an ElevenLabs voice agent that knows everything happening in the business and takes orders ("approve the first one", "scout med spas in Asheville", "pause the pitcher"). It has its own `package.json`: `cd mainstreet && npm install && npm run setup && npm run demo`.
+
+## Also in this repo: Pilot, an app that runs your Android phone for you
+
+[`pilot/`](pilot/README.md) is a native Android app. Tell it what to do by voice or by typing ("text Mom I'm running late", "turn on Do Not Disturb", "open YouTube and play some lo-fi") and it uses your apps the way you would: it reads the screen and taps, types and scrolls through Android's accessibility service, and calls, texts, sets alarms and changes settings directly. Claude does the thinking with your own API key, and Pilot asks before anything it can't take back. Install `Pilot.apk` from the [Pilot for Android release](https://github.com/CBAntoine/speechify/releases/tag/pilot-android). It has its own Gradle build: `cd pilot && ./gradlew assembleRelease`.

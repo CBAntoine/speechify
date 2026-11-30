@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pilot_brand">#3D3BBF</color>
+    <color name="pilot_launcher_bg">#2E2C9A</color>
+    <color name="pilot_window_light">#FAF9FF</color>
+    <color name="pilot_window_dark">#121218</color>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pilot</string>
+    <string name="tile_label">Ask Pilot</string>
+    <string name="shortcut_talk_short">Talk to Pilot</string>
+    <string name="shortcut_talk_long">Talk to Pilot</string>
+    <string name="accessibility_summary">Lets Pilot see your screen and tap, type and scroll for you when you ask it to do something.</string>
+    <string name="accessibility_description">Pilot carries out the commands you give it by voice or text, using your apps the way you would: it reads what\'s on the screen and taps, types, scrolls and presses buttons. It only acts when you ask it to do something, shows a pill at the top of the screen while it works (tap Stop to end it), and asks you first before it sends, buys, deletes or calls anything, unless you turn that off. What\'s on your screen while it works is sent to Claude (Anthropic\'s AI) with your own API key so it can decide the next step. Pilot never types into password boxes.</string>
+</resources>
