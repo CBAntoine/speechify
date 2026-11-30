@@ -94,9 +94,20 @@ median return. It compares rotten against unknown at the deepest checkpoint both
 in numbers. Because most dead launches never trade at all (so their price never "falls"), it also
 compares how many drew no new buyers in their first hour.
 
+Two more comparisons ask whether bloodline adds anything the fake-token check doesn't. One repeats
+the "fell 50%+" test using only tokens that passed the fake check, the only ones the strategies buy.
+The other compares how often each bloodline was rated fake. In the first two hours of live data,
+32% of rotten tokens were rated fake against 4% of unknown ones, and among tokens that passed the
+check, rotten and unknown crashed at the same rate (7% vs 9%).
+
 For each comparison it gives a **p-value** (Fisher's exact test for the rates, Mann-Whitney for
-returns): the chance of a gap at least that big if bloodline made no difference. Under 0.05 is
-marked as a real difference; above it, "could be luck".
+returns): the chance of a gap at least that big if bloodline made no difference. "Fell 50%+" is the
+question the experiment was set up to answer, so it counts as real under 0.05. The other six are
+extra looks at the same tokens, and the odds that at least one of six shows p under 0.05 by luck
+alone are about one in four, so they're held to Holm's correction (the smallest p has to beat
+0.05/6, the next 0.05/5, and so on). One that is under 0.05 but doesn't clear that bar is marked
+"suggestive". The scorecard reruns every day on more data, so trust a gap once it has held for a
+few days.
 
 A useful answer needs a few days. Most launches come from serial launchers, so rotten tokens pile up
 fast while unknown ones arrive at roughly 15 to 20 a scan. **More → Export CSV** saves every

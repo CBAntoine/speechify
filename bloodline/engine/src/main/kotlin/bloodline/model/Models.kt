@@ -311,6 +311,8 @@ data class Test(
     val pValue: Double,
     val rottenN: Int,
     val unknownN: Int,
+    /** Stable name for code: "crash50" is the main test; see [bloodline.research.Scorecards.realGaps]. */
+    val id: String = "",
 )
 
 @Serializable

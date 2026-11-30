@@ -87,14 +87,18 @@ fun ScorecardScreen(st: EngineState) {
             }
             if (card.tests.isNotEmpty()) item {
                 Section("Is the gap real?") {
+                    val real = Scorecards.realGaps(card.tests)
                     for (t in card.tests) {
                         val med = t.name.startsWith("Median")
                         val a = if (med) Fmt.signedPct(t.rottenRate * 100) else Scorecards.pct(t.rottenRate)
                         val b = if (med) Fmt.signedPct(t.unknownRate * 100) else Scorecards.pct(t.unknownRate)
                         Text(t.name, fontWeight = FontWeight.Medium)
-                        Hint("rotten $a (n=${t.rottenN}) vs unknown $b (n=${t.unknownN}) · p=${Scorecards.p(t.pValue)} · " + if (t.pValue < 0.05) "real difference" else "could be luck")
+                        Hint("rotten $a (n=${t.rottenN}) vs unknown $b (n=${t.unknownN}) · ${Scorecards.pv(t.pValue)} · " + Scorecards.label(t, real))
                     }
-                    Hint("p is the chance of a gap at least this big if bloodline made no difference. Under 0.05 counts as real.")
+                    Hint(
+                        "p is the chance of a gap at least this big if bloodline made no difference. The main test (fell 50%+) counts as real " +
+                            "under 0.05; the others are held to a stricter bar because several are run at once. Trust a gap once it has held for a few days.",
+                    )
                 }
             }
             item {
