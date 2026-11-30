@@ -20,6 +20,7 @@ import com.anthropic.models.beta.messages.BetaClearToolUses20250919Edit
 import com.anthropic.models.beta.messages.BetaContentBlockParam
 import com.anthropic.models.beta.messages.BetaContextManagementConfig
 import com.anthropic.models.beta.messages.BetaFallbacksParam
+import com.anthropic.models.beta.messages.BetaInputTokensClearAtLeast
 import com.anthropic.models.beta.messages.BetaMessage
 import com.anthropic.models.beta.messages.BetaMessageParam
 import com.anthropic.models.beta.messages.BetaOutputConfig
@@ -252,12 +253,14 @@ class Agent(
             .outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.of(config.effort)).build())
             // Caches the conversation so far: each step pays full price only for what's new.
             .cacheControl(BetaCacheControlEphemeral.builder().build())
-            // Old screens are the bulk of a long conversation: clear the oldest once it gets big.
+            // Old screens are the bulk of a long conversation: clear the oldest once it gets big. A clear
+            // rewrites the cached conversation, so clear rarely and in one large batch.
             .contextManagement(
                 BetaContextManagementConfig.builder()
                     .addEdit(
                         BetaClearToolUses20250919Edit.builder()
                             .inputTokensTrigger(CLEAR_AT_TOKENS)
+                            .clearAtLeast(BetaInputTokensClearAtLeast.builder().value(CLEAR_AT_LEAST_TOKENS).build())
                             .toolUsesKeep(KEEP_TOOL_USES)
                             .build(),
                     )
@@ -290,6 +293,7 @@ class Agent(
         const val MAX_TOKENS = 16_000L
         const val IDLE_MS = 10 * 60_000L
         const val CLEAR_AT_TOKENS = 80_000L
+        const val CLEAR_AT_LEAST_TOKENS = 40_000L
         const val KEEP_TOOL_USES = 6L
         /** After the user approves a step, the next taps that belong to it don't ask again. */
         const val APPROVAL_COVERS = 2

@@ -105,6 +105,7 @@ class SheetActivity : ComponentActivity() {
     private var typing by mutableStateOf(false)
     private var level by mutableFloatStateOf(0f)
     private var recognizer: SpeechRecognizer? = null
+    private var askingPermission = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,7 +129,7 @@ class SheetActivity : ComponentActivity() {
         controller.screenHidden()
         stopListening()
         // A command sheet left behind (the user switched apps) has nothing more to do.
-        if (mode == Mode.LISTEN && !isChangingConfigurations) finish()
+        if (mode == Mode.LISTEN && !isChangingConfigurations && !askingPermission) finish()
     }
 
     override fun onDestroy() {
@@ -164,6 +165,7 @@ class SheetActivity : ComponentActivity() {
 
     private fun startListening() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            askingPermission = true
             askMic.launch(Manifest.permission.RECORD_AUDIO)
             return
         }
@@ -233,6 +235,7 @@ class SheetActivity : ComponentActivity() {
     }
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        askingPermission = false
         if (granted) {
             startListening()
         } else {

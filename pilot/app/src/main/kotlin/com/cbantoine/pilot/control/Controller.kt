@@ -240,7 +240,9 @@ class Controller(private val app: Context) : AgentHost {
         _prompt.value = p
         Log.i(TAG, "Waiting for the user: $kind $text")
         PilotAccessibilityService.instance?.overlay?.show(if (kind == PendingPrompt.Kind.CONFIRM) "Waiting for your OK…" else "Waiting for your answer…")
-        if (visibleScreens == 0) SheetActivity.prompt(app)
+        // The sheet listens for a spoken yes or no, so voice commands always get it; typed ones
+        // answer on the chat screen when it's open.
+        if (visibleScreens == 0 || voiceRun) SheetActivity.prompt(app)
         if (shouldSpeak(voiceRun)) speech.say(if (kind == PendingPrompt.Kind.CONFIRM) "$text. Should I go ahead?" else text)
         return try {
             val answer = withTimeoutOrNull(PROMPT_TIMEOUT_MS) { p.answer.await() }

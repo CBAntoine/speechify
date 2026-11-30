@@ -143,7 +143,10 @@ class AgentTest {
         assertThat(first["cache_control"]["type"].asText()).isEqualTo("ephemeral")
         assertThat(first["system"][0]["cache_control"]["type"].asText()).isEqualTo("ephemeral")
         assertThat(first["system"][0]["text"].asText()).contains("You are Pilot")
-        assertThat(first["context_management"]["edits"][0]["type"].asText()).isEqualTo("clear_tool_uses_20250919")
+        val clear = first["context_management"]["edits"][0]
+        assertThat(clear["type"].asText()).isEqualTo("clear_tool_uses_20250919")
+        assertThat(clear["trigger"]["value"].asLong()).isEqualTo(80_000L)
+        assertThat(clear["clear_at_least"]["value"].asLong()).isEqualTo(40_000L)
         val toolNames = first["tools"].map { it["name"].asText() }
         assertThat(toolNames).containsAtLeast("tap", "send_sms", "confirm_action", "ask_user", "look_at_screen")
         assertThat(first["tools"].first { it["name"].asText() == "tap" }["input_schema"]["required"][0].asText()).isEqualTo("item")
