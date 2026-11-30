@@ -1,0 +1,51 @@
+{
+ "jsonrpc": "2.0",
+ "result": {
+  "context": {
+   "apiVersion": "4.4.2",
+   "slot": 475577301
+  },
+  "value": {
+   "data": {
+    "parsed": {
+     "info": {
+      "decimals": 6,
+      "extensions": [
+       {
+        "extension": "metadataPointer",
+        "state": {
+         "authority": null,
+         "metadataAddress": "FXYWSBa9EUyECiia7HbPrN2Tf1V1NjmWToN1o6Jvpump"
+        }
+       },
+       {
+        "extension": "tokenMetadata",
+        "state": {
+         "additionalMetadata": [],
+         "mint": "FXYWSBa9EUyECiia7HbPrN2Tf1V1NjmWToN1o6Jvpump",
+         "name": "MoonGoat",
+         "symbol": "MGOAT",
+         "updateAuthority": null,
+         "uri": "https://ipfs.io/ipfs/Qmf8XwqqyXyQWSWS3MP6n2kU89MMvCDqoSpW3GariYbWFx"
+        }
+       }
+      ],
+      "freezeAuthority": null,
+      "isInitialized": true,
+      "mintAuthority": null,
+      "supply": "2000000000000000"
+     },
+     "type": "mint"
+    },
+    "program": "spl-token-2022",
+    "space": 398
+   },
+   "executable": false,
+   "lamports": 2672080,
+   "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+   "rentEpoch": 18446744073709551615,
+   "space": 398
+  }
+ },
+ "id": 1
+}

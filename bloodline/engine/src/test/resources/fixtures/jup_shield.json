@@ -1,0 +1,21 @@
+{
+ "warnings": {
+  "FXYWSBa9EUyECiia7HbPrN2Tf1V1NjmWToN1o6Jvpump": [
+   {
+    "type": "NOT_VERIFIED",
+    "message": "This token is not verified, make sure the mint address is correct before trading",
+    "severity": "info"
+   },
+   {
+    "type": "LOW_ORGANIC_ACTIVITY",
+    "message": "This token has low organic activity",
+    "severity": "info"
+   },
+   {
+    "type": "NEW_LISTING",
+    "message": "This token is newly listed",
+    "severity": "info"
+   }
+  ]
+ }
+}

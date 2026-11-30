@@ -1,0 +1,100 @@
+[
+ {
+  "chainId": "solana",
+  "dexId": "pumpfun",
+  "url": "https://dexscreener.com/solana/6y5hnkhkfwgyzadjbxhoz39abhvwhuqjfnqdhz98oryj",
+  "pairAddress": "6y5hnkHKfwgyZaDJBxHoZ39abHvWHuqjfnqdhz98oRYj",
+  "baseToken": {
+   "address": "FXYWSBa9EUyECiia7HbPrN2Tf1V1NjmWToN1o6Jvpump",
+   "name": "MoonGoat",
+   "symbol": "MGOAT"
+  },
+  "quoteToken": {
+   "address": "So11111111111111111111111111111111111111112",
+   "name": "Wrapped SOL",
+   "symbol": "SOL"
+  },
+  "priceNative": "0.0000007002",
+  "priceUsd": "0.00004971",
+  "txns": {
+   "m5": {
+    "buys": 0,
+    "sells": 0
+   },
+   "h1": {
+    "buys": 0,
+    "sells": 0
+   },
+   "h6": {
+    "buys": 269,
+    "sells": 210
+   },
+   "h24": {
+    "buys": 269,
+    "sells": 210
+   }
+  },
+  "volume": {
+   "h24": 4399.96,
+   "h6": 4399.96
+  },
+  "priceChange": {
+   "h6": 2427,
+   "h24": 2427
+  },
+  "fdv": 49719.83,
+  "marketCap": 49719.83,
+  "pairCreatedAt": 1795994773000
+ },
+ {
+  "chainId": "solana",
+  "dexId": "pumpfun",
+  "url": "https://dexscreener.com/solana/3iq3eke5762uzfsdq8xuyniu6scddwglqd6wttvb5an3",
+  "pairAddress": "3iQ3EkE5762uZFsdQ8Xuyniu6sCddWgLQd6WtTVB5aN3",
+  "baseToken": {
+   "address": "Fbvf3iwDTm2TfvxLKp8FZi3cCNELRDcXyP3Q4vcA21Z8",
+   "name": "Phishing Crime",
+   "symbol": "Phish"
+  },
+  "quoteToken": {
+   "address": "So11111111111111111111111111111111111111112",
+   "name": "Wrapped SOL",
+   "symbol": "SOL"
+  },
+  "priceNative": "0.00000002927",
+  "priceUsd": "0.000002093",
+  "txns": {
+   "m5": {
+    "buys": 7,
+    "sells": 13
+   },
+   "h1": {
+    "buys": 497,
+    "sells": 468
+   },
+   "h6": {
+    "buys": 497,
+    "sells": 468
+   },
+   "h24": {
+    "buys": 497,
+    "sells": 468
+   }
+  },
+  "volume": {
+   "h24": 35742.67,
+   "h6": 35742.67,
+   "h1": 35742.67,
+   "m5": 807.97
+  },
+  "priceChange": {
+   "m5": -37.72,
+   "h1": -20.3,
+   "h6": -20.3,
+   "h24": -20.3
+  },
+  "fdv": 2093.13,
+  "marketCap": 2093.13,
+  "pairCreatedAt": 1796001579000
+ }
+]

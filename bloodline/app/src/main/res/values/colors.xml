@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#B3261E</color>
+    <color name="launcher_bg">#1B1416</color>
+    <color name="window_light">#FFF8F7</color>
+    <color name="window_dark">#141012</color>
+</resources>
