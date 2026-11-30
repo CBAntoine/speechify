@@ -94,7 +94,11 @@ class Engine(
 
     private val _state = MutableStateFlow(prepare(store.load() ?: EngineState(startedAt = clock())))
     val state: StateFlow<EngineState> = _state
-    private val done = ArrayList(store.loadDone())
+    /**
+     * Finished experiment rows: the last [KEEP_DONE] (about a week) stay in memory for the scorecard,
+     * read on first use off the main thread. Every row stays on disk for the CSV export.
+     */
+    private val done: ArrayDeque<Tracked> by lazy { ArrayDeque(store.loadDone(KEEP_DONE)) }
     private var learner = Learner(_state.value.learner)
 
     /** The live wallet, when one is set up. */
@@ -348,7 +352,7 @@ class Engine(
             val keep = (all.map { it.mint } + st.positions.map { it.mint } + st.latest).distinct().take(700).toSet()
             st.copy(
                 tracked = st.tracked + rows,
-                creators = records.filterValues { started - it.checkedAt < 2 * 86_400_000L },
+                creators = records.filterValues { started - it.checkedAt < 12 * 3_600_000L },
                 family = family,
                 tokens = (st.tokens + byMint).filterKeys { it in keep },
                 reports = (st.reports + reports).filterKeys { it in keep },
@@ -746,7 +750,10 @@ class Engine(
         }
         if (finished.isNotEmpty()) {
             store.appendDone(finished)
-            done += finished
+            synchronized(done) {
+                finished.forEach { done.addLast(it.copy(features = emptyList())) }
+                while (done.size > KEEP_DONE) done.removeFirst()
+            }
         }
     }
 
@@ -765,12 +772,12 @@ class Engine(
 
     // ── Scorecard ────────────────────────────────────────────────────────────────────────────────
 
-    fun experimentRows(): List<Tracked> = done + s.tracked
+    fun experimentRows(): List<Tracked> = synchronized(done) { done.toList() } + s.tracked
 
     fun scorecard(now: Long = clock()): Scorecard = Scorecards.build(
         rows = experimentRows(), trades = s.trades, positions = s.positions, accounts = s.accounts.filter { it.strategy != Defaults.manual.id },
         equity = s.equity, settings = settings, model = ModelStats(learner.labeled, learner.auc(), learner.baseRate, learner.evaluated),
-        since = s.startedAt, now = now, zone = zone,
+        since = maxOf(s.startedAt, synchronized(done) { done.firstOrNull()?.t0 } ?: 0L), now = now, zone = zone,
     )
 
     /** The daily scorecard, once a day after the chosen hour (and only once there are 6 hours of data). */
@@ -790,9 +797,29 @@ class Engine(
 
     // ── Things you do from the app ───────────────────────────────────────────────────────────────
 
+    /**
+     * The token in [text]: a mint address, or a pool's address or DexScreener link (resolved to the
+     * token it trades). Null when there's no token there.
+     */
+    suspend fun resolveMint(text: String): String? {
+        val candidates = Regex("[1-9A-HJ-NP-Za-km-z]{32,44}").findAll(text).map { it.value }.distinct().toList()
+        for (c in candidates) {
+            if (Base58.isAddress(c)) {
+                val onChain = runCatching { rpc.mints(listOf(c))[c] }
+                if (onChain.getOrNull() != null) return c
+                // RPC down or rate-limited: Jupiter knowing the token is good enough.
+                if (onChain.isFailure && runCatching { jup.tokens(listOf(c))[c] }.getOrNull() != null) return c
+            }
+            runCatching { dex.tokenOfPool(c) }.getOrNull()?.let { return it }
+        }
+        return null
+    }
+
     /** A full check of any token: every source, on-chain data, bloodline and a round-trip quote. */
-    suspend fun inspect(mint: String): Inspection {
-        require(Base58.isAddress(mint)) { "That isn't a Solana token address." }
+    suspend fun inspect(input: String): Inspection {
+        val mint = resolveMint(input) ?: throw IllegalArgumentException(
+            "No token found at that address. A wallet's or a pool's address isn't a token: copy the token's own address (its \"mint\" or \"CA\").",
+        )
         val now = clock()
         val errors = ArrayList<String>()
         refreshSol()
@@ -887,7 +914,7 @@ class Engine(
 
     /** Forgets the experiment (scorecards, followed tokens and the learner) and starts it again. */
     fun resetExperiment() {
-        done.clear()
+        synchronized(done) { done.clear() }
         store.clearDone()
         learner = Learner(bloodline.model.LearnerState())
         _state.update { it.copy(tracked = emptyList(), scorecards = emptyList(), doneCount = 0, startedAt = clock(), lastScorecardDay = "") }
@@ -896,4 +923,9 @@ class Engine(
     }
 
     fun learnerStats() = ModelStats(learner.labeled, learner.auc(), learner.baseRate, learner.evaluated)
+
+    companion object {
+        /** About a week of finished rows at ~2,700 a day. */
+        const val KEEP_DONE = 20_000
+    }
 }

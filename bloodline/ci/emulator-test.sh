@@ -62,11 +62,11 @@ grep -qE "scan ok classified=[1-9]" "$OUT/logcat.txt" || fail "the scan classifi
 open_tab tokens
 adb exec-out screencap -p > "$OUT/02-tokens.png"
 
-echo "── 2. The real USDC must not come out fake"
+echo "── 2. The real USDC must come out clean (verified, so its issuer's freeze authority is fine)"
 broadcast check --es mint "$USDC"
 wait_log "BloodlineE2E.*check (ok|failed)" 240 || fail "the check didn't finish"
 grep -E "BloodlineE2E.*check" "$OUT/logcat.txt" | tail -1
-grep -qE "check ok symbol=USDC verdict=(SAFE|CAUTION)" "$OUT/logcat.txt" || fail "USDC wasn't rated safe: $(grep -E 'BloodlineE2E.*check' "$OUT/logcat.txt" | tail -1)"
+grep -qE "check ok symbol=USDC verdict=SAFE" "$OUT/logcat.txt" || fail "USDC wasn't rated clean: $(grep -E 'BloodlineE2E.*check' "$OUT/logcat.txt" | tail -1)"
 adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "$USDC" -n "$PKG/.ui.MainActivity" > /dev/null
 sleep 15
 adb exec-out screencap -p > "$OUT/03-usdc-report.png"

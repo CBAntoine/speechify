@@ -1,0 +1,72 @@
+{
+ "inputMint": "So11111111111111111111111111111111111111112",
+ "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+ "inAmount": "10000000",
+ "outAmount": "710825",
+ "swapMode": "ExactIn",
+ "slippageBps": 20,
+ "priceImpactPct": "-0.00010232482678591379",
+ "feeBps": 2,
+ "taker": "9nX1MFF7kb8N4JCCTodYEnXkXZD9oqu8RkfqsusNcE9T",
+ "signatureFeeLamports": 5000,
+ "prioritizationFeeLamports": 6077,
+ "rentFeeLamports": 2976880,
+ "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAFDIKGj0qc+Apu4X00vhr05Nef8eU/P0Ty5+R0ILZ1eiXGT8h4+TG5HQySIstBaW7V9fEXQtaHmEzsKtl+JcUwnkpbZzRPQAfIQGE2BAG0tgIShDEgtfxC5V7T+8Mnh0+5b3TQBXp5kXAVWhtN4Hums+LARVViiWdpraJ3blt+1X9riqj0151XcrnYo5is4j0Fy7MjyX4cSttIGf+yZ3fCDHaycHkBefS0KOVKjA4VbTX1e43nEa5tWqyxBTr7R/Zi4fGOrj7AQXyTVNhYuRhxljdFTxkdxmtDv/kwI8mocJfMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WQMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAABHnVW/IxwG7udMVuzmgVB/2xst6j9I5RArHNola8E48G3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqaMlPF1bRRiTxhNLU6K6Br4ywe5jEwXJR9tuF14X+F78CAkABQKBtQMACQAJA6hhAAAAAAAACAYABAAmBwsBAQcCAAQMAgAAAICWmAAAAAAACwEEAREIBgADACoHCwEBCkMABAUmJAsLCiMKDCgALBwEBR0ZGwsBGgorCwAgBB4DIh8hAi0oACkWBAMVGBMLBhQSFwonAAAPBwMFEBELKgskDQ4lOLtk+swxxK8UgJaYAAAAAACp2AoAAAAAABQAAgAAAAQAAAAaXgIABBEBVQcAAxpdHQADdAEQJwMECwMEAAABCQUpv5UHKk+/BN9xdZPnOLzMIScoFcJHGoDZ+fVVsNSEJQEjBAAoARc32dQnS2zFLlchy1ks/hE9pmWD17IjlWmWM7Bf6Ogq+QU+P4+GiwE54q72kuDHBnLUrHFyEYrJFn+7wJyZLp2QUbSaTneL8N4HMCYvLikjLQQnJCpI9MUR9D662ZgB3hs2GfMAeJnJTIO12qz41STp8LyxFeoFz9LO1NEBQvx+A4qngq/9sNoG5zIbghwdhE6XEmk9n66iHREm1eyrBU5QTFdLAU0=",
+ "requestId": "01a22a3e-a7ea-757d-a407-1f09cf337b5c",
+ "router": "metis",
+ "routePlan": [
+  {
+   "percent": 6.06,
+   "bps": 606,
+   "usdValue": 0.04305885658752658,
+   "swapInfo": {
+    "ammKey": "EXHyQxMSttcvLPwjENnXCPZ8GmLjJYHtNBnAkcFeFKMn",
+    "label": "Raydium CLMM",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "inAmount": "606246",
+    "outAmount": "43113"
+   }
+  },
+  {
+   "percent": 18.77,
+   "bps": 1877,
+   "usdValue": 0.13336876867126635,
+   "swapInfo": {
+    "ammKey": "B6LL9aCWVuo1tTcJoYvCTDqYrq1vjMfci8uHxsm4UxTR",
+    "label": "Whirlpool",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "inAmount": "1876830",
+    "outAmount": "133560"
+   }
+  },
+  {
+   "percent": 75.17,
+   "bps": 7517,
+   "usdValue": 0.534114562654187,
+   "swapInfo": {
+    "ammKey": "C4EHvK6nREQw7GfhmZeZDy5fcGCVX3NsD7D8U4imHWbW",
+    "label": "Raydium CLMM",
+    "inputMint": "So11111111111111111111111111111111111111112",
+    "outputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "inAmount": "7516924",
+    "outAmount": "534947"
+   }
+  },
+  {
+   "percent": 100,
+   "bps": 10000,
+   "usdValue": 0.6674833313254533,
+   "swapInfo": {
+    "ammKey": "8sjV1AqBFvFuADBCQHhotaRq5DFFYSjjg1jMyVWMqXvZ",
+    "label": "Manifest",
+    "inputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "inAmount": "668507",
+    "outAmount": "667854"
+   }
+  }
+ ],
+ "transactionVersion": 0
+}

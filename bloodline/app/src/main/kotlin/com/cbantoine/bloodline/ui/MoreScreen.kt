@@ -329,7 +329,7 @@ private fun DataSection(st: EngineState) {
                 bot.run {
                     val dir = File(ctx.cacheDir, "exports").apply { mkdirs() }
                     val f = File(dir, "bloodline-experiment.csv")
-                    bot.store.exportCsv(experimentRows(), f)
+                    bot.store.exportCsv(state.value.tracked, f)
                     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
                     withContext(Dispatchers.Main) {
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Export experiment"))

@@ -91,6 +91,15 @@ object Scorecards {
             val ur = unknown.mapNotNull { it.ret(horizon) }
             tests += Test("Median return at $horizon", Stats.median(rr) ?: 0.0, Stats.median(ur) ?: 0.0, Stats.mannWhitney(rr, ur), rr.size, ur.size)
         }
+        // Most dead launches never trade, so their price never "falls": count the ones nobody bought.
+        val rh = launches.filter { it.cohort == Cohort.ROTTEN && it.start.holders != null && it.checks["1h"]?.holders != null }
+        val uh = launches.filter { it.cohort == Cohort.UNKNOWN && it.start.holders != null && it.checks["1h"]?.holders != null }
+        if (rh.size >= 10 && uh.size >= 10) {
+            fun noBuyers(t: Tracked) = (t.checks["1h"]!!.holders!!) <= t.start.holders!! + 2
+            val a = rh.count(::noBuyers)
+            val c = uh.count(::noBuyers)
+            tests += Test("Drew no new buyers in its first hour", a.toDouble() / rh.size, c.toDouble() / uh.size, Stats.fisher(a, rh.size - a, c, uh.size - c), rh.size, uh.size)
+        }
 
         val strategies = settings.strategies.mapNotNull { cfg ->
             val acc = accounts.firstOrNull { it.strategy == cfg.id } ?: return@mapNotNull null

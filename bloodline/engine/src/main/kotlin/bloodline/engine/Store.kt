@@ -88,7 +88,8 @@ data class EngineState(
 interface Store {
     fun load(): EngineState?
     fun save(state: EngineState)
-    fun loadDone(): List<Tracked>
+    /** The most recent [limit] finished rows. */
+    fun loadDone(limit: Int = Int.MAX_VALUE): List<Tracked>
     fun appendDone(rows: List<Tracked>)
     fun clearDone()
     fun loadVerified(): List<KnownToken>
@@ -122,12 +123,27 @@ class FileStore(private val dir: File) : Store {
     @Synchronized
     override fun save(state: EngineState) = writeAtomic(stateFile, json.encodeToString(EngineState.serializer(), state))
 
-    override fun loadDone(): List<Tracked> = runCatching {
+    override fun loadDone(limit: Int): List<Tracked> = runCatching {
         if (!doneFile.exists()) return emptyList()
+        // Keep only the last [limit] lines as text, then parse just those.
+        val tail = ArrayDeque<String>()
         doneFile.useLines { lines ->
-            lines.filter { it.isNotBlank() }.mapNotNull { runCatching { json.decodeFromString(Tracked.serializer(), it) }.getOrNull() }.toList()
+            for (l in lines) {
+                if (l.isBlank()) continue
+                tail.addLast(l)
+                if (tail.size > limit) tail.removeFirst()
+            }
         }
+        tail.mapNotNull { runCatching { json.decodeFromString(Tracked.serializer(), it) }.getOrNull() }
     }.getOrDefault(emptyList())
+
+    /** Every finished row ever recorded, one at a time, oldest first. */
+    fun forEachDone(block: (Tracked) -> Unit) {
+        if (!doneFile.exists()) return
+        doneFile.useLines { lines ->
+            for (l in lines) if (l.isNotBlank()) runCatching { json.decodeFromString(Tracked.serializer(), l) }.getOrNull()?.let(block)
+        }
+    }
 
     @Synchronized
     override fun appendDone(rows: List<Tracked>) {
@@ -145,11 +161,13 @@ class FileStore(private val dir: File) : Store {
 
     override fun saveVerified(list: List<KnownToken>) = writeAtomic(verifiedFile, json.encodeToString(ListSerializer(KnownToken.serializer()), list))
 
-    /** Every finished experiment row as CSV, for a spreadsheet. */
-    fun exportCsv(rows: List<Tracked>, out: File) {
+    /** Every experiment row (all finished ones from disk, then [active]) as CSV, for a spreadsheet. */
+    fun exportCsv(active: List<Tracked>, out: File): Int {
+        var n = 0
         out.printWriter().use { w ->
             w.println("mint,symbol,population,classified_at,age_min,cohort,cohort_reason,verdict,risk_score,flags,price0,mcap0,ret_15m,ret_1h,ret_4h,ret_24h,bought")
-            for (r in rows) {
+            fun write(r: Tracked) {
+                n++
                 fun q(s: String) = "\"" + s.replace("\"", "'") + "\""
                 w.println(listOf(
                     r.mint, q(r.symbol), r.population, r.t0, r.ageMin ?: "", r.cohort, q(r.cohortReason), r.verdict, r.score,
@@ -157,7 +175,10 @@ class FileStore(private val dir: File) : Store {
                     r.ret("15m") ?: "", r.ret("1h") ?: "", r.ret("4h") ?: "", r.ret("24h") ?: "", r.bought,
                 ).joinToString(","))
             }
+            forEachDone(::write)
+            active.forEach(::write)
         }
+        return n
     }
 }
 
@@ -168,7 +189,7 @@ class MemoryStore : Store {
     var verified: List<KnownToken> = emptyList()
     override fun load() = state
     override fun save(state: EngineState) { this.state = state }
-    override fun loadDone(): List<Tracked> = done.toList()
+    override fun loadDone(limit: Int): List<Tracked> = done.takeLast(limit)
     override fun appendDone(rows: List<Tracked>) { done += rows }
     override fun clearDone() = done.clear()
     override fun loadVerified() = verified

@@ -89,8 +89,8 @@ class Net(private val transport: Transport = UrlTransport()) {
     private val paces = HashMap<String, Pace>()
     private val intervals = mapOf(
         "frontend-api-v3.pump.fun" to 350L,
-        "lite-api.jup.ag" to 650L,
-        "api.jup.ag" to 650L,
+        "lite-api.jup.ag" to 1_000L,
+        "api.jup.ag" to 1_000L,
         "api.dexscreener.com" to 250L,
         "api.geckoterminal.com" to 2_500L,
         "api.rugcheck.xyz" to 1_000L,
@@ -131,9 +131,13 @@ class Net(private val transport: Transport = UrlTransport()) {
             }
             if (res.code == 429 || res.code in 500..599) {
                 failures.incrementAndGet()
-                val retryAfter = res.headers["retry-after"]?.trim()?.toLongOrNull()?.times(1000) ?: (1_500L * (attempt + 1))
+                // Jupiter says when its window resets (epoch seconds); others send Retry-After.
+                val reset = res.headers["x-ratelimit-reset"]?.trim()?.toLongOrNull()?.let { r ->
+                    (if (r > 100_000_000_000L) r else r * 1000) - System.currentTimeMillis() + 250
+                }?.takeIf { it > 0 }
+                val retryAfter = res.headers["retry-after"]?.trim()?.toLongOrNull()?.times(1000) ?: reset ?: (1_500L * (attempt + 1))
                 pace.pushBack(retryAfter.coerceIn(500, 15_000))
-                if (attempt++ < 2) continue
+                if (attempt++ < 3) continue
                 throw ApiException(res.code, "$host answered ${res.code}")
             }
             if (res.code >= 400) {

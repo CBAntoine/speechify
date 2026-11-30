@@ -152,6 +152,10 @@ class RugRadar(@Volatile var index: VerifiedIndex = VerifiedIndex(emptyList())) 
 
         // ── Jupiter Shield ───────────────────────────────────────────────────────────────────────
         e.shield.orEmpty().forEach { w ->
+            // Authorities are checked above, where verified tokens are let off (USDC's issuer can
+            // freeze, as stablecoins do); Shield would count them again without that exemption.
+            val type = w.type.uppercase()
+            if ("FREEZE" in type || "MINT_AUTH" in type) return@forEach
             val sev = when (w.severity.lowercase()) {
                 "critical" -> Severity.CRITICAL
                 "warning" -> Severity.HIGH

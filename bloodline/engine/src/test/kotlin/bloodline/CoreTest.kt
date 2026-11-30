@@ -66,6 +66,28 @@ class CoreTest {
     }
 
     @Test
+    fun readsARealUltraSwapAndOnlySignsForItsTaker() {
+        // A real Jupiter Ultra order (0.01 SOL → USDC) built for another wallet: a v0 transaction.
+        val order = Jupiter.parseQuote(Fixtures.json("ultra_order.json"))!!
+        assertThat(order.requestId).isNotEmpty()
+        val tx = java.util.Base64.getDecoder().decode(order.transaction)
+        val parsed = Tx.parse(tx)
+        assertThat(parsed.versioned).isTrue()
+        assertThat(parsed.signers).containsExactly("9nX1MFF7kb8N4JCCTodYEnXkXZD9oqu8RkfqsusNcE9T")
+        assertThat(parsed.messageOffset).isEqualTo(1 + 64)
+        // Our wallet must never sign someone else's swap.
+        assertThat(runCatching { Tx.signSingle(tx, Keypair.generate()) }.isFailure).isTrue()
+        // A taker's signature lands in slot 0 and covers the message, whatever the message's version.
+        val me = Keypair.generate()
+        val mine = tx.copyOf().also { System.arraycopy(Base58.decode(me.address), 0, it, parsed.messageOffset + 1 + 3 + 1, 32) }
+        val signed = Tx.signSingle(mine, me)
+        val msg = signed.copyOfRange(parsed.messageOffset, signed.size)
+        val v = Ed25519Signer().apply { init(false, Ed25519PublicKeyParameters(me.publicKey, 0)); update(msg, 0, msg.size) }
+        assertThat(v.verifySignature(signed.copyOfRange(1, 65))).isTrue()
+        assertThat(Tx.signatureOf(signed)).isEqualTo(Base58.encode(signed.copyOfRange(1, 65)))
+    }
+
+    @Test
     fun statistics() {
         // Fisher exact: a classic table (Agresti's tea tasting) has two-sided p = 0.486.
         assertThat(Stats.fisher(3, 1, 1, 3)).isWithin(0.001).of(0.486)

@@ -59,6 +59,7 @@ fun TokenScreen(mint: String, st: EngineState, close: () -> Unit) {
         loading = false
     }
     val token = insp?.token ?: st.tokens[mint]
+    val realMint = insp?.token?.mint ?: mint
     val report = insp?.report ?: st.reports[mint]
     val lineage = insp?.lineage ?: st.lineages[mint]
     var paperUsd by remember { mutableStateOf("25") }
@@ -71,7 +72,7 @@ fun TokenScreen(mint: String, st: EngineState, close: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = close) { Text("‹ Back") }
                     Text(token?.symbol ?: Fmt.short(mint), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { copy(ctx, mint) }) { Text("Copy address") }
+                    TextButton(onClick = { copy(ctx, realMint) }) { Text("Copy address") }
                 }
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
@@ -153,7 +154,7 @@ fun TokenScreen(mint: String, st: EngineState, close: () -> Unit) {
                             OutlinedTextField(paperUsd, { paperUsd = it }, label = { Text("USD") }, singleLine = true, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                             Button(onClick = {
                                 val usd = paperUsd.toDoubleOrNull() ?: return@Button
-                                bot.run({ message = it ?: "Paper position opened. See Trades." }) { manualBuy(mint, usd, live = false) }
+                                bot.run({ message = it ?: "Paper position opened. See Trades." }) { manualBuy(realMint, usd, live = false) }
                             }) { Text("Paper buy") }
                         }
                         if (address != null) {
@@ -185,7 +186,7 @@ fun TokenScreen(mint: String, st: EngineState, close: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmLive = false
-                    bot.run({ message = it ?: "Bought. It's under Trades, and the bot will manage the exit." }) { manualBuy(mint, sol, live = true) }
+                    bot.run({ message = it ?: "Bought. It's under Trades, and the bot will manage the exit." }) { manualBuy(realMint, sol, live = true) }
                 }) { Text("Buy") }
             },
             dismissButton = { TextButton(onClick = { confirmLive = false }) { Text("Cancel") } },

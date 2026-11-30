@@ -58,7 +58,10 @@ object Fmt {
         else -> "${(minutes / 1440).toInt()} d"
     }
 
-    /** Pulls a Solana mint out of whatever was shared: a bare address, a DexScreener, pump.fun or Solscan link. */
+    /**
+     * Pulls an address out of whatever was shared: a bare address, or a DexScreener, pump.fun or
+     * Solscan link. The engine then works out the token (a DexScreener link names the pool).
+     */
     fun extractMint(text: String): String? =
-        Regex("[1-9A-HJ-NP-Za-km-z]{32,44}").findAll(text).map { it.value }.firstOrNull { bloodline.solana.Base58.isAddress(it) }
+        Regex("[1-9A-HJ-NP-Za-km-z]{32,44}").findAll(text).map { it.value }.firstOrNull()
 }

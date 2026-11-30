@@ -77,14 +77,14 @@ fun main(args: Array<String>) = runBlocking {
             val r = engine.inspect(mint)
             println("${r.token.symbol} · ${r.token.name} · ${r.report.verdict} (risk ${r.report.score}/100)")
             println("Bloodline: ${r.lineage.cohort} · ${r.lineage.reason}")
-            r.report.roundTrip?.let { println("Round trip ${it.sizeSol} SOL: ${it.returnPct?.let { p -> "%+.1f%%".format(p) } ?: it.error} via ${it.buyRoute} / ${it.sellRoute}") }
+            r.report.roundTrip?.let { println("Round trip ${it.sizeSol} SOL: ${it.returnPct?.let { p -> "%+.1f%%".format(p) } ?: it.error} (buy via ${it.buyRoute ?: "no route"}, sell via ${it.sellRoute ?: "no route"})") }
             r.report.backing?.let { println("Curve: real ${"%.3f".format(it.realSol)} SOL, virtual ${"%.1f".format(it.virtualSol)} SOL, coverage ${"%.1f".format(it.coverage * 100)}%, standard=${it.standardCurve}") }
             r.report.flags.forEach { println("  [${it.severity}] ${it.title}${if (it.detail.isNotBlank()) " — ${it.detail}" else ""}") }
         }
         "csv" -> {
             val out = File(words.getOrNull(1) ?: "experiment.csv")
-            store.exportCsv(engine.experimentRows(), out)
-            println("Wrote ${engine.experimentRows().size} rows to ${out.absolutePath}")
+            val n = store.exportCsv(engine.state.value.tracked, out)
+            println("Wrote $n rows to ${out.absolutePath}")
         }
         else -> printStatus(engine)
     }
