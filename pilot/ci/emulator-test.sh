@@ -52,7 +52,14 @@ adb logcat -v time Pilot:I PilotE2E:I AndroidRuntime:E '*:S' > "$OUT/logcat.txt"
 LOGCAT=$!
 trap 'kill $FAKE $LOGCAT 2>/dev/null || true' EXIT
 
-broadcast() { adb shell am broadcast -n "$PKG/.E2eReceiver" -a "$@" > /dev/null; }
+# adb shell joins its arguments into one line for the phone's shell, which splits it at spaces again:
+# quote each argument for that shell, so "e2e settings search" arrives as one value.
+broadcast() {
+  local cmd="am broadcast -n $PKG/.E2eReceiver -a"
+  local a
+  for a in "$@"; do cmd+=" '${a//\'/\'\\\'\'}'"; done
+  adb shell "$cmd" > /dev/null
+}
 
 # Waits for a line in Pilot's log that matches $1, for up to $2 seconds.
 wait_log() {
