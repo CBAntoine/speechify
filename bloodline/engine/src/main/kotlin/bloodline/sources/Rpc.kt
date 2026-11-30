@@ -139,7 +139,8 @@ class Rpc(private val net: Net, @Volatile var url: String = DEFAULT_URL) {
             add(JsonPrimitive(signature))
             add(buildJsonObject {
                 put("encoding", "jsonParsed")
-                put("maxSupportedTransactionVersion", 0)
+                // Solana's v1 transactions (Nov 2026) are refused unless asked for; 1 covers v0 too.
+                put("maxSupportedTransactionVersion", 1)
                 put("commitment", "confirmed")
             })
         }) as? JsonObject

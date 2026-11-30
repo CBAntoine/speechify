@@ -246,9 +246,23 @@ class Engine(
         // 3. Jupiter's audit data (creator's launch count, authorities, holders) for the launches.
         val needJup = launches.values.filter { it.audit == null || it.priceUsd == null }.map { it.mint }
         val jupData = attempt(errors, "Jupiter tokens") { jup.tokens(needJup) }.orEmpty()
-        val fresh = launches.values.map { p -> (jupData[p.mint] ?: p).mergedWith(p) }
+        var fresh = launches.values.map { p -> (jupData[p.mint] ?: p).mergedWith(p) }
             .filter { (it.ageMin(started) ?: 0.0) <= 15.0 }
             .take(cfg.newPerScan + 30)
+        // Without a starting price a launch can't join the experiment, so if Jupiter didn't answer,
+        // ask DexScreener, then fall back on pump.fun's own market cap (1B tokens on its curve).
+        val unpriced = fresh.filter { it.priceUsd == null }.map { it.mint }
+        if (unpriced.isNotEmpty()) {
+            val dexData = attempt(errors, "DexScreener") { dex.tokens(unpriced.take(90)) }.orEmpty()
+            fresh = fresh.map { t ->
+                when {
+                    t.priceUsd != null -> t
+                    dexData[t.mint]?.priceUsd != null -> t.mergedWith(dexData[t.mint])
+                    t.launchpad == "pump.fun" && t.mcapUsd != null -> t.copy(priceUsd = t.mcapUsd / 1e9)
+                    else -> t
+                }
+            }
+        }
         val all = (fresh + trending.values).distinctBy { it.mint }
         val byMint = all.associateBy { it.mint }
 
