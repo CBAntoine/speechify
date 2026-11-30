@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.cbantoine.pilot.phone.PilotAccessibilityService
 
 /**
  * The CI test's way in (e2e build only; the DUMP permission means only adb can send to it):
@@ -23,7 +24,7 @@ class E2eReceiver : BroadcastReceiver() {
                 c.store.speak = "never"
                 c.store.setupSeen = true
                 c.newConversation()
-                Log.i(TAG, "configured")
+                Log.i(TAG, "configured; screen control " + if (PilotAccessibilityService.instance != null) "on" else "off")
             }
             "run" -> {
                 val text = intent.getStringExtra("text") ?: return
@@ -35,6 +36,8 @@ class E2eReceiver : BroadcastReceiver() {
                 if (p == null) Log.i(TAG, "no prompt to answer") else c.answer(p, intent.getStringExtra("answer"))
             }
             "stop" -> c.stop()
+            // What Pilot sees right now, on one line, for the test log.
+            "screen" -> Log.i(TAG, "screen: " + (PilotAccessibilityService.instance?.readScreen()?.format()?.replace("\n", " ⏎ ") ?: "screen control is off"))
         }
     }
 

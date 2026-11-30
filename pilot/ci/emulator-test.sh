@@ -11,8 +11,25 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG=com.cbantoine.pilot
 mkdir -p "$OUT"
 
+# adb shell joins its arguments into one line for the phone's shell, which splits it at spaces again:
+# quote each argument for that shell, so "e2e settings search" arrives as one value.
+broadcast() {
+  local cmd="am broadcast -n $PKG/.E2eReceiver -a"
+  local a
+  for a in "$@"; do cmd+=" '${a//\'/\'\\\'\'}'"; done
+  adb shell "$cmd" > /dev/null
+}
+
 fail() {
   echo "::error::$*"
+  echo "── Pilot's log (last 60 lines)"
+  tail -60 "$OUT/logcat.txt" 2>/dev/null | cut -c1-3000 || true
+  echo "── What the stand-in for Claude did"
+  cut -c1-3000 "$OUT/fake-claude.log" 2>/dev/null | tail -40 || true
+  broadcast screen 2>/dev/null || true
+  sleep 2
+  echo "── What Pilot sees now"
+  grep "PilotE2E.*screen:" "$OUT/logcat.txt" 2>/dev/null | tail -1 | cut -c1-6000 || true
   adb exec-out screencap -p > "$OUT/failure.png" 2>/dev/null || true
   adb exec-out uiautomator dump /dev/tty > "$OUT/failure-ui.xml" 2>/dev/null || true
   adb logcat -d -v time > "$OUT/logcat-full.txt" 2>/dev/null || true
@@ -52,14 +69,6 @@ adb logcat -v time Pilot:I PilotE2E:I AndroidRuntime:E '*:S' > "$OUT/logcat.txt"
 LOGCAT=$!
 trap 'kill $FAKE $LOGCAT 2>/dev/null || true' EXIT
 
-# adb shell joins its arguments into one line for the phone's shell, which splits it at spaces again:
-# quote each argument for that shell, so "e2e settings search" arrives as one value.
-broadcast() {
-  local cmd="am broadcast -n $PKG/.E2eReceiver -a"
-  local a
-  for a in "$@"; do cmd+=" '${a//\'/\'\\\'\'}'"; done
-  adb shell "$cmd" > /dev/null
-}
 
 # Waits for a line in Pilot's log that matches $1, for up to $2 seconds.
 wait_log() {
@@ -70,10 +79,15 @@ wait_log() {
   return 1
 }
 
-broadcast configure --es base_url http://10.0.2.2:8765 --es api_key test-key --es confirm true
-wait_log "PilotE2E.*configured" 20 || fail "the test hook didn't answer"
-
-grep -q "Screen control is on" "$OUT/logcat.txt" || sleep 3
+# Screen control comes on a moment after the setting changes: wait for it.
+for i in $(seq 1 20); do
+  broadcast configure --es base_url http://10.0.2.2:8765 --es api_key test-key --es confirm true
+  wait_log "PilotE2E.*configured" 10 || fail "the test hook didn't answer"
+  grep -q "configured; screen control on" "$OUT/logcat.txt" && break
+  sleep 2
+done
+grep -q "configured; screen control on" "$OUT/logcat.txt" || fail "screen control never came on"
+echo "   Screen control is on."
 adb shell input keyevent KEYCODE_HOME
 sleep 2
 

@@ -144,6 +144,10 @@ http
       res.end(out);
       const shown = reply.content.map((b) => (b.type === "tool_use" ? `${b.name}(${JSON.stringify(b.input)})` : b.text || "")).filter(Boolean);
       console.log(`#${count} ${shown.join(" ")}`);
+      if (/FAIL|UNKNOWN/.test(shown.join(" "))) {
+        const last = (body.messages || []).slice(-1)[0];
+        console.log(`   last message Pilot sent:\n${textOf(last?.content).slice(0, 4000)}`);
+      }
     });
   })
   .listen(port, "0.0.0.0", () => console.log(`Stand-in for Claude on :${port}`));

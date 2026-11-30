@@ -176,7 +176,7 @@ class Controller(private val app: Context) : AgentHost {
             // From the voice sheet: give the app underneath a moment to come back to the front.
             if (voice) delay(400)
             val reply = agent.run(command, voice, store.config())
-            Log.i(TAG, "Reply: $reply")
+            Log.i(TAG, "Reply: " + reply.replace("\n", " ⏎ "))
             add(ChatItem.Kind.PILOT, reply)
             done(reply, voice)
         } catch (e: CancellationException) {

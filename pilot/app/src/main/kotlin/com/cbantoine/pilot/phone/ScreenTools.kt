@@ -246,9 +246,9 @@ class ScreenTools(private val context: Context) {
         launch.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         val s = PilotAccessibilityService.instance
         if (s != null) s.launch(launch) else context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        delay(700)
-        PilotAccessibilityService.instance?.awaitIdle(quietMs = 600, maxMs = 5000)
-        ToolResult.ok("Opened ${app.label}.")
+        delay(400)
+        val inFront = s?.awaitApp(app.packageName) ?: true
+        ToolResult.ok(if (inFront) "Opened ${app.label}." else "Asked Android to open ${app.label}, but it isn't in front yet: it may still be loading, so wait and look again.")
     }
 
     val listApps = tool(

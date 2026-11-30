@@ -128,6 +128,23 @@ class PilotAccessibilityService : AccessibilityService() {
         }
     }
 
+    /** Waits until [pkg] is the app in front (an app that's starting can take a few seconds), then until it settles. */
+    suspend fun awaitApp(pkg: String, maxMs: Long = 8000): Boolean {
+        val start = SystemClock.uptimeMillis()
+        while (SystemClock.uptimeMillis() - start < maxMs) {
+            val front = runCatching {
+                windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+                    .maxByOrNull { it.layer }?.root?.packageName?.toString()
+            }.getOrNull()
+            if (front == pkg) {
+                awaitIdle(quietMs = 600, maxMs = 4000)
+                return true
+            }
+            delay(150)
+        }
+        return false
+    }
+
     fun screenSize(): Point {
         val p = Point()
         val display = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
