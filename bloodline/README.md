@@ -35,7 +35,7 @@ emulator on live data.
 | --- | --- |
 | Every hour (30 min to 2 h in More) | Takes the ~100 newest pump.fun launches plus Jupiter's newest pools on any launchpad, and the tokens trending in the last hour. Classifies each one's bloodline, runs the fake-token check, starts following it for 24 hours, and lets each strategy buy what passes. |
 | Every 3 minutes (2 to 10) | Prices every open position with a real Jupiter sell quote, applies the exit rules, raises rug alarms, and takes the 15-minute, 1-hour, 4-hour and 24-hour snapshots of every token it follows. |
-| Once a day (9:00 by default) | Builds the scorecard and sends it as a notification. The full version is on the **Scorecard** tab, where **Share** sends it anywhere. |
+| Once a day (9:00 by default) | Builds the scorecard and sends it as a notification, starting once the bot has 6 hours of data. The full version is on the **Scorecard** tab, where **Score it now** builds one any time and **Share** sends it anywhere. |
 
 The phone notification shows the bot is running, with both paper accounts, open positions and the
 next scan, plus **Scan now** and **Stop** buttons.
@@ -91,7 +91,8 @@ This is the experiment. Every token a scan classifies is followed for 24 hours, 
 anything buys it, with its price taken 15 minutes, 1 hour, 4 hours and 24 hours later. For each
 bloodline the scorecard counts how many fell 50% or more, fell 90% or more, or doubled, and their
 median return. It compares rotten against unknown at the deepest checkpoint both groups have reached
-in numbers.
+in numbers. Because most dead launches never trade at all (so their price never "falls"), it also
+compares how many drew no new buyers in their first hour.
 
 For each comparison it gives a **p-value** (Fisher's exact test for the rates, Mann-Whitney for
 returns): the chance of a gap at least that big if bloodline made no difference. Under 0.05 is
