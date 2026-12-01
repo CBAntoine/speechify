@@ -4,7 +4,7 @@
 // database; nothing is estimated. Pure and unit tested.
 
 import { isVisible, OFFERS, priceOf } from "../catalog.ts";
-import { monthlyEquivalent } from "../payments/encode.ts";
+import { monthlyEquivalent, realOrders } from "../payments/encode.ts";
 import type { Db, Order } from "../types.ts";
 
 /** One anonymous store visit: when it began and when the page last checked in. */
@@ -19,8 +19,11 @@ export interface WorldInput {
   now: number;
   /** The viewer's time zone, so "today" is their today. */
   tz: string;
-  /** What the data can't show: whether the store is able to charge a card at all (Stripe or PayPal connected). */
-  setup?: { payments: boolean };
+  /**
+   * What the data can't show: whether the store is able to charge a card at
+   * all (Stripe or PayPal connected), and whether it's only in test mode.
+   */
+  setup?: { payments: boolean; test?: boolean };
 }
 
 interface Point {
@@ -104,7 +107,7 @@ const shortName = (name: string) => (name.length <= 14 ? name : name.split(/\s+/
  * service keeps its colour.
  */
 export function worldCatalog(db: Pick<Db, "orders" | "store">) {
-  const sold = new Set(db.orders.filter((o) => o.status !== "pending").map((o) => o.offerId));
+  const sold = new Set(realOrders(db.orders).filter((o) => o.status !== "pending").map((o) => o.offerId));
   const pool = OFFERS.filter((o) => sold.has(o.id) || isVisible(o, db.store));
   const rest = pool.filter((o) => !sold.has(o.id));
   const ranked = [
@@ -129,8 +132,10 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
   const locale = LOCALE[db.store.currency] ?? "en-US";
   const money = (v: number) => new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(Math.round(v));
 
-  const payments = db.orders.flatMap((o) => o.payments.map((p) => ({ at: time(p.at), amount: p.amount, offerId: o.offerId })));
-  const activated = db.orders.filter((o) => o.activatedAt).map((o) => ({ o, at: time(o.activatedAt) }));
+  // Test purchases (a test card in the provider's sandbox) are not business: they appear nowhere on this screen.
+  const orders = realOrders(db.orders);
+  const payments = orders.flatMap((o) => o.payments.map((p) => ({ at: time(p.at), amount: p.amount, offerId: o.offerId })));
+  const activated = orders.filter((o) => o.activatedAt).map((o) => ({ o, at: time(o.activatedAt) }));
 
   // Hour by hour from 8 AM (or the first thing that happened today, if earlier) to now.
   const hourNow = Math.min(23, Math.floor((now - start) / HOUR));
@@ -145,7 +150,7 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
 
   const catalog = worldCatalog(db);
   const products = catalog.map((c) => {
-    const mine = db.orders.filter((o) => o.offerId === c.id);
+    const mine = orders.filter((o) => o.offerId === c.id);
     const live = mine.filter(isLive);
     const paid = payments.filter((p) => p.offerId === c.id && today(p.at));
     const last = activated.filter((a) => a.o.offerId === c.id).sort((a, b) => b.at - a.at)[0];
@@ -161,11 +166,11 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
   });
 
   // The onboarding bay: paying clients whose setup checklist isn't finished.
-  const queue = db.orders
+  const queue = orders
     .filter((o) => isLive(o) && !onboarded(o))
     .map((o) => ({ id: o.id, who: who(o), productId: o.offerId, progress: o.fulfillment?.steps.length ? Math.max(0.05, stepsDone(o) / o.fulfillment.steps.length) : 0.05 }))
     .sort((a, b) => b.progress - a.progress);
-  const finished = db.orders.filter(onboarded).map((o) => ({ o, at: time(o.fulfillment!.updatedAt) }));
+  const finished = orders.filter(onboarded).map((o) => ({ o, at: time(o.fulfillment!.updatedAt) }));
   const setupDays = finished
     .filter((f) => f.o.activatedAt && f.at >= time(f.o.activatedAt))
     .slice(0, 20)
@@ -173,7 +178,7 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
   // The two vans carry the next two setups; with nothing waiting they just do their rounds.
   const vans = [0, 1].map((i) => ({ id: `van-${i + 1}`, name: `Van ${i + 1}`, cargo: queue[i]?.productId, destination: queue[i]?.who }));
 
-  const live = db.orders.filter(isLive);
+  const live = orders.filter(isLive);
   const monthStart = dayStart(now, tz) - (Number(new Intl.DateTimeFormat("en-GB", { timeZone: safeZone(tz), day: "numeric" }).format(new Date(now))) - 1) * DAY;
   const mrr = live.reduce((a, o) => a + monthlyEquivalent(o), 0);
   const month = payments.filter((p) => p.at >= monthStart && p.at <= now).reduce((a, p) => a + p.amount, 0);
@@ -182,6 +187,8 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
 
   // Nobody is paying and the store has no way to charge a card: say so, rather than show silent zeros.
   const unpaid = setup?.payments === false && live.length === 0;
+  // Connected, but only to a test account: checkouts work with test cards and nobody can pay for real yet.
+  const testing = setup?.payments === true && setup.test === true && live.length === 0;
 
   const recent = (t: number) => t > now - 2 * DAY && t <= now;
   const events: WorldEvent[] = [
@@ -189,7 +196,7 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
     ...finished.filter((f) => recent(f.at)).map((f) => ({ id: `live-${f.o.id}`, type: "delivery" as const, at: f.at, productId: f.o.offerId, who: who(f.o), vanId: "van-1" })),
     // The app's own log, minus the sales it already shows as orders.
     ...db.activity
-      .filter((a) => recent(time(a.at)) && !a.text.startsWith("New sale:"))
+      .filter((a) => !a.test && recent(time(a.at)) && !a.text.startsWith("New sale:"))
       .slice(0, 20)
       .map((a) => ({ id: `act-${a.id}`, type: "activity" as const, at: time(a.at), text: a.text })),
     ...visits.filter((v) => v.first > now - HOUR && v.first <= now).map((v) => ({ id: `visit-${v.first}`, type: "visitor" as const, at: v.first, text: "A visitor opened your store" })),
@@ -228,10 +235,12 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
         ? `${live.length} paying ${live.length === 1 ? "client" : "clients"}.`
         : unpaid
           ? "No paying clients yet. Until Stripe or PayPal is connected, your store takes a buyer's details and gives you a callback task instead of charging them. A sale you record yourself in Sales shows up here too."
-          : "No paying clients yet: orders from your store show up here as they happen.",
+          : testing
+            ? "No paying clients yet. Payments are in test mode: your store's checkout works with test cards only, and test purchases are listed in Sales but never counted here. Connect your own Stripe account to take real payments."
+            : "No paying clients yet: orders from your store show up here as they happen.",
     },
     // The one thing standing between this screen and real numbers, with where to fix it.
-    notice: unpaid ? { text: "Payments aren't connected yet", href: "/sell", label: "Set up" } : null,
+    notice: unpaid ? { text: "Payments aren't connected yet", href: "/sell", label: "Set up" } : testing ? { text: "Payments are in test mode", href: "/sell", label: "Go live" } : null,
     events,
   };
 }

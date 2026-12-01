@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { stripeEnabled } from "@/lib/config";
 import type { Offer, Price } from "@/lib/catalog";
 import type { Order } from "@/lib/types";
@@ -19,6 +20,17 @@ export const STRIPE_EVENTS = [
   "customer.subscription.updated",
   "customer.subscription.deleted",
 ] as const;
+
+/**
+ * A fingerprint of the Stripe key in use, safe to store. A webhook belongs to
+ * the Stripe account it was made in, so when the key changes (the test
+ * account is swapped for the live one) the webhook on file is for the wrong
+ * account and has to be connected again.
+ */
+export function stripeKeyMark(): string | undefined {
+  const key = process.env.STRIPE_SECRET_KEY;
+  return key ? createHash("sha256").update(key).digest("hex").slice(0, 16) : undefined;
+}
 
 export class StripeError extends Error {
   constructor(
@@ -62,6 +74,8 @@ export interface CheckoutSession {
   subscription: string | null;
   client_reference_id: string | null;
   amount_total: number | null;
+  /** False for a checkout made with a test (sandbox) key: no real money. */
+  livemode?: boolean;
   metadata: Record<string, string> | null;
   customer_details?: { email?: string | null; name?: string | null; phone?: string | null } | null;
 }
@@ -153,6 +167,11 @@ export async function connectStripeWebhook(url: string, known?: { webhookId?: st
   });
   if (!created.secret) throw new StripeError("Stripe didn't return a signing secret. Add STRIPE_WEBHOOK_SECRET by hand.", 502);
   return { id: created.id, secret: created.secret, reused: false };
+}
+
+/** The webhook on file is usable with the key in use now: made with this key, or from before keys were tracked. */
+export function webhookMatchesKey(saved: { webhookSecret?: string; keyMark?: string }): boolean {
+  return Boolean(saved.webhookSecret) && (!saved.keyMark || saved.keyMark === stripeKeyMark());
 }
 
 /** Subscription id on an invoice, across Stripe API versions. */

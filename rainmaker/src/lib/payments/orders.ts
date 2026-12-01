@@ -11,6 +11,11 @@ import { plannedSteps } from "./steps";
 // in the pipeline, so abandoned checkouts can be followed up). The payment
 // provider's webhook, or the thank-you page, activates it: whichever arrives
 // first wins and the other is a no-op.
+//
+// A checkout made while the provider is in test mode is a test purchase
+// (Order.test). It goes through the same steps so the owner can see the
+// whole flow, but it is kept apart from the business: no lead, no value in
+// the pipeline, its activity lines are marked, and it never counts as money.
 
 const now = () => new Date().toISOString();
 
@@ -93,10 +98,12 @@ export async function createPendingOrder(input: {
   provider: PaymentProvider;
   buyer: Buyer;
   leadId?: string;
+  /** The provider is in test mode: this is a test purchase. */
+  test?: boolean;
 }): Promise<Order> {
   return update((db) => {
     const { offer, price, buyer } = input;
-    const lead = upsertLead(db, buyer, input.leadId, offer, "proposal");
+    const lead = input.test ? undefined : upsertLead(db, buyer, input.leadId, offer, "proposal");
     const order: Order = {
       id: newId("ord"),
       provider: input.provider,
@@ -108,22 +115,26 @@ export async function createPendingOrder(input: {
       currency: input.currency,
       status: "pending",
       ...buyer,
-      leadId: lead.id,
+      leadId: lead?.id,
       payments: [],
       createdAt: now(),
       updatedAt: now(),
+      ...(input.test ? { test: true } : {}),
     };
     db.orders.unshift(order);
-    pushActivity(db, {
-      kind: "lead",
-      text: `${lead.name} started checkout for ${offer.name} (${price.interval === "year" ? "yearly" : "monthly"})`,
-      leadId: lead.id,
-    });
+    const term = price.interval === "year" ? "yearly" : "monthly";
+    if (lead) pushActivity(db, { kind: "lead", text: `${lead.name} started checkout for ${offer.name} (${term})`, leadId: lead.id });
+    else pushActivity(db, { kind: "system", text: `Test checkout started for ${offer.name} (${term}): no real money`, test: true });
     return structuredClone(order);
   });
 }
 
-export async function setProviderRef(orderId: string, patch: Pick<Order, "providerRef"> & Partial<Pick<Order, "subscriptionId">>): Promise<void> {
+/**
+ * Keep the provider's reference for a checkout. `test: true` is for when the
+ * provider itself says the checkout is a test (Stripe's `livemode: false`)
+ * and the order wasn't created as one: it is marked, so it can't count as money.
+ */
+export async function setProviderRef(orderId: string, patch: Pick<Order, "providerRef"> & Partial<Pick<Order, "subscriptionId">> & { test?: true }): Promise<void> {
   await update((db) => {
     const o = db.orders.find((x) => x.id === orderId);
     if (o) Object.assign(o, patch, { updatedAt: now() });
@@ -153,6 +164,12 @@ export async function activateOrder(m: OrderMatch, a: Activation): Promise<{ ord
     if (order.status === "active") return { order: structuredClone(order), activatedNow: false };
     order.status = "active";
     order.activatedAt ??= now();
+    const price = order.interval === "year" ? `${order.currency.toUpperCase()} ${order.amount}/yr` : `${order.currency.toUpperCase()} ${order.amount}/mo`;
+    if (order.test) {
+      // A test purchase stops here: paid in the provider's test mode, with no client to win or set up.
+      pushActivity(db, { kind: "system", text: `Test purchase: ${order.business || order.name || order.email || "a test buyer"} bought ${order.offerName} with a test card (${price}). No real money, and not counted in Sales.`, test: true });
+      return { order: structuredClone(order), activatedNow: true };
+    }
     const offer = getOffer(order.offerId);
     order.fulfillment ??= { status: "queued", steps: offer ? plannedSteps(offer) : [], updatedAt: now() };
     const lead = offer ? upsertLead(db, order, order.leadId, offer, "won") : undefined;
@@ -163,7 +180,7 @@ export async function activateOrder(m: OrderMatch, a: Activation): Promise<{ ord
     }
     pushActivity(db, {
       kind: "stage",
-      text: `New sale: ${order.business || order.name || order.email || "a customer"} bought ${order.offerName} (${order.interval === "year" ? `${order.currency.toUpperCase()} ${order.amount}/yr` : `${order.currency.toUpperCase()} ${order.amount}/mo`})`,
+      text: `New sale: ${order.business || order.name || order.email || "a customer"} bought ${order.offerName} (${price})`,
       leadId: lead?.id,
     });
     return { order: structuredClone(order), activatedNow: true };
@@ -199,9 +216,21 @@ export async function setOrderStatus(m: OrderMatch, status: OrderStatus, note?: 
       db.tasks.unshift({ id: newId("task"), title: `Payment failed for ${order.business ?? lead.name} (${order.offerName}): check in`, leadId: lead.id, done: false, createdBy: "store", createdAt: now() });
     }
     if (was !== "pending" || status !== "canceled") {
-      pushActivity(db, { kind: "stage", text: `${order.business || order.email || "Order"}: ${order.offerName} is now ${status.replace("_", " ")}${note ? ` (${note})` : ""}`, leadId: order.leadId });
+      const text = `${order.business || order.email || "Order"}: ${order.offerName} is now ${status.replace("_", " ")}${note ? ` (${note})` : ""}`;
+      if (order.test) pushActivity(db, { kind: "system", text: `Test purchase: ${text}`, test: true });
+      else pushActivity(db, { kind: "stage", text, leadId: order.leadId });
     }
     return structuredClone(order);
+  });
+}
+
+/** Clear out every test purchase and the activity lines about them. Real orders are never touched. */
+export async function removeTestOrders(): Promise<{ removed: Order[] }> {
+  return update((db) => {
+    const removed = db.orders.filter((o) => o.test).map((o) => structuredClone(o));
+    db.orders = db.orders.filter((o) => !o.test);
+    db.activity = db.activity.filter((a) => !a.test);
+    return { removed };
   });
 }
 

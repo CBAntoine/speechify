@@ -147,3 +147,32 @@ test("with no way to charge a card and nobody paying, the feed says so and point
   assert.equal(byHand.notice, null);
   assert.match(byHand.hub.note, /paying clients?\./);
 });
+
+test("test purchases never reach the 3D screen", () => {
+  const { db, visits } = fixture();
+  const before = buildWorldFeed({ db, visits, now: NOW, tz: TZ });
+  // A test card bought the most expensive thing on sale, today, twice.
+  db.orders.push(
+    order({ id: "t1", offerId: "ai-receptionist", test: true, business: "Test Buyer", activatedAt: at("2026-12-01T19:00:00Z"), payments: [{ at: at("2026-12-01T19:00:00Z"), amount: 9999 }] }),
+    order({ id: "t2", offerId: "playht-voice-cloning-that-nobody-sold", test: true, activatedAt: at("2026-12-01T19:30:00Z"), payments: [{ at: at("2026-12-01T19:30:00Z"), amount: 500 }], fulfillment: { status: "running", updatedAt: at("2026-12-01T19:31:00Z"), steps: [{ id: "a", label: "a", status: "todo" }] } }),
+    order({ id: "t3", offerId: "voiceovers", test: true, status: "pending" })
+  );
+  db.activity.unshift({ id: "a-test", at: at("2026-12-01T19:00:00Z"), kind: "system", text: "Test purchase: Test Buyer bought AI Phone Receptionist with a test card.", test: true });
+  const after = buildWorldFeed({ db, visits, now: NOW, tz: TZ });
+  assert.deepEqual(after, before, "totals, stations, the onboarding bay, vans, the HQ panel and the ticker are all unchanged");
+  assert.deepEqual(worldCatalog(db), worldCatalog({ ...db, orders: db.orders.filter((o) => !o.test) }), "and a test purchase doesn't earn a service a station");
+});
+
+test("payments connected only to a test account: the screen says so and points at going live", () => {
+  const db = seedDb();
+  const testing = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true, test: true } });
+  assert.deepEqual(testing.notice, { text: "Payments are in test mode", href: "/sell", label: "Go live" });
+  assert.match(testing.hub.note, /Payments are in test mode/);
+  assert.match(testing.hub.note, /never counted here/);
+  // A test purchase doesn't end the notice: nobody has paid for real.
+  db.orders.push(order({ id: "t1", offerId: "voiceovers", test: true, activatedAt: at("2026-12-01T19:00:00Z"), payments: [{ at: at("2026-12-01T19:00:00Z"), amount: 147 }] }));
+  assert.deepEqual(buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true, test: true } }).notice, testing.notice);
+  // Live keys: nothing to say.
+  assert.equal(buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true, test: false } }).notice, null);
+  assert.equal(buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true } }).notice, null);
+});

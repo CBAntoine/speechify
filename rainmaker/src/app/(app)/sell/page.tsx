@@ -5,6 +5,7 @@ import { PageHead } from "@/components/ui";
 import { OFFERS, monthlyCost } from "@/lib/catalog";
 import { integrations } from "@/lib/config";
 import { resolveSalesAgentId } from "@/lib/elevenlabs/sales-agent";
+import { stripeKeyMark, webhookMatchesKey } from "@/lib/payments/stripe";
 import { siteUrlFrom } from "@/lib/site";
 import { readDb } from "@/lib/store";
 
@@ -23,8 +24,10 @@ export default async function SellPage() {
         offers={OFFERS.map((o) => ({ id: o.id, name: o.name, kind: o.kind, category: o.category, slug: o.slug, monthly: o.monthly, setup: o.setup, cost: monthlyCost(o), bundles: o.bundles ?? [] }))}
         integrations={integrations()}
         webhooks={{
-          stripe: Boolean(process.env.STRIPE_WEBHOOK_SECRET || db.payments.stripe.webhookSecret),
+          // Connected means: for the Stripe key in use now, not for an account that has since been swapped out.
+          stripe: Boolean(process.env.STRIPE_WEBHOOK_SECRET) || webhookMatchesKey(db.payments.stripe),
           stripeUrl: db.payments.stripe.webhookUrl,
+          stripeError: db.payments.stripe.autoTried?.keyMark === stripeKeyMark() ? db.payments.stripe.autoTried?.error : undefined,
           paypal: Boolean(process.env.PAYPAL_WEBHOOK_ID || db.payments.paypal.webhookId),
           paypalUrl: db.payments.paypal.webhookUrl,
         }}

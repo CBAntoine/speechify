@@ -1,6 +1,6 @@
 import { HttpError, readBody, route } from "@/lib/http";
 import { connectPaypalWebhook } from "@/lib/payments/paypal";
-import { connectStripeWebhook } from "@/lib/payments/stripe";
+import { connectStripeWebhook, stripeKeyMark, webhookMatchesKey } from "@/lib/payments/stripe";
 import { siteUrl } from "@/lib/site";
 import { readDb, update } from "@/lib/store";
 
@@ -16,10 +16,11 @@ export const POST = route(async (req: Request) => {
   }
   if (b.provider === "stripe") {
     const url = `${base}/api/payments/stripe/webhook`;
-    const known = (await readDb()).payments.stripe;
-    const res = await connectStripeWebhook(url, known);
+    const saved = (await readDb()).payments.stripe;
+    // A webhook made with another key belongs to another Stripe account: don't reuse it.
+    const res = await connectStripeWebhook(url, webhookMatchesKey(saved) ? saved : undefined);
     await update((db) => {
-      db.payments.stripe = { webhookId: res.id, webhookSecret: res.secret, webhookUrl: url };
+      db.payments.stripe = { webhookId: res.id, webhookSecret: res.secret, webhookUrl: url, keyMark: stripeKeyMark() };
     });
     return Response.json({ ok: true, provider: "stripe", url, reused: res.reused });
   }

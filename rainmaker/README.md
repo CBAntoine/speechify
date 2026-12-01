@@ -146,10 +146,13 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 4. Sends the welcome email.
 
 **Connect payments:**
-1. Add `STRIPE_SECRET_KEY`, and/or `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`, to your hosting's environment variables and redeploy. Start with test keys (Stripe `sk_test_…`, a PayPal sandbox app): the store shows a test-mode banner and no real money moves.
-2. In **Store & pricing → Payments**, press **Connect webhook** for each. Rainmaker registers `https://YOUR-SITE/api/payments/stripe/webhook` and `https://YOUR-SITE/api/payments/paypal/webhook` and keeps the signing secret. This needs the app on a public https address.
-3. Buy a plan with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC) or a PayPal sandbox buyer. The order appears in **Sales**.
-4. Swap in live keys (and set `PAYPAL_MODE=live`), redeploy, and press **Connect webhook** again.
+1. **Stripe on Vercel, with no keys to copy.** Open [vercel.com/marketplace/stripe](https://vercel.com/marketplace/stripe), tap **Install** (it creates a free Stripe test account, a "sandbox"), then **Projects → Connect Project** and pick this project. Vercel sets `STRIPE_SECRET_KEY` itself. Redeploy. The store now shows a test-mode banner and no real money moves.
+   - On another host, or to use your own keys: add `STRIPE_SECRET_KEY` (start with a test key, `sk_test_…`) to the environment variables and redeploy. PayPal: `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` from a sandbox app.
+2. **The Stripe webhook connects by itself** the next time you open the app: Rainmaker registers `https://YOUR-SITE/api/payments/stripe/webhook` and keeps the signing secret, so renewals, failed payments and cancellations update Sales. **Store & pricing → Payments** shows it, with a button to do it by hand (PayPal's is always by hand). This needs the app on a public https address.
+3. **Try it.** Buy something on your store with Stripe's test card `4242 4242 4242 4242` (any future date, any three digits) or a PayPal sandbox buyer. It appears in **Sales** with a **Test** tag.
+4. **Go live.** Create your own Stripe account at stripe.com and finish its activation (business details and a bank account). In Vercel, open **Integrations → Stripe**, choose **Import Existing Stripe Account** from the Install menu, continue to Stripe, and connect this project. Redeploy. The test banner disappears, and Rainmaker notices the Stripe account changed and connects the webhook again by itself. (With your own keys: swap in the live ones, set `PAYPAL_MODE=live`, redeploy.)
+
+**Test purchases stay out of the business.** A checkout made in test mode is marked as a test. It doesn't create a lead, doesn't start onboarding (which builds real agents and sends real email), and isn't counted in Sales, Today, HQ in 3D, the copilot's numbers or Autopilot. **Sales → Remove test purchases** deletes them and cancels their test subscriptions.
 
 **Prices.** Launch $297/mo + $497 setup, Growth $597/mo + $997 setup, Scale $1,297/mo + $1,997 setup; products from $49 to $397 a month. Yearly billing is 10 months' price for 12, with the setup fee waived. At full included usage, the gross margin is 69–99% (Scale is the lowest). Change any price in **Store & pricing**; the full table, unit costs and sources are in [docs/pricing.md](docs/pricing.md).
 
@@ -265,7 +268,7 @@ Rainmaker installs on Android as an app: Chrome adds it to your home screen and 
   - `ANTHROPIC_API_KEY`: switches on Claude for ads, emails and agents. Optional.
   - `GOOGLE_PLACES_API_KEY`: adds ratings and review counts to search. Optional.
   - `ELEVENLABS_API_KEY`: the store's AI sales assistant, demo receptionists, voiceovers and ad art. Optional.
-  - `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`: take payments in the store. Optional; see "Connect payments" above.
+  - `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`: take payments in the store. Optional, and for Stripe you don't add it by hand: see "Connect payments" above.
   - `CRON_SECRET`: any long random string, so Autopilot runs every day. Optional.
 - Tap **Deploy**.
 - If opening the site shows a Vercel sign-in page instead of Rainmaker's, Vercel's own login wall is on. New projects put it in front of `.vercel.app` addresses too. In the project, open **Settings → Deployment Protection** and limit **Vercel Authentication** to preview deployments, or turn it off. `APP_PASSWORD` still locks the app.
@@ -334,7 +337,7 @@ Reporting is basic. Data lives in a single JSON file. Pair Rainmaker with the to
 
 ```bash
 npm run typecheck
-npm test          # 152 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live
+npm test          # 156 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live
 npm run build
 ```
 

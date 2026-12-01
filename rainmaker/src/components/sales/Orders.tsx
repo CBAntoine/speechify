@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Ban, CircleCheck, CircleDashed, CircleX, CreditCard, ExternalLink, LoaderCircle, Plus, Receipt, RefreshCw, Repeat, TrendingUp, Users, X } from "lucide-react";
+import { Ban, CircleCheck, CircleDashed, CircleX, CreditCard, ExternalLink, FlaskConical, LoaderCircle, Plus, Receipt, RefreshCw, Repeat, Trash2, TrendingUp, Users, X } from "lucide-react";
 import { api, Modal, useToast } from "@/components/client";
 import { Empty, Stat } from "@/components/ui";
 import { dollars } from "@/lib/catalog";
@@ -81,6 +81,20 @@ export function Orders({
     }
   }
 
+  async function removeTests() {
+    if (!confirm(`Remove ${stats.tests === 1 ? "the test purchase" : `all ${stats.tests} test purchases`}? Real orders aren't touched.`)) return;
+    setBusy("tests");
+    try {
+      const r = await api<{ removed: number }>("/api/orders", { method: "DELETE" });
+      toast(r.removed === 1 ? "Test purchase removed" : `${r.removed} test purchases removed`);
+      router.refresh();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), "error");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function recordSale(e: React.FormEvent) {
     e.preventDefault();
     setBusy("manual");
@@ -107,6 +121,19 @@ export function Orders({
         <Stat icon={<Receipt size={16} />} label="Lifetime revenue" value={money(stats.lifetimeRevenue)} sub={stats.churnedThisMonth ? `${stats.churnedThisMonth} cancelled this month` : "No cancellations this month"} tone="violet" />
         <Stat icon={<Users size={16} />} label="Unfinished checkouts" value={stats.pending} sub="Autopilot drafts a nudge after a day" tone="teal" />
       </div>
+
+      {stats.tests > 0 && (
+        <div className="tip neutral" style={{ alignItems: "center", flexWrap: "wrap" }}>
+          <FlaskConical size={16} style={{ flex: "none" }} />
+          <span style={{ flex: "1 1 240px" }}>
+            {stats.tests === 1 ? "1 test purchase is" : `${stats.tests} test purchases are`} listed below. Test purchases use a test card, so no real money moved: they aren&apos;t in the figures above, on HQ in 3D or anywhere else, and they
+            don&apos;t start onboarding.
+          </span>
+          <button className="btn sm" onClick={() => void removeTests()} disabled={busy === "tests"}>
+            {busy === "tests" ? <LoaderCircle size={14} className="spin" /> : <Trash2 size={14} />} Remove test purchases
+          </button>
+        </div>
+      )}
 
       <section className="card">
         <div className="card-head">
@@ -143,6 +170,7 @@ export function Orders({
                   <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                     <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                       <b>{o.business || o.name || o.email || "Customer"}</b>
+                      {o.test && <span className="badge warm">Test</span>}
                       <span className={`badge ${st.cls}`}>{st.label}</span>
                       <span className="badge outline">{o.provider === "manual" ? "Recorded by you" : o.provider === "stripe" ? "Stripe" : "PayPal"}</span>
                     </div>
@@ -152,7 +180,7 @@ export function Orders({
                     </div>
                     <div className="faint small">
                       {[o.email, o.phone, o.website].filter(Boolean).join(" · ")}
-                      {o.payments.length ? ` · paid ${money(o.payments.reduce((a, p) => a + p.amount, 0))} so far` : ""}
+                      {o.payments.length ? ` · ${o.test ? "test payments of" : "paid"} ${money(o.payments.reduce((a, p) => a + p.amount, 0))}${o.test ? "" : " so far"}` : ""}
                     </div>
                     {f && (
                       <div style={{ marginTop: 8 }}>

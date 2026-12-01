@@ -1,5 +1,5 @@
 import { getOffer, isVisible, priceOf } from "@/lib/catalog";
-import { paypalEnabled, stripeEnabled } from "@/lib/config";
+import { paypalEnabled, paypalMode, stripeEnabled, stripeMode } from "@/lib/config";
 import { HttpError, readBody, route } from "@/lib/http";
 import { normalizeUrl } from "@/lib/net";
 import { createPendingOrder, setProviderRef } from "@/lib/payments/orders";
@@ -39,6 +39,8 @@ export const POST = route(async (req: Request) => {
   const website = normalizeUrl(clip(b.website, 300) || undefined);
 
   const price = priceOf(offer, db.store, interval);
+  // With a test (sandbox) key or PayPal's sandbox, this is a test purchase: no real money, kept out of the numbers.
+  const test = provider === "stripe" ? stripeMode() === "test" : paypalMode() === "sandbox";
   const order = await createPendingOrder({
     offer,
     price,
@@ -46,6 +48,7 @@ export const POST = route(async (req: Request) => {
     provider,
     buyer: { email, business, website, name: clip(b.name, 120) || undefined, phone: clip(b.phone, 40) || undefined, notes: clip(b.notes, 1000) || undefined },
     leadId: clip(b.leadId, 60) || undefined,
+    test,
   });
   const base = siteUrl(req);
   const brand = db.profile.agencyName;
@@ -53,7 +56,8 @@ export const POST = route(async (req: Request) => {
   try {
     if (provider === "stripe") {
       const session = await createCheckoutSession({ order, offer, price, currency: db.store.currency, base, brand });
-      await setProviderRef(order.id, { providerRef: session.id });
+      // Stripe has the last word on whether money is real.
+      await setProviderRef(order.id, { providerRef: session.id, ...(session.livemode === false && !test ? { test: true as const } : {}) });
       if (!session.url) throw new Error("Stripe didn't return a checkout link");
       return Response.json({ url: session.url, orderId: order.id });
     }

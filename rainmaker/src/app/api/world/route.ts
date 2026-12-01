@@ -17,6 +17,8 @@ export const GET = route(async (req: Request) => {
   const tz = safeZone(new URL(req.url).searchParams.get("tz"));
   const [db, visits] = await Promise.all([readDb(), recentVisits().catch(() => [])]);
   const i = integrations();
-  const feed = buildWorldFeed({ db, visits, now: Date.now(), tz, setup: { payments: i.stripe || i.paypal } });
+  // Test mode: every connected provider is a test account (a test Stripe key, PayPal's sandbox).
+  const test = (i.stripe || i.paypal) && (!i.stripe || i.stripeMode === "test") && (!i.paypal || i.paypalMode === "sandbox");
+  const feed = buildWorldFeed({ db, visits, now: Date.now(), tz, setup: { payments: i.stripe || i.paypal, test } });
   return Response.json({ ...feed, build: BUILD }, { headers: { "cache-control": "private, no-store" } });
 });

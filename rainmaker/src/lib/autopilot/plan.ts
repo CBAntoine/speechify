@@ -138,10 +138,10 @@ export function canAutoSend(
 
 /** Paid orders whose setup hasn't run (or failed and should be retried). */
 export function ordersToFulfill(orders: Order[], max = 3): Order[] {
-  return orders.filter((o) => o.status === "active" && (!o.fulfillment || o.fulfillment.status === "queued")).slice(0, max);
+  return orders.filter((o) => !o.test && o.status === "active" && (!o.fulfillment || o.fulfillment.status === "queued")).slice(0, max);
 }
 
 /** Checkouts started more than a day ago that never completed: worth a nudge. */
 export function abandonedCheckouts(orders: Order[], now: number): Order[] {
-  return orders.filter((o) => o.status === "pending" && o.email && now - Date.parse(o.createdAt) > DAY_MS && now - Date.parse(o.createdAt) < 14 * DAY_MS);
+  return orders.filter((o) => !o.test && o.status === "pending" && o.email && now - Date.parse(o.createdAt) > DAY_MS && now - Date.parse(o.createdAt) < 14 * DAY_MS);
 }

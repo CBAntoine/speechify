@@ -71,10 +71,46 @@ export function paypalPlanKey(offerId: string, interval: string, amount: number,
   return `${offerId}:${interval}:${paypalAmount(amount)}:${paypalAmount(setup)}:${currency.toUpperCase()}`;
 }
 
+// ── Connecting the webhook by itself ─────────────────────────
+
+/** After a failed automatic attempt, wait this long before the next one. */
+export const WEBHOOK_RETRY_MS = 60 * 60_000;
+/** An attempt with no result yet is still running for this long: don't start a second. */
+export const WEBHOOK_BUSY_MS = 2 * 60_000;
+
+/**
+ * Whether the app should register its Stripe webhook now, without being asked.
+ * Stripe reports renewals, failed payments and cancellations through it, and
+ * it belongs to one Stripe account, so it's needed once per key: when a key
+ * first appears, and again when the test account is swapped for the live one.
+ */
+export function shouldAutoConnectWebhook(i: {
+  /** A fingerprint of the Stripe key in use; undefined when there's no key. */
+  keyMark: string | undefined;
+  /** STRIPE_WEBHOOK_SECRET is set by hand: the owner manages the webhook themselves. */
+  envSecret: boolean;
+  saved: { webhookSecret?: string; keyMark?: string; autoTried?: { keyMark: string; at: string; error?: string } };
+  /** This deployment's public address. */
+  base: string;
+  now: number;
+}): boolean {
+  if (!i.keyMark || i.envSecret) return false;
+  if (!/^https:\/\//.test(i.base) || /localhost|127\.0\.0\.1/.test(i.base)) return false; // Stripe can't reach it
+  if (i.saved.webhookSecret && (!i.saved.keyMark || i.saved.keyMark === i.keyMark)) return false; // connected for this key
+  const t = i.saved.autoTried;
+  if (t && t.keyMark === i.keyMark && i.now - Date.parse(t.at) < (t.error ? WEBHOOK_RETRY_MS : WEBHOOK_BUSY_MS)) return false;
+  return true;
+}
+
 // ── Sales math ───────────────────────────────────────────────
 
 export function monthlyEquivalent(o: Pick<Order, "amount" | "interval">): number {
   return o.interval === "year" ? o.amount / 12 : o.amount;
+}
+
+/** Orders that are real business: everything except test purchases (Order.test). */
+export function realOrders<T extends Pick<Order, "test">>(orders: T[]): T[] {
+  return orders.filter((o) => !o.test);
 }
 
 export interface SalesStats {
@@ -85,9 +121,12 @@ export interface SalesStats {
   churnedThisMonth: number;
   revenueThisMonth: number;
   lifetimeRevenue: number;
+  /** Test purchases on file. They are in none of the figures above. */
+  tests: number;
 }
 
-export function salesStats(orders: Order[], now = new Date()): SalesStats {
+export function salesStats(all: Order[], now = new Date()): SalesStats {
+  const orders = realOrders(all);
   const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
   const inMonth = (iso?: string) => Boolean(iso && Date.parse(iso) >= monthStart);
   let mrr = 0;
@@ -111,5 +150,5 @@ export function salesStats(orders: Order[], now = new Date()): SalesStats {
     }
   }
   const r = (n: number) => Math.round(n * 100) / 100;
-  return { mrr: r(mrr), active, pending, newThisMonth, churnedThisMonth, revenueThisMonth: r(revenueThisMonth), lifetimeRevenue: r(lifetimeRevenue) };
+  return { mrr: r(mrr), active, pending, newThisMonth, churnedThisMonth, revenueThisMonth: r(revenueThisMonth), lifetimeRevenue: r(lifetimeRevenue), tests: all.length - orders.length };
 }

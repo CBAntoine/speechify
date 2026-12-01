@@ -1,15 +1,27 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { AppSync } from "@/components/AppSync";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
 import { integrations } from "@/lib/config";
+import { ensureStripeWebhook } from "@/lib/payments/auto-webhook";
+import { shouldAutoConnectWebhook } from "@/lib/payments/encode";
+import { stripeKeyMark } from "@/lib/payments/stripe";
+import { siteUrlFrom } from "@/lib/site";
 import { readDb, storageInfo } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [db, storage] = await Promise.all([readDb(), storageInfo()]);
+  const [db, storage, h] = await Promise.all([readDb(), storageInfo(), headers()]);
   const i = integrations();
+  // A Stripe key that has no webhook yet (new, or the test account swapped for the live one): register it
+  // once the page is on its way, so the owner never has to. See lib/payments/auto-webhook.ts.
+  const base = siteUrlFrom(h);
+  if (shouldAutoConnectWebhook({ keyMark: stripeKeyMark(), envSecret: Boolean(process.env.STRIPE_WEBHOOK_SECRET), saved: db.payments.stripe, base, now: Date.now() })) {
+    after(() => ensureStripeWebhook(base));
+  }
   const inbox = db.drafts.filter((d) => d.status === "pending").length;
   return (
     <div className="app">

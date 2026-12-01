@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formEncode, monthlyEquivalent, paypalAmount, paypalPlanKey, salesStats, signStripePayload, toCents, verifyStripeSignature } from "../src/lib/payments/encode.ts";
+import { WEBHOOK_BUSY_MS, WEBHOOK_RETRY_MS, formEncode, monthlyEquivalent, paypalAmount, paypalPlanKey, realOrders, salesStats, shouldAutoConnectWebhook, signStripePayload, toCents, verifyStripeSignature } from "../src/lib/payments/encode.ts";
 import type { Order } from "../src/lib/types.ts";
 import { onboardingTasks, plannedSteps } from "../src/lib/payments/steps.ts";
 import { OFFERS, getOffer } from "../src/lib/catalog.ts";
@@ -62,7 +62,47 @@ test("salesStats counts MRR, this month's revenue and churn", () => {
     ],
     now
   );
-  assert.deepEqual(stats, { mrr: 297 + 497.5 + 147, active: 3, pending: 1, newThisMonth: 1, churnedThisMonth: 1, revenueThisMonth: 794, lifetimeRevenue: 794 + 5970 + 297 });
+  assert.deepEqual(stats, { mrr: 297 + 497.5 + 147, active: 3, pending: 1, newThisMonth: 1, churnedThisMonth: 1, revenueThisMonth: 794, lifetimeRevenue: 794 + 5970 + 297, tests: 0 });
+});
+
+test("test purchases are counted as tests and as nothing else", () => {
+  const now = new Date("2026-11-22T12:00:00Z");
+  const o = (patch: Partial<Order>): Order => ({
+    id: Math.random().toString(36), provider: "stripe", offerId: "x", offerName: "X", interval: "month", amount: 297, setupFee: 0, currency: "cad",
+    status: "active", payments: [], createdAt: "2026-11-01T00:00:00Z", updatedAt: "2026-11-01T00:00:00Z", ...patch,
+  });
+  const real = o({ activatedAt: "2026-11-03T00:00:00Z", payments: [{ at: "2026-11-03T00:00:00Z", amount: 794 }] });
+  const tests = [
+    o({ test: true, activatedAt: "2026-11-20T00:00:00Z", payments: [{ at: "2026-11-20T00:00:00Z", amount: 794 }, { at: "2026-11-21T00:00:00Z", amount: 297 }] }),
+    o({ test: true, status: "pending" }),
+    o({ test: true, status: "canceled", canceledAt: "2026-11-21T00:00:00Z" }),
+    o({ test: true, status: "past_due", amount: 5000 }),
+  ];
+  assert.deepEqual(salesStats([real, ...tests], now), { ...salesStats([real], now), tests: 4 });
+  assert.deepEqual(salesStats(tests, now), { mrr: 0, active: 0, pending: 0, newThisMonth: 0, churnedThisMonth: 0, revenueThisMonth: 0, lifetimeRevenue: 0, tests: 4 });
+  assert.deepEqual(realOrders([real, ...tests]), [real]);
+});
+
+test("the Stripe webhook connects by itself exactly when a key has none", () => {
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  const base = "https://shop.example.com";
+  const ask = (patch: Partial<Parameters<typeof shouldAutoConnectWebhook>[0]>) => shouldAutoConnectWebhook({ keyMark: "key-test", envSecret: false, saved: {}, base, now, ...patch });
+  assert.equal(ask({}), true, "a key with no webhook on file");
+  assert.equal(ask({ keyMark: undefined }), false, "no Stripe key: nothing to connect");
+  assert.equal(ask({ envSecret: true }), false, "the owner manages the webhook by hand");
+  assert.equal(ask({ base: "http://localhost:3100" }), false, "Stripe can't reach a local address");
+  assert.equal(ask({ base: "http://shop.example.com" }), false, "or a plain http one");
+  assert.equal(ask({ saved: { webhookSecret: "whsec_1", keyMark: "key-test" } }), false, "already connected with this key");
+  assert.equal(ask({ saved: { webhookSecret: "whsec_1" } }), false, "connected before keys were tracked: left alone");
+  // Going live: the test account's webhook is on file, but the key is now the live one.
+  assert.equal(ask({ keyMark: "key-live", saved: { webhookSecret: "whsec_1", keyMark: "key-test" } }), true, "the key changed, so the webhook on file is for another Stripe account");
+  // One attempt at a time, and no hammering after a failure.
+  const at = (msAgo: number) => new Date(now - msAgo).toISOString();
+  assert.equal(ask({ saved: { autoTried: { keyMark: "key-test", at: at(WEBHOOK_BUSY_MS - 1000) } } }), false, "another page is connecting it right now");
+  assert.equal(ask({ saved: { autoTried: { keyMark: "key-test", at: at(WEBHOOK_BUSY_MS + 1000) } } }), true, "that attempt never finished");
+  assert.equal(ask({ saved: { autoTried: { keyMark: "key-test", at: at(WEBHOOK_RETRY_MS - 1000), error: "no permission" } } }), false, "it failed less than an hour ago");
+  assert.equal(ask({ saved: { autoTried: { keyMark: "key-test", at: at(WEBHOOK_RETRY_MS + 1000), error: "no permission" } } }), true, "an hour on, try again");
+  assert.equal(ask({ keyMark: "key-live", saved: { autoTried: { keyMark: "key-test", at: at(1000), error: "no permission" } } }), true, "a failure with the old key says nothing about the new one");
 });
 
 

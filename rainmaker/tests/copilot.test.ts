@@ -89,6 +89,11 @@ test("the copilot opens with what changed since the last visit", () => {
   assert.equal(buildBriefing(db, "2026-11-22T15:00:00Z", now), "Since your last visit: 1 lead replied or booked a meeting, 1 new lead and 2 drafts waiting for your approval.");
   assert.equal(buildBriefing({ ...db, leads: [], drafts: [], tasks: [], activity: [] }, "2026-11-22T15:00:00Z", now), "All quiet since your last visit.");
   assert.match(buildBriefing(db, undefined, now), /^In the last day: /);
+  // A paying client is news; a test purchase isn't.
+  const sale = { id: "o1", provider: "stripe" as const, offerId: "voiceovers", offerName: "Voiceovers", interval: "month" as const, amount: 147, setupFee: 0, currency: "cad", status: "active" as const, payments: [], createdAt: "2026-11-23T10:00:00Z", updatedAt: "2026-11-23T10:00:00Z" };
+  const quiet: Db = { ...db, leads: [], drafts: [], tasks: [], activity: [] };
+  assert.equal(buildBriefing({ ...quiet, orders: [sale] }, "2026-11-22T15:00:00Z", now), "Since your last visit: 1 new paying client.");
+  assert.equal(buildBriefing({ ...quiet, orders: [{ ...sale, test: true }] }, "2026-11-22T15:00:00Z", now), "All quiet since your last visit.");
 });
 
 test("typing then switching to voice shares one briefing window", () => {

@@ -1,9 +1,11 @@
 import { after } from "next/server";
 import { getOffer, priceOf } from "@/lib/catalog";
+import { stripeMode } from "@/lib/config";
 import { HttpError, readBody, route } from "@/lib/http";
 import { salesStats } from "@/lib/payments/encode";
 import { fulfillOrder } from "@/lib/payments/fulfill";
-import { activateOrder, createPendingOrder, listOrders } from "@/lib/payments/orders";
+import { activateOrder, createPendingOrder, listOrders, removeTestOrders } from "@/lib/payments/orders";
+import { cancelStripeSubscription } from "@/lib/payments/stripe";
 import { siteUrl } from "@/lib/site";
 import { readDb } from "@/lib/store";
 
@@ -12,6 +14,20 @@ export const maxDuration = 300;
 export const GET = route(async () => {
   const orders = await listOrders();
   return Response.json({ orders, stats: salesStats(orders) });
+});
+
+/**
+ * Remove every test purchase (Order.test) and the activity about them. Real
+ * orders can't be deleted, here or anywhere. While the test Stripe account is
+ * still the one connected, their test subscriptions are cancelled too, so it
+ * stops sending renewals for orders that no longer exist.
+ */
+export const DELETE = route(async () => {
+  const { removed } = await removeTestOrders();
+  if (stripeMode() === "test") {
+    await Promise.allSettled(removed.filter((o) => o.provider === "stripe" && o.subscriptionId && o.status !== "canceled").map((o) => cancelStripeSubscription(o.subscriptionId!)));
+  }
+  return Response.json({ removed: removed.length });
 });
 
 /** Record a sale made outside the store (cash, e-transfer, invoice). */

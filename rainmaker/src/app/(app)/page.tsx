@@ -8,7 +8,7 @@ import { listRuns } from "@/lib/agents/runner";
 import { integrations } from "@/lib/config";
 import { dueLabel, greeting, money, timeAgo } from "@/lib/format";
 import { dollars } from "@/lib/catalog";
-import { salesStats } from "@/lib/payments/encode";
+import { realOrders, salesStats } from "@/lib/payments/encode";
 import { NICHES, getNiche } from "@/lib/niches";
 import { readDb } from "@/lib/store";
 import { STAGES } from "@/lib/types";
@@ -47,9 +47,10 @@ export default async function Today() {
   const sales = salesStats(db.orders);
   const lastRun = db.autopilot.runs[0];
   const doNext: { href: string; icon: React.ReactNode; title: string; sub: string; tone: string }[] = [];
-  for (const o of db.orders.filter((x) => x.status === "past_due").slice(0, 2))
+  const orders = realOrders(db.orders);
+  for (const o of orders.filter((x) => x.status === "past_due").slice(0, 2))
     doNext.push({ href: "/sales", icon: <CircleAlert size={15} />, title: `Payment failed: ${o.business ?? o.email ?? "a client"}`, sub: `${o.offerName}. Check in before it cancels.`, tone: "var(--hot)" });
-  for (const o of db.orders.filter((x) => x.status === "active" && x.fulfillment?.status === "error").slice(0, 2))
+  for (const o of orders.filter((x) => x.status === "active" && x.fulfillment?.status === "error").slice(0, 2))
     doNext.push({ href: "/sales", icon: <CircleAlert size={15} />, title: `Finish onboarding ${o.business ?? o.email ?? "a client"}`, sub: "A setup step needs you", tone: "var(--warm)" });
   if (pending.length)
     doNext.push({ href: "/inbox", icon: <Inbox size={15} />, title: `Approve ${pending.length} message${pending.length > 1 ? "s" : ""}`, sub: "Your agents drafted them. Nothing goes out until you say so.", tone: "var(--hot)" });

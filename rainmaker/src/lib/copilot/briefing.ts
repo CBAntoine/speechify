@@ -14,7 +14,7 @@ export function buildBriefing(db: Db, since: string | undefined, now = new Date(
   const after = (iso?: string) => Boolean(iso) && Date.parse(iso!) > t0;
   const parts: string[] = [];
 
-  const sales = db.orders.filter((o) => after(o.createdAt) && o.status === "active").length;
+  const sales = db.orders.filter((o) => !o.test && after(o.createdAt) && o.status === "active").length;
   if (sales) parts.push(plural(sales, "new paying client"));
   const replied = db.activity.filter((a) => a.kind === "stage" && after(a.at) && /moved to (Replied|Meeting)/.test(a.text)).length;
   if (replied) parts.push(plural(replied, "lead") + " replied or booked a meeting");

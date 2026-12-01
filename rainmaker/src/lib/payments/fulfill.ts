@@ -130,7 +130,8 @@ async function welcomeStep(order: Order, lead: Lead | undefined, offer: Offer, p
 export async function fulfillOrder(orderId: string, _base?: string): Promise<Order | undefined> {
   const claimed = await update((db) => {
     const o = db.orders.find((x) => x.id === orderId);
-    if (!o || o.status !== "active") return undefined;
+    // Onboarding builds real agents, spends real credits and emails the buyer: never for a test purchase.
+    if (!o || o.status !== "active" || o.test) return undefined;
     const offer = getOffer(o.offerId);
     o.fulfillment ??= { status: "queued", steps: offer ? plannedSteps(offer) : [], updatedAt: now() };
     if (o.fulfillment.status === "done") return undefined;

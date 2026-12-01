@@ -30,14 +30,18 @@ export default async function ThanksPage({ searchParams }: Props) {
   const order = result.order;
   const offer = order ? getOffer(order.offerId) : undefined;
   const paid = result.state === "paid";
+  // A purchase made with a test card: say so, and promise nothing.
+  const test = paid && Boolean(order?.test);
 
   return (
     <div className="narrow">
       <div className="status-hero">
         <span className={`status-icon ${paid ? "" : "wait"}`}>{paid ? <CircleCheck size={28} /> : <Hourglass size={28} />}</span>
-        <h1>{paid ? "You're in. Welcome aboard!" : result.state === "processing" ? "Almost there…" : "Thanks for your interest"}</h1>
+        <h1>{test ? "Test purchase complete" : paid ? "You're in. Welcome aboard!" : result.state === "processing" ? "Almost there…" : "Thanks for your interest"}</h1>
         <p style={{ margin: 0, fontSize: 17 }}>
-          {paid
+          {test
+            ? `This was a test purchase of ${order?.offerName ?? "a product"}: the checkout works, no real money moved, and nothing is being set up.`
+            : paid
             ? `Your ${order?.offerName ?? "order"} is confirmed${order?.email ? ` and a receipt is on its way to ${order.email}` : ""}. ${v.brand.name} has already started setting things up.`
             : result.state === "processing"
               ? "Your payment is being confirmed. This usually takes under a minute; refresh this page or watch your inbox."
@@ -45,7 +49,7 @@ export default async function ThanksPage({ searchParams }: Props) {
         </p>
       </div>
 
-      {paid && offer && (
+      {paid && !test && offer && (
         <>
           <h2>What happens next</h2>
           <ol className="pd-steps">
@@ -58,7 +62,7 @@ export default async function ThanksPage({ searchParams }: Props) {
       )}
 
       <div className="row" style={{ gap: 10, flexWrap: "wrap", marginTop: 24 }}>
-        {paid && v.brand.calendarUrl && (
+        {paid && !test && v.brand.calendarUrl && (
           <a className="btn primary lg" href={v.brand.calendarUrl} target="_blank" rel="noopener">
             <CalendarCheck size={17} /> Book your kickoff call
           </a>

@@ -95,6 +95,10 @@ test("orders to fulfill and abandoned checkouts", () => {
     o("pending", { status: "pending", email: "a@b.example" }),
     o("fresh", { status: "pending", email: "a@b.example", createdAt: iso(0.2) }),
     o("noemail", { status: "pending" }),
+    // Test purchases: Autopilot never onboards one (that builds real agents and sends real email) or chases one.
+    o("test-paid", { test: true }),
+    o("test-queued", { test: true, fulfillment: { status: "queued", steps: [], updatedAt: iso(1) } }),
+    o("test-pending", { test: true, status: "pending", email: "a@b.example" }),
   ];
   assert.deepEqual(ordersToFulfill(orders).map((x) => x.id), ["new", "queued"]);
   assert.deepEqual(abandonedCheckouts(orders, NOW).map((x) => x.id), ["pending"]);

@@ -1,6 +1,6 @@
 import { OFFERS, isVisible, priceOf } from "../catalog.ts";
 import type { Integrations } from "../config.ts";
-import { salesStats } from "../payments/encode.ts";
+import { realOrders, salesStats } from "../payments/encode.ts";
 import { STAGES, type Db } from "../types.ts";
 import { screenForPath } from "./screens.ts";
 
@@ -100,7 +100,8 @@ export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; 
       new_this_month: sales.newThisMonth,
       cancelled_this_month: sales.churnedThisMonth,
       unfinished_checkouts: sales.pending,
-      recent_orders: db.orders.slice(0, 5).map((o) => ({ order_id: o.id, client: o.business ?? o.name ?? o.email ?? null, product: o.offerName, status: o.status, amount: o.amount, interval: o.interval, onboarding: o.fulfillment?.status ?? null })),
+      test_purchases_not_counted: sales.tests,
+      recent_orders: realOrders(db.orders).slice(0, 5).map((o) => ({ order_id: o.id, client: o.business ?? o.name ?? o.email ?? null, product: o.offerName, status: o.status, amount: o.amount, interval: o.interval, onboarding: o.fulfillment?.status ?? null })),
     },
     ai_website_guides: (() => {
       const withGuide = db.leads.filter((l) => l.guide);

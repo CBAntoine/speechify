@@ -504,6 +504,8 @@ export interface Activity {
   kind: "lead" | "draft" | "ad" | "agent" | "stage" | "task" | "system";
   leadId?: string;
   agentId?: string;
+  /** About a test purchase (see Order.test): shown as a test, removed with it, never counted. */
+  test?: boolean;
 }
 
 // ── Store, orders and payments ────────────────────────────────
@@ -558,6 +560,14 @@ export interface Order {
   canceledAt?: string;
   /** When autopilot drafted an "abandoned checkout" nudge. */
   nudgedAt?: string;
+  /**
+   * A test purchase: checked out while Stripe or PayPal was in test (sandbox)
+   * mode, so no real money moved. Listed in Sales with a Test tag and
+   * removable in one tap; never counted as revenue, never given a lead,
+   * and never onboarded by itself (onboarding builds real agents and sends
+   * real email).
+   */
+  test?: boolean;
 }
 
 /** Owner overrides for one catalog offer. */
@@ -592,7 +602,15 @@ export interface StoreSettings {
 }
 
 export interface PaymentsState {
-  stripe: { webhookId?: string; webhookSecret?: string; webhookUrl?: string };
+  stripe: {
+    webhookId?: string;
+    webhookSecret?: string;
+    webhookUrl?: string;
+    /** Which Stripe key the webhook was made with (a hash). A different key, e.g. after going from test to live, means it has to be connected again. */
+    keyMark?: string;
+    /** The last automatic attempt to connect it, so a key that can't do it isn't retried on every page. */
+    autoTried?: { keyMark: string; at: string; error?: string };
+  };
   paypal: { webhookId?: string; webhookUrl?: string; products: Record<string, string>; plans: Record<string, string> };
   /** Webhook event ids already handled (providers retry deliveries). */
   seenEvents: string[];

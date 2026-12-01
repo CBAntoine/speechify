@@ -41,7 +41,7 @@ export async function reconcileReturn(input: { orderId?: string; sessionId?: str
           paymentRef: (s as { invoice?: string | null }).invoice ?? s.id,
         }
       );
-      return { order: o, state: "paid", fulfill: activatedNow && o ? () => fulfillOrder(o.id, input.base) : undefined };
+      return { order: o, state: "paid", fulfill: activatedNow && o && !o.test ? () => fulfillOrder(o.id, input.base) : undefined };
     }
     return { order, state: s.status === "complete" ? "processing" : "unpaid" };
   }
@@ -54,7 +54,7 @@ export async function reconcileReturn(input: { orderId?: string; sessionId?: str
     if (sub.status === "ACTIVE") {
       const name = [sub.subscriber?.name?.given_name, sub.subscriber?.name?.surname].filter(Boolean).join(" ") || undefined;
       const { order: o, activatedNow } = await activateOrder({ orderId: order.id }, { subscriptionId: sub.id, providerRef: sub.id, email: sub.subscriber?.email_address, name });
-      return { order: o, state: "paid", fulfill: activatedNow && o ? () => fulfillOrder(o.id, input.base) : undefined };
+      return { order: o, state: "paid", fulfill: activatedNow && o && !o.test ? () => fulfillOrder(o.id, input.base) : undefined };
     }
     // APPROVED: PayPal is activating it; the webhook finishes the job.
     return { order, state: sub.status === "APPROVED" ? "processing" : "unpaid" };

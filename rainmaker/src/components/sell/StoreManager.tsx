@@ -46,7 +46,7 @@ export function StoreManager({
   store: StoreSettings;
   offers: OfferRow[];
   integrations: Integrations;
-  webhooks: { stripe: boolean; stripeUrl?: string; paypal: boolean; paypalUrl?: string };
+  webhooks: { stripe: boolean; stripeUrl?: string; stripeError?: string; paypal: boolean; paypalUrl?: string };
   agentId?: string;
   passwordSet: boolean;
 }) {
@@ -215,14 +215,31 @@ export function StoreManager({
                   <Status ok={i.stripe} on={i.stripeMode === "test" ? "Test mode" : "Live"} off="Not connected" />
                 </div>
                 {i.stripe ? (
-                  <div className="row between" style={{ gap: 8 }}>
-                    <span className="faint small">{webhooks.stripe ? `Webhook connected${webhooks.stripeUrl ? `: ${webhooks.stripeUrl}` : ""}` : "Connect the webhook so payments and cancellations update orders automatically."}</span>
+                  <div className="row between" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <span className="faint small" style={{ flex: "1 1 200px", minWidth: 0, overflowWrap: "anywhere" }}>
+                      {webhooks.stripe
+                        ? `Webhook connected${webhooks.stripeUrl ? `: ${webhooks.stripeUrl}` : ""}`
+                        : webhooks.stripeError
+                          ? `Rainmaker tried to connect the webhook by itself and Stripe said: ${webhooks.stripeError}`
+                          : "The webhook connects by itself within a minute of opening the app. It keeps renewals, failed payments and cancellations up to date."}
+                    </span>
                     <button className="btn sm" onClick={() => void connect("stripe")} disabled={busy === "stripe"}>
                       {busy === "stripe" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {webhooks.stripe ? "Reconnect" : "Connect webhook"}
                     </button>
                   </div>
                 ) : (
-                  <span className="faint small">Add STRIPE_SECRET_KEY (Stripe dashboard → Developers → API keys) to your hosting's environment variables, redeploy, then connect the webhook here.</span>
+                  <span className="faint small">
+                    On Vercel: open vercel.com/marketplace/stripe, install it and connect it to this project (no keys to copy), then redeploy. On another host: add STRIPE_SECRET_KEY (Stripe dashboard → Developers → API keys) to its
+                    environment variables and redeploy.
+                  </span>
+                )}
+                {i.stripe && i.stripeMode === "test" && (
+                  <div className="tip neutral">
+                    <span>
+                      <b>Test mode.</b> Your store&apos;s checkout works with Stripe&apos;s test card (4242 4242 4242 4242, any future date, any three digits) and no real money moves. Test purchases show in Sales with a Test tag and are never
+                      counted. To take real payments, connect your own Stripe account: on Vercel, open Integrations → Stripe, choose Import Existing Stripe Account, connect it to this project, then redeploy.
+                    </span>
+                  </div>
                 )}
               </div>
               <div className="stack" style={{ gap: 6 }}>
@@ -233,8 +250,8 @@ export function StoreManager({
                   <Status ok={i.paypal} on={i.paypalMode === "sandbox" ? "Sandbox" : "Live"} off="Not connected" />
                 </div>
                 {i.paypal ? (
-                  <div className="row between" style={{ gap: 8 }}>
-                    <span className="faint small">{webhooks.paypal ? `Webhook connected${webhooks.paypalUrl ? `: ${webhooks.paypalUrl}` : ""}` : "Connect the webhook so subscriptions activate and cancel automatically."}</span>
+                  <div className="row between" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <span className="faint small" style={{ flex: "1 1 200px", minWidth: 0, overflowWrap: "anywhere" }}>{webhooks.paypal ? `Webhook connected${webhooks.paypalUrl ? `: ${webhooks.paypalUrl}` : ""}` : "Connect the webhook so subscriptions activate and cancel automatically."}</span>
                     <button className="btn sm" onClick={() => void connect("paypal")} disabled={busy === "paypal"}>
                       {busy === "paypal" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {webhooks.paypal ? "Reconnect" : "Connect webhook"}
                     </button>
