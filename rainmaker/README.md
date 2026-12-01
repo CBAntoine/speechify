@@ -56,6 +56,7 @@ All of them, with defaults and optional overrides, are in [.env.example](.env.ex
 | **Ad Studio** | Three modes. **Motion ad**: a motion-graphics ad made in code from their logo, photos and colours, with a storyboard you approve, Three.js animation, sound design and a 1080p or 4K MP4 ([below](#motion-ads-made-in-code)). **Video ad**: a short video for the owner about their own business, made from their real data and selling the products you tick ([below](#video-ads-for-the-owner)). **Ad campaign**: brief → campaign, with live feed and search-ad previews, character counters, a creative card you can restyle and download as a PNG in 3 sizes, a Google Ads Editor CSV export, and "copy all". With ElevenLabs: custom AI art behind the creative card in the business's brand colours, and an **Audio** tab that records the audio-ad script as an MP3 in the voice you pick. |
 | **Agents** | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
 | **Autopilot** | Turn it on, pick cities and niches, choose what it does (demo receptionists, outreach, sample ads, art, follow-ups, onboarding, auto-send), and see every run's log. "Run now" runs it on the spot. |
+| **HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
 | **Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
 | **Store & pricing** | Turn the store on, set every price and setup fee (with the margin at full usage beside each), hide products, pick the currency, yearly billing, headline and assistant name. Connect Stripe and PayPal webhooks with one button each, and sync the AI sales assistant. |
 | **Playbooks** | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
@@ -151,6 +152,21 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 4. Swap in live keys (and set `PAYPAL_MODE=live`), redeploy, and press **Connect webhook** again.
 
 **Prices.** Launch $297/mo + $497 setup, Growth $597/mo + $997 setup, Scale $1,297/mo + $1,997 setup; products from $49 to $397 a month. Yearly billing is 10 months' price for 12, with the setup fee waived. At full included usage, the gross margin is 69–99% (Scale is the lowest). Change any price in **Store & pricing**; the full table, unit costs and sources are in [docs/pricing.md](docs/pricing.md).
+
+## HQ in 3D
+
+**Sell → HQ in 3D** (on a phone: **More → HQ in 3D**) shows the business as a live 3D scene you can turn, zoom and click, full screen, with a **Rainmaker** button to come back.
+
+- **Top bar:** revenue collected today, orders today and visitors on your store right now, each against this time yesterday, plus a ticker of what just happened.
+- **The scene:** the building is your agency, with your name on the sign. Every service on sale has its own station (the ones that have sold come first, six by default and up to eight). The onboarding bay holds paying clients whose setup checklist isn't finished, and two vans carry the next two setups. One figure walks in for every few visitors on the store.
+- **Click or tap anything**, or its name tag: sold today, revenue today, monthly recurring, active clients and an hour-by-hour trend for a service; the queue and typical setup time for the bay; monthly recurring revenue, money collected this month, leads in the pipeline and drafts to approve for the HQ.
+- **A new order** makes the cloud over the HQ rain, drops a parcel on the roof and lights up that service's station. A setup going live flashes a van's lights.
+
+Every number is real: orders and payments from Sales, onboarding steps, the activity log, and a count of store visits. Nothing is estimated, so a new business shows zeros until its first order. It refreshes every 20 seconds and follows your own clock for "today".
+
+**Store visits** are counted anonymously for this screen: each open store tab gets a random id that lives only in that tab and checks in once a minute. No cookies, no IP addresses, nothing that identifies anyone, and it's skipped for browsers that send Do Not Track or Global Privacy Control, for crawlers, and for you when you're signed in. Visits are kept for three days. The store's privacy page says so.
+
+The page is one self-contained file, `world/hq.html` (HTML, CSS and Three.js from a CDN, no build step). Opened on its own it runs a clearly labelled demo feed; served at `/hq` it's handed the live feed, `GET /api/world`. Its data layer is the first block of its script: `BUSINESS`, `CATALOG`, `DATA_SOURCE`, the feed's shape, and two hooks (`BusinessWorld.snapshot(feed)`, `BusinessWorld.push(event)`) for feeding it from anything else.
 
 ## The AI website guide offer
 

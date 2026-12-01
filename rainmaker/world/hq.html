@@ -1,0 +1,1906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
+<title>Rainmaker HQ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one screen. A full-bleed 3D canvas; glass cards float over its edges
+   (KPI bar on top, ranking bottom-left, inspector on the right or as a bottom sheet). */
+:root {
+  color-scheme: dark;
+  --bg: #0c0f16;                         /* page plane: ink with a blue bias */
+  --bg-lift: #151b28;                    /* centre of the backdrop glow */
+  --surface: #151a24;                    /* chart and panel surface */
+  --glass: rgba(21, 26, 36, 0.76);
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-2: rgba(255, 255, 255, 0.045);
+  --line: rgba(255, 255, 255, 0.1);
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --ink: #eef1f6;
+  --ink-2: #a4abba;
+  --ink-3: #7d8494;
+  --accent: #f3f5f9;                     /* UI accent stays neutral: the hues belong to the services */
+  --on-accent: #0c0f16;
+  --grid: #272d3a;
+  --axis: #414a5c;
+  /* Categorical slots, fixed order (validated on --surface); a service keeps its slot. */
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+  /* Status: reserved, always with an icon and a label. */
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --up: #53c556; --down: #eb6263;
+  --display: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 16px;
+}
+html { height: 100%; box-sizing: border-box; }
+body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--text); -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { position: relative; height: 100%; min-height: 440px; overflow: hidden; background: radial-gradient(110% 85% at 50% 42%, var(--bg-lift) 0%, var(--bg) 72%); }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
+
+/* Floating name tags over the 3D objects (real buttons, so the keyboard reaches everything) */
+.tags { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--glass); font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; pointer-events: auto; will-change: transform; }
+.tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
+.tag span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tag:hover { border-color: var(--ink-3); }
+.tag[aria-current="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tag[aria-current="true"] span { color: inherit; opacity: 0.7; }
+.pop { position: absolute; left: 0; top: 0; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 600 13px/1.4 var(--display); white-space: nowrap; pointer-events: none; animation: pop 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@keyframes pop { from { opacity: 0; margin-top: 8px; } 15% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; margin-top: -46px; } }
+
+.hud { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 292px) minmax(0, 1fr) minmax(0, 372px); grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+
+/* Top bar: brand, three figures, the ticker */
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 26px; padding: 10px 18px; }
+.back { display: inline-flex; align-items: center; gap: 4px; margin-right: -10px; padding: 7px 12px 7px 8px; border-radius: 10px; background: var(--wash); color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: none; }
+.back:hover { background: var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { flex: none; }
+.brand h1 { margin: 0; font: 600 16px/1.15 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.kpi-basis { display: none; width: 100%; margin: -4px 0 0; font-size: 11px; color: var(--ink-3); }
+.feed { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 11.5px; color: var(--ink-2); }
+.feed i { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+.feed[data-state="live"] i { background: var(--good); animation: beat 1.8s ease-in-out infinite; }
+.feed[data-state="offline"] i { background: var(--critical); }
+@keyframes beat { 50% { opacity: 0.35; } }
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 30px; margin: 0; }
+.kpi { min-width: 0; }
+.kpi dt { font-size: 11.5px; color: var(--ink-2); }
+.kpi dd { margin: 0; font: 600 21px/1.15 var(--display); letter-spacing: -0.02em; }
+.kpi.lead dd { font-size: 26px; }
+.delta { display: flex; align-items: center; gap: 3px; margin: 1px 0 0; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.delta b { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; color: var(--ink); }
+.delta[data-dir="up"] b { color: var(--up); }
+.delta[data-dir="down"] b { color: var(--down); }
+.ticker { flex: 1 1 280px; min-width: 0; display: flex; align-items: center; gap: 12px; align-self: stretch; padding-left: 22px; border-left: 1px solid var(--line); }
+.ticker-label { flex: none; font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
+.ticker-line { position: relative; flex: 1; min-width: 0; height: 22px; overflow: hidden; }
+.ticker-line p { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; gap: 8px; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ticker-line p.in { transform: translateY(110%); }
+.ticker-line p.out { transform: translateY(-110%); }
+.ticker-line svg { flex: none; color: var(--ink-2); }
+.ticker-line span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticker-line time { flex: none; color: var(--ink-3); font-size: 12px; }
+
+/* Ranking and places */
+.rank { grid-column: 1; grid-row: 2 / 4; align-self: end; max-height: 100%; overflow: auto; padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.rank h2 { margin: 0 6px; font: 600 11px/1.3 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.rank h2:not(:first-child) { margin-top: 8px; }
+.rank ol, .rank ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 3px 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
+.row:hover { background: var(--wash); }
+.row[aria-current="true"] { background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
+.row .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--ink-3); }
+.row .ic { display: grid; place-items: center; width: 10px; color: var(--ink-2); }
+.row .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.row .val { font-variant-numeric: tabular-nums; }
+.row .meta { grid-column: 2 / 4; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); }
+.row .bar { grid-column: 2 / 4; height: 6px; }
+.row .bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ink-2); transition: width 0.5s ease; }
+
+/* Inspector */
+.inspector { grid-column: 3; grid-row: 2 / 4; align-self: start; max-height: 100%; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateX(14px); transition: opacity 0.26s ease, transform 0.26s ease; }
+.inspector.open { opacity: 1; transform: none; }
+.insp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 4px 10px; }
+.insp-head .sw { width: 12px; height: 12px; margin-top: 6px; border-radius: 4px; background: var(--ink-3); }
+.insp-head h2 { margin: 0; font: 600 19px/1.2 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.insp-head p { grid-column: 2; margin: 0; color: var(--ink-2); font-size: 12.5px; }
+.icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--wash); cursor: pointer; }
+.icon-btn:hover { background: var(--line); }
+.status { display: inline-flex; align-items: center; gap: 7px; align-self: start; padding: 5px 11px 5px 8px; border-radius: 999px; background: var(--wash); font-size: 12.5px; font-weight: 500; }
+.status[data-level="good"] svg { color: var(--good); }
+.status[data-level="warning"] svg { color: var(--warning); }
+.status[data-level="serious"] svg { color: var(--serious); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.tile { min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--wash-2); }
+.tile dt { font-size: 11.5px; color: var(--ink-2); }
+.tile dd { margin: 2px 0 0; font: 600 20px/1.2 var(--display); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.tile dd small { font: 500 12px/1 var(--text); color: var(--ink-2); letter-spacing: 0; }
+.tile dd .sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; vertical-align: 1px; }
+.chart { margin: 0; padding: 12px 12px 8px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.chart figcaption { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--ink-2); }
+.chart figcaption b { color: var(--ink); font-weight: 600; }
+.plot { position: relative; outline-offset: 4px; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plot text { font: 500 10.5px var(--text); fill: var(--ink-2); }
+.plot .end { font-weight: 600; fill: var(--ink); }
+.plot-tip { position: absolute; top: 0; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 11.5px; color: var(--ink-2); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+.plot-tip b { display: block; color: var(--ink); font: 600 13px/1.2 var(--display); }
+.nums { margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+.nums summary { cursor: pointer; }
+.nums table { width: 100%; margin-top: 6px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nums th, .nums td { padding: 3px 0; border-top: 1px solid var(--grid); font-weight: 400; text-align: left; }
+.nums td { text-align: right; color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list h3 { margin: 0 0 4px; font: 600 11px/1.3 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.item svg, .item .sw { justify-self: center; color: var(--ink-2); }
+.item .sw { width: 9px; height: 9px; border-radius: 3px; }
+.item b { font-weight: 500; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item time, .item .side { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.item .sub { grid-column: 2 / 4; font-size: 12px; color: var(--ink-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meter { grid-column: 2 / 4; height: 4px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--ink-2); }
+.note { margin: 0; font-size: 12px; color: var(--ink-3); }
+
+/* View controls and hint */
+.controls { grid-column: 2; grid-row: 3; justify-self: center; display: flex; gap: 6px; padding: 5px; border-radius: 14px; }
+.controls button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 10px; background: transparent; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.controls button:hover { background: var(--wash); }
+.controls button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.hint { grid-column: 2; grid-row: 2; align-self: end; justify-self: center; margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); pointer-events: none; text-align: center; }
+.tip { position: absolute; z-index: 4; left: 0; top: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: var(--shadow); font-size: 12px; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.tip b { display: block; color: var(--ink); font-weight: 600; font-size: 13px; }
+
+@media (max-width: 1080px) {
+  .hud { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) minmax(0, 340px); }
+  .ticker { flex-basis: 100%; padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .hud { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .topbar { grid-column: 1; padding: 10px 14px; gap: 8px 14px; }
+  .brand { flex: 1; min-width: 0; justify-content: space-between; }
+  .back { margin-right: 0; }
+  .brand > div { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; }
+  .feed { margin: 0; }
+  .kpis { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kpi dd, .kpi.lead dd { font-size: 19px; }
+  .delta .long { display: none; }
+  .kpi-basis { display: block; }
+  .feed-more { display: none; }
+  .rank li { flex: none; }
+  .ticker { padding-top: 6px; gap: 8px; }
+  .ticker-label { display: none; }
+  .rank { grid-column: 1; grid-row: 4; flex-direction: row; align-items: center; gap: 6px; padding: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .rank::-webkit-scrollbar { display: none; }
+  .rank h2 { display: none; }
+  .rank ol, .rank ul { flex: none; flex-direction: row; gap: 6px; }
+  .row { grid-template-columns: 10px auto auto; width: auto; padding: 8px 11px; background: var(--wash); white-space: nowrap; }
+  .row .bar, .row .meta { display: none; }
+  .controls { grid-column: 1; grid-row: 3; justify-self: end; }
+  .controls button span { display: none; }
+  .hint { display: none; }
+  .inspector { position: absolute; z-index: 5; grid-area: auto; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: 10px; max-height: 58%; border-radius: 20px; transform: translateY(18px); }
+  .tag b { display: none; }
+  .tag { padding: 3px 8px 3px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inspector, .ticker-line p, .row .bar i { transition: none; }
+  .feed i, .pop { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="scene" aria-label="3D view of the business. Use the name tags or the lists to open any part of it."></canvas>
+  <div class="tags" id="tags"></div>
+
+  <div class="hud">
+    <header class="topbar glass">
+      <a class="back" id="back" hidden></a>
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--accent)"/><g fill="none" style="stroke:var(--on-accent)" stroke-width="2.2" stroke-linecap="round" transform="translate(4 4)"><path d="M7.5 15.5c-2.5 0-4.5-1.9-4.5-4.3 0-2.2 1.7-4 3.9-4.3C7.7 4.6 9.7 3 12 3c2.9 0 5.3 2.2 5.6 5 2 .3 3.4 2 3.4 4 0 2-1.6 3.5-3.6 3.5"/><path d="M9 18.5 8 21M13 17.5l-1 3.5M17 18.5 16 21"/></g></svg>
+        <div>
+          <h1 id="bizName">Rainmaker HQ</h1>
+          <p class="feed" id="feed" data-state="demo" title="Sample numbers. Set DATA_SOURCE at the top of the script to use your own."><i></i><span id="feedText">Demo feed</span><span class="feed-more"> · sample numbers</span></p>
+        </div>
+      </div>
+      <dl class="kpis">
+        <div class="kpi lead"><dt>Revenue today</dt><dd id="kRevenue">$0</dd><p class="delta" id="dRevenue"></p></div>
+        <div class="kpi"><dt>Orders today</dt><dd id="kOrders">0</dd><p class="delta" id="dOrders"></p></div>
+        <div class="kpi"><dt>Visitors now</dt><dd id="kVisitors">0</dd><p class="delta" id="dVisitors"></p></div>
+      </dl>
+      <p class="kpi-basis">Arrows compare with this time yesterday</p>
+      <div class="ticker" aria-live="polite">
+        <span class="ticker-label">Recent activity</span>
+        <div class="ticker-line" id="ticker"></div>
+      </div>
+    </header>
+
+    <nav class="rank glass" aria-label="Services and places">
+      <h2>Top services today</h2>
+      <ol id="rank"></ol>
+      <h2>Around the HQ</h2>
+      <ul id="places"></ul>
+    </nav>
+
+    <aside class="inspector glass" id="inspector" aria-label="Details" hidden></aside>
+
+    <p class="hint" id="hint">Drag to turn · scroll or pinch to zoom · click anything for its numbers</p>
+    <div class="controls glass">
+      <button type="button" id="btnHome" title="Back to the starting view"></button>
+      <button type="button" id="btnSpin" aria-pressed="false" title="Turn the scene slowly"></button>
+    </div>
+  </div>
+
+  <div class="tip" id="tip" hidden></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ════════════════════════════════════════════════════════════════════
+   1. DATA LAYER — edit this block to make the dashboard yours
+   ════════════════════════════════════════════════════════════════════ */
+
+// A page that hosts this file can hand it a live feed by setting, before this script runs:
+//   window.BUSINESS_WORLD_HOST = { feed: "/api/world", pollSeconds: 20, back: { href: "/", label: "Rainmaker" } }
+// Rainmaker does exactly that when it serves this page at /hq.
+const HOST = window.BUSINESS_WORLD_HOST || {};
+
+// The defaults below are what the demo shows. A live feed may send its own `business` and `catalog`.
+let BUSINESS = {
+  name: "Rainmaker HQ",          // shown in the top bar and on the building's sign
+  kind: "AI services agency",
+  currency: "CAD",
+  locale: "en-CA",
+};
+
+// One 3D station is built per entry, up to 8. `model` picks its look:
+// "phone" | "chat" | "bell" | "bubbles" | "mic" | "display" (the default).
+// Colours follow an entry's position in this list, so a service keeps its colour.
+// `demand` (orders a day) and `slots` are only used by the demo feed.
+let CATALOG = [
+  { id: "ai-receptionist", name: "AI Phone Receptionist", short: "Receptionist", model: "phone", monthly: 247, setup: 497, demand: 6.5, slots: 10 },
+  { id: "website-agent", name: "Website Voice & Chat Agent", short: "Web chat", model: "chat", monthly: 147, setup: 297, demand: 5.5, slots: 10 },
+  { id: "follow-up-calls", name: "AI Follow-Up & Reminder Calls", short: "Follow-ups", model: "bell", monthly: 297, setup: 497, demand: 3.6, slots: 6 },
+  { id: "whatsapp-agent", name: "WhatsApp AI Agent", short: "WhatsApp", model: "bubbles", monthly: 197, setup: 297, demand: 4.4, slots: 8 },
+  { id: "voiceovers", name: "Studio Voiceovers & Audio Ads", short: "Voiceovers", model: "mic", monthly: 147, setup: 0, demand: 5.0, slots: 12 },
+];
+
+// Where the numbers come from.
+//   mode "mock": the built-in demo feed below (sample numbers, clearly labelled).
+//   mode "poll": GET `url` every `pollSeconds`; it must return the FEED SHAPE below. Works when this file
+//     is opened on its own or hosted next to your API (the endpoint must allow this page's origin).
+//     A page published as a Claude artifact can't call other servers, so it stays on "mock" there.
+//   mode "push": start empty and wait for your own code to call the two hooks:
+//       BusinessWorld.snapshot(feed)                                   // everything at once
+//       BusinessWorld.push({ type: "order", productId, amount, who })   // one event, e.g. from a webhook
+//     (relay webhooks to the page over SSE or a WebSocket; each pushed event plays in the scene).
+const DATA_SOURCE = HOST.feed ? { mode: "poll", url: String(HOST.feed), pollSeconds: HOST.pollSeconds || 20 } : { mode: "mock", url: "", pollSeconds: 15 };
+
+/* FEED SHAPE (what `url` returns, and what BusinessWorld.snapshot(feed) accepts)
+   {
+     "business": { "name": "…", "kind": "…", "currency": "CAD", "locale": "en-CA" },      // optional, read once at start
+     "catalog":  [{ "id": "…", "name": "…", "short": "…", "model": "phone", "monthly": 247, "setup": 497 }],   // optional, read once
+     "hub":      { "tiles": [["Monthly recurring", "$4,200"]], "note": "…" },             // optional extras for the HQ panel
+     "totals":   { "revenueToday": 6120, "ordersToday": 11, "activeVisitors": 18, "visitorsToday": 940,
+                   "revenueYesterday": 5480, "ordersYesterday": 9 },      // yesterday = by this time yesterday
+     "products": [{ "id": "ai-receptionist", "unitsToday": 4, "revenueToday": 2976, "slots": 8, "slotsLeft": 3,
+                    "activeClients": 21, "trend": [{ "label": "9 AM", "value": 744 }, …],
+                    "lastOrder": { "at": 1764528000000, "who": "Sunnyside Physio", "amount": 744 } }],
+     "visitorsTrend": [{ "label": "9 AM", "value": 61 }, …],   "ordersTrend": [{ "label": "9 AM", "value": 2 }, …],
+     "fulfilment": { "queue": [{ "id": "o-1012", "who": "…", "productId": "…", "progress": 0.4 }],
+                     "completedToday": 3, "avgSetupDays": 2.4 },
+     "vans":     [{ "id": "van-1", "name": "Van 1", "deliveriesToday": 2, "cargo": "ai-receptionist",
+                    "destination": "…", "etaMin": 12 }],
+     "events":   [{ "id": "e-1", "type": "order" | "visitor" | "delivery" | anything, "at": 1764528000000,
+                    "productId": "…", "amount": 744, "who": "…", "source": "…", "text": "…" }]   // newest first
+   }
+   Anything you leave out simply shows as zero or is hidden. An event's `text`, when given, is shown as is.
+   The page adds ?tz=<the viewer's time zone> to `url`, so "today" can follow their clock. */
+
+/* ── Store: one state object, two ways in (a whole snapshot, or one event) ── */
+
+function createStore(catalog) {
+  const handlers = { change: [], event: [], status: [] };
+  const seen = new Set();
+  let serial = 0;
+  const state = {
+    totals: { revenueToday: 0, ordersToday: 0, activeVisitors: 0, visitorsToday: 0, revenueYesterday: 0, ordersYesterday: 0 },
+    products: {},
+    visitorsTrend: [],
+    ordersTrend: [],
+    fulfilment: { queue: [], completedToday: 0, avgSetupDays: 0 },
+    vans: [],
+    events: [],
+    hub: { tiles: [], note: "" },
+  };
+  for (const p of catalog) state.products[p.id] = { unitsToday: 0, revenueToday: 0, slots: p.slots || 0, slotsLeft: p.slots || 0, activeClients: 0, trend: [], lastOrder: null };
+
+  const emit = (kind, value) => handlers[kind].forEach((fn) => { try { fn(value); } catch (err) { console.error(err); } });
+  const bump = (trend, by) => { if (trend.length) trend[trend.length - 1].value += by; };
+  const num = (v, fallback = 0) => (Number.isFinite(Number(v)) ? Number(v) : fallback);
+
+  return {
+    state,
+    on(kind, fn) { handlers[kind].push(fn); },
+    status(s) { emit("status", s); },
+
+    /** Replace everything from a feed snapshot. New events (by id) play their animation unless `quiet`. */
+    replace(feed, quiet) {
+      if (!feed || typeof feed !== "object") return;
+      Object.assign(state.totals, feed.totals || {});
+      for (const row of feed.products || []) {
+        const p = state.products[row.id];
+        if (p) Object.assign(p, row, { trend: Array.isArray(row.trend) ? row.trend.map((d) => ({ label: String(d.label), value: num(d.value) })) : p.trend });
+      }
+      if (Array.isArray(feed.visitorsTrend)) state.visitorsTrend = feed.visitorsTrend.map((d) => ({ label: String(d.label), value: num(d.value) }));
+      if (Array.isArray(feed.ordersTrend)) state.ordersTrend = feed.ordersTrend.map((d) => ({ label: String(d.label), value: num(d.value) }));
+      if (feed.fulfilment) Object.assign(state.fulfilment, feed.fulfilment, { queue: Array.isArray(feed.fulfilment.queue) ? feed.fulfilment.queue.slice() : state.fulfilment.queue });
+      if (Array.isArray(feed.vans)) state.vans = feed.vans.map((v) => Object.assign({}, v));
+      if (feed.hub) state.hub = { tiles: Array.isArray(feed.hub.tiles) ? feed.hub.tiles.slice(0, 6) : [], note: String(feed.hub.note || "") };
+      const events = Array.isArray(feed.events) ? feed.events.slice(0, 40) : [];
+      const fresh = events.filter((e) => e && !seen.has(e.id));
+      fresh.forEach((e) => seen.add(e.id));
+      state.events = events;
+      emit("change", state);
+      if (!quiet) fresh.reverse().forEach((e) => emit("event", e));
+    },
+
+    /** Apply one live event: updates the numbers, then plays it in the scene. */
+    ingest(input) {
+      const e = Object.assign({ id: `live-${Date.now()}-${++serial}`, at: Date.now() }, input);
+      seen.add(e.id);
+      const p = state.products[e.productId];
+      if (e.type === "order") {
+        const amount = num(e.amount);
+        state.totals.revenueToday += amount;
+        state.totals.ordersToday += 1;
+        bump(state.ordersTrend, 1);
+        if (p) {
+          p.unitsToday += 1;
+          p.revenueToday += amount;
+          p.slotsLeft = Math.max(0, p.slotsLeft - 1);
+          p.lastOrder = { at: e.at, who: e.who, amount };
+          bump(p.trend, amount);
+        }
+        state.fulfilment.queue.push({ id: e.id, who: e.who || "New client", productId: e.productId, progress: 0.05 });
+      } else if (e.type === "visitor") {
+        state.totals.activeVisitors = Math.max(0, typeof e.active === "number" ? e.active : state.totals.activeVisitors + 1);
+        state.totals.visitorsToday += 1;
+        bump(state.visitorsTrend, 1);
+      } else if (e.type === "delivery") {
+        const q = state.fulfilment.queue;
+        let i = q.findIndex((j) => j.id === e.orderId);
+        if (i < 0) i = q.findIndex((j) => j.productId === e.productId);
+        if (i >= 0) q.splice(i, 1);
+        state.fulfilment.completedToday += 1;
+        const van = state.vans.find((v) => v.id === e.vanId);
+        if (van) {
+          van.deliveriesToday = num(van.deliveriesToday) + 1;
+          const next = q[0];
+          van.cargo = next ? next.productId : van.cargo;
+          van.destination = next ? next.who : van.destination;
+          van.etaMin = 6 + Math.floor(Math.random() * 18);
+        }
+        if (p) {
+          p.activeClients += 1;
+          p.slotsLeft = Math.min(p.slots, p.slotsLeft + 1);
+        }
+      }
+      state.events.unshift(e);
+      if (state.events.length > 40) state.events.length = 40;
+      emit("event", e);
+      emit("change", state);
+      return e;
+    },
+  };
+}
+
+/* ── Demo feed: a believable day so far, then live events every few seconds ── */
+
+const DEMO = {
+  // Invented client names. Not real businesses.
+  clients: ["Sunnyside Physio", "Bow Bend Plumbing", "Chinook Arch Dental", "Foothills Paws Vet", "Glenmore Roofing Co.", "Kensington Cuts", "Nose Hill Auto", "Inglewood Bakehouse", "Elbow Park Law", "Crowchild Heating", "Fish Creek Electric", "Marda Loop Yoga"],
+  sources: ["Google search", "an Instagram ad", "a reply on Reddit", "a referral", "an email link"],
+  sessionsPerDay: 1400,
+  // Share of a day's traffic and orders in each hour (0–23): quiet nights, a late-morning and mid-afternoon peak.
+  hourShare: [0.2, 0.1, 0.1, 0.1, 0.1, 0.3, 0.8, 2, 5, 8, 10, 11, 9, 10, 11, 10, 8, 6, 4, 2.5, 1.5, 0.8, 0.4, 0.3].map((v) => v / 101.2),
+};
+
+function startMockFeed(store) {
+  const now = new Date();
+  let clock = now.getHours() + now.getMinutes() / 60;
+  if (clock < 10 || clock >= 20) clock = 15.5;                 // the demo always shows a business afternoon
+  const hour = Math.floor(clock);
+  const frac = Math.max(0.2, clock - hour);
+  const rng = mulberry32(hashString(now.toDateString()));
+  const share = (h) => DEMO.hourShare[((h % 24) + 24) % 24];
+  const hourLabel = (h) => { const x = ((h % 24) + 24) % 24; return `${x % 12 || 12} ${x < 12 ? "AM" : "PM"}`; };
+  const first = (p) => p.monthly + p.setup;                    // the first payment: one month plus setup
+  const hours = Array.from({ length: hour - 7 }, (_, i) => 8 + i);     // the business day so far, from 8 AM
+  const LAST = hours.length - 1;
+  const labelAt = (i) => (i === LAST ? "Now" : hourLabel(hours[i]));
+  const weighted = (random) => {
+    const total = CATALOG.reduce((a, p) => a + p.demand, 0);
+    let r = random() * total;
+    for (const p of CATALOG) { r -= p.demand; if (r <= 0) return p; }
+    return CATALOG[0];
+  };
+
+  const ordersTrend = hours.map((_, i) => ({ label: labelAt(i), value: 0 }));
+  const past = [];
+  const products = CATALOG.map((p) => {
+    let units = 0;
+    const sure = Math.floor(rng() * LAST);                       // every service has sold at least once today
+    const trend = hours.map((h, i) => {
+      const n = poisson(rng, p.demand * share(h) * (i === LAST ? frac : 1)) + (i === sure ? 1 : 0);
+      units += n;
+      ordersTrend[i].value += n;
+      for (let k = 0; k < n; k++) past.push({ productId: p.id, amount: first(p), hoursAgo: LAST - i + frac - rng() * (i === LAST ? frac : 1) });
+      return { label: labelAt(i), value: n * first(p) };
+    });
+    return { id: p.id, unitsToday: units, revenueToday: units * first(p), slots: p.slots, slotsLeft: Math.max(0, p.slots - units - Math.floor(rng() * 3)), activeClients: 8 + Math.floor(rng() * 26), trend };
+  });
+  past.sort((a, b) => a.hoursAgo - b.hoursAgo);
+  past.forEach((o, i) => { o.id = `o-${1200 - i}`; o.who = DEMO.clients[Math.floor(rng() * DEMO.clients.length)]; o.at = Date.now() - o.hoursAgo * 3600e3; });
+  for (const row of products) {
+    const last = past.find((o) => o.productId === row.id);
+    row.lastOrder = last ? { at: last.at, who: last.who, amount: last.amount } : null;
+  }
+  const visitorsTrend = hours.map((h, i) => ({ label: labelAt(i), value: Math.round(DEMO.sessionsPerDay * share(h) * (0.85 + rng() * 0.3) * (i === LAST ? frac : 1)) }));
+  const revenueToday = products.reduce((a, r) => a + r.revenueToday, 0);
+  const ordersToday = products.reduce((a, r) => a + r.unitsToday, 0);
+  const baseVisitors = Math.max(8, Math.round(DEMO.sessionsPerDay * share(hour) * 0.1));
+  const queue = past.slice(0, 4).map((o, i) => ({ id: o.id, who: o.who, productId: o.productId, progress: Math.min(0.92, 0.18 + i * 0.2 + rng() * 0.12) }));
+  const vans = [0, 1].map((i) => ({ id: `van-${i + 1}`, name: `Van ${i + 1}`, deliveriesToday: 1 + Math.floor(rng() * 3), cargo: (queue[i] || queue[0] || { productId: CATALOG[i % CATALOG.length].id }).productId, destination: (queue[i] || queue[0] || { who: DEMO.clients[i] }).who, etaMin: 6 + Math.floor(rng() * 18) }));
+
+  store.replace({
+    totals: { revenueToday, ordersToday, activeVisitors: baseVisitors, visitorsToday: visitorsTrend.reduce((a, d) => a + d.value, 0), revenueYesterday: Math.round(revenueToday / (1 + (rng() * 0.3 - 0.08))), ordersYesterday: Math.max(0, ordersToday - Math.round(rng() * 4 - 1)) },
+    products,
+    visitorsTrend,
+    ordersTrend,
+    fulfilment: { queue, completedToday: vans.reduce((a, v) => a + v.deliveriesToday, 0), avgSetupDays: 2.4 },
+    vans,
+    events: past.slice(0, 8).map((o) => ({ id: `e-${o.id}`, type: "order", at: o.at, productId: o.productId, amount: o.amount, who: o.who })),
+  }, true);
+  store.status("demo");
+
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  const state = store.state;
+  const order = () => { const p = weighted(Math.random); store.ingest({ type: "order", productId: p.id, amount: first(p), who: any(DEMO.clients) }); };
+  const visitor = () => {
+    const step = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2));
+    const active = Math.min(Math.round(baseVisitors * 1.6), Math.max(Math.round(baseVisitors * 0.6), state.totals.activeVisitors + step));
+    store.ingest({ type: "visitor", active, source: any(DEMO.sources), productId: weighted(Math.random).id });
+  };
+  const delivery = () => {
+    const q = state.fulfilment.queue;
+    if (q.length < 2) return visitor();
+    const job = q.reduce((a, b) => (b.progress > a.progress ? b : a));
+    store.ingest({ type: "delivery", orderId: job.id, productId: job.productId, who: job.who, vanId: (any(state.vans) || {}).id });
+  };
+  const step = () => {
+    for (const job of state.fulfilment.queue) job.progress = Math.min(0.97, job.progress + 0.01 + Math.random() * 0.03);
+    const r = Math.random();
+    if (r < 0.1) order(); else if (r < 0.17) delivery(); else visitor();
+    setTimeout(step, 2400 + Math.random() * 2800);
+  };
+  setTimeout(order, 2600);                                      // one order soon after opening
+  setTimeout(step, 4400);
+}
+
+/* ── Live feed by polling a JSON endpoint ── */
+
+async function fetchFeed(source) {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const res = await fetch(`${source.url}${source.url.includes("?") ? "&" : "?"}tz=${encodeURIComponent(tz)}`, { cache: "no-store", credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Feed answered ${res.status}`);
+  return res.json();
+}
+function startPollFeed(store, source, first) {
+  let primed = Boolean(first);
+  if (first) store.replace(first, true);
+  store.status(first ? "live" : "offline");
+  setInterval(async () => {
+    try {
+      store.replace(await fetchFeed(source), !primed);          // the first snapshot is the backlog: no animations
+      primed = true;
+      store.status("live");
+    } catch (err) {
+      console.warn("Feed unavailable:", err);
+      store.status("offline");
+    }
+  }, Math.max(5, Number(source.pollSeconds) || 15) * 1000);
+}
+
+function mulberry32(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashString(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+function poisson(rng, lambda) { const limit = Math.exp(-lambda); let k = 0; let p = 1; do { k++; p *= rng(); } while (p > limit); return k - 1; }
+
+/* ════════════════════════════════════════════════════════════════════
+   2. FORMATTING
+   ════════════════════════════════════════════════════════════════════ */
+
+let fmtMoney, fmtCompact, fmtInt;
+function setFormats() {
+  const make = (locale) => {
+    fmtMoney = new Intl.NumberFormat(locale, { style: "currency", currency: BUSINESS.currency, maximumFractionDigits: 0 });
+    fmtCompact = new Intl.NumberFormat(locale, { style: "currency", currency: BUSINESS.currency, notation: "compact", maximumFractionDigits: 1 });
+    fmtInt = new Intl.NumberFormat(locale);
+  };
+  try { make(BUSINESS.locale); } catch { BUSINESS.currency = "USD"; make("en-US"); }
+}
+setFormats();
+const money = (v) => fmtMoney.format(Math.round(v || 0));
+const moneyShort = (v) => (Math.abs(v) >= 1e6 ? fmtCompact.format(v) : money(v));
+const count = (v) => fmtInt.format(Math.round(v || 0));
+const ago = (at) => {
+  const s = Math.max(0, (Date.now() - at) / 1000);
+  if (s < 50) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return "earlier";
+};
+const price = (p) => `${money(p.monthly)}/mo${p.setup ? ` + ${money(p.setup)} setup` : ""}`;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+const NS = "http://www.w3.org/2000/svg";
+const ICONS = {
+  order: ["M6 8h12l-1 12H7z", "M9 8V6.5a3 3 0 0 1 6 0V8"],
+  visitor: ["M12 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z", "M5.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"],
+  delivery: ["M2.5 7H13v9H2.5z", "M13 10h4.2l3.3 3.2V16H13z", "M7 19.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z", "M17 19.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z"],
+  good: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M8 12.4l2.7 2.7L16 9.6"],
+  warning: ["M12 4l9 16H3z", "M12 10v4.5", "M12 17.3v.2"],
+  serious: ["M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z", "M12 8v5", "M12 16.1v.2"],
+  close: ["M6 6l12 12", "M18 6L6 18"],
+  back: ["M15 5l-7 7 7 7"],
+  hub: ["M4 20V9.5L12 4l8 5.5V20", "M9.5 20v-6h5v6"],
+  bay: ["M3 8.5l9-4.5 9 4.5v7L12 20l-9-4.5z", "M3 8.5l9 4.5 9-4.5", "M12 13v7"],
+  home: ["M12 3v4", "M12 17v4", "M3 12h4", "M17 12h4", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+  spin: ["M20 12a8 8 0 1 1-2.4-5.7", "M20 4v4h-4"],
+  up: ["M12 19V6", "M6.5 11.5L12 6l5.5 5.5"],
+  down: ["M12 5v13", "M6.5 12.5L12 18l5.5-5.5"],
+};
+function icon(name, size = 16) {
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of ICONS[name] || []) { const path = document.createElementNS(NS, "path"); path.setAttribute("d", d); svg.appendChild(path); }
+  return svg;
+}
+/** el("div", { class: "x" }, "text", child) — text always goes in as text, never as markup. */
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "style") node.style.cssText = v; else if (k.startsWith("on")) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid !== undefined && kid !== null && kid !== false) node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return node;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   3. THE 3D WORLD (Three.js)
+   ════════════════════════════════════════════════════════════════════ */
+
+function createWorld({ canvas, tagsLayer, catalog, colorOf, onSelect, onHover, onInteract }) {
+  const T = window.THREE;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = calm ? 0.35 : 1;                                // ambient motion is gentler with reduced motion
+
+  const INK = { platform: 0x1b2233, under: 0x0f131b, plaza: 0x222b3f, road: 0x131824, dash: 0x6f7b9c, wall: 0x35405a, wall2: 0x414e6c, roof: 0x283044, trim: 0xe9edf5, dark: 0x12161f, metal: 0x66708a, glass: 0xffd39a, glassCool: 0xa9c8ff, crate: 0x8b8578, tree: 0x2b3d3a, tree2: 0x35504a, trunk: 0x3b3531, person: 0xdfe4ee, van: 0xeceff5, cloud: 0xf4f6fb, rain: 0xcfe6ff, lamp: 0xffe2b3, pad: 0x232a3b };
+  const HQ = { x: 0.6, z: -0.4 };
+  const BAY = { x: -3.55, z: 0.1 };
+  const LOOP = { a: 6.0, b: 4.9, r: 2.0, width: 1.6 };
+  const SPOTS = [[-8.9, -3.0], [-3.9, -7.9], [3.4, -7.9], [8.9, -3.2], [8.9, 3.6], [-8.9, 3.4], [-6.3, 8.2], [6.9, 8.2]];
+
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-10, 10, 10, -10, 1, 220);
+  const HOME = { target: new T.Vector3(0.2, 0.1, 0.2), wide: new T.Vector3(0.2, 0.1, 0.2), narrow: new T.Vector3(1.75, 0.6, -1.35), narrowRing: new T.Vector3(0.2, 0.6, 0.2), theta: Math.PI / 4, phi: 1.02, zoom: 1, dist: 70 };
+  camera.position.setFromSphericalCoords(HOME.dist, HOME.phi, HOME.theta).add(HOME.target);
+
+  const controls = new T.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 0.55;
+  controls.zoomSpeed = 0.9;
+  controls.minZoom = 0.55;
+  controls.maxZoom = 3.6;
+  controls.minPolarAngle = 0.3;
+  controls.maxPolarAngle = 1.34;
+  controls.autoRotateSpeed = 0.7;
+  controls.target.copy(HOME.target);
+
+  // Studio lighting: a soft sky, one warm key light that casts the shadows, a cool rim from behind.
+  const linear = (color) => new T.Color(color).convertSRGBToLinear();
+  scene.add(new T.HemisphereLight(linear(0xcdd9ff), linear(0x2a3350), 1.15));
+  const key = new T.DirectionalLight(linear(0xfff1de), 2.1);
+  key.position.set(9, 18, 6);
+  key.castShadow = true;
+  const shadowSize = Math.min(window.innerWidth, window.innerHeight) < 520 ? 1024 : 2048;
+  key.shadow.mapSize.set(shadowSize, shadowSize);
+  Object.assign(key.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.03;
+  scene.add(key);
+  const rim = new T.DirectionalLight(linear(0x86a9ff), 0.9);
+  rim.position.set(-10, 8, -9);
+  scene.add(rim);
+
+  /* ── Small builders ── */
+  // Colours are written the way a design sheet has them (sRGB); the renderer works in linear light.
+  const C = (color) => new T.Color(color).convertSRGBToLinear();
+  const paint = (target, color) => target.set(color).convertSRGBToLinear();
+  const std = (color, o) => new T.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0.02 }, o, { color: C(color) }));
+  const lit = (color, strength = 1, o) => std(color, Object.assign({ roughness: 0.5 }, o, { emissive: C(color), emissiveIntensity: strength }));
+  const flat = (color, o) => new T.MeshBasicMaterial(Object.assign({}, o, { color: C(color) }));
+  const solid = (geo, mat, cast = true) => { const m = new T.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
+  const box = (w, h, d, mat, cast) => solid(new T.BoxGeometry(w, h, d), mat, cast);
+  const cyl = (rt, rb, h, mat, seg = 28, cast) => solid(new T.CylinderGeometry(rt, rb, h, seg), mat, cast);
+  const ball = (r, mat, cast) => solid(new T.SphereGeometry(r, 24, 16), mat, cast);
+  const plane = (w, h, mat) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.receiveShadow = false; return m; };
+  const decor = (m) => { m.userData.decor = true; m.castShadow = false; return m; };
+  const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+
+  function roundRect(w, h, r) {
+    const s = new T.Shape();
+    const x = -w / 2, y = -h / 2;
+    r = Math.max(0.001, Math.min(r, w / 2 - 0.001, h / 2 - 0.001));
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+    s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+    s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+    s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+    return s;
+  }
+  /** A rounded slab lying flat: w along x, d along z, h tall, its base at y = 0. */
+  function slab(w, d, h, r, mat, bevel = 0.03) {
+    const g = new T.ExtrudeGeometry(roundRect(w - bevel * 2, d - bevel * 2, r), { depth: Math.max(0.001, h - bevel * 2), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 10 });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, bevel, 0);
+    return solid(g, mat);
+  }
+  /** A rounded panel standing up: w along x, h along y, t thick along z, centred. */
+  function panel(w, h, t, r, mat, bevel = 0.02) {
+    const depth = Math.max(0.001, t - bevel * 2);
+    const g = new T.ExtrudeGeometry(roundRect(w - bevel * 2, h - bevel * 2, r), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 10 });
+    g.translate(0, 0, -depth / 2);
+    return solid(g, mat);
+  }
+  const GLOW = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.4, "rgba(255,255,255,0.3)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    return new T.CanvasTexture(c);
+  })();
+  /** A soft pool of light on the ground. */
+  function pool(size, color, opacity) {
+    const m = new T.Mesh(new T.PlaneGeometry(size, size), flat(color, { map: GLOW, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.renderOrder = 2;
+    return decor(m);
+  }
+
+  /* ── Entities: everything you can hover and click ── */
+  const entities = new Map();
+  const pickables = [];
+  const tickers = [];
+  function register(e) {
+    Object.assign(e, { mats: [], hl: 0, hlTo: 0, pulse: 0, scale0: 1, tint: C(e.color || 0xffffff) });
+    e.group.traverse((o) => {
+      if (!o.isMesh || o.userData.decor) return;
+      o.userData.eid = e.id;
+      pickables.push(o);
+      const m = o.material;
+      if (m && m.emissive && !e.mats.some((x) => x.m === m)) e.mats.push({ m, base: m.emissive.clone(), strength: m.emissiveIntensity });
+    });
+    entities.set(e.id, e);
+    if (e.tag) {
+      e.tagEl = el("button", { type: "button", class: "tag", "data-eid": e.id, onclick: () => select(e.id, true) }, el("i", { style: e.color ? `background:${e.css}` : "" }), el("b", {}, e.tag), el("span", {}, ""));
+      tagsLayer.append(e.tagEl);
+    }
+    return e;
+  }
+
+  /* ── Ground: a floating platform, a ring road, a front plaza ── */
+  const ground = new T.Group();
+  scene.add(ground);
+  ground.add(at(slab(23, 21, 0.7, 2.4, std(INK.platform)), 0, -0.7, 0));
+  ground.add(at(slab(21.2, 19.2, 0.6, 2.2, std(INK.under)), 0, -1.5, 0));
+  {
+    // A faint dot grid, one dot per metre.
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    x.fillStyle = "rgba(255,255,255,0.5)";
+    x.beginPath(); x.arc(32, 32, 3.6, 0, Math.PI * 2); x.fill();
+    const tex = new T.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    const dots = new T.Mesh(new T.ShapeGeometry(roundRect(22.2, 20.2, 2.1), 12), flat(0xffffff, { map: tex, transparent: true, opacity: 0.3, depthWrite: false }));
+    dots.rotation.x = -Math.PI / 2;
+    dots.position.y = 0.006;
+    ground.add(decor(dots));
+  }
+  {
+    const half = LOOP.width / 2;
+    const outer = roundRect(2 * (LOOP.a + half), 2 * (LOOP.b + half), LOOP.r + half);
+    outer.holes.push(roundRect(2 * (LOOP.a - half), 2 * (LOOP.b - half), LOOP.r - half));
+    const road = new T.Mesh(new T.ShapeGeometry(outer, 16), std(INK.road, { roughness: 0.96 }));
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = 0.012;
+    road.receiveShadow = true;
+    ground.add(road);
+    const plaza = slab(2 * (LOOP.a - half) - 0.3, 2 * (LOOP.b - half) - 0.3, 0.05, LOOP.r - half - 0.1, std(INK.plaza));
+    ground.add(at(plaza, 0, -0.025, 0));
+    ground.add(at(slab(12.5, 2.5, 0.05, 0.5, std(INK.plaza)), HQ.x, -0.02, 7.5));
+  }
+
+  /** The road's centre line, clockwise from the front-left corner. Returns a point and the direction of travel. */
+  const loop = (() => {
+    const { a, b, r } = LOOP;
+    const sx = 2 * (a - r), sz = 2 * (b - r), arc = (Math.PI * r) / 2;
+    const segs = [
+      { from: [-(a - r), b], dir: [1, 0], len: sx },
+      { c: [a - r, b - r], a0: Math.PI / 2, len: arc },
+      { from: [a, b - r], dir: [0, -1], len: sz },
+      { c: [a - r, -(b - r)], a0: 0, len: arc },
+      { from: [a - r, -b], dir: [-1, 0], len: sx },
+      { c: [-(a - r), -(b - r)], a0: -Math.PI / 2, len: arc },
+      { from: [-a, -(b - r)], dir: [0, 1], len: sz },
+      { c: [-(a - r), b - r], a0: Math.PI, len: arc },
+    ];
+    const length = segs.reduce((n, s) => n + s.len, 0);
+    return {
+      length,
+      at(s, offset = 0) {
+        s = ((s % length) + length) % length;
+        for (const g of segs) {
+          if (s > g.len) { s -= g.len; continue; }
+          if (g.from) return { x: g.from[0] + g.dir[0] * s + g.dir[1] * -offset, z: g.from[1] + g.dir[1] * s + g.dir[0] * offset, tx: g.dir[0], tz: g.dir[1] };
+          const th = g.a0 - s / r;
+          const rr = r + offset;
+          return { x: g.c[0] + Math.cos(th) * rr, z: g.c[1] + Math.sin(th) * rr, tx: Math.sin(th), tz: -Math.cos(th) };
+        }
+        return { x: -(a - r), z: b, tx: 1, tz: 0 };
+      },
+    };
+  })();
+  {
+    const n = Math.floor(loop.length / 0.95);
+    const dashes = new T.InstancedMesh(new T.BoxGeometry(0.4, 0.012, 0.06), flat(INK.dash), n);
+    const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    for (let i = 0; i < n; i++) {
+      const p = loop.at((i / n) * loop.length);
+      q.setFromAxisAngle(up, Math.atan2(-p.tz, p.tx));
+      m.compose(new T.Vector3(p.x, 0.022, p.z), q, new T.Vector3(1, 1, 1));
+      dashes.setMatrixAt(i, m);
+    }
+    ground.add(decor(dashes));
+    for (let k = -2; k <= 2; k++) ground.add(decor(at(box(0.24, 0.012, 1.3, flat(0x7b859d), false), HQ.x + k * 0.42, 0.024, LOOP.b)));
+  }
+
+  /* ── The HQ: a two-storey studio with a lit shopfront, a landing pad and its own rain cloud ── */
+  const hq = new T.Group();
+  hq.position.set(HQ.x, 0, HQ.z);
+  scene.add(hq);
+  hq.add(slab(5.3, 4.1, 0.16, 0.3, std(INK.pad)));
+  hq.add(at(box(4.6, 1.5, 3.4, std(INK.wall)), 0, 0.91, 0));
+  hq.add(decor(at(plane(3.6, 1.0, lit(INK.glass, 1.05)), 0, 0.82, 1.705)));
+  for (const x of [-1.2, -0.42, 0.42, 1.2]) hq.add(at(box(0.05, 1.0, 0.05, std(INK.dark), false), x, 0.82, 1.72));
+  hq.add(at(pool(5.2, INK.glass, 0.26), 0, 0.06, 2.9));
+  hq.add(at(box(3.7, 0.06, 0.06, std(INK.dark), false), 0, 1.34, 1.72));
+  const awning = at(box(3.9, 0.07, 0.8, std(INK.trim, { roughness: 0.6 })), 0, 1.5, 2.02);
+  awning.rotation.x = 0.2;
+  hq.add(awning);
+  for (const z of [-0.85, 0.75]) { const w = decor(plane(1.0, 0.72, lit(INK.glassCool, 0.75))); w.rotation.y = Math.PI / 2; hq.add(at(w, 2.305, 0.95, z)); }
+  hq.add(at(box(4.0, 1.25, 2.9, std(INK.wall2)), -0.1, 2.285, -0.15));
+  for (const x of [-1.3, -0.1, 1.1]) hq.add(decor(at(plane(0.82, 0.62, lit(INK.glass, 0.8)), x, 2.3, 1.305)));
+  for (const z of [-0.85, 0.55]) { const w = decor(plane(0.82, 0.62, lit(INK.glassCool, 0.65))); w.rotation.y = Math.PI / 2; hq.add(at(w, 1.905, 2.3, z)); }
+  hq.add(at(slab(4.3, 3.2, 0.14, 0.2, std(INK.roof)), -0.1, 2.91, -0.15));
+  hq.add(at(box(0.85, 0.4, 0.6, std(INK.metal)), -1.45, 3.25, -0.9));
+  hq.add(at(cyl(0.6, 0.6, 0.05, std(INK.dark), 40), 0.75, 3.075, 0.1));
+  const padRing = solid(new T.TorusGeometry(0.6, 0.03, 8, 48), lit(0xffffff, 0.6), false);
+  padRing.rotation.x = Math.PI / 2;
+  hq.add(at(padRing, 0.75, 3.11, 0.1));
+  hq.add(at(cyl(0.03, 0.03, 1.1, std(INK.metal), 8), -1.6, 3.6, 0.95));
+  const beacon = ball(0.09, lit(0xffffff, 1.2), false);
+  hq.add(at(beacon, -1.6, 4.2, 0.95));
+  {
+    // The sign carries the business name from the data layer.
+    const c = document.createElement("canvas");
+    c.width = 1024; c.height = 176;
+    const tex = new T.CanvasTexture(c);
+    tex.encoding = T.sRGBEncoding;
+    tex.anisotropy = 4;
+    const draw = () => {
+      const x = c.getContext("2d");
+      const text = BUSINESS.name.toUpperCase();
+      x.fillStyle = "#10141c";
+      x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = "#ffffff";
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      let size = 104;
+      do { x.font = `600 ${size}px Geist, Inter, system-ui, sans-serif`; size -= 4; } while (x.measureText(text).width > 920 && size > 28);
+      x.fillText(text, c.width / 2, c.height / 2 + 6);
+      tex.needsUpdate = true;
+    };
+    draw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    const face = new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1, roughness: 0.6 });
+    const side = std(INK.dark);
+    const sign = new T.Mesh(new T.BoxGeometry(3.3, 0.56, 0.1), [side, side, side, side, face, side]);
+    sign.castShadow = true;
+    hq.add(at(sign, 0, 1.97, 1.5));
+  }
+  const cloud = new T.Group();
+  const cloudMat = std(INK.cloud, { emissive: 0xffffff, emissiveIntensity: 0.14, roughness: 1 });
+  for (const [x, y, z, r] of [[0, 0, 0, 0.72], [0.68, -0.1, 0.1, 0.52], [-0.7, -0.12, 0, 0.5], [0.22, 0.26, -0.2, 0.5], [-0.28, 0.2, 0.25, 0.46]]) cloud.add(at(ball(r, cloudMat), x, y, z));
+  cloud.position.set(0.4, 5.8, 0);
+  hq.add(cloud);
+  const DROPS = 70;
+  const rainMesh = decor(new T.InstancedMesh(new T.CylinderGeometry(0.014, 0.014, 0.32, 5), flat(INK.rain, { transparent: true, opacity: 0.9 }), DROPS));
+  rainMesh.frustumCulled = false;
+  hq.add(rainMesh);
+  const drops = Array.from({ length: DROPS }, () => ({ x: (Math.random() - 0.5) * 2.0, z: (Math.random() - 0.5) * 1.1, phase: Math.random() * 2.2, speed: 4.5 + Math.random() * 2.5 }));
+  let rain = 0, flash = 0, beaconPulse = 0;
+  const hub = register({ id: "hub", kind: "hub", name: BUSINESS.name, group: hq, tag: "HQ", anchor: new T.Vector3(HQ.x + 2.5, 3.7, HQ.z - 1.9), focus: new T.Vector3(HQ.x, 1.6, HQ.z), zoom: 1.25, ring: 3.5, ringAt: new T.Vector3(HQ.x, 0, HQ.z) });
+  tickers.push((t, dt) => {
+    cloud.position.x = 0.4 + Math.sin(t * 0.35) * 0.35 * still;
+    cloud.position.y = 5.8 + Math.sin(t * 0.8) * 0.12 * still;
+    cloud.scale.setScalar(1 + flash * 0.08);
+    rain = Math.max(0, rain - dt / 2.6);
+    flash = Math.max(0, flash - dt * 2.2);
+    beaconPulse = Math.max(0, beaconPulse - dt * 1.4);
+    cloudMat.emissiveIntensity = 0.14 + flash * 0.9;
+    beacon.material.emissiveIntensity = 0.9 + Math.sin(t * 3) * 0.3 + beaconPulse * 3;
+    padRing.material.emissiveIntensity = 0.5 + beaconPulse * 2.4;
+    const live = Math.round(DROPS * Math.min(1, rain * 1.6));
+    const m = new T.Matrix4();
+    const fall = 2.2;
+    for (let i = 0; i < DROPS; i++) {
+      const d = drops[i];
+      if (i < live) m.makeTranslation(cloud.position.x + d.x, cloud.position.y - 0.5 - ((t * d.speed + d.phase) % fall), cloud.position.z + d.z);
+      else m.makeScale(0, 0, 0);
+      rainMesh.setMatrixAt(i, m);
+    }
+    rainMesh.instanceMatrix.needsUpdate = true;
+  });
+
+  /* ── The onboarding bay: where new orders wait to be set up ── */
+  const bay = new T.Group();
+  bay.position.set(BAY.x, 0, BAY.z);
+  scene.add(bay);
+  bay.add(slab(2.0, 2.9, 0.3, 0.15, std(INK.pad)));
+  for (const [x, z] of [[-0.85, -1.25], [0.85, -1.25], [-0.85, 1.25], [0.85, 1.25]]) bay.add(at(box(0.07, 1.5, 0.07, std(INK.metal)), x, 1.05, z));
+  bay.add(at(slab(2.2, 3.1, 0.1, 0.12, std(INK.wall2)), 0, 1.8, 0));
+  bay.add(at(box(1.0, 0.1, 0.5, std(INK.dark)), 1.42, 0.4, 0.75));
+  const rollers = [0, 1, 2, 3].map((i) => { const r = cyl(0.06, 0.06, 0.5, std(INK.metal), 10, false); r.rotation.x = Math.PI / 2; bay.add(at(r, 1.06 + i * 0.24, 0.48, 0.75)); return r; });
+  const bayLamp = ball(0.07, lit(0xffffff, 1), false);
+  bay.add(at(bayLamp, 0.9, 1.98, 1.3));
+  const crates = [];
+  for (let i = 0; i < 8; i++) {
+    const crate = new T.Group();
+    crate.add(at(box(0.5, 0.5, 0.5, std(INK.crate)), 0, 0.25, 0));
+    const band = box(0.52, 0.13, 0.52, lit(0xffffff, 0.55), false);
+    crate.add(at(band, 0, 0.27, 0));
+    crate.position.set(i % 2 ? 0.22 : -0.42, 0.3 + (i >= 4 ? 0.52 : 0), i % 4 < 2 ? -0.85 : -0.2);
+    crate.rotation.y = (i * 0.37) % 0.3 - 0.15;
+    crate.visible = false;
+    crate.userData.band = band;
+    bay.add(crate);
+    crates.push(crate);
+  }
+  let bayPulse = 0;
+  const bayEntity = register({ id: "bay", kind: "bay", name: "Onboarding bay", group: bay, tag: "Onboarding", anchor: new T.Vector3(BAY.x, 2.45, BAY.z), focus: new T.Vector3(BAY.x, 1, BAY.z), zoom: 1.5, ring: 2.0, ringAt: new T.Vector3(BAY.x, 0, BAY.z) });
+  tickers.push((t, dt) => {
+    for (const r of rollers) r.rotation.y += dt * 3 * still;
+    bayPulse = Math.max(0, bayPulse - dt * 1.4);
+    bayLamp.material.emissiveIntensity = 0.7 + Math.sin(t * 2.2) * 0.25 + bayPulse * 3;
+    crates.forEach((c, i) => { if (c.visible) c.position.y = 0.3 + (i >= 4 ? 0.52 : 0) + Math.sin(t * 1.3 + i) * 0.012 * still; });
+  });
+  function setQueue(queue) {
+    crates.forEach((c, i) => {
+      const job = queue[i];
+      c.visible = Boolean(job);
+      if (!job) return;
+      const color = colorOf(job.productId);
+      paint(c.userData.band.material.color, color);
+      paint(c.userData.band.material.emissive, color);
+    });
+    // Crate bands change colour with the queue, so refresh what "unlit" means for the hover glow.
+    for (const x of bayEntity.mats) if (crates.some((c) => c.userData.band.material === x.m)) x.base.copy(x.m.emissive);
+  }
+
+  /* ── Service stations: one per catalogue entry ── */
+  function stationBase(g, color) {
+    g.add(at(cyl(1.18, 1.27, 0.2, std(INK.pad), 44), 0, 0.1, 0));
+    const ring = solid(new T.TorusGeometry(1.2, 0.03, 8, 64), lit(color, 1.1), false);
+    ring.rotation.x = Math.PI / 2;
+    g.add(at(ring, 0, 0.215, 0));
+    g.add(at(pool(5.4, color, 0.55), 0, 0.03, 0));
+  }
+  const MODELS = {
+    // A phone answering by itself: its screen pulses and rings of sound rise from it.
+    phone(g, color) {
+      g.add(at(slab(1.5, 0.72, 0.5, 0.12, std(INK.wall2)), 0, 0.2, 0.3));
+      const phone = new T.Group();
+      phone.add(panel(0.68, 1.22, 0.1, 0.1, std(INK.dark, { roughness: 0.45 })));
+      phone.add(decor(at(plane(0.56, 1.06, lit(color, 0.9)), 0, 0, 0.053)));
+      const bars = [0, 1, 2, 3, 4].map((i) => { const b = box(0.05, 0.3, 0.012, lit(0xffffff, 0.9), false); phone.add(decor(at(b, -0.16 + i * 0.08, 0.06, 0.06))); return b; });
+      phone.add(decor(at(cyl(0.07, 0.07, 0.012, lit(0xffffff, 0.9), 20, false), 0, -0.34, 0.06)).rotateX(Math.PI / 2));
+      phone.rotation.x = -0.14;
+      g.add(at(phone, 0, 1.42, -0.1));
+      const rings = [0, 1, 2].map(() => { const r = new T.Mesh(new T.TorusGeometry(0.34, 0.022, 8, 40), flat(color, { transparent: true })); r.rotation.x = Math.PI / 2; g.add(decor(r)); return r; });
+      return (t) => {
+        phone.position.y = 1.42 + Math.sin(t * 1.6) * 0.045 * still;
+        phone.rotation.y = Math.sin(t * 0.8) * 0.14 * still;
+        bars.forEach((b, i) => b.scale.y = 0.35 + 0.65 * Math.abs(Math.sin(t * 4.6 + i * 1.3)));
+        rings.forEach((r, i) => { const k = (t * 0.5 + i / 3) % 1; r.position.set(0, 2.15 + k * 0.85, -0.1); r.scale.setScalar(0.55 + k * 1.5); r.material.opacity = (1 - k) * 0.85; });
+      };
+    },
+    // A website on a screen, with a chat bubble typing beside it.
+    chat(g, color) {
+      g.add(at(cyl(0.32, 0.36, 0.07, std(INK.metal)), 0, 0.235, 0));
+      g.add(at(cyl(0.06, 0.06, 0.62, std(INK.metal), 12), 0, 0.55, 0));
+      const screen = new T.Group();
+      screen.add(panel(1.56, 1.0, 0.1, 0.08, std(INK.dark, { roughness: 0.45 })));
+      screen.add(decor(at(plane(1.42, 0.86, lit(0x26304a, 0.8)), 0, 0, 0.053)));
+      screen.add(decor(at(plane(1.42, 0.14, lit(color, 0.75)), 0, 0.36, 0.056)));
+      for (const [x, y, w] of [[-0.32, 0.1, 0.62], [-0.22, -0.06, 0.82], [-0.4, -0.22, 0.46]]) screen.add(decor(at(plane(w, 0.07, lit(0xdfe6f5, 0.55)), x, y, 0.056)));
+      screen.rotation.x = -0.08;
+      g.add(at(screen, 0, 1.36, 0));
+      const bubble = new T.Group();
+      bubble.add(panel(0.96, 0.58, 0.16, 0.22, lit(color, 0.6)));
+      const tail = solid(new T.ConeGeometry(0.11, 0.24, 3), lit(color, 0.6), false);
+      tail.rotation.z = Math.PI * 0.86;
+      bubble.add(at(tail, -0.26, -0.34, 0));
+      const dots = [0, 1, 2].map((i) => { const d = ball(0.058, lit(0xffffff, 0.9), false); bubble.add(at(d, -0.2 + i * 0.2, 0, 0.1)); return d; });
+      g.add(at(bubble, 0.74, 2.2, 0.32));
+      return (t) => {
+        bubble.position.y = 2.2 + Math.sin(t * 1.8) * 0.07 * still;
+        bubble.rotation.y = Math.sin(t * 0.9) * 0.16 * still;
+        dots.forEach((d, i) => d.position.y = Math.max(0, Math.sin(t * 4.2 - i * 0.75)) * 0.1);
+      };
+    },
+    // A bell that never forgets: it swings, and a calendar sits at its foot.
+    bell(g, color) {
+      for (const x of [-0.6, 0.6]) g.add(at(box(0.1, 1.95, 0.1, std(INK.metal)), x, 1.175, 0));
+      g.add(at(box(1.46, 0.12, 0.16, std(INK.wall2)), 0, 2.2, 0));
+      const pivot = new T.Group();
+      const profile = [[0.02, 0], [0.13, -0.03], [0.24, -0.16], [0.31, -0.36], [0.36, -0.58], [0.5, -0.72], [0.56, -0.76]].map(([x, y]) => new T.Vector2(x, y));
+      pivot.add(solid(new T.LatheGeometry(profile, 36), lit(color, 0.38, { metalness: 0.35, roughness: 0.35, side: T.DoubleSide })));
+      pivot.add(at(ball(0.1, std(INK.trim, { roughness: 0.4 })), 0, -0.8, 0));
+      g.add(at(pivot, 0, 2.14, 0));
+      const page = new T.Group();
+      page.add(slab(0.62, 0.2, 0.56, 0.05, std(INK.trim, { roughness: 0.7 })));
+      page.add(at(box(0.62, 0.16, 0.21, lit(color, 0.6), false), 0, 0.5, 0));
+      page.rotation.y = -0.35;
+      g.add(at(page, 0.5, 0.2, 0.72));
+      const waves = [-1, 1].map((side) => { const w = new T.Mesh(new T.TorusGeometry(0.62, 0.02, 8, 24, Math.PI / 2.4), flat(color, { transparent: true })); w.rotation.z = side > 0 ? -Math.PI / 4.8 : Math.PI - Math.PI / 2.4 + Math.PI / 4.8; g.add(decor(at(w, 0, 1.62, 0))); return w; });
+      return (t) => {
+        const swing = Math.sin(t * 2.4);
+        pivot.rotation.z = swing * 0.34 * (calm ? 0.4 : 1);
+        waves.forEach((w, i) => { const hit = Math.max(0, i ? swing : -swing); w.material.opacity = hit * 0.8; w.scale.setScalar(1 + hit * 0.25); });
+      };
+    },
+    // A conversation: three message bubbles floating in turn.
+    bubbles(g, color) {
+      g.add(at(cyl(0.04, 0.05, 2.3, std(INK.metal), 10), 0, 1.35, -0.34));
+      const spec = [[-0.2, 0.98, 0, 0.98, 0.52, color, 0.6], [0.24, 1.64, 0.05, 0.84, 0.48, 0xe9edf5, 0.3], [-0.12, 2.3, 0.1, 0.94, 0.52, color, 0.6]];
+      const all = spec.map(([x, y, z, w, h, c, glow], i) => {
+        const b = new T.Group();
+        b.add(panel(w, h, 0.16, 0.2, lit(c, glow)));
+        const tail = solid(new T.ConeGeometry(0.1, 0.22, 3), lit(c, glow), false);
+        tail.rotation.z = i === 1 ? -Math.PI * 0.86 : Math.PI * 0.86;
+        b.add(at(tail, i === 1 ? 0.24 : -0.26, -h / 2 - 0.05, 0));
+        for (const [lx, ly, lw] of [[-0.1, 0.08, w * 0.56], [-0.02, -0.08, w * 0.72]]) b.add(decor(at(plane(lw, 0.06, i === 1 ? flat(0x2a3244) : flat(0xffffff)), lx, ly, 0.085)));
+        g.add(at(b, x, y, z));
+        return { b, y };
+      });
+      return (t) => all.forEach(({ b, y }, i) => {
+        b.position.y = y + Math.sin(t * 1.5 + i * 1.4) * 0.065 * still;
+        b.rotation.y = Math.sin(t * 0.9 + i) * 0.14 * still;
+        b.scale.setScalar(1 + Math.max(0, Math.sin(t * 1.5 - i * 2.1)) * 0.05);
+      });
+    },
+    // A studio microphone, on air, with the level meters moving.
+    mic(g, color) {
+      g.add(at(cyl(0.34, 0.38, 0.08, std(INK.metal)), 0, 0.24, -0.1));
+      g.add(at(cyl(0.035, 0.035, 1.3, std(INK.metal), 10), 0, 0.92, -0.1));
+      const head = new T.Group();
+      head.add(at(cyl(0.16, 0.14, 0.4, std(INK.dark, { roughness: 0.4, metalness: 0.3 })), 0, -0.2, 0));
+      const grille = ball(0.21, std(0xd5dbe8, { metalness: 0.65, roughness: 0.32 }));
+      grille.scale.y = 1.2;
+      head.add(at(grille, 0, 0.12, 0));
+      const band = solid(new T.TorusGeometry(0.2, 0.032, 8, 36), lit(color, 1), false);
+      band.rotation.x = Math.PI / 2;
+      head.add(at(band, 0, -0.02, 0));
+      head.rotation.z = 0.3;
+      g.add(at(head, 0.05, 1.9, -0.1));
+      const meters = Array.from({ length: 7 }, (_, i) => { const b = box(0.1, 1, 0.1, lit(color, 0.95), false); g.add(at(b, -0.48 + i * 0.16, 0.2, 0.78)); return b; });
+      return (t) => {
+        head.rotation.y = Math.sin(t * 0.7) * 0.3 * still;
+        meters.forEach((b, i) => { const h = 0.14 + 0.62 * (0.5 + 0.5 * Math.sin(t * (3 + i * 0.37) + i * 1.9)) * (0.55 + 0.45 * Math.sin(t * 0.7 + 1)); b.scale.y = h; b.position.y = 0.2 + h / 2; });
+      };
+    },
+    // Anything else: a gem turning on a plinth.
+    display(g, color) {
+      g.add(at(cyl(0.3, 0.38, 0.9, std(INK.wall2), 6), 0, 0.65, 0));
+      const gem = solid(new T.OctahedronGeometry(0.42), lit(color, 0.7, { roughness: 0.25, metalness: 0.2, flatShading: true }));
+      g.add(at(gem, 0, 1.75, 0));
+      const halo = new T.Mesh(new T.TorusGeometry(0.62, 0.018, 8, 48), flat(color, { transparent: true, opacity: 0.7 }));
+      g.add(decor(at(halo, 0, 1.75, 0)));
+      return (t) => { gem.rotation.y = t * 0.9 * still; gem.position.y = 1.75 + Math.sin(t * 1.4) * 0.08 * still; halo.rotation.x = Math.PI / 2 + Math.sin(t * 0.8) * 0.3; halo.rotation.y = t * 0.5; };
+    },
+  };
+  const stations = [];
+  catalog.slice(0, SPOTS.length).forEach((p, i) => {
+    const [x, z] = SPOTS[i];
+    const g = new T.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = Math.PI / 4;                                 // face the starting camera
+    const css = colorOf(p.id);
+    const color = new T.Color(css).getHex();
+    stationBase(g, color);
+    const animate = (MODELS[p.model] || MODELS.display)(g, color);
+    scene.add(g);
+    tickers.push(animate);
+    stations.push(register({ id: p.id, kind: "service", name: p.name, color, css, group: g, tag: p.short || p.name, anchor: new T.Vector3(x, 3.15, z), focus: new T.Vector3(x, 1.2, z), zoom: 1.5, ring: 1.5, ringAt: new T.Vector3(x, 0, z) }));
+  });
+
+  /* ── Vans on the ring road ── */
+  const vans = [0, 1].map((i) => {
+    const g = new T.Group();
+    g.add(at(slab(1.55, 0.78, 0.8, 0.12, std(INK.van, { roughness: 0.55 })), 0, 0.2, 0));
+    const band = box(0.92, 0.22, 0.8, lit(0xffffff, 0.55), false);
+    g.add(at(band, -0.22, 0.62, 0));
+    g.add(decor(at(box(0.02, 0.3, 0.6, lit(INK.glassCool, 0.6), false), 0.775, 0.7, 0)));
+    const lamps = [-0.25, 0.25].map((z) => { const l = box(0.03, 0.09, 0.15, lit(INK.lamp, 1.6), false); g.add(at(l, 0.78, 0.42, z)); return l; });
+    const wheels = [[0.5, 0.39], [0.5, -0.39], [-0.5, 0.39], [-0.5, -0.39]].map(([x, z]) => { const w = cyl(0.17, 0.17, 0.12, std(0x0e1118), 16, false); w.rotation.x = Math.PI / 2; g.add(at(w, x, 0.17, z)); return w; });
+    g.add(at(pool(1.9, INK.lamp, 0.3), 1.5, 0.03, 0));
+    const hit = new T.Mesh(new T.BoxGeometry(2.1, 1.5, 1.5), flat(0xffffff, { transparent: true, opacity: 0, depthWrite: false }));
+    g.add(at(hit, 0, 0.7, 0));
+    scene.add(g);
+    const e = register({ id: `van-${i + 1}`, kind: "van", name: `Van ${i + 1}`, group: g, anchor: new T.Vector3(), focus: new T.Vector3(), zoom: 1.5, ring: 1.15, moving: true });
+    const van = { e, s: (loop.length / 2) * i + 3, band, flash: 0 };
+    tickers.push((t, dt) => {
+      const speed = 2.3 * still;
+      van.s += dt * speed;
+      const p = loop.at(van.s, -0.36);
+      g.position.set(p.x, 0.03, p.z);
+      g.rotation.y = Math.atan2(-p.tz, p.tx);
+      for (const w of wheels) w.rotation.y -= (dt * speed) / 0.17;
+      van.flash = Math.max(0, van.flash - dt * 1.3);
+      for (const l of lamps) l.material.emissiveIntensity = 1.6 + van.flash * 4 * (0.5 + 0.5 * Math.sin(t * 22));
+      e.focus.set(p.x, 0.6, p.z);
+    });
+    return van;
+  });
+  function setVanCargo(index, productId) {
+    const van = vans[index];
+    if (!van) return;
+    const color = productId ? colorOf(productId) : "#aab2c4";
+    paint(van.band.material.color, color);
+    paint(van.band.material.emissive, color);
+    const m = van.e.mats.find((x) => x.m === van.band.material);
+    if (m) m.base.copy(van.band.material.emissive);
+  }
+
+  /* ── Foot traffic: one walker for every few visitors on the site ── */
+  const crowd = new T.Group();
+  scene.add(crowd);
+  const walkerMat = std(INK.person, { roughness: 0.7 });
+  const hitMat = flat(0xffffff, { transparent: true, opacity: 0, depthWrite: false });
+  const DOOR = [HQ.x, HQ.z + 1.95];
+  const PATHS = [
+    [[HQ.x, 10.1], [HQ.x, 6.1], DOOR],
+    [[10.7, 7.5], [2.6, 7.5], [HQ.x + 0.45, 6.2], [HQ.x + 0.2, 3.6], DOOR],
+    [[-10.7, 7.3], [-1.6, 7.3], [HQ.x - 0.45, 6.2], [HQ.x - 0.2, 3.6], DOOR],
+  ].map((pts) => {
+    const v = pts.map(([x, z]) => new T.Vector3(x, 0, z));
+    const lens = v.slice(1).map((p, i) => p.distanceTo(v[i]));
+    return { v, lens, total: lens.reduce((a, b) => a + b, 0) };
+  });
+  const walkers = Array.from({ length: 16 }, () => {
+    const g = new T.Group();
+    g.add(at(cyl(0.12, 0.15, 0.44, walkerMat, 12), 0, 0.24, 0));
+    g.add(at(ball(0.125, walkerMat), 0, 0.62, 0));
+    g.add(at(new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 1, 8), hitMat), 0, 0.5, 0));
+    g.visible = false;
+    crowd.add(g);
+    return { g, on: false, path: PATHS[0], s: 0, out: false, speed: 1, phase: Math.random() * 6 };
+  });
+  let crowdTarget = 6;
+  function spawnWalker(out) {
+    const w = walkers.find((x) => !x.on);
+    if (!w) return;
+    Object.assign(w, { on: true, path: PATHS[Math.floor(Math.random() * PATHS.length)], s: 0, out: Boolean(out), speed: 0.85 + Math.random() * 0.5 });
+    w.g.visible = true;
+    w.g.scale.setScalar(0.001);
+  }
+  register({ id: "visitors", kind: "visitors", name: "Storefront visitors", group: crowd, anchor: new T.Vector3(HQ.x, 1.4, 6.6), focus: new T.Vector3(HQ.x, 0.6, 6.4), zoom: 1.4, noScale: true });
+  let crowdClock = 0;
+  tickers.push((t, dt) => {
+    crowdClock += dt;
+    const active = walkers.filter((w) => w.on).length;
+    if (crowdClock > 0.7 && active < crowdTarget) { crowdClock = 0; spawnWalker(Math.random() < 0.4); }
+    for (const w of walkers) {
+      if (!w.on) continue;
+      w.s += dt * w.speed * still;
+      const k = w.s / w.path.total;
+      if (k >= 1) { w.on = false; w.g.visible = false; continue; }
+      let d = w.out ? w.path.total - w.s : w.s;
+      let i = 0;
+      while (i < w.path.lens.length - 1 && d > w.path.lens[i]) { d -= w.path.lens[i]; i++; }
+      const a = w.path.v[i], b = w.path.v[i + 1];
+      const f = clamp(d / w.path.lens[i], 0, 1);
+      w.g.position.set(lerp(a.x, b.x, f), Math.abs(Math.sin(t * 7 + w.phase)) * 0.05, lerp(a.z, b.z, f));
+      w.g.scale.setScalar(Math.min(1, k * 14, (1 - k) * 14));
+    }
+  });
+
+  /* ── Scenery: trees and street lamps, kept clear of the stations ── */
+  const used = SPOTS.slice(0, Math.min(catalog.length, SPOTS.length));
+  const free = ([x, z]) => used.every(([sx, sz]) => Math.hypot(sx - x, sz - z) > 2.4);
+  const trees = [[-10.2, -8.9], [10.3, -8.8], [-0.2, -9.2], [-9.6, 5.7], [-10.4, 8.4], [-8.2, 9.0], [10.2, 8.7], [8.0, 9.3], [-10.4, 0.6], [10.5, 0.3], [7.4, -9.0], [-7.6, -8.9]].filter(free).map(([x, z], i) => {
+    const g = new T.Group();
+    const s = 0.8 + ((i * 37) % 10) / 22;
+    g.add(at(cyl(0.07, 0.1, 0.5, std(INK.trunk), 6), 0, 0.25, 0));
+    g.add(at(solid(new T.ConeGeometry(0.55, 1.0, 7), std(INK.tree, { flatShading: true })), 0, 0.95, 0));
+    g.add(at(solid(new T.ConeGeometry(0.4, 0.8, 7), std(INK.tree2, { flatShading: true })), 0, 1.5, 0));
+    g.position.set(x, 0, z);
+    g.scale.setScalar(s);
+    scene.add(g);
+    return { g, phase: i * 1.7 };
+  });
+  for (const [x, z] of [[-3.4, 5.95], [5.4, 5.95], [7.05, -1.2], [0.4, -5.95]]) {
+    const g = new T.Group();
+    g.add(at(cyl(0.04, 0.055, 1.7, std(INK.metal), 8), 0, 0.85, 0));
+    g.add(at(ball(0.11, lit(INK.lamp, 1.9), false), 0, 1.78, 0));
+    g.add(at(pool(3, INK.lamp, 0.2), 0, 0.03, 0));
+    g.position.set(x, 0, z);
+    scene.add(g);
+  }
+  tickers.push((t) => { for (const tr of trees) tr.g.rotation.z = Math.sin(t * 0.9 + tr.phase) * 0.025 * still; });
+
+  /* ── Effects: rings, a falling parcel, the selection marker ── */
+  const rings = Array.from({ length: 8 }, () => {
+    const m = new T.Mesh(new T.RingGeometry(0.955, 1, 72), flat(0xffffff, { transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
+    m.rotation.x = -Math.PI / 2;
+    m.visible = false;
+    m.renderOrder = 3;
+    scene.add(decor(m));
+    return { m, t: 1, dur: 1, size: 3 };
+  });
+  function ringAt(x, z, color, size = 3.2, dur = 1.1) {
+    const r = rings.find((x) => x.t >= 1) || rings[0];
+    Object.assign(r, { t: 0, dur, size });
+    paint(r.m.material.color, color);
+    r.m.position.set(x, 0.05, z);
+    r.m.visible = true;
+  }
+  const parcels = [0, 1, 2].map(() => {
+    const g = new T.Group();
+    g.add(box(0.5, 0.5, 0.5, std(INK.crate)));
+    const band = box(0.52, 0.14, 0.52, lit(0xffffff, 0.9), false);
+    g.add(band);
+    g.visible = false;
+    scene.add(g);
+    g.traverse((o) => { o.userData.decor = true; });
+    return { g, band, t: 2 };
+  });
+  const PAD = new T.Vector3(HQ.x + 0.75, 3.36, HQ.z + 0.1);
+  tickers.push((t, dt) => {
+    for (const r of rings) {
+      if (r.t >= 1) { r.m.visible = false; continue; }
+      r.t = Math.min(1, r.t + dt / r.dur);
+      const k = 1 - Math.pow(1 - r.t, 3);
+      r.m.scale.setScalar(0.4 + k * r.size);
+      r.m.material.opacity = (1 - r.t) * (1 - r.t) * 0.9;
+    }
+    for (const p of parcels) {
+      if (p.t >= 1.3) { p.g.visible = false; continue; }
+      p.t += dt;
+      const fall = clamp(p.t / 0.8, 0, 1);
+      const sink = clamp((p.t - 0.9) / 0.4, 0, 1);
+      p.g.position.set(lerp(HQ.x + cloud.position.x, PAD.x, fall), lerp(5.2, PAD.y, fall * fall) - sink * 0.5, lerp(HQ.z + cloud.position.z, PAD.z, fall));
+      p.g.rotation.y = (1 - fall) * 2.4;
+      p.g.scale.setScalar((1 - sink) * (fall >= 1 && sink === 0 ? 1 + Math.sin((p.t - 0.8) * 31) * 0.05 : 1));
+    }
+  });
+  const marker = new T.Mesh(new T.RingGeometry(0.95, 1, 72), flat(0xffffff, { transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide }));
+  marker.rotation.x = -Math.PI / 2;
+  marker.visible = false;
+  marker.renderOrder = 3;
+  scene.add(decor(marker));
+
+  /* ── Selection, hover, camera ── */
+  let selected = null, hovered = null, dragging = false, pointer = null, press = null, tween = null, lastFollow = null, untouched = true;
+  const shift = { x: 0, y: 0, toX: 0, toY: 0 };
+  const ray = new T.Raycaster();
+  const ndc = new T.Vector2();
+
+  // The cards over the canvas: `base` is always there (top bar, ranking), `now` adds the open inspector.
+  const insets = { base: { left: 0, right: 0, top: 0, bottom: 0 }, now: { left: 0, right: 0, top: 0, bottom: 0 } };
+  function fit() {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    const freeW = Math.max(120, w - insets.base.left - insets.base.right), freeH = Math.max(120, h - insets.base.top - insets.base.bottom);
+    // Show the whole platform where there's room; on a phone, the HQ and the road around it.
+    const wide = freeW >= 700;
+    const perUnit = Math.min(freeW / (wide ? 28 : catalog.length > 5 ? 20.5 : 17.2), freeH / (wide ? 19.5 : 18));
+    const ring = catalog.length > 5;                             // a sixth station sits front-left
+    HOME.target.copy(wide ? HOME.wide : ring ? HOME.narrowRing : HOME.narrow);
+    HOME.phi = wide ? 1.02 : 0.84;                               // a phone is tall: look down a little more
+    if (untouched) camera.position.setFromSphericalCoords(HOME.dist, HOME.phi, HOME.theta).add(controls.target.copy(HOME.target));
+    const viewH = h / perUnit, aspect = w / h;
+    Object.assign(camera, { left: (-viewH * aspect) / 2, right: (viewH * aspect) / 2, top: viewH / 2, bottom: -viewH / 2 });
+    renderer.setSize(w, h, false);
+    shift.toX = (insets.now.right - insets.now.left) / 2;
+    shift.toY = (insets.now.bottom - insets.now.top) / 2;
+    applyShift(true);
+  }
+  function applyShift(force) {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    const dx = shift.toX - shift.x, dy = shift.toY - shift.y;
+    if (!force && Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3) return;
+    shift.x = calm || force ? shift.toX : shift.x + dx * 0.14;
+    shift.y = calm || force ? shift.toY : shift.y + dy * 0.14;
+    if (Math.abs(shift.x) < 0.5 && Math.abs(shift.y) < 0.5) camera.clearViewOffset(); else camera.setViewOffset(w, h, shift.x, shift.y, w, h);
+    camera.updateProjectionMatrix();
+  }
+  function flyTo({ target, zoom, theta, phi, dur = 0.85 }) {
+    const sph = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    let th1 = theta === undefined ? sph.theta : theta;
+    th1 = sph.theta + ((((th1 - sph.theta + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    tween = { t: 0, dur: calm ? 0.001 : dur, t0: controls.target.clone(), t1: (target || controls.target).clone(), z0: camera.zoom, z1: zoom === undefined ? camera.zoom : zoom, th0: sph.theta, th1, ph0: sph.phi, ph1: phi === undefined ? sph.phi : phi, r: sph.radius };
+  }
+  function stepCamera(dt) {
+    if (tween) {
+      tween.t = Math.min(1, tween.t + dt / tween.dur);
+      const k = easeInOut(tween.t);
+      controls.target.lerpVectors(tween.t0, tween.t1, k);
+      camera.position.setFromSphericalCoords(tween.r, lerp(tween.ph0, tween.ph1, k), lerp(tween.th0, tween.th1, k)).add(controls.target);
+      camera.zoom = lerp(tween.z0, tween.z1, k);
+      camera.updateProjectionMatrix();
+      if (tween.t >= 1) tween = null;
+    } else if (selected && selected.moving && lastFollow) {
+      const d = selected.focus.clone().sub(lastFollow);
+      controls.target.add(d);
+      camera.position.add(d);
+    }
+    lastFollow = selected && selected.moving ? selected.focus.clone() : null;
+    controls.update();
+    const tx = clamp(controls.target.x, -10, 10), tz = clamp(controls.target.z, -9, 9), ty = clamp(controls.target.y, 0, 4);
+    if (tx !== controls.target.x || tz !== controls.target.z || ty !== controls.target.y) {
+      camera.position.x += tx - controls.target.x; camera.position.y += ty - controls.target.y; camera.position.z += tz - controls.target.z;
+      controls.target.set(tx, ty, tz);
+    }
+  }
+  function pick(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(pickables, false)[0];
+    return hit ? entities.get(hit.object.userData.eid) : null;
+  }
+  function setHover(e) {
+    if (hovered === e) { if (e && pointer) onHover(e, pointer); return; }
+    if (hovered) hovered.hlTo = hovered === selected ? 0.55 : 0;
+    hovered = e;
+    if (e) e.hlTo = 1;
+    canvas.style.cursor = e ? "pointer" : dragging ? "grabbing" : "grab";
+    onHover(e, pointer);
+  }
+  function select(id, focus) {
+    const e = id ? entities.get(id) : null;
+    if (selected && selected !== e) selected.hlTo = selected === hovered ? 1 : 0;
+    selected = e || null;
+    for (const x of entities.values()) if (x.tagEl) x.tagEl.setAttribute("aria-current", String(x === selected));
+    if (e) {
+      e.hlTo = Math.max(e.hlTo, 0.55);
+      if (focus) { untouched = false; flyTo({ target: e.focus, zoom: Math.max(camera.zoom, e.zoom || 1.5) }); }
+    }
+    onSelect(e ? e.id : null);
+  }
+  function setInsets(base, now) {
+    const changed = JSON.stringify(base) !== JSON.stringify(insets.base);
+    insets.base = base;
+    insets.now = now;
+    if (changed) fit();
+    shift.toX = (now.right - now.left) / 2;
+    shift.toY = (now.bottom - now.top) / 2;
+  }
+
+  canvas.style.cursor = "grab";
+  canvas.addEventListener("pointermove", (ev) => { pointer = { x: ev.clientX, y: ev.clientY, touch: ev.pointerType === "touch" }; });
+  canvas.addEventListener("pointerleave", () => { pointer = null; setHover(null); });
+  canvas.addEventListener("pointerdown", (ev) => { press = { x: ev.clientX, y: ev.clientY, at: performance.now() }; onInteract(); });
+  canvas.addEventListener("pointerup", (ev) => {
+    if (!press) return;
+    const moved = Math.hypot(ev.clientX - press.x, ev.clientY - press.y);
+    const quick = performance.now() - press.at < 650;
+    press = null;
+    if (moved > 7 || !quick) return;
+    const e = pick(ev.clientX, ev.clientY);
+    select(e ? e.id : null, Boolean(e));
+  });
+  canvas.addEventListener("wheel", onInteract, { passive: true });
+  controls.addEventListener("start", () => { dragging = true; untouched = false; tween = null; canvas.style.cursor = "grabbing"; });
+  controls.addEventListener("end", () => { dragging = false; canvas.style.cursor = hovered ? "pointer" : "grab"; });
+
+  const anchor = new T.Vector3();
+  function placeTags() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const e of entities.values()) {
+      if (!e.tagEl) continue;
+      anchor.copy(e.anchor).project(camera);
+      e.tagEl.style.transform = `translate3d(${((anchor.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-anchor.y * 0.5 + 0.5) * h).toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
+  }
+  function screenOf(v) {
+    anchor.copy(v).project(camera);
+    return { x: (anchor.x * 0.5 + 0.5) * canvas.clientWidth, y: (-anchor.y * 0.5 + 0.5) * canvas.clientHeight };
+  }
+
+  let last = performance.now(), time = 0, frames = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+    frames++;
+    for (const fn of tickers) fn(time, dt);
+    stepCamera(dt);
+    applyShift(false);
+    if (pointer && !pointer.touch && !dragging && frames % 2 === 0) setHover(pick(pointer.x, pointer.y));
+    for (const e of entities.values()) {
+      e.hl += (e.hlTo - e.hl) * Math.min(1, dt * 12);
+      e.pulse = Math.max(0, e.pulse - dt * 1.5);
+      const k = e.hl * 0.5 + e.pulse * 0.9;
+      if (k > 0.002 || e.glowing) {
+        for (const x of e.mats) { x.m.emissive.copy(x.base).lerp(e.tint, Math.min(1, k * 0.45)); x.m.emissiveIntensity = x.strength + k * 0.7; }
+        e.glowing = k > 0.002;
+      }
+      if (!e.noScale) e.group.scale.setScalar(e.scale0 * (1 + e.hl * 0.045 + e.pulse * 0.12));
+    }
+    if (selected && selected.ring) {
+      const p = selected.ringAt || selected.focus;
+      marker.visible = true;
+      marker.position.set(p.x, 0.045, p.z);
+      marker.scale.setScalar(selected.ring * (1 + Math.sin(time * 3) * 0.025));
+      paint(marker.material.color, selected.color || 0xffffff);
+      marker.material.opacity = 0.75 + Math.sin(time * 3) * 0.2;
+    } else marker.visible = false;
+    renderer.render(scene, camera);
+    placeTags();
+    requestAnimationFrame(frame);
+  }
+  new ResizeObserver(fit).observe(canvas.parentElement);
+  fit();
+  if (!calm) { camera.zoom = 0.82; camera.updateProjectionMatrix(); flyTo({ zoom: 1, dur: 1.4 }); }
+  requestAnimationFrame(frame);
+
+  return {
+    select,
+    setInsets,
+    screenOf,
+    entity: (id) => entities.get(id),
+    home() { untouched = true; flyTo({ target: HOME.target, zoom: HOME.zoom, theta: HOME.theta, phi: HOME.phi, dur: 1 }); },
+    spin(on) { controls.autoRotate = Boolean(on) && !calm; },
+    setTag(id, text) { const e = entities.get(id); if (e && e.tagEl) e.tagEl.lastChild.textContent = text; },
+    setQueue,
+    setVanCargo,
+    setCrowd(n) { crowdTarget = n <= 6 ? Math.max(0, Math.round(n)) : clamp(6 + Math.round((n - 6) / 3), 6, 14); },
+    /** Something else happened (a note in the activity log): the HQ's beacon blinks. */
+    note() { beaconPulse = 0.8; },
+    /** A new order: the cloud rains, a parcel lands on the roof, the service's station lights up. */
+    order(productId) {
+      const e = entities.get(productId);
+      const color = e ? e.color : 0xffffff;
+      flash = 1;
+      beaconPulse = 1;
+      if (!calm) {
+        rain = 1;
+        const p = parcels.find((x) => x.t >= 1.3) || parcels[0];
+        p.t = 0;
+        paint(p.band.material.color, color);
+        paint(p.band.material.emissive, color);
+        p.g.visible = true;
+      }
+      ringAt(HQ.x, HQ.z, 0xffffff, 4.6, 1.3);
+      if (e) { e.pulse = 1; ringAt(e.ringAt.x, e.ringAt.z, color, 3.2, 1.2); }
+    },
+    visitor() { spawnWalker(false); },
+    /** A setup went live: a van flashes its lights and the bay hands the job over. */
+    delivery(vanId, productId) {
+      const van = vans.find((v) => v.e.id === vanId) || vans[0];
+      van.flash = 1;
+      van.e.pulse = 0.7;
+      bayPulse = 1;
+      ringAt(van.e.focus.x, van.e.focus.z, colorOf(productId), 2.4, 1);
+      ringAt(BAY.x, BAY.z, 0xffffff, 2.6, 1);
+      const e = entities.get(productId);
+      if (e) e.pulse = Math.max(e.pulse, 0.5);
+    },
+  };
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   4. THE HUD
+   ════════════════════════════════════════════════════════════════════ */
+
+const $ = (id) => document.getElementById(id);
+let store = null;
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// Colour follows the service: its place in the catalogue picks the slot, in fixed order, never recycled.
+const colorOf = (productId) => { const i = CATALOG.findIndex((p) => p.id === productId); return i >= 0 && i < 8 ? cssVar(`--series-${i + 1}`) : cssVar("--ink-3"); };
+const product = (id) => CATALOG.find((p) => p.id === id);
+const calmUi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrow = () => window.matchMedia("(max-width: 760px)").matches;
+let world = null;
+let selectedId = null;
+
+$("btnHome").append(icon("home"), el("span", {}, "Reset view"));
+$("btnSpin").append(icon("spin"), el("span", {}, "Auto-rotate"));
+
+/* ── Figures that count up when they change ── */
+const figures = new Map();
+function setFigure(node, value, format) {
+  const f = figures.get(node) || { shown: value, raf: 0 };
+  figures.set(node, f);
+  cancelAnimationFrame(f.raf);
+  if (calmUi || f.shown === value || !node.textContent) { f.shown = value; node.textContent = format(value); return; }
+  const from = f.shown, started = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - started) / 650);
+    f.shown = from + (value - from) * (1 - Math.pow(1 - k, 3));
+    node.textContent = format(f.shown);
+    if (k < 1) f.raf = requestAnimationFrame(step); else f.shown = value;
+  };
+  f.raf = requestAnimationFrame(step);
+}
+function setDelta(node, diff, text, suffix) {
+  node.textContent = "";
+  node.dataset.dir = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+  if (diff === 0) { node.append(el("b", {}, "Same"), " ", el("span", { class: "long" }, `as ${suffix}`)); return; }
+  node.append(el("b", {}, icon(diff > 0 ? "up" : "down", 12), text), " ", el("span", { class: "long" }, `vs ${suffix}`));
+}
+
+function renderKpis(s) {
+  const t = s.totals;
+  setFigure($("kRevenue"), t.revenueToday, moneyShort);
+  setFigure($("kOrders"), t.ordersToday, count);
+  setFigure($("kVisitors"), t.activeVisitors, count);
+  if (t.revenueYesterday > 0) {
+    const pct = Math.round(((t.revenueToday - t.revenueYesterday) / t.revenueYesterday) * 100);
+    setDelta($("dRevenue"), pct, `${Math.abs(pct)}%`, "this time yesterday");
+  } else $("dRevenue").textContent = "";
+  const diff = t.ordersToday - t.ordersYesterday;
+  setDelta($("dOrders"), diff, String(Math.abs(diff)), "this time yesterday");
+  $("dVisitors").textContent = `${count(t.visitorsToday)} today`;
+}
+
+/* ── Recent activity ── */
+function describe(e) {
+  const p = product(e.productId);
+  const what = p ? p.short || p.name : "";
+  if (e.text) return { icon: ["order", "delivery", "visitor"].includes(e.type) ? e.type : "hub", text: String(e.text), side: e.type === "order" && e.amount ? money(e.amount) : "" };
+  if (e.type === "order") return { icon: "order", text: `New order: ${what || "an order"} for ${e.who || "a new client"}`, side: money(e.amount) };
+  if (e.type === "delivery") return { icon: "delivery", text: `${what || "A setup"} went live for ${e.who || "a client"}`, side: "" };
+  if (e.type === "visitor") return { icon: "visitor", text: `A visitor arrived from ${e.source || "the web"}${what ? `, looking at ${what}` : ""}`, side: "" };
+  return { icon: "hub", text: String(e.text || e.type || "Update"), side: "" };
+}
+let tickerNow = null;
+let tickerHold = 0;
+let tickerRank = 0;
+const RANK = { order: 3, delivery: 2, visitor: 0 };
+function showTicker(e, animate) {
+  // An order holds the line for a few seconds; lesser news doesn't push it off.
+  const rank = RANK[e.type] === undefined ? 1 : RANK[e.type];
+  if (rank < tickerRank && Date.now() < tickerHold) return;
+  tickerRank = rank;
+  tickerHold = Date.now() + (rank >= 2 ? 6500 : 2500);
+  const d = describe(e);
+  const line = el("p", { class: animate && !calmUi ? "in" : "" }, icon(d.icon, 15), el("span", {}, d.side ? `${d.text} · ${d.side}` : d.text), el("time", { "data-at": e.at }, ago(e.at)));
+  const old = tickerNow;
+  $("ticker").append(line);
+  tickerNow = line;
+  if (!old) return;
+  if (!animate || calmUi) { old.remove(); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => { line.classList.remove("in"); old.classList.add("out"); }));
+  setTimeout(() => old.remove(), 520);
+}
+setInterval(() => document.querySelectorAll("time[data-at]").forEach((t) => { t.textContent = ago(Number(t.dataset.at)); }), 20000);
+
+/* ── Ranking: bars in one hue, identity from the swatch ── */
+function renderRank(s) {
+  const rows = CATALOG.map((p) => Object.assign({ p }, s.products[p.id])).sort((a, b) => b.revenueToday - a.revenueToday || b.unitsToday - a.unitsToday);
+  const top = Math.max(1, ...rows.map((r) => r.revenueToday));
+  const list = $("rank");
+  rows.forEach((r, i) => {
+    let row = list.querySelector(`[data-id="${r.p.id}"]`);
+    if (!row) {
+      row = el("button", { type: "button", class: "row", "data-id": r.p.id, onclick: () => world && world.select(r.p.id, true) },
+        el("span", { class: "sw", style: `background:${colorOf(r.p.id)}` }), el("span", { class: "nm" }, r.p.short || r.p.name), el("span", { class: "val" }), el("span", { class: "bar" }, el("i")), el("span", { class: "meta" }, el("span"), el("span")));
+      list.append(el("li", {}, row));
+    }
+    row.parentElement.style.order = String(i);
+    row.querySelector(".val").textContent = money(r.revenueToday);
+    row.querySelector(".bar i").style.width = `${(r.revenueToday / top) * 100}%`;
+    row.querySelector(".meta").firstChild.textContent = `${count(r.unitsToday)} sold`;
+    row.querySelector(".meta").lastChild.textContent = price(r.p);
+    row.setAttribute("aria-current", String(selectedId === r.p.id));
+    if (world) world.setTag(r.p.id, count(r.unitsToday));
+  });
+}
+function renderPlaces(s) {
+  const places = [
+    { id: "hub", icon: "hub", name: BUSINESS.name, value: `${count(s.totals.ordersToday)} orders` },
+    { id: "bay", icon: "bay", name: "Onboarding bay", value: `${count(s.fulfilment.queue.length)} in setup` },
+    ...s.vans.slice(0, 2).map((v, i) => ({ id: `van-${i + 1}`, icon: "delivery", name: v.name || `Van ${i + 1}`, value: v.deliveriesToday !== undefined ? `${count(v.deliveriesToday)} go-lives` : v.destination ? "On a job" : "No job waiting" })),
+    { id: "visitors", icon: "visitor", name: "Visitors", value: `${count(s.totals.activeVisitors)} now` },
+  ];
+  const list = $("places");
+  for (const pl of places) {
+    let row = list.querySelector(`[data-id="${pl.id}"]`);
+    if (!row) {
+      row = el("button", { type: "button", class: "row", "data-id": pl.id, onclick: () => world && world.select(pl.id, true) }, el("span", { class: "ic" }, icon(pl.icon, 14)), el("span", { class: "nm" }, pl.name), el("span", { class: "val" }));
+      list.append(el("li", {}, row));
+    }
+    row.querySelector(".val").textContent = pl.value;
+    row.setAttribute("aria-current", String(selectedId === pl.id));
+  }
+  if (world) {
+    world.setTag("hub", `${count(s.totals.ordersToday)} orders`);
+    world.setTag("bay", count(s.fulfilment.queue.length));
+  }
+}
+
+/* ── Trend chart: one series, a crosshair that finds the hour, a table for the same numbers ── */
+function niceCeil(v) {
+  if (v <= 0) return 1;
+  const pow = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (v <= m * pow) return m * pow;
+  return 10 * pow;
+}
+function trendChart(points, { title, color, format }) {
+  const total = points.reduce((a, d) => a + d.value, 0);
+  if (total <= 0 || points.length < 2) return el("figure", { class: "chart" }, el("figcaption", {}, el("span", {}, title), el("b", {}, format(total))), el("p", { class: "note", style: "padding:10px 0 6px" }, total > 0 ? "The day has just started: the hour-by-hour line appears after the first hour." : "Nothing yet today."));
+  const W = 320, H = 118, L = 4, R = 8, TOP = 20, BOTTOM = 18;
+  const pw = W - L - R, ph = H - TOP - BOTTOM;
+  const n = points.length;
+  const max = niceCeil(Math.max(...points.map((d) => d.value)));
+  const x = (i) => L + (n === 1 ? pw : (i / (n - 1)) * pw);
+  const y = (v) => TOP + ph - (v / max) * ph;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img");
+  const peak = points.reduce((a, d) => (d.value > a.value ? d : a), points[0]);
+  svg.setAttribute("aria-label", `${title}. Latest ${format(points[n - 1].value)}; highest ${format(peak.value)} at ${peak.label}.`);
+  const add = (tag, attrs, text) => { const node = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v); if (text !== undefined) node.textContent = text; svg.appendChild(node); return node; };
+  // Recessive grid: solid hairlines at zero, half and the top of the scale.
+  for (const v of [max / 2, max]) { add("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: cssVar("--grid"), "stroke-width": 1 }); add("text", { x: L, y: y(v) - 4 }, format(v)); }
+  add("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: cssVar("--axis"), "stroke-width": 1 });
+  const line = points.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(d.value).toFixed(1)}`).join(" ");
+  add("path", { d: `${line} L${x(n - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`, fill: color, "fill-opacity": 0.1 });
+  add("path", { d: line, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+  add("text", { x: L, y: H - 4 }, points[0].label);
+  add("text", { x: W - R, y: H - 4, "text-anchor": "end" }, points[n - 1].label);
+  const cross = add("line", { x1: 0, x2: 0, y1: TOP - 4, y2: y(0), stroke: cssVar("--axis"), "stroke-width": 1, visibility: "hidden" });
+  const dot = add("circle", { r: 4, fill: color, stroke: cssVar("--surface"), "stroke-width": 2, cx: x(n - 1), cy: y(points[n - 1].value) });
+  const endLabel = add("text", { class: "end", x: W - R, y: Math.max(11, y(points[n - 1].value) - 9), "text-anchor": "end" }, format(points[n - 1].value));
+
+  const tip = el("div", { class: "plot-tip", hidden: true });
+  const plot = el("div", { class: "plot", tabindex: "0", "aria-label": `${title}: use the left and right arrow keys to read each hour` }, svg, tip);
+  let at = -1;
+  const show = (i) => {
+    at = clamp(i, 0, n - 1);
+    const d = points[at];
+    cross.setAttribute("x1", x(at)); cross.setAttribute("x2", x(at)); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(at)); dot.setAttribute("cy", y(d.value));
+    endLabel.setAttribute("visibility", "hidden");
+    tip.textContent = "";
+    tip.append(el("b", {}, format(d.value)), d.label);
+    tip.hidden = false;
+    const scale = plot.clientWidth / W;
+    tip.style.left = `${clamp(x(at) * scale, 44, plot.clientWidth - 44)}px`;
+  };
+  const hide = () => {
+    at = -1;
+    cross.setAttribute("visibility", "hidden");
+    dot.setAttribute("cx", x(n - 1)); dot.setAttribute("cy", y(points[n - 1].value));
+    endLabel.setAttribute("visibility", "visible");
+    tip.hidden = true;
+  };
+  plot.addEventListener("pointermove", (ev) => { const r = svg.getBoundingClientRect(); show(Math.round((((ev.clientX - r.left) / r.width) * W - L) / pw * (n - 1))); });
+  plot.addEventListener("pointerleave", hide);
+  plot.addEventListener("blur", hide);
+  plot.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); show((at < 0 ? n - 1 : at) + (ev.key === "ArrowLeft" ? -1 : 1)); }
+    else if (ev.key === "Home") { ev.preventDefault(); show(0); }
+    else if (ev.key === "End") { ev.preventDefault(); show(n - 1); }
+    else if (ev.key === "Escape") hide();
+  });
+  const table = el("table", {}, el("tbody", {}, points.map((d) => el("tr", {}, el("th", { scope: "row" }, d.label), el("td", {}, format(d.value))))));
+  return el("figure", { class: "chart" }, el("figcaption", {}, el("span", {}, title), el("b", {}, format(points.reduce((a, d) => a + d.value, 0)))), plot, el("details", { class: "nums" }, el("summary", {}, "Show the numbers"), table));
+}
+
+/* ── Inspector ── */
+const inspector = $("inspector");
+let chartKey = "";
+const tile = (label, value, extra) => el("div", { class: "tile" }, el("dt", {}, label), el("dd", {}, value, extra ? [" ", el("small", {}, extra)] : null));
+const statusPill = (level, text) => el("p", { class: "status", "data-level": level, style: "margin:0" }, icon(level, 16), text);
+const sumTrends = (s) => { const rows = CATALOG.map((p) => s.products[p.id].trend).filter((t) => t.length); return rows.length ? rows[0].map((d, i) => ({ label: d.label, value: rows.reduce((a, t) => a + (t[i] ? t[i].value : 0), 0) })) : []; };
+
+function inspectorModel(id, s) {
+  const t = s.totals;
+  const conversion = t.visitorsToday >= 20 && t.ordersToday <= t.visitorsToday ? `${((t.ordersToday / t.visitorsToday) * 100).toFixed(1)}%` : "–";
+  const p = product(id);
+  if (p) {
+    const row = s.products[id];
+    const left = row.slotsLeft;
+    const limited = Number(row.slots) > 0;
+    const clients = row.activeClients;
+    return {
+      title: p.name, sub: price(p), color: colorOf(id),
+      status: limited ? (left > 2 ? ["good", "Taking orders"] : left > 0 ? ["warning", `${left} setup ${left === 1 ? "slot" : "slots"} left this week`] : ["serious", "Fully booked this week"]) : clients > 0 ? ["good", `${count(clients)} active ${clients === 1 ? "client" : "clients"}`] : null,
+      tiles: [["Sold today", count(row.unitsToday)], ["Revenue today", moneyShort(row.revenueToday)], limited ? ["Setup slots left", count(left), `of ${count(row.slots)}`] : ["Monthly recurring", moneyShort(row.mrr || 0)], ["Active clients", count(clients)]],
+      chart: row.trend.length ? { title: "Revenue by hour", points: row.trend, color: colorOf(id), format: money } : null,
+      note: row.lastOrder ? `Last order ${ago(row.lastOrder.at)}: ${row.lastOrder.who || "a new client"}, ${money(row.lastOrder.amount)}.` : "No orders yet today.",
+    };
+  }
+  if (id === "hub") {
+    const best = CATALOG.map((c) => ({ c, r: s.products[c.id].revenueToday })).sort((a, b) => b.r - a.r)[0];
+    return {
+      title: BUSINESS.name, sub: BUSINESS.kind,
+      tiles: [["Revenue today", moneyShort(t.revenueToday)], ["Orders today", count(t.ordersToday)], ["Visitors now", count(t.activeVisitors)], ["Visitors who ordered", conversion], ...s.hub.tiles.map(([label, value]) => [String(label), String(value)])],
+      chart: sumTrends(s).length ? { title: "Revenue by hour", points: sumTrends(s), color: cssVar("--ink-2"), format: money } : null,
+      list: { title: "Orders and go-lives", items: s.events.filter((e) => e.type !== "visitor").slice(0, 6).map((e) => { const d = describe(e); return { icon: d.icon, text: d.text, sub: d.side, at: e.at }; }) },
+      note: [best && best.r > 0 ? `Top service today: ${best.c.name}.` : "", s.hub.note].filter(Boolean).join(" "),
+    };
+  }
+  if (id === "bay") {
+    const q = s.fulfilment.queue;
+    return {
+      title: "Onboarding bay", sub: "New orders being set up for their clients",
+      status: q.length <= 4 ? ["good", "On schedule"] : q.length <= 7 ? ["warning", "Busy"] : ["serious", "Backed up"],
+      tiles: [["In setup", count(q.length)], ["Went live today", count(s.fulfilment.completedToday)], ["Typical setup", s.fulfilment.avgSetupDays ? `${s.fulfilment.avgSetupDays} days` : "–"], ["Orders today", count(t.ordersToday)]],
+      chart: s.ordersTrend.length ? { title: "Orders by hour", points: s.ordersTrend, color: cssVar("--ink-2"), format: count } : null,
+      list: { title: "In the bay", items: q.slice(0, 8).map((j) => ({ swatch: colorOf(j.productId), text: j.who, sub: (product(j.productId) || {}).name || "", side: `${Math.round((j.progress || 0) * 100)}%`, meter: j.progress || 0 })) },
+    };
+  }
+  if (id.startsWith("van-")) {
+    const v = s.vans[Number(id.slice(4)) - 1];
+    if (!v) return { title: "Van", sub: "No data for this van", tiles: [] };
+    const cargo = v.destination ? product(v.cargo) : null;
+    return {
+      title: v.name || "Van", sub: "Onboarding crew, on the ring road",
+      status: ["good", v.destination ? `Heading to ${v.destination}` : "On its rounds: no setup waiting"],
+      tiles: [v.deliveriesToday !== undefined ? ["Go-lives today", count(v.deliveriesToday)] : null, v.etaMin ? ["Arrives in", `${count(v.etaMin)} min`] : null].filter(Boolean),
+      cargo: cargo ? { color: colorOf(cargo.id), name: cargo.name } : null,
+    };
+  }
+  if (id === "visitors") {
+    return {
+      title: "Storefront visitors", sub: "One figure walks in for every few people on the site",
+      tiles: [["On the site now", count(t.activeVisitors)], ["Visitors today", count(t.visitorsToday)], ["Visitors who ordered", conversion], ["Orders today", count(t.ordersToday)]],
+      chart: s.visitorsTrend.length ? { title: "Visitors by hour", points: s.visitorsTrend, color: cssVar("--ink-2"), format: count } : null,
+      list: { title: "Latest arrivals", items: s.events.filter((e) => e.type === "visitor").slice(0, 5).map((e) => { const d = describe(e); return { icon: d.icon, text: d.text, at: e.at }; }) },
+    };
+  }
+  return null;
+}
+
+function renderInspector(fresh) {
+  if (!selectedId) return;
+  const m = inspectorModel(selectedId, store.state);
+  if (!m) return;
+  const key = m.chart ? `${selectedId}|${m.chart.points.map((d) => d.value).join(",")}` : "";
+  const keepChart = !fresh && key && key === chartKey ? inspector.querySelector(".chart") : null;
+  chartKey = key;
+  const scroll = inspector.scrollTop;
+  inspector.textContent = "";
+  const parts = [
+    el("div", { class: "insp-head" }, m.color ? el("span", { class: "sw", style: `background:${m.color}` }) : el("span", { class: "sw" }), el("h2", {}, m.title),
+      el("button", { type: "button", class: "icon-btn", id: "inspClose", "aria-label": "Close details", onclick: () => world && world.select(null) }, icon("close", 16)), el("p", {}, m.sub)),
+    m.status ? statusPill(m.status[0], m.status[1]) : null,
+    m.tiles.length ? el("dl", { class: "tiles" }, m.tiles.map(([label, value, extra]) => tile(label, value, extra))) : null,
+    m.cargo ? el("dl", { class: "tiles", style: "grid-template-columns:minmax(0,1fr)" }, el("div", { class: "tile" }, el("dt", {}, "Carrying the setup for"), el("dd", { style: "font-size:16px" }, el("span", { class: "sw", style: `background:${m.cargo.color}` }), m.cargo.name))) : null,
+    keepChart || (m.chart ? trendChart(m.chart.points, m.chart) : null),
+    m.list && m.list.items.length ? el("ul", { class: "list" }, el("li", {}, el("h3", {}, m.list.title)), m.list.items.map((it) => el("li", { class: "item" },
+      it.swatch ? el("span", { class: "sw", style: `background:${it.swatch}` }) : icon(it.icon || "hub", 15), el("b", {}, it.text), it.at ? el("time", { "data-at": it.at }, ago(it.at)) : el("span", { class: "side" }, it.side || ""),
+      it.sub ? el("span", { class: "sub" }, it.sub) : null, it.meter !== undefined ? el("span", { class: "meter" }, el("i", { style: `width:${Math.round(it.meter * 100)}%` })) : null))) : null,
+    m.note ? el("p", { class: "note" }, m.note) : null,
+    store.mode === "demo" ? el("p", { class: "note" }, "Sample numbers from the demo feed.") : null,
+  ];
+  inspector.append(...parts.filter(Boolean));
+  inspector.scrollTop = scroll;
+}
+
+/** Slide the scene into the space the cards leave free, so what you picked is never under a panel. */
+function recentre() {
+  if (!world || !store) return;
+  const open = Boolean(selectedId) && !inspector.hidden;
+  const top = document.querySelector(".topbar").offsetHeight + 22;
+  const rank = document.querySelector(".rank");
+  if (narrow()) {
+    const base = { left: 0, right: 0, top, bottom: rank.offsetHeight + 16 };
+    world.setInsets(base, open ? Object.assign({}, base, { bottom: inspector.offsetHeight + 12 }) : base);
+  } else {
+    const base = { left: rank.offsetWidth + 24, right: 0, top, bottom: 0 };
+    world.setInsets(base, open ? Object.assign({}, base, { right: inspector.offsetWidth + 24 }) : base);
+  }
+}
+function openInspector(id) {
+  const was = selectedId;
+  selectedId = id;
+  if (id) $("hint").hidden = true;
+  document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-current", String(r.dataset.id === id)));
+  if (!id) {
+    inspector.classList.remove("open");
+    recentre();
+    setTimeout(() => { if (!selectedId) inspector.hidden = true; }, calmUi ? 0 : 270);
+    return;
+  }
+  inspector.hidden = false;
+  renderInspector(id !== was);
+  requestAnimationFrame(() => { inspector.classList.add("open"); recentre(); });
+}
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && selectedId && world) world.select(null); });
+
+/* ── Hover card ── */
+const tip = $("tip");
+function showTip(e, pointer) {
+  if (!e || !pointer) { tip.hidden = true; return; }
+  const s = store.state;
+  const p = product(e.id);
+  let line = "";
+  if (p) line = `${count(s.products[p.id].unitsToday)} sold today · ${money(s.products[p.id].revenueToday)}`;
+  else if (e.id === "hub") line = `${count(s.totals.ordersToday)} orders today · ${moneyShort(s.totals.revenueToday)}`;
+  else if (e.id === "bay") line = `${count(s.fulfilment.queue.length)} in setup`;
+  else if (e.id === "visitors") line = `${count(s.totals.activeVisitors)} on the site now`;
+  else if (e.kind === "van") { const v = s.vans[Number(e.id.slice(4)) - 1]; line = !v ? "" : v.deliveriesToday !== undefined ? `${count(v.deliveriesToday)} go-lives today` : v.destination ? `Heading to ${v.destination}` : "No setup waiting"; }
+  tip.textContent = "";
+  tip.append(el("b", {}, e.kind === "van" ? (s.vans[Number(e.id.slice(4)) - 1] || {}).name || e.name : e.name), line);
+  tip.hidden = false;
+  const box = $("app").getBoundingClientRect();
+  tip.style.transform = `translate(${clamp(pointer.x - box.left + 14, 8, box.width - tip.offsetWidth - 8)}px, ${clamp(pointer.y - box.top + 16, 8, box.height - tip.offsetHeight - 8)}px)`;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   5. WIRING: data in, pictures out
+   ════════════════════════════════════════════════════════════════════ */
+
+async function boot() {
+  // A live feed is read once before anything is built: it may name the business and list its own services.
+  let first = null;
+  if (DATA_SOURCE.mode === "poll" && DATA_SOURCE.url) {
+    $("feed").dataset.state = "offline";
+    $("feedText").textContent = "Connecting";
+    document.querySelector(".feed-more").hidden = true;
+    try { first = await fetchFeed(DATA_SOURCE); } catch (err) { console.warn("Feed unavailable:", err); }
+    if (first && first.business) BUSINESS = Object.assign({}, BUSINESS, first.business);
+    if (first && Array.isArray(first.catalog) && first.catalog.length) CATALOG = first.catalog.slice(0, 8);
+    setFormats();
+  }
+  $("bizName").textContent = BUSINESS.name;
+  const back = HOST.back && /^\/(?!\/)/.test(String(HOST.back.href || "")) ? HOST.back : null;   // same-site paths only
+  if (back) {
+    $("back").setAttribute("href", back.href);
+    $("back").append(icon("back", 15), String(back.label || "Back"));
+    $("back").hidden = false;
+  }
+  store = createStore(CATALOG);
+
+  if (window.THREE && window.THREE.OrbitControls) {
+    try {
+      world = createWorld({
+        canvas: $("scene"), tagsLayer: $("tags"), catalog: CATALOG, colorOf,
+        onSelect: openInspector,
+        onHover: showTip,
+        onInteract: () => { $("hint").hidden = true; },
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  if (!world) $("app").prepend(el("p", { class: "fallback" }, "The 3D scene couldn't start here (it needs WebGL and a connection to load Three.js). The numbers above still update."));
+
+  store.on("change", (s) => {
+    renderKpis(s);
+    renderRank(s);
+    renderPlaces(s);
+    if (world) {
+      world.setQueue(s.fulfilment.queue);
+      s.vans.slice(0, 2).forEach((v, i) => world.setVanCargo(i, v.cargo));
+      world.setCrowd(s.totals.activeVisitors);
+    }
+    if (selectedId) renderInspector(false);
+    if (!tickerNow && s.events[0]) showTicker(s.events[0], false);
+  });
+  store.on("event", (e) => {
+    showTicker(e, true);
+    if (!world) return;
+    if (e.type === "order") {
+      world.order(e.productId);
+      const at = world.screenOf(world.entity("hub").anchor);
+      const pop = el("div", { class: "pop", style: `transform:translate(${at.x.toFixed(0)}px, ${(at.y - 34).toFixed(0)}px) translateX(-50%)` }, `+${money(e.amount)}`);
+      $("tags").append(pop);
+      setTimeout(() => pop.remove(), 1800);
+    } else if (e.type === "visitor") world.visitor();
+    else if (e.type === "delivery") world.delivery(e.vanId, e.productId);
+    else world.note();
+  });
+  store.on("status", (state) => {
+    store.mode = state;
+    $("feed").dataset.state = state;
+    $("feedText").textContent = state === "live" ? "Live" : state === "offline" ? "Feed unreachable, retrying" : "Demo feed";
+    document.querySelector(".feed-more").hidden = state !== "demo";
+  });
+
+  // The hooks for your own data: BusinessWorld.push(event) for one event, BusinessWorld.snapshot(feed) for everything.
+  window.BusinessWorld = {
+    push: (event) => { store.status("live"); return store.ingest(event); },
+    snapshot: (feed) => { store.status("live"); store.replace(feed, false); },
+    state: () => store.state,
+  };
+
+  if (DATA_SOURCE.mode === "poll" && DATA_SOURCE.url) startPollFeed(store, DATA_SOURCE, first);
+  else if (DATA_SOURCE.mode === "push") { store.status("live"); store.replace({}, true); }
+  else startMockFeed(store);
+  recentre();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(recentre);
+}
+
+$("btnHome").addEventListener("click", () => world && world.home());
+$("btnSpin").addEventListener("click", (ev) => {
+  const on = ev.currentTarget.getAttribute("aria-pressed") !== "true";
+  ev.currentTarget.setAttribute("aria-pressed", String(on));
+  if (world) world.spin(on);
+});
+window.addEventListener("resize", recentre);
+boot();
+})();
+</script>
+</body>
+</html>

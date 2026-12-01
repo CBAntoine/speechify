@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Bot, ChevronRight, CircleDollarSign, Ellipsis, Film, Inbox, Kanban, LayoutDashboard, LogOut, Megaphone, Radar, Settings, Store, Wand2, X, Zap } from "lucide-react";
+import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Ellipsis, Film, Inbox, Kanban, LayoutDashboard, LogOut, Megaphone, Radar, Settings, Store, Wand2, X, Zap } from "lucide-react";
 import { openCopilot } from "./copilot/Copilot";
 import { useOverlay } from "./client";
 import { InstallButton, useInstall } from "./pwa";
@@ -31,6 +31,7 @@ const MORE = [
   { href: "/agents", label: "Agents", sub: "Give a goal, watch it work", icon: Bot },
   { href: "/autopilot", label: "Autopilot", sub: "Finds, pitches and onboards clients daily", icon: Zap },
   { href: "/sales", label: "Sales", sub: "Orders, recurring revenue, onboarding", icon: CircleDollarSign },
+  { href: "/hq", label: "HQ in 3D", sub: "Your sales, visitors and onboarding, live", icon: Building2, plain: true },
   { href: "/sell", label: "Store & pricing", sub: "Your sales page, prices and payments", icon: Store },
   { href: "/playbooks", label: "Playbooks", sub: "How agencies land clients", icon: BookOpen },
   { href: "/settings", label: "Settings", sub: "Your agency, keys, data", icon: Settings },
@@ -118,6 +119,11 @@ export function Sidebar({ inbox, claude, runtime, agencyName, canSignOut }: { in
             {n.label}
           </Link>
         ))}
+        {/* A plain link: /hq is one full-screen page of its own, outside this shell. */}
+        <a href="/hq" className="nav-link">
+          <Building2 size={17} aria-hidden />
+          HQ in 3D
+        </a>
         <div className="nav-label">Learn</div>
         <Link href="/playbooks" className="nav-link" aria-current={active("/playbooks") ? "page" : undefined}>
           <BookOpen size={17} aria-hidden />
@@ -178,18 +184,29 @@ export function Sidebar({ inbox, claude, runtime, agencyName, canSignOut }: { in
               </button>
             </div>
             <div className="stack" style={{ gap: 6 }}>
-              {MORE.map((m) => (
-                <Link key={m.href} href={m.href} className="sheet-link" aria-current={active(m.href) ? "page" : undefined} onClick={() => setMore(false)}>
-                  <span className="icon-tile lg">
-                    <m.icon size={19} />
-                  </span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 650 }}>{m.label}</div>
-                    <div className="faint small">{m.sub}</div>
-                  </span>
-                  <ChevronRight size={18} className="faint" />
-                </Link>
-              ))}
+              {MORE.map((m) => {
+                const inner = (
+                  <>
+                    <span className="icon-tile lg">
+                      <m.icon size={19} />
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 650 }}>{m.label}</div>
+                      <div className="faint small">{m.sub}</div>
+                    </span>
+                    <ChevronRight size={18} className="faint" />
+                  </>
+                );
+                return "plain" in m ? (
+                  <a key={m.href} href={m.href} className="sheet-link">
+                    {inner}
+                  </a>
+                ) : (
+                  <Link key={m.href} href={m.href} className="sheet-link" aria-current={active(m.href) ? "page" : undefined} onClick={() => setMore(false)}>
+                    {inner}
+                  </Link>
+                );
+              })}
               {canInstall && (
                 <button className="sheet-link" onClick={() => void install()}>
                   <span className="icon-tile lg" style={{ background: "var(--good-soft)", color: "var(--good)" }}>

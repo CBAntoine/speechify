@@ -19,6 +19,10 @@ export default async function PrivacyPage() {
         <li>Conversations with our AI assistant on this site (voice is converted to text so the assistant can answer).</li>
         <li>For customers: your business information, and the calls, chats and recordings your AI services handle, so we can run and improve them.</li>
         <li>Payment details are entered with Stripe or PayPal directly. We never see or store your full card number.</li>
+        <li>
+          A count of visits to this site: how many people are here and when. It uses no cookies and nothing that identifies you, and it&apos;s skipped when your browser sends a Do Not Track or Global Privacy
+          Control signal.
+        </li>
       </ul>
 
       <h2>How we use it</h2>
