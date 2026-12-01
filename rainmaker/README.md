@@ -166,11 +166,11 @@ Every number is real: orders and payments from Sales, onboarding steps, the acti
 
 While nobody is paying and neither Stripe nor PayPal is connected, the screen says so (**Payments aren't connected yet**) with a **Set up** button that opens Store & pricing, instead of showing zeros with no reason. A sale you record by hand in Sales counts too.
 
-**Store visits** are counted anonymously for this screen: each open store tab gets a random id that lives only in that tab and checks in once a minute. No cookies, no IP addresses, nothing that identifies anyone, and it's skipped for browsers that send Do Not Track or Global Privacy Control, for crawlers, and for you when you're signed in. Visits are kept for three days. The store's privacy page says so.
+**Store visits** are counted anonymously for this screen: each open store tab gets a random id that lives only in that tab and checks in once a minute. No cookies, no IP addresses, nothing that identifies anyone, and it's skipped for browsers that send Do Not Track or Global Privacy Control, for crawlers and anything else that isn't a person's browser, and for you when you're signed in. Visits are kept for three days. The store's privacy page says so.
 
 The page is one self-contained file, `world/hq.html` (HTML, CSS and Three.js from a CDN, no build step). Opened on its own it runs a clearly labelled demo feed; served at `/hq` it's handed the live feed, `GET /api/world`. Its data layer is the first block of its script: `BUSINESS`, `CATALOG`, `DATA_SOURCE`, the feed's shape, and two hooks (`BusinessWorld.snapshot(feed)`, `BusinessWorld.push(event)`) for feeding it from anything else.
 
-Inside the app the page loads nothing from outside it: `/hq` swaps the CDN links for the app's own copies of Three.js and the two fonts (`public/vendor`, with their licences), so the screen works wherever the app does and tells no third party it was opened. `src/lib/world/page.ts` does the swap, and a test fails if the hosted page ever points outside the site.
+Inside the app the page loads nothing from outside it: `/hq` swaps the CDN links for the app's own copies of Three.js and the two fonts (`public/vendor`, with their licences), so the screen works wherever the app does and tells no third party it was opened. `src/lib/world/page.ts` does the swap. The hosted page is the same for everyone (the private numbers come from the feed), so it's put together once, when the app is built: if `world/hq.html` is missing, or would still load something from outside, the build fails instead of the screen failing later. The sign-in still stands in front of it.
 
 ## The AI website guide offer
 
@@ -334,7 +334,7 @@ Reporting is basic. Data lives in a single JSON file. Pair Rainmaker with the to
 
 ```bash
 npm run typecheck
-npm test          # 149 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live
+npm test          # 152 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live
 npm run build
 ```
 

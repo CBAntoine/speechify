@@ -24,8 +24,6 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["postgres"],
   turbopack: { root },
   outputFileTracingRoot: root,
-  // /hq serves this file from disk, so it has to ship with the server.
-  outputFileTracingIncludes: { "/hq": ["./world/hq.html"] },
   async headers() {
     return [
       {

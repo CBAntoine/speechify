@@ -8,13 +8,18 @@ import { hostPage } from "@/lib/world/page";
 // demo feed; served from here, behind the sign-in, it's handed the live
 // feed (/api/world) and a way back to the app, and its 3D library and fonts
 // come from the app instead of public CDNs.
+//
+// The page is the same for everyone (the private numbers come from the
+// feed), so it is put together once, when the app is built. A missing file,
+// or a page that would still load something from outside, fails the build
+// instead of failing the screen later. The sign-in gate (proxy.ts) runs in
+// front of it like any other path.
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const HOST = { feed: "/api/world", pollSeconds: 20, back: { href: "/", label: "Rainmaker" }, build: BUILD };
-let page: string | undefined;
 
 export async function GET() {
-  if (!page || process.env.NODE_ENV !== "production") page = await fs.readFile(path.join(process.cwd(), "world", "hq.html"), "utf8");
-  return new Response(hostPage(page, HOST), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store" } });
+  const page = await fs.readFile(path.join(process.cwd(), "world", "hq.html"), "utf8");
+  return new Response(hostPage(page, HOST), { headers: { "content-type": "text/html; charset=utf-8" } });
 }

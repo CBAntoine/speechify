@@ -58,3 +58,9 @@ test("outsideLoads sees scripts, styles, images and fonts, and ignores the site'
     <script src="/vendor/three.js"></script><a href="https://f.example/">a link is not a load</a><svg xmlns="http://www.w3.org/2000/svg"></svg>`;
   assert.deepEqual(outsideLoads(html).sort(), ["//b.example/y.js", "https://a.example/x.css", "https://c.example/z.png", "https://d.example/i.css", "https://e.example/f.woff2"]);
 });
+
+test("a page that would still load from outside is refused, not served", () => {
+  const drifted = standalone.replace("three.js/r128/three.min.js", "three.js/r129/three.min.js");
+  assert.throws(() => hostPage(drifted, HOST), /would still load from outside the app: https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r129\/three\.min\.js/);
+  assert.throws(() => hostPage("<p>no body tag</p>", HOST), /no <body> tag/);
+});

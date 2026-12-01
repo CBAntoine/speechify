@@ -33,11 +33,17 @@ const FONTS_LOCAL = `<style>${face("Geist", LOCAL.geist)}${face("Inter", LOCAL.i
 export function hostPage(html: string, host: WorldHost): string {
   // "<" is escaped so nothing in the settings can close the script tag.
   const settings = JSON.stringify(host).replace(/</g, "\\u003c");
-  return html
+  const hosted = html
     .replace(FONTS_CDN, () => FONTS_LOCAL)
     .replace(`src="${THREE_CDN}"`, () => `src="${LOCAL.three}"`)
     .replace(`src="${CONTROLS_CDN}"`, () => `src="${LOCAL.controls}"`)
     .replace("<body>", () => `<body>\n<script>window.BUSINESS_WORLD_HOST = ${settings};</script>`);
+  // If the page changes what it loads and this file isn't updated to match, say so loudly (the app
+  // builds this page once, so that's a failed build) rather than quietly depend on someone else's server.
+  const outside = outsideLoads(hosted);
+  if (outside.length) throw new Error(`The hosted 3D page would still load from outside the app: ${outside.join(", ")}`);
+  if (!hosted.includes("window.BUSINESS_WORLD_HOST = ")) throw new Error("The 3D page has no <body> tag to put its settings after");
+  return hosted;
 }
 
 /** Every address outside the site that a page loads from: scripts, styles, images, fonts. */
