@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Ellipsis, Film, Inbox, Kanban, LayoutDashboard, LogOut, Megaphone, Radar, Settings, Store, Wand2, X, Zap } from "lucide-react";
 import { openCopilot } from "./copilot/Copilot";
@@ -58,7 +58,6 @@ async function signOut() {
 
 export function Sidebar({ inbox, claude, runtime, agencyName, canSignOut }: { inbox: number; claude: boolean; runtime: string; agencyName: string; canSignOut: boolean }) {
   const path = usePathname();
-  const router = useRouter();
   const [more, setMore] = useState(false);
   const { canInstall, install } = useInstall();
   useEffect(() => setMore(false), [path]);
@@ -66,13 +65,6 @@ export function Sidebar({ inbox, claude, runtime, agencyName, canSignOut }: { in
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const title = TITLES.find(([p]) => path.startsWith(p))?.[1] ?? "Rainmaker";
   const moreActive = MORE.some((m) => active(m.href));
-
-  // Refresh server data when the app comes back to the foreground.
-  useEffect(() => {
-    const onVisible = () => document.visibilityState === "visible" && router.refresh();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [router]);
 
   return (
     <>

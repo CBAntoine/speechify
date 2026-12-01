@@ -129,3 +129,21 @@ test("an empty business is all zeros, never invented numbers", () => {
   assert.deepEqual(f.events, []);
   assert.match(f.hub.note, /No paying clients yet/);
 });
+
+test("with no way to charge a card and nobody paying, the feed says so and points at the fix", () => {
+  const db = seedDb();
+  const quiet = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ });
+  assert.equal(quiet.notice, null, "a caller that doesn't say how the store is set up gets no notice");
+  const unpaid = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: false } });
+  assert.deepEqual(unpaid.notice, { text: "Payments aren't connected yet", href: "/sell", label: "Set up" });
+  assert.match(unpaid.hub.note, /No paying clients yet\. Until Stripe or PayPal is connected/);
+  assert.match(unpaid.hub.note, /record yourself in Sales/);
+  const ready = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true } });
+  assert.equal(ready.notice, null);
+  assert.match(ready.hub.note, /orders from your store show up here as they happen/);
+  // Someone paying by another route (a sale recorded by hand) ends the nudge: the owner plainly takes money.
+  const { db: busy } = fixture();
+  const byHand = buildWorldFeed({ db: busy, visits: [], now: NOW, tz: TZ, setup: { payments: false } });
+  assert.equal(byHand.notice, null);
+  assert.match(byHand.hub.note, /paying clients?\./);
+});

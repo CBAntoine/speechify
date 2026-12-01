@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppSync } from "@/components/AppSync";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
 import { integrations } from "@/lib/config";
@@ -22,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {children}
       </main>
       <Copilot ownerName={db.profile.ownerName} agencyName={db.profile.agencyName} voice={i.elevenlabs} />
+      <AppSync />
     </div>
   );
 }

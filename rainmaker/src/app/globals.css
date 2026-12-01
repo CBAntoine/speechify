@@ -1528,6 +1528,61 @@ ul.clean li svg {
   color: #fff;
 }
 
+/* ── "New version ready" (AppSync): a pill at the top, clear of the
+      toasts, the bulk bar and the bottom tabs ─────────────────────── */
+
+.update-note {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: var(--shadow-3);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  animation: pop-in 0.18s ease;
+}
+
+.update-note button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.update-go {
+  padding: 0 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.update-later {
+  width: 32px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.update-later:hover {
+  opacity: 1;
+}
+
 @keyframes pop-in {
   from {
     transform: translateY(8px);
@@ -2538,6 +2593,10 @@ details[open] > .niche-summary .chev {
     right: 12px;
     bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom) + 10px);
     max-width: none;
+  }
+
+  .update-note {
+    top: calc(env(safe-area-inset-top) + 64px);
   }
 
   .bulkbar {

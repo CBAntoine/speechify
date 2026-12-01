@@ -19,6 +19,8 @@ export interface WorldInput {
   now: number;
   /** The viewer's time zone, so "today" is their today. */
   tz: string;
+  /** What the data can't show: whether the store is able to charge a card at all (Stripe or PayPal connected). */
+  setup?: { payments: boolean };
 }
 
 interface Point {
@@ -118,7 +120,7 @@ export function worldCatalog(db: Pick<Db, "orders" | "store">) {
   });
 }
 
-export function buildWorldFeed({ db, visits, now, tz }: WorldInput) {
+export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
   const start = dayStart(now, tz);
   const time = (iso?: string) => (iso ? Date.parse(iso) : NaN);
   const today = (t: number) => t >= start && t <= now;
@@ -178,6 +180,9 @@ export function buildWorldFeed({ db, visits, now, tz }: WorldInput) {
   const inPipeline = db.leads.filter((l) => l.stage !== "won" && l.stage !== "lost").length;
   const waiting = db.drafts.filter((d) => d.status === "pending").length;
 
+  // Nobody is paying and the store has no way to charge a card: say so, rather than show silent zeros.
+  const unpaid = setup?.payments === false && live.length === 0;
+
   const recent = (t: number) => t > now - 2 * DAY && t <= now;
   const events: WorldEvent[] = [
     ...activated.filter((a) => recent(a.at)).map((a) => ({ id: `order-${a.o.id}`, type: "order" as const, at: a.at, productId: a.o.offerId, amount: firstPayment(a.o), who: who(a.o) })),
@@ -219,8 +224,14 @@ export function buildWorldFeed({ db, visits, now, tz }: WorldInput) {
         ["Leads in pipeline", String(inPipeline)],
         ["Drafts to approve", String(waiting)],
       ] as [string, string][],
-      note: live.length ? `${live.length} paying ${live.length === 1 ? "client" : "clients"}.` : "No paying clients yet: orders from your store show up here as they happen.",
+      note: live.length
+        ? `${live.length} paying ${live.length === 1 ? "client" : "clients"}.`
+        : unpaid
+          ? "No paying clients yet. Until Stripe or PayPal is connected, your store takes a buyer's details and gives you a callback task instead of charging them. A sale you record yourself in Sales shows up here too."
+          : "No paying clients yet: orders from your store show up here as they happen.",
     },
+    // The one thing standing between this screen and real numbers, with where to fix it.
+    notice: unpaid ? { text: "Payments aren't connected yet", href: "/sell", label: "Set up" } : null,
     events,
   };
 }

@@ -162,11 +162,15 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 - **Click or tap anything**, or its name tag: sold today, revenue today, monthly recurring, active clients and an hour-by-hour trend for a service; the queue and typical setup time for the bay; monthly recurring revenue, money collected this month, leads in the pipeline and drafts to approve for the HQ.
 - **A new order** makes the cloud over the HQ rain, drops a parcel on the roof and lights up that service's station. A setup going live flashes a van's lights.
 
-Every number is real: orders and payments from Sales, onboarding steps, the activity log, and a count of store visits. Nothing is estimated, so a new business shows zeros until its first order. It refreshes every 20 seconds and follows your own clock for "today".
+Every number is real: orders and payments from Sales, onboarding steps, the activity log, and a count of store visits. Nothing is estimated, so a new business shows zeros until its first order. It refreshes every 20 seconds while it's on screen (and at once when you come back to it), and follows your own clock for "today".
+
+While nobody is paying and neither Stripe nor PayPal is connected, the screen says so (**Payments aren't connected yet**) with a **Set up** button that opens Store & pricing, instead of showing zeros with no reason. A sale you record by hand in Sales counts too.
 
 **Store visits** are counted anonymously for this screen: each open store tab gets a random id that lives only in that tab and checks in once a minute. No cookies, no IP addresses, nothing that identifies anyone, and it's skipped for browsers that send Do Not Track or Global Privacy Control, for crawlers, and for you when you're signed in. Visits are kept for three days. The store's privacy page says so.
 
 The page is one self-contained file, `world/hq.html` (HTML, CSS and Three.js from a CDN, no build step). Opened on its own it runs a clearly labelled demo feed; served at `/hq` it's handed the live feed, `GET /api/world`. Its data layer is the first block of its script: `BUSINESS`, `CATALOG`, `DATA_SOURCE`, the feed's shape, and two hooks (`BusinessWorld.snapshot(feed)`, `BusinessWorld.push(event)`) for feeding it from anything else.
+
+Inside the app the page loads nothing from outside it: `/hq` swaps the CDN links for the app's own copies of Three.js and the two fonts (`public/vendor`, with their licences), so the screen works wherever the app does and tells no third party it was opened. `src/lib/world/page.ts` does the swap, and a test fails if the hosted page ever points outside the site.
 
 ## The AI website guide offer
 
@@ -294,7 +298,8 @@ Without a database, Vercel forgets your data whenever its servers restart. The a
 - **Inbox:** tap a message to read it full screen, then send it from your own email or Messages app, or **Share** it to WhatsApp or any other app.
 - **Ad Studio:** **Share image** sends the finished ad creative straight to Instagram, WhatsApp or Gmail.
 - **Share to Rainmaker:** in Google Maps or Chrome, tap Share on a business and pick Rainmaker. You can turn it into a lead (with a website audit) or make sample ads for it.
-- **Stays signed in** for 6 months. An **offline screen** appears when you lose signal, and the app refreshes when you switch back to it.
+- **Stays signed in** for 6 months. An **offline screen** appears when you lose signal, and the app pulls fresh data when you switch back to it.
+- **Updates itself.** A phone app stays open in the background for days, still running the code it loaded. When you come back to it after a new version has been deployed, it loads that version by itself. If you were in the middle of something (text typed, a job running, a panel or the Copilot open) it doesn't: it shows **New version ready** with a **Refresh** button, so nothing half-done is lost. HQ in 3D reloads itself the same way.
 
 On Vercel's free plan, each agent run is limited to 5 minutes, which covers typical runs. Every step is saved as it happens. If a run outlives its server, it's marked stopped instead of hanging.
 
@@ -310,6 +315,8 @@ On Vercel's free plan, each agent run is limited to 5 minutes, which covers typi
   To install it on your phone from your own computer, the phone needs an HTTPS address. A tunnel such as Cloudflare Tunnel provides one.
 
 **Set `APP_PASSWORD`** on any public deployment. Without it, anyone with the URL can use your data and your API credits.
+
+**Set `RM_BUILD` when you build** on a host other than Vercel, to anything that changes with each deploy (the git commit, say): `RM_BUILD=$(git rev-parse HEAD) npm run build`. It's how an app left open notices a new version (see "Updates itself" above). Vercel needs nothing: each deployment's own id is used.
 
 ## Not built yet
 
@@ -327,7 +334,7 @@ Reporting is basic. Data lives in a single JSON file. Pair Rainmaker with the to
 
 ```bash
 npm run typecheck
-npm test          # 82 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, and which pages are public
+npm test          # 149 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live
 npm run build
 ```
 
@@ -352,6 +359,9 @@ src/lib/niches.ts        18 niches: map tags, offers, angles, pain points, sourc
 src/lib/playbooks.ts     client-finding playbooks with sources
 src/lib/store.ts         storage: Postgres (DATABASE_URL) or a JSON file; repo.ts holds the domain operations
 src/app/manifest.ts      installable app (PWA): icons, shortcuts, share target; public/sw.js is the service worker
+src/components/AppSync.tsx  what the app does when it comes back on screen: fresh data, or the new version (src/lib/build.ts)
+world/hq.html            HQ in 3D, one self-contained page; src/lib/world/ builds its live feed and hosts it at /hq
+public/vendor/           third-party files the app serves itself (Three.js r128, two fonts), with their licences
 docs/research.md         the research, with sources and caveats
 docs/pricing.md          store pricing: costs, margins, sources, ElevenLabs' terms, compliance
 vercel.json              the daily Autopilot schedule

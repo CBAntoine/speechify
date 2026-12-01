@@ -93,6 +93,11 @@ button { font: inherit; color: inherit; }
 .ticker-line svg { flex: none; color: var(--ink-2); }
 .ticker-line span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ticker-line time { flex: none; color: var(--ink-3); font-size: 12px; }
+.ticker-line p.idle span { color: var(--ink-2); }
+.ticker-line p.idle[data-level="warning"] svg { color: var(--warning); }
+.ticker-line a, .act { flex: none; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--wash); color: var(--ink); font-size: 12.5px; font-weight: 600; line-height: 1.25; text-decoration: none; white-space: nowrap; }
+.ticker-line a:hover, .act:hover { border-color: var(--ink-3); }
+.status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* Ranking and places */
 .rank { grid-column: 1; grid-row: 2 / 4; align-self: end; max-height: 100%; overflow: auto; padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -259,8 +264,9 @@ button { font: inherit; color: inherit; }
    ════════════════════════════════════════════════════════════════════ */
 
 // A page that hosts this file can hand it a live feed by setting, before this script runs:
-//   window.BUSINESS_WORLD_HOST = { feed: "/api/world", pollSeconds: 20, back: { href: "/", label: "Rainmaker" } }
-// Rainmaker does exactly that when it serves this page at /hq.
+//   window.BUSINESS_WORLD_HOST = { feed: "/api/world", pollSeconds: 20, back: { href: "/", label: "Rainmaker" }, build: "…" }
+// Rainmaker does exactly that when it serves this page at /hq. `build` is optional: it names the version of
+// the host that served this page. When the feed later reports a different one, the page reloads itself once.
 const HOST = window.BUSINESS_WORLD_HOST || {};
 
 // The defaults below are what the demo shows. A live feed may send its own `business` and `catalog`.
@@ -313,9 +319,22 @@ const DATA_SOURCE = HOST.feed ? { mode: "poll", url: String(HOST.feed), pollSeco
                     "productId": "…", "amount": 744, "who": "…", "source": "…", "text": "…" }]   // newest first
    }
    Anything you leave out simply shows as zero or is hidden. An event's `text`, when given, is shown as is.
-   The page adds ?tz=<the viewer's time zone> to `url`, so "today" can follow their clock. */
+   The page adds ?tz=<the viewer's time zone> to `url`, so "today" can follow their clock.
+   A feed may also carry "build": the version of the host now live (see HOST above), and
+   "notice": { "text": "Payments aren't connected yet", "href": "/sell", "label": "Set up" } for the one thing
+   that needs sorting out. It shows in the ticker while there's no activity and in the HQ panel; `href` must be
+   a path on the same site. */
 
 /* ── Store: one state object, two ways in (a whole snapshot, or one event) ── */
+
+const REPLAY_MAX = 4;   // most events one snapshot may animate
+
+// A feed's notice, made safe to show: plain text, and a link only to a path on this site.
+function readNotice(n) {
+  if (!n || typeof n !== "object" || !String(n.text || "").trim()) return null;
+  const href = /^\/(?!\/)/.test(String(n.href || "")) ? String(n.href) : "";
+  return { text: String(n.text).trim().slice(0, 120), href, label: href ? String(n.label || "Open").slice(0, 24) : "" };
+}
 
 function createStore(catalog) {
   const handlers = { change: [], event: [], status: [] };
@@ -330,6 +349,7 @@ function createStore(catalog) {
     vans: [],
     events: [],
     hub: { tiles: [], note: "" },
+    notice: null,
   };
   for (const p of catalog) state.products[p.id] = { unitsToday: 0, revenueToday: 0, slots: p.slots || 0, slotsLeft: p.slots || 0, activeClients: 0, trend: [], lastOrder: null };
 
@@ -355,12 +375,14 @@ function createStore(catalog) {
       if (feed.fulfilment) Object.assign(state.fulfilment, feed.fulfilment, { queue: Array.isArray(feed.fulfilment.queue) ? feed.fulfilment.queue.slice() : state.fulfilment.queue });
       if (Array.isArray(feed.vans)) state.vans = feed.vans.map((v) => Object.assign({}, v));
       if (feed.hub) state.hub = { tiles: Array.isArray(feed.hub.tiles) ? feed.hub.tiles.slice(0, 6) : [], note: String(feed.hub.note || "") };
+      if ("notice" in feed) state.notice = readNotice(feed.notice);
       const events = Array.isArray(feed.events) ? feed.events.slice(0, 40) : [];
       const fresh = events.filter((e) => e && !seen.has(e.id));
       fresh.forEach((e) => seen.add(e.id));
       state.events = events;
       emit("change", state);
-      if (!quiet) fresh.reverse().forEach((e) => emit("event", e));
+      // After a long gap (the page was in the background) only the latest few play; the rest are in the numbers.
+      if (!quiet) fresh.slice(0, REPLAY_MAX).reverse().forEach((e) => emit("event", e));
     },
 
     /** Apply one live event: updates the numbers, then plays it in the scene. */
@@ -516,18 +538,42 @@ async function fetchFeed(source) {
 }
 function startPollFeed(store, source, first) {
   let primed = Boolean(first);
+  let asking = false;
   if (first) store.replace(first, true);
   store.status(first ? "live" : "offline");
-  setInterval(async () => {
+  async function refresh() {
+    if (asking || document.hidden) return;                      // nobody is looking: don't spend the request
+    asking = true;
     try {
-      store.replace(await fetchFeed(source), !primed);          // the first snapshot is the backlog: no animations
+      const feed = await fetchFeed(source);
+      if (movedOn(feed)) return;                                // the host has a newer version: the page is reloading
+      store.replace(feed, !primed);                             // the first snapshot is the backlog: no animations
       primed = true;
       store.status("live");
     } catch (err) {
       console.warn("Feed unavailable:", err);
       store.status("offline");
+    } finally {
+      asking = false;
     }
-  }, Math.max(5, Number(source.pollSeconds) || 15) * 1000);
+  }
+  setInterval(refresh, Math.max(5, Number(source.pollSeconds) || 15) * 1000);
+  document.addEventListener("visibilitychange", refresh);       // back on screen: catch up straight away
+}
+
+// True (and the page reloads) when the feed comes from a newer version of the host than the one that served
+// this page. It reloads at most once per version, so a mismatch that won't go away can't loop.
+function movedOn(feed) {
+  const live = feed && feed.build ? String(feed.build) : "";
+  if (!HOST.build || !live || live === String(HOST.build)) return false;
+  try {
+    if (sessionStorage.getItem("hq_reloaded_for") === live) return false;
+    sessionStorage.setItem("hq_reloaded_for", live);
+  } catch (err) {
+    return false;
+  }
+  location.reload();
+  return true;
 }
 
 function mulberry32(a) {
@@ -1531,6 +1577,7 @@ function describe(e) {
   return { icon: "hub", text: String(e.text || e.type || "Update"), side: "" };
 }
 let tickerNow = null;
+let tickerIdle = null;   // the line shown while there's no activity at all
 let tickerHold = 0;
 let tickerRank = 0;
 const RANK = { order: 3, delivery: 2, visitor: 0 };
@@ -1543,12 +1590,25 @@ function showTicker(e, animate) {
   const d = describe(e);
   const line = el("p", { class: animate && !calmUi ? "in" : "" }, icon(d.icon, 15), el("span", {}, d.side ? `${d.text} · ${d.side}` : d.text), el("time", { "data-at": e.at }, ago(e.at)));
   const old = tickerNow;
+  if (tickerIdle) { tickerIdle.remove(); tickerIdle = null; }
   $("ticker").append(line);
   tickerNow = line;
   if (!old) return;
   if (!animate || calmUi) { old.remove(); return; }
   requestAnimationFrame(() => requestAnimationFrame(() => { line.classList.remove("in"); old.classList.add("out"); }));
   setTimeout(() => old.remove(), 520);
+}
+/** With no activity to show, the ticker says so, or shows the feed's notice with its link. */
+function showIdle(s) {
+  if (tickerNow) return;
+  const n = s.notice;
+  const key = n ? `${n.text}|${n.href}|${n.label}` : "";
+  if (tickerIdle && tickerIdle.dataset.key === key) return;
+  if (tickerIdle) tickerIdle.remove();
+  tickerIdle = n
+    ? el("p", { class: "idle", "data-key": key, "data-level": "warning" }, icon("warning", 15), el("span", {}, n.text), n.href ? el("a", { href: n.href }, n.label) : null)
+    : el("p", { class: "idle", "data-key": key }, icon("hub", 15), el("span", {}, "No activity yet. It shows up here as it happens."));
+  $("ticker").append(tickerIdle);
 }
 setInterval(() => document.querySelectorAll("time[data-at]").forEach((t) => { t.textContent = ago(Number(t.dataset.at)); }), 20000);
 
@@ -1693,6 +1753,8 @@ function inspectorModel(id, s) {
     const best = CATALOG.map((c) => ({ c, r: s.products[c.id].revenueToday })).sort((a, b) => b.r - a.r)[0];
     return {
       title: BUSINESS.name, sub: BUSINESS.kind,
+      status: s.notice ? ["warning", s.notice.text] : undefined,
+      action: s.notice && s.notice.href ? { href: s.notice.href, label: s.notice.label } : undefined,
       tiles: [["Revenue today", moneyShort(t.revenueToday)], ["Orders today", count(t.ordersToday)], ["Visitors now", count(t.activeVisitors)], ["Visitors who ordered", conversion], ...s.hub.tiles.map(([label, value]) => [String(label), String(value)])],
       chart: sumTrends(s).length ? { title: "Revenue by hour", points: sumTrends(s), color: cssVar("--ink-2"), format: money } : null,
       list: { title: "Orders and go-lives", items: s.events.filter((e) => e.type !== "visitor").slice(0, 6).map((e) => { const d = describe(e); return { icon: d.icon, text: d.text, sub: d.side, at: e.at }; }) },
@@ -1743,7 +1805,7 @@ function renderInspector(fresh) {
   const parts = [
     el("div", { class: "insp-head" }, m.color ? el("span", { class: "sw", style: `background:${m.color}` }) : el("span", { class: "sw" }), el("h2", {}, m.title),
       el("button", { type: "button", class: "icon-btn", id: "inspClose", "aria-label": "Close details", onclick: () => world && world.select(null) }, icon("close", 16)), el("p", {}, m.sub)),
-    m.status ? statusPill(m.status[0], m.status[1]) : null,
+    m.status ? el("div", { class: "status-row" }, statusPill(m.status[0], m.status[1]), m.action ? el("a", { class: "act", href: m.action.href }, m.action.label) : null) : null,
     m.tiles.length ? el("dl", { class: "tiles" }, m.tiles.map(([label, value, extra]) => tile(label, value, extra))) : null,
     m.cargo ? el("dl", { class: "tiles", style: "grid-template-columns:minmax(0,1fr)" }, el("div", { class: "tile" }, el("dt", {}, "Carrying the setup for"), el("dd", { style: "font-size:16px" }, el("span", { class: "sw", style: `background:${m.cargo.color}` }), m.cargo.name))) : null,
     keepChart || (m.chart ? trendChart(m.chart.points, m.chart) : null),
@@ -1857,6 +1919,7 @@ async function boot() {
     }
     if (selectedId) renderInspector(false);
     if (!tickerNow && s.events[0]) showTicker(s.events[0], false);
+    if (!s.events.length && store.mode !== "demo") showIdle(s);
   });
   store.on("event", (e) => {
     showTicker(e, true);

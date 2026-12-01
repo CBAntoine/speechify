@@ -58,6 +58,8 @@ export function isPublicPath(pathname: string): boolean {
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
     pathname.startsWith("/icons/") ||
+    pathname.startsWith("/vendor/") ||
+    pathname === "/api/version" ||
     pathname === "/store" ||
     pathname.startsWith("/store/") ||
     pathname.startsWith("/demo/") ||
