@@ -1013,6 +1013,15 @@ button.list-item {
   max-width: 380px;
 }
 
+.empty.compact {
+  padding: 18px 20px 20px;
+  gap: 6px;
+}
+
+.empty.compact .icon-tile {
+  display: none;
+}
+
 /* ── Prospect results ──────────────────────────────────────── */
 
 .finder {
@@ -1526,6 +1535,260 @@ ul.clean li svg {
 .toast.error {
   background: var(--hot);
   color: #fff;
+}
+
+a.text-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Folded sections: rarely changed options behind a one-line summary ── */
+
+details.fold,
+details.fold-card {
+  border-radius: var(--r);
+}
+
+details.fold {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+details.fold > summary,
+details.fold-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+details.fold-card > summary {
+  padding: 16px 18px;
+}
+
+details.fold > summary::-webkit-details-marker,
+details.fold-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.fold > summary > span,
+details.fold-card > summary > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+details.fold > summary small,
+details.fold-card > summary small {
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+details.fold-card > summary b {
+  font-size: 15.5px;
+}
+
+details[open].fold > summary .chev,
+details[open].fold-card > summary .chev {
+  transform: rotate(180deg);
+}
+
+details.fold > .fold-body {
+  padding: 4px 14px 14px;
+}
+
+/* ── Setup: what's connected, with plain steps (/setup, Today) ──────── */
+
+.page.narrow-page {
+  max-width: 820px;
+}
+
+.setup-item {
+  padding: 16px 18px;
+  scroll-margin-top: 80px;
+}
+
+.setup-item:target,
+.setup-done:target {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.setup-item.skipped {
+  background: var(--panel-2);
+}
+
+.setup-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.setup-title {
+  font-size: 15.5px;
+}
+
+.setup-why {
+  display: block;
+  margin-top: 3px;
+}
+
+.setup-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+.setup-mark.ok {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.setup-mark.skip {
+  background: var(--sunken);
+  color: var(--text-3);
+}
+
+.setup-steps {
+  margin: 14px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.setup-steps li::marker {
+  color: var(--text-3);
+  font-weight: 650;
+}
+
+.setup-actions {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.setup-done {
+  scroll-margin-top: 80px;
+}
+
+/* Today: Ask Rainmaker */
+.ask-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px 14px 14px;
+  border: 0;
+  border-radius: var(--r-lg, 18px);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.15s;
+}
+
+.ask-bar:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.ask-bar .orb {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+
+.ask-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.ask-text b {
+  font-size: 16px;
+}
+
+.ask-text small {
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Today: one row of numbers (two by two on a phone) */
+.card.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 14px 0 18px;
+  overflow: hidden;
+}
+
+.card.numbers > a {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  color: inherit;
+}
+
+.card.numbers > a + a {
+  border-left: 1px solid var(--line);
+}
+
+.card.numbers span {
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.card.numbers b {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.card.numbers small {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .card.numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card.numbers > a:nth-child(3) {
+    border-left: 0;
+  }
+
+  .card.numbers > a:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .card.numbers > a {
+    padding: 12px 14px;
+  }
+
+  .card.numbers b {
+    font-size: 19px;
+  }
+}
+
+/* Today: the "Finish setting up" card */
+.setup-card .list-item {
+  align-items: center;
 }
 
 /* ── "New version ready" (AppSync): a pill at the top, clear of the
@@ -2142,6 +2405,28 @@ ul.clean li svg {
   background: transparent;
   color: var(--text);
   cursor: pointer;
+}
+
+.sheet-link.compact {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.sheet-label {
+  padding: 12px 8px 2px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tab-badge.dot-badge {
+  min-width: 9px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  background: var(--warm);
 }
 
 .sheet-link:active,

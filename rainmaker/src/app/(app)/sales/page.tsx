@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MoneyTabs } from "@/components/MoneyTabs";
 import { Orders } from "@/components/sales/Orders";
 import { PageHead } from "@/components/ui";
 import { OFFERS } from "@/lib/catalog";
@@ -12,7 +13,8 @@ export default async function SalesPage() {
   const db = await readDb();
   return (
     <div className="page">
-      <PageHead title="Sales" sub="Every order from your store, what it's worth each month, and where each new client's onboarding stands." />
+      <PageHead title="Money" sub="Every order, what it's worth each month, and where each new client's setup stands." />
+      <MoneyTabs current="sales" />
       <Orders
         orders={db.orders}
         stats={salesStats(db.orders)}

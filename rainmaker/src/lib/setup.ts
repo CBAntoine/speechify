@@ -1,0 +1,300 @@
+// What this app is connected to, what isn't, and plain steps to fix each:
+// the Setup screen (/setup) and the "Finish setting up" card on Today. Pure:
+// it takes the facts (which services are connected, a few profile fields)
+// and returns the list, so the server and the browser share it and it's
+// unit tested.
+//
+// This is the one place in the app that names the settings the owner types
+// into Vercel, each next to a Copy button. Everywhere else says what's
+// missing in plain words and links here (see NEEDS below).
+
+export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
+export type SetupId = (typeof SETUP_IDS)[number];
+/** Extras listed in Settings → Advanced rather than on the Setup screen. */
+export type ExtraId = "places" | "reddit";
+
+/** Items the owner may skip: the app works without them. */
+export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
+
+export interface SetupFacts {
+  profile: { agencyName: string; ownerName: string; email: string };
+  claude: boolean;
+  elevenlabs: boolean;
+  stripe: boolean;
+  stripeMode: "test" | "live" | null;
+  paypal: boolean;
+  paypalMode: "sandbox" | "live";
+  resend: boolean;
+  /** The daily schedule's secret is set in the hosting. */
+  cron: boolean;
+  autopilotOn: boolean;
+  passwordSet: boolean;
+  /** Data is kept in a database, not on a server's disk that's wiped. */
+  storageSaved: boolean;
+  /** Optional items the owner chose to skip. */
+  skipped: readonly string[];
+}
+
+export interface SetupStep {
+  text: string;
+  link?: { label: string; href: string };
+  /** A value to put on the clipboard with one tap. */
+  copy?: { label: string; value: string };
+  /** Show a fresh random code (made in the browser) with a Copy button. */
+  code?: boolean;
+}
+
+export interface SetupItem {
+  id: SetupId | ExtraId;
+  title: string;
+  /** What it switches on, in a sentence. */
+  why: string;
+  done: boolean;
+  optional: boolean;
+  skipped: boolean;
+  /** A word or two: "Connected", "Test mode", "Not connected". */
+  status: string;
+  steps: SetupStep[];
+  /** A screen in this app that does the job. */
+  action?: { label: string; href: string };
+}
+
+// Vercel dashboard links. [team] and [project] make Vercel ask which one, the
+// same way Vercel's own docs link into a project.
+const vercelPage = (path: string, title: string) => `https://vercel.com/d?to=${encodeURIComponent(`/[team]/[project]${path}`)}&title=${encodeURIComponent(title)}`;
+export const VERCEL = {
+  project: vercelPage("", "Open your app in Vercel"),
+  settings: vercelPage("/settings/environment-variables", "Open your app's settings"),
+  deployments: vercelPage("/deployments", "Open Deployments"),
+  stripeMarketplace: "https://vercel.com/marketplace/stripe",
+  stripeConnection: `https://vercel.com/d?to=${encodeURIComponent("/[team]/~/integrations/stripe")}&title=${encodeURIComponent("Open your Stripe connection")}`,
+  resendMarketplace: "https://vercel.com/marketplace/resend",
+} as const;
+
+const REDEPLOY: SetupStep = {
+  text: "Redeploy so the app picks it up: open Deployments, tap ⋯ next to the newest one, then Redeploy.",
+  link: { label: "Open Deployments", href: VERCEL.deployments },
+};
+
+/** The steps to add one setting in Vercel: open settings, the name (copyable), the value. */
+function addSetting(name: string, value: string): SetupStep[] {
+  return [
+    { text: "Open your app's settings in Vercel and tap Add.", link: { label: "Open settings in Vercel", href: VERCEL.settings } },
+    { text: `For the name, enter ${name}. ${value} Then tap Save.`, copy: { label: "Copy name", value: name } },
+  ];
+}
+
+const DEFAULT_AGENCY = "Your Agency";
+
+export function setupItems(f: SetupFacts): SetupItem[] {
+  const skipped = (id: SetupId) => OPTIONAL.includes(id) && f.skipped.includes(id);
+  const item = (x: Omit<SetupItem, "optional" | "skipped"> & { id: SetupId }): SetupItem => ({ ...x, optional: OPTIONAL.includes(x.id), skipped: !x.done && skipped(x.id) });
+
+  const agencyDone = Boolean(f.profile.agencyName.trim() && f.profile.agencyName.trim() !== DEFAULT_AGENCY && f.profile.ownerName.trim() && f.profile.email.trim());
+  const live = (f.stripe && f.stripeMode === "live") || (f.paypal && f.paypalMode === "live");
+  const paying = f.stripe || f.paypal;
+  const from = `${f.profile.ownerName.trim() || "Your Name"} <you@youragency.ca>`;
+
+  return [
+    item({
+      id: "agency",
+      title: "Your agency details",
+      why: "Your emails, ads and store use your agency's name, your name and your email.",
+      done: agencyDone,
+      status: agencyDone ? "Filled in" : "Not filled in",
+      steps: agencyDone ? [] : [{ text: "Fill in your agency's name, your name and the email replies should go to, then tap Save." }],
+      action: { label: "Open Settings", href: "/settings" },
+    }),
+    item({
+      id: "password",
+      title: "A password on your app",
+      why: "So nobody else can open your clients, your prices or your AI accounts.",
+      done: f.passwordSet,
+      status: f.passwordSet ? "On" : "Off",
+      steps: f.passwordSet ? [] : [...addSetting("APP_PASSWORD", "For the value, enter the password you want to sign in with."), REDEPLOY],
+    }),
+    item({
+      id: "storage",
+      title: "Somewhere safe for your data",
+      why: "Without a database, the app forgets your leads and orders whenever its server restarts.",
+      done: f.storageSaved,
+      status: f.storageSaved ? "Saved in your database" : "Not saved",
+      steps: f.storageSaved
+        ? []
+        : [{ text: "Open your app in Vercel, then Storage → Create Database → Neon, and connect it to this app.", link: { label: "Open your app in Vercel", href: VERCEL.project } }, REDEPLOY],
+    }),
+    item({
+      id: "claude",
+      title: "AI writing and research (Claude)",
+      why: "Writes your ads, emails and follow-ups, researches businesses and runs your agents.",
+      done: f.claude,
+      status: f.claude ? "Connected" : "Not connected",
+      steps: f.claude
+        ? []
+        : [
+            { text: "Create a key in the Claude Console: API keys → Create key.", link: { label: "Open Claude Console", href: "https://console.anthropic.com/settings/keys" } },
+            ...addSetting("ANTHROPIC_API_KEY", "For the value, paste the key."),
+            REDEPLOY,
+          ],
+    }),
+    item({
+      id: "voice",
+      title: "Voices and AI assistants (ElevenLabs)",
+      why: "Powers your store's sales assistant, the copilot's voice, demo receptionists, voiceovers and ad art.",
+      done: f.elevenlabs,
+      status: f.elevenlabs ? "Connected" : "Not connected",
+      steps: f.elevenlabs
+        ? []
+        : [
+            { text: "Create a key in ElevenLabs: Developers → API keys, with Agents access switched on.", link: { label: "Open ElevenLabs", href: "https://elevenlabs.io/app/developers/api-keys" } },
+            ...addSetting("ELEVENLABS_API_KEY", "For the value, paste the key."),
+            REDEPLOY,
+          ],
+    }),
+    item({
+      id: "payments",
+      title: paying ? "Take real payments" : "Take payments",
+      why: live
+        ? "Your store charges cards, and Sales updates itself."
+        : paying
+          ? "Your store is in test mode: checkout works with test cards only, and no real money moves."
+          : "So your store can charge cards. Until then, it takes buyers' details and gives you a callback task instead.",
+      done: live,
+      status: live ? "Live" : paying ? "Test mode" : "Not connected",
+      steps: live
+        ? []
+        : paying
+          ? [
+              { text: "Create your Stripe account and finish its activation: your business details and the bank account for payouts.", link: { label: "Open Stripe", href: "https://dashboard.stripe.com/register" } },
+              { text: "Open your Stripe connection in Vercel, tap Install → Import Existing Stripe Account, sign in to Stripe, then connect this app.", link: { label: "Open Stripe in Vercel", href: VERCEL.stripeConnection } },
+              REDEPLOY,
+              { text: "That's it. Rainmaker reconnects Stripe's updates by itself, and the test banner on your store goes away." },
+            ]
+          : [
+              { text: "Open Stripe on Vercel and tap Install. It makes a free test account, so nothing is charged yet.", link: { label: "Open Stripe on Vercel", href: VERCEL.stripeMarketplace } },
+              { text: "Tap Projects → Connect Project and pick this app." },
+              REDEPLOY,
+              {
+                text: "Try it: buy something on your store with the card 4242 4242 4242 4242, any future date and any three digits. It shows in Money → Sales with a Test tag and isn't counted.",
+                copy: { label: "Copy card number", value: "4242424242424242" },
+              },
+            ],
+      action: { label: "Open Store & pricing", href: "/sell" },
+    }),
+    item({
+      id: "schedule",
+      title: "Autopilot every morning",
+      why: "Finds new clients, writes to them and follows up every day, without you pressing anything.",
+      done: f.cron && f.autopilotOn,
+      status: f.cron && f.autopilotOn ? "On" : !f.autopilotOn ? "Autopilot is off" : "Not scheduled yet",
+      steps: [
+        ...(f.autopilotOn ? [] : [{ text: "Turn Autopilot on and add the cities it should look in.", link: { label: "Open Autopilot", href: "/autopilot" } }]),
+        ...(f.cron
+          ? []
+          : [
+              { text: "Copy this secret code. It lets Vercel start Autopilot each morning, and nobody else.", code: true },
+              ...addSetting("CRON_SECRET", "For the value, paste the code."),
+              REDEPLOY,
+            ]),
+      ],
+    }),
+    item({
+      id: "email",
+      title: "Send email from Rainmaker",
+      why: "Approved emails go out from the app. Until then, each one opens in your own email app, filled in, and you tap send.",
+      done: f.resend,
+      status: f.resend ? "Connected" : "Using your email app",
+      steps: f.resend
+        ? []
+        : [
+            { text: "You'll need your own domain, such as youragency.ca." },
+            { text: "Open Resend on Vercel, tap Install, and connect this app.", link: { label: "Open Resend on Vercel", href: VERCEL.resendMarketplace } },
+            { text: "In Resend, add your domain and copy the records it shows into your domain's settings, where you bought it.", link: { label: "Open Resend", href: "https://resend.com/domains" } },
+            ...addSetting("RESEND_FROM", `For the value, enter who your emails come from, for example: ${from}.`),
+            REDEPLOY,
+          ],
+    }),
+  ];
+}
+
+/** Extras that aren't part of setting up: Settings → Advanced shows them. */
+export function extraItems(f: { places: boolean; redditOfficial: boolean }): SetupItem[] {
+  const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
+  return [
+    extra({
+      id: "places",
+      title: "Google ratings in Find clients",
+      why: "Adds Google's ratings and review counts, and finds tradespeople the free map lists few of. Google asks for billing details and includes about 1,000 free searches a month.",
+      done: f.places,
+      status: f.places ? "Connected" : "Using the free map",
+      steps: f.places
+        ? []
+        : [
+            { text: "In Google Cloud, switch on Places API (New).", link: { label: "Open Google Cloud", href: "https://console.cloud.google.com/apis/library/places.googleapis.com" } },
+            { text: "Open Credentials, create an API key, and limit it to Places API (New).", link: { label: "Open Credentials", href: "https://console.cloud.google.com/apis/credentials" } },
+            ...addSetting("GOOGLE_PLACES_API_KEY", "For the value, paste the key."),
+            REDEPLOY,
+          ],
+    }),
+    extra({
+      id: "reddit",
+      title: "Reddit's official access",
+      why: "Reddit buyers reads Reddit's public feed. If Reddit starts blocking it, its official access keeps the scan working.",
+      done: f.redditOfficial,
+      status: f.redditOfficial ? "Connected" : "Using the public feed",
+      steps: f.redditOfficial
+        ? []
+        : [
+            { text: "Signed in to Reddit, create an app and choose “script”.", link: { label: "Open Reddit apps", href: "https://www.reddit.com/prefs/apps" } },
+            ...addSetting("REDDIT_CLIENT_ID", "For the value, paste the code shown under the app's name."),
+            ...addSetting("REDDIT_CLIENT_SECRET", "For the value, paste the app's secret."),
+            REDEPLOY,
+          ],
+    }),
+  ];
+}
+
+export interface SetupSummary {
+  done: number;
+  total: number;
+  /** Still to do and not skipped: what Today shows, most important first. */
+  left: SetupItem[];
+}
+
+export function setupSummary(items: SetupItem[]): SetupSummary {
+  return { done: items.filter((i) => i.done).length, total: items.length, left: items.filter((i) => !i.done && !i.skipped) };
+}
+
+/** A fresh secret code for the daily schedule: 48 hex characters from the browser's random source. */
+export function randomCode(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// ── "Needs …" lines for the rest of the app ─────────────────────────────
+
+export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places";
+
+export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; plural?: boolean }> = {
+  claude: { name: "Claude", anchor: "claude" },
+  elevenlabs: { name: "ElevenLabs", anchor: "voice" },
+  email: { name: "email sending", anchor: "email" },
+  payments: { name: "card payments", anchor: "payments", plural: true },
+  paypal: { name: "PayPal", anchor: "payments" },
+  reddit: { name: "Reddit's official access", anchor: "advanced" },
+  places: { name: "Google Places", anchor: "advanced" },
+};
+
+/** Where to fix it: the Setup screen, or Settings → Advanced for the extras. */
+export function needHref(n: Need): string {
+  const a = NEEDS[n].anchor;
+  return a === "advanced" ? "/settings#advanced" : `/setup#${a}`;
+}
+
+/** A plain sentence for an error message: "ElevenLabs isn't connected yet. Setup in Rainmaker shows how." */
+export function notConnected(n: Need, what?: string): string {
+  const { name, plural } = NEEDS[n];
+  const subject = name.charAt(0).toUpperCase() + name.slice(1);
+  const where = NEEDS[n].anchor === "advanced" ? "Settings → Advanced in Rainmaker" : "Setup in Rainmaker";
+  const isnt = plural ? "aren't" : "isn't";
+  return `${what ? `${what} needs ${name}, which ${isnt}` : `${subject} ${isnt}`} connected yet. ${where} shows how.`;
+}

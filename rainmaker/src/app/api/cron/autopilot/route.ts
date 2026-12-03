@@ -20,7 +20,7 @@ function authorized(req: Request): boolean {
 }
 
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET) return Response.json({ error: "Set CRON_SECRET to schedule Autopilot" }, { status: 401 });
+  if (!process.env.CRON_SECRET) return Response.json({ error: "The daily run isn't set up yet: see Setup in Rainmaker" }, { status: 401 });
   if (!authorized(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const run = await runAutopilot("cron", { base: siteUrlStatic() ?? siteUrl(req), budgetMs: 250_000 });

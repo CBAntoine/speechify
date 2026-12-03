@@ -240,7 +240,7 @@ export function buildWorldFeed({ db, visits, now, tz, setup }: WorldInput) {
             : "No paying clients yet: orders from your store show up here as they happen.",
     },
     // The one thing standing between this screen and real numbers, with where to fix it.
-    notice: unpaid ? { text: "Payments aren't connected yet", href: "/sell", label: "Set up" } : testing ? { text: "Payments are in test mode", href: "/sell", label: "Go live" } : null,
+    notice: unpaid ? { text: "Payments aren't connected yet", href: "/setup#payments", label: "Set up" } : testing ? { text: "Payments are in test mode", href: "/setup#payments", label: "Go live" } : null,
     events,
   };
 }

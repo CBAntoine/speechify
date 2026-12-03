@@ -1,7 +1,8 @@
 import { ensureManagedAgent } from "@/lib/agents/runner";
 import { AGENTS } from "@/lib/agents/roster";
-import { agentRuntime } from "@/lib/config";
+import { agentRuntime, claudeEnabled } from "@/lib/config";
 import { HttpError, route } from "@/lib/http";
+import { notConnected } from "@/lib/setup";
 
 export const maxDuration = 120;
 
@@ -9,7 +10,7 @@ export const maxDuration = 120;
 // them to a new version when their prompt or tools changed). Runs also do
 // this lazily, so this is only a convenience for checking your key.
 export const POST = route(async () => {
-  if (agentRuntime() !== "managed") throw new HttpError(400, "Managed Agents is off: set ANTHROPIC_API_KEY and leave AGENT_RUNTIME unset or 'managed'.");
+  if (agentRuntime() !== "managed") throw new HttpError(400, claudeEnabled() ? "Your agents run on this app's server, so there's nothing to set up on Claude." : notConnected("claude"));
   const out: Record<string, { agentId: string; version: number }> = {};
   let environmentId = "";
   for (const def of AGENTS) {

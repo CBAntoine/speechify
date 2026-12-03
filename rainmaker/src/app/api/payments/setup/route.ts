@@ -12,7 +12,7 @@ export const POST = route(async (req: Request) => {
   const b = await readBody<{ provider?: string }>(req);
   const base = siteUrl(req);
   if (!/^https:\/\//.test(base) || /localhost|127\.0\.0\.1/.test(base)) {
-    throw new HttpError(400, `Webhooks need a public https address, and this app is running at ${base}. Deploy it (or set SITE_URL) first.`);
+    throw new HttpError(400, `Payment providers can only reach the app once it's on the internet, and this copy is running at ${base}.`);
   }
   if (b.provider === "stripe") {
     const url = `${base}/api/payments/stripe/webhook`;

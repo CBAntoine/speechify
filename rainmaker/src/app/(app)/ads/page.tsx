@@ -9,7 +9,7 @@ import { NICHES } from "@/lib/niches";
 import { readDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ad Studio" };
+export const metadata: Metadata = { title: "Ads" };
 
 export default async function AdsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
@@ -26,10 +26,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   };
   return (
     <div className="page wide">
-      <PageHead
-        title="Ad Studio"
-        sub="Tailored campaigns for any local business: strategy, Meta and Google ads, short-video scripts, landing copy and creative, checked against each platform's limits. A video ad for the owner, made from their real data. Or a motion-graphics ad in 4K, made in code."
-      />
+      <PageHead title="Ads" sub="Make a campaign, a video ad or a motion ad for any business, from what's on its website." />
       <nav className="seg" aria-label="What to make" style={{ marginBottom: 16 }}>
         <Link href={q("")} aria-current={mode === "campaign" ? "page" : undefined}>
           Ad campaign

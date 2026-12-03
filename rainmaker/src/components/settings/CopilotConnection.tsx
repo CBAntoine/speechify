@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { ExternalLink, LoaderCircle, RefreshCw } from "lucide-react";
 import { api, useToast } from "@/components/client";
 import { openCopilot } from "@/components/copilot/Copilot";
+import { NeedsSetup } from "@/components/NeedsSetup";
 
-// Settings > Connections: the copilot's ElevenLabs agent, with a button that
+// Settings → Advanced: the copilot's ElevenLabs agent, with a button that
 // creates it or pushes the prompt and tools from the code.
 
 type AgentStatus = { connected: boolean; agentId?: string; name?: string; reason?: string; syncedAt?: string };
@@ -45,9 +46,11 @@ export function CopilotConnection({ elevenlabs }: { elevenlabs: boolean }) {
           <span className={`badge ${ok ? "good" : "warm"}`}>{!elevenlabs ? "Text help only" : st ? (ok ? "Voice and chat" : "Needs setup") : "Checking…"}</span>
         </div>
         <div className="muted small">
-          {elevenlabs
-            ? "An ElevenLabs agent that runs Rainmaker for you by voice or text: it opens screens, clicks and fills things in, finds clients, works the pipeline and writes ads. Open it with Ctrl+K (Cmd+K on a Mac)."
-            : "Set ELEVENLABS_API_KEY to talk to the copilot and let it take actions. Until then it opens screens and explains features."}
+          {elevenlabs ? (
+            "Runs Rainmaker for you by voice or text: it opens screens, clicks and fills things in, finds clients, works the pipeline and writes ads. Tap Ask Rainmaker, or press Ctrl+K on a computer."
+          ) : (
+            <NeedsSetup what="elevenlabs">Until ElevenLabs is connected, it opens screens and explains features.</NeedsSetup>
+          )}
           {elevenlabs && st && !st.connected && st.reason ? ` ${st.reason}.` : ""}
         </div>
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
@@ -56,7 +59,7 @@ export function CopilotConnection({ elevenlabs }: { elevenlabs: boolean }) {
           </button>
           {elevenlabs && (
             <button className="btn sm" onClick={() => void sync()} disabled={busy}>
-              {busy ? <LoaderCircle size={13} className="spin" /> : <RefreshCw size={13} />} {st?.agentId ? "Sync copilot" : "Create copilot"}
+              {busy ? <LoaderCircle size={13} className="spin" /> : <RefreshCw size={13} />} {st?.agentId ? "Update copilot" : "Create copilot"}
             </button>
           )}
           {st?.agentId && (

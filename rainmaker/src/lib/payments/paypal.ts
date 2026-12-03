@@ -4,6 +4,7 @@ import type { Offer, Price } from "@/lib/catalog";
 import { readDb, update } from "@/lib/store";
 import type { Order } from "@/lib/types";
 import { paypalAmount, paypalPlanKey } from "./encode";
+import { notConnected } from "@/lib/setup";
 
 // PayPal Subscriptions over REST. A subscription needs a catalog product and
 // a billing plan; Rainmaker creates them the first time an offer is bought
@@ -37,7 +38,7 @@ export function paypalBase(): string {
 const g = globalThis as { __rmPaypalToken?: { token: string; exp: number; key: string } };
 
 async function accessToken(): Promise<string> {
-  if (!paypalEnabled()) throw new PaypalError("Add PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET to take PayPal payments", 400);
+  if (!paypalEnabled()) throw new PaypalError(notConnected("paypal"), 400);
   const key = `${paypalMode()}:${process.env.PAYPAL_CLIENT_ID}`;
   const cached = g.__rmPaypalToken;
   if (cached && cached.key === key && cached.exp > Date.now() + 60_000) return cached.token;
@@ -51,7 +52,7 @@ async function accessToken(): Promise<string> {
   const data = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error_description?: string };
   if (!res.ok || !data.access_token) {
     throw new PaypalError(
-      res.status === 401 ? `PayPal rejected the client id or secret (${paypalMode()} mode). Check PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET and PAYPAL_MODE.` : data.error_description ?? `PayPal error ${res.status}`,
+      res.status === 401 ? `PayPal didn't accept this app's details (${paypalMode() === "live" ? "live" : "test"} mode). Ask Rainmaker how to reconnect PayPal.` : data.error_description ?? `PayPal error ${res.status}`,
       res.status
     );
   }

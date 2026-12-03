@@ -138,8 +138,8 @@ export function RedditBuyers() {
         </div>
         <div className="faint small">
           {state.lastScanAt ? `Last scan ${timeAgo(state.lastScanAt)}. ` : "Not scanned yet. "}
-          {state.oauth ? "Through Reddit's official API." : "Through Reddit's public feed; if Reddit blocks it, add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (a free app at reddit.com/prefs/apps)."}{" "}
-          {state.claude ? "Claude reads the best posts and drops the ones that aren't real requests." : "Add ANTHROPIC_API_KEY and Claude double-checks each post."}
+          {state.oauth ? "Through Reddit's official access." : "Through Reddit's public feed."}{" "}
+          {state.claude ? "Claude reads the best posts and drops the ones that aren't real requests." : "With Claude connected, it double-checks each post."}
         </div>
         {state.lastErrors.length > 0 && (
           <div className="tip warn">

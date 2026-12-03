@@ -431,7 +431,7 @@ async function handleEvent(l: Live, sid: string, ev: SessionEvent): Promise<"con
       if (reason === "requires_action") return "continue";
       if (reason === "budget_reached") {
         l.run.status = "stopped";
-        l.run.error = `Reached this run's $${(runBudgetCents() / 100).toFixed(2)} spending cap. Raise AGENT_RUN_BUDGET_USD to allow longer runs.`;
+        l.run.error = `Reached this run's $${(runBudgetCents() / 100).toFixed(2)} spending cap. Try a smaller goal, or split it into steps.`;
         emit(l, { kind: "error", text: l.run.error });
       } else if (reason === "retries_exhausted") {
         l.run.status = "error";

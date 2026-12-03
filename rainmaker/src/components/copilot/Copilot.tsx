@@ -311,7 +311,7 @@ function CopilotInner({ ownerName, agencyName, voice }: CopilotProps) {
       }
       push(
         "agent",
-        voice ? "I couldn't reach the AI just now. I can still open screens: try “open the pipeline”." : "Right now I can open screens and explain features. Add ELEVENLABS_API_KEY and I'll take actions and talk too."
+        voice ? "I couldn't reach the AI just now. I can still open screens: try “open the pipeline”." : "Right now I can open screens and explain features. Once ElevenLabs is connected (see Setup), I'll take actions and talk too."
       );
     },
     [goTo, push, voice]
@@ -505,7 +505,7 @@ function CopilotInner({ ownerName, agencyName, voice }: CopilotProps) {
             <p>
               {voice
                 ? `Hi${ownerName ? ` ${ownerName.split(" ")[0]}` : ""}. Tell me what to do in Rainmaker: I can open screens, click and fill things in, find clients, work your pipeline, write ads and explain any feature.`
-                : "I can open any screen and explain how every feature works. Add ELEVENLABS_API_KEY and I'll also take actions for you, by voice or text."}
+                : "I can open any screen and explain how every feature works. Once ElevenLabs is connected (see Setup), I'll also take actions for you, by voice or text."}
             </p>
             {voice && (
               <div className="row" style={{ gap: 8, justifyContent: "center", flexWrap: "wrap" }}>

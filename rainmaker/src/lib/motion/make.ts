@@ -16,6 +16,7 @@ import { readDb, update } from "@/lib/store";
 import type { Lead, MotionAd, MotionImage, MotionShot } from "@/lib/types";
 import { imageSize, logoSharpness, sharpness, SHARP_4K } from "./image-size";
 import { cleanShots, fitShotsToVoice, narrationOf, palette, templateShots, voiceSegments, type MotionInput } from "./story";
+import { notConnected } from "@/lib/setup";
 
 // Motion ads, step by step: gather their assets (logo, photos and colour
 // from their website, plus anything you upload), write the numbered
@@ -297,7 +298,7 @@ export async function updateMotion(id: string, patch: MotionPatch): Promise<{ ad
 export async function reviseMotion(id: string, ask: string): Promise<{ ad: MotionAd; notes: string[] }> {
   const text = clip(ask, 600);
   if (!text) throw new Error("Say what to change.");
-  if (!claudeEnabled()) throw new Error("Asking for changes needs ANTHROPIC_API_KEY. You can still edit the shots by hand.");
+  if (!claudeEnabled()) throw new Error(`${notConnected("claude", "Asking for changes")} You can still edit the shots by hand.`);
   const current = await getMotion(id);
   if (!current) throw new Error("Motion ad not found");
   const lead = current.leadId ? await getLead(current.leadId) : undefined;
@@ -397,7 +398,7 @@ export async function removeMotionAsset(id: string, assetId: string): Promise<{ 
 
 /** Record the narration in one take with ElevenLabs, cut it into each shot's line, and stretch shots that need it. */
 export async function voiceMotion(id: string, voiceId?: string): Promise<{ ad: MotionAd; notes: string[] }> {
-  if (!elevenEnabled()) throw new Error("Voiceovers need ELEVENLABS_API_KEY.");
+  if (!elevenEnabled()) throw new Error(notConnected("elevenlabs", "A voiceover"));
   const current = await getMotion(id);
   if (!current) throw new Error("Motion ad not found");
   const { text, lines } = narrationOf(current.shots);

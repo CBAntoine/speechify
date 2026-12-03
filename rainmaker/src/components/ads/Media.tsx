@@ -5,6 +5,7 @@ import { Download, LoaderCircle, Mic, Sparkles, Trash } from "lucide-react";
 import { api, useToast } from "@/components/client";
 import { timeAgo } from "@/lib/format";
 import type { AdCampaign, ArtSize } from "@/lib/types";
+import { NeedsSetup } from "@/components/NeedsSetup";
 
 // ElevenLabs media for a campaign: custom background art for the creative
 // card (Image & Video API) and finished audio ads (text to speech).
@@ -53,7 +54,7 @@ export function ArtControls({ campaign, size, enabled, onUpdate }: { campaign: A
           ? current
             ? `Made ${timeAgo(current.createdAt)} with ElevenLabs (${current.model}), in the business's brand colours when its website has them.`
             : "Made with the ElevenLabs Image & Video API in the business's brand colours. Needs the Pro plan or above; uses credits."
-          : "Add ELEVENLABS_API_KEY to make custom art."}
+          : <NeedsSetup what="elevenlabs">Custom art needs ElevenLabs.</NeedsSetup>}
       </div>
     </div>
   );
@@ -130,7 +131,7 @@ export function AudioTab({ campaign, enabled, onUpdate }: { campaign: AdCampaign
             {busy === "make" ? <LoaderCircle size={15} className="spin" /> : <Mic size={15} />} {busy === "make" ? "Recording…" : "Make voiceover"}
           </button>
         </div>
-        {!enabled && <div className="faint small">Add ELEVENLABS_API_KEY to make voiceovers.</div>}
+        {!enabled && <NeedsSetup what="elevenlabs" block>Voiceovers need ElevenLabs.</NeedsSetup>}
       </div>
       <div className="card card-pad stack">
         <b>Voiceovers</b>

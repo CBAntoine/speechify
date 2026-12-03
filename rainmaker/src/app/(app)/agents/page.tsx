@@ -19,8 +19,8 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
         title="Agents"
         sub={
           i.claude
-            ? `Your team runs on Claude (${i.agentRuntime === "managed" ? "Managed Agents" : "Messages API"}). Give one a goal in plain English and watch it work. Each run is capped at $${i.runBudgetUsd.toFixed(2)}.`
-            : "Give an agent a goal in plain English and watch it work. In demo mode they follow a fixed script with the real tools; add a Claude key to let them think for themselves."
+            ? `Give one a goal in plain English and watch it work. Each run is capped at $${i.runBudgetUsd.toFixed(2)}.`
+            : "Give an agent a goal in plain English and watch it work. Until Claude is connected (see Setup), they follow a fixed script with the real tools."
         }
       />
       <AgentConsole

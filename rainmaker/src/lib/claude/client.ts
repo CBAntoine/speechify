@@ -1,11 +1,12 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL, claudeEnabled } from "@/lib/config";
+import { notConnected } from "@/lib/setup";
 
 let client: Anthropic | null = null;
 
 export function claude(): Anthropic {
-  if (!claudeEnabled()) throw new Error("Add ANTHROPIC_API_KEY to turn on Claude features");
+  if (!claudeEnabled()) throw new Error(notConnected("claude"));
   client ??= new Anthropic();
   return client;
 }
@@ -24,9 +25,9 @@ export class RefusalError extends Error {}
 /** Turn SDK errors into one sentence a user can act on. */
 export function describeError(err: unknown): string {
   if (err instanceof RefusalError) return err.message;
-  if (err instanceof Anthropic.AuthenticationError) return "Claude rejected the API key. Check ANTHROPIC_API_KEY.";
+  if (err instanceof Anthropic.AuthenticationError) return "Claude didn't accept its key. Setup in Rainmaker shows how to add a new one.";
   if (err instanceof Anthropic.PermissionDeniedError) return "This API key isn't allowed to do that. Check the key's workspace and feature access.";
-  if (err instanceof Anthropic.NotFoundError) return "Claude couldn't find that resource (model or agent). Check CLAUDE_MODEL and agent setup.";
+  if (err instanceof Anthropic.NotFoundError) return "Claude couldn't find that model or agent. Try Update your agents in Settings → Advanced.";
   if (err instanceof Anthropic.RateLimitError) return "Claude is rate limiting this key. Wait a minute and try again.";
   if (err instanceof Anthropic.BadRequestError) return `Claude rejected the request: ${err.message}`;
   if (err instanceof Anthropic.InternalServerError) return "Claude had a server error. Try again in a moment.";

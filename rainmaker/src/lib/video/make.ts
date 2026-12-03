@@ -21,6 +21,7 @@ import type { Draft, Lead, VideoAd } from "@/lib/types";
 import { videoAssetIds } from "@/lib/fresh";
 import { businessFacts, type ProductBrief, type ResearchFacts, type SiteFacts } from "./facts";
 import { alignedTiming, estimateTiming, groundStory, LINK, narration, templateStory, type StoryInput } from "./storyboard";
+import { notConnected } from "@/lib/setup";
 
 // Making a video ad for a lead: gather what's true about them, write the
 // script (Claude, or a template without it), record the voiceover with its
@@ -174,7 +175,7 @@ export async function createVideoAd(leadId: string, opts: MakeOptions): Promise<
   let timing = estimateTiming(story.scenes);
   let voiceover: VideoAd["voiceover"];
   if (opts.voice !== false) {
-    if (!elevenEnabled()) notes.push("No voiceover: add ELEVENLABS_API_KEY to have it narrated.");
+    if (!elevenEnabled()) notes.push(`No voiceover: ${notConnected("elevenlabs")}`);
     else {
       const { text, offsets } = narration(story.scenes);
       try {

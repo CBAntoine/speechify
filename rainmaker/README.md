@@ -47,20 +47,29 @@ All of them, with defaults and optional overrides, are in [.env.example](.env.ex
 
 ## The screens
 
+On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Ads**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs) and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
+
 | Screen | What it does |
 |---|---|
-| **Today** | Greeting, a "find clients" search box, pipeline value, recurring revenue, hot leads, a "do next" list and agent activity. |
+| **Today** | **Ask Rainmaker** (the copilot, by voice or text), **Finish setting up** while anything isn't connected, one row of numbers (monthly revenue, open deals, hot leads, what's waiting on you), **Do next** and **Just happened**. About one phone screen. |
+| **Setup** | What's connected and plain steps for the rest, each with Open and Copy buttons: your agency details, a password, a database, Claude, ElevenLabs, payments, Autopilot every morning and email sending ([below](#setup)). |
 | **Find clients** | Two modes. **Reddit buyers**: people who just asked on Reddit for what you sell ([below](#reddit-buyers)). **Businesses**: pick a niche, a province or state, and a city: every Canadian province and territory and every US state, each with its main cities, plus "Other city or town" and "Somewhere else" for anywhere. Places are looked up inside their country, so London, ON never lands in England. Results come from Rainmaker's own finder (below). Each result shows an opportunity score (0–100) and the gaps you can sell against. Filter by "No website", "No online booking", "Not running ads", "Few reviews" and more, then add the best ones to the pipeline in one click. The side panel shows what one customer is worth in that niche, offers that convert, and sources. |
 | **Pipeline** | Drag-and-drop board (or list view). Click a lead for its website audit, Claude-written outreach (email + 3 follow-ups, text, DM, call script, 45-second video-audit script), sample ads, notes and tasks. Its **Sell** section suggests what to pitch from the store (from the audit and niche), gives checkout links that tie a purchase to the lead, and builds a demo AI receptionist from their website with a private link to send them. Its **AI website guide** section runs that offer from start to finish ([below](#the-ai-website-guide-offer)). |
 | **Inbox** | Every message an agent writes lands here. Edit, then send (Resend), open in your mail or Messages app, or mark it sent. Tasks live here too. |
-| **Ad Studio** | Three modes. **Motion ad**: a motion-graphics ad made in code from their logo, photos and colours, with a storyboard you approve, Three.js animation, sound design and a 1080p or 4K MP4 ([below](#motion-ads-made-in-code)). **Video ad**: a short video for the owner about their own business, made from their real data and selling the products you tick ([below](#video-ads-for-the-owner)). **Ad campaign**: brief → campaign, with live feed and search-ad previews, character counters, a creative card you can restyle and download as a PNG in 3 sizes, a Google Ads Editor CSV export, and "copy all". With ElevenLabs: custom AI art behind the creative card in the business's brand colours, and an **Audio** tab that records the audio-ad script as an MP3 in the voice you pick. |
-| **Agents** | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
+| **Ads** | Three tabs. **Motion ad**: a motion-graphics ad made in code from their logo, photos and colours, with a storyboard you approve, Three.js animation, sound design and a 1080p or 4K MP4 ([below](#motion-ads-made-in-code)). **Video ad**: a short video for the owner about their own business, made from their real data and selling the products you tick ([below](#video-ads-for-the-owner)). **Ad campaign**: brief → campaign, with live feed and search-ad previews, character counters, a creative card you can restyle and download as a PNG in 3 sizes, a Google Ads Editor CSV export, and "copy all". With ElevenLabs: custom AI art behind the creative card in the business's brand colours, and an **Audio** tab that records the audio-ad script as an MP3 in the voice you pick. |
+| **Agents** (Advanced) | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
 | **Autopilot** | Turn it on, pick cities and niches, choose what it does (demo receptionists, outreach, sample ads, art, follow-ups, onboarding, auto-send), and see every run's log. "Run now" runs it on the spot. |
-| **HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
-| **Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
-| **Store & pricing** | Turn the store on, set every price and setup fee (with the margin at full usage beside each), hide products, pick the currency, yearly billing, headline and assistant name. Connect Stripe and PayPal webhooks with one button each, and sync the AI sales assistant. |
-| **Playbooks** | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
-| **Settings** | Agency profile (agents read it every run), connection status, where your data is stored, and **Start fresh**: deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
+| **Money → HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
+| **Money → Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
+| **Money → Store & pricing** | The store's link, open or closed, and how it takes payments, at the top. Folded away until you open them: its wording, currency and billing options, and **Prices** (every price and setup fee, with the margin at full usage beside each, and a switch to hide a product). Plus the AI sales assistant. |
+| **Playbooks** (Advanced) | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
+| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, and **Advanced**: the copilot, how agents run, where new clients come from, two optional extras (Google ratings, Reddit's official access), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
+
+### Setup
+
+**Setup** is the one place that says what isn't connected yet and how to connect it, in plain words. Today shows the first few as **Finish setting up**, and More shows a dot until everything is done. Each item lists its steps with buttons that open the right page (Vercel's pages ask which team and app) and copy what to paste. Most steps add one setting in Vercel and then redeploy; payments and email connect through Vercel's Marketplace, with no keys to copy. The daily Autopilot run gets a fresh secret code made in your browser. Autopilot every morning and email sending are optional and can be skipped.
+
+The rest of the app never shows a setting's technical name: it says what's missing ("Needs ElevenLabs. Set up") and links to Setup. A test (`tests/plain-words.test.ts`) fails if a setting name or words like "environment variable" or "redeploy" reach a screen or a message outside Setup.
 
 ### How a prospect is scored
 
@@ -131,7 +140,7 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 **The look.** Black and white on a warm off-white page, hairline rules, pill buttons, light display type and grainy gradient orbs as the only colour, in the style of ElevenLabs' own site, under your agency's name and logo (it doesn't copy their logo, fonts or wording). The home page has an orb carousel of services by category; the plans follow a pricing-page layout with the featured plan on a gradient card. Colours and type are the tokens at the top of `src/app/globals.css` (the CRM uses them too, in light and dark mode); the store's layout is `src/app/store/store.css`.
 
 **The AI sales assistant.** Visitors can talk to it ("Talk to Ava") or type ("Chat instead") on every store page. It's an ElevenLabs agent with six tools that run in the visitor's browser: it reads the live catalog and prices (so it never quotes an old price), puts a product on screen, opens checkout, saves the visitor as a lead in your pipeline (after asking permission), and opens your booking link (Settings → Booking link). The agent is private: the browser gets a one-conversation token from the server, and each network is rate-limited.
-- Its prompt and tools are in `src/lib/elevenlabs/sales-spec.ts`. **Store & pricing → AI sales assistant → Sync prompt and tools** pushes them to ElevenLabs, or creates the agent if your key belongs to another workspace.
+- Its prompt and tools are in `src/lib/elevenlabs/sales-spec.ts`. **Money → Store & pricing → AI sales assistant → Update the assistant** pushes them to ElevenLabs, or creates the agent if your key belongs to another workspace.
 - The agent is already built in this agency's ElevenLabs workspace (`agent_2301m80gw6zvekktsm8d0sr9gwe3`: Claude Sonnet 5.5 as its LLM, the "Amber" voice, and it only accepts conversations started with a token from your server). Five tests (loads the catalog before quoting a price, fetches a product's details, opens checkout, refuses card numbers in chat, promises no results) passed 10 of 10 runs. They're attached to the agent, so you can rerun them in ElevenLabs.
 
 **Checkout.** The buyer picks monthly or yearly, enters their business name, name, phone, email and website, then pays:
@@ -158,7 +167,7 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 
 ## HQ in 3D
 
-**Sell → HQ in 3D** (on a phone: **More → HQ in 3D**) shows the business as a live 3D scene you can turn, zoom and click, full screen, with a **Rainmaker** button to come back.
+**Money → HQ in 3D** shows the business as a live 3D scene you can turn, zoom and click, full screen, with a **Rainmaker** button to come back.
 
 - **Top bar:** revenue collected today, orders today and visitors on your store right now, each against this time yesterday, plus a ticker of what just happened.
 - **The scene:** the building is your agency, with your name on the sign. Every service on sale has its own station (the ones that have sold come first, six by default and up to eight). The onboarding bay holds paying clients whose setup checklist isn't finished, and two vans carry the next two setups. One figure walks in for every few visitors on the store.
@@ -167,7 +176,7 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 
 Every number is real: orders and payments from Sales, onboarding steps, the activity log, and a count of store visits. Nothing is estimated, so a new business shows zeros until its first order. It refreshes every 20 seconds while it's on screen (and at once when you come back to it), and follows your own clock for "today".
 
-While nobody is paying and neither Stripe nor PayPal is connected, the screen says so (**Payments aren't connected yet**) with a **Set up** button that opens Store & pricing, instead of showing zeros with no reason. A sale you record by hand in Sales counts too.
+While nobody is paying and neither Stripe nor PayPal is connected, the screen says so (**Payments aren't connected yet**) with a **Set up** button that opens **Setup → Take payments**, instead of showing zeros with no reason. In test mode it says **Payments are in test mode** with **Go live**. A sale you record by hand in Sales counts too.
 
 **Store visits** are counted anonymously for this screen: each open store tab gets a random id that lives only in that tab and checks in once a minute. No cookies, no IP addresses, nothing that identifies anyone, and it's skipped for browsers that send Do Not Track or Global Privacy Control, for crawlers and anything else that isn't a person's browser, and for you when you're signed in. Visits are kept for three days. The store's privacy page says so.
 
@@ -203,7 +212,7 @@ Rainmaker reads only public posts and **never tries to identify anonymous poster
 
 ## Video ads for the owner
 
-**Ad Studio → Video ad** (or **Make a video ad** in a lead's Ads tab) makes a short video for a business owner about **their** business: what's working, what we found, and how the products you tick would fix it. It's made only from real data, and you email it to them with one tap.
+**Ads → Video ad** (or **Make a video ad** in a lead's Ads tab) makes a short video for a business owner about **their** business: what's working, what we found, and how the products you tick would fix it. It's made only from real data, and you email it to them with one tap.
 
 1. **Pick the business** from your pipeline and **tick the products** to sell, up to 4. The store's products are listed with the ones their findings point to first and already ticked, each with the reason (no online booking → AI receptionist; no chat → website assistant).
 2. **Create video ad.** Rainmaker gathers what's true about them, each with its source: the website check (re-run if it's over two weeks old: speed, booking, chat, ad tracking), their website's headline, services, logo, photo and brand colour, their Google rating when you have it, facts about their industry, and (with Claude) web research on their reviews, specials and news. Claude writes the scenes, narration and email from those facts only. Every script is then checked: numbers that aren't in the facts, unknown facts and unpicked products are removed. ElevenLabs narrates it, and the scenes cut on the narrator's words. Without Claude a template script is used; without ElevenLabs it plays silently with captions.
@@ -214,7 +223,7 @@ The copilot can do it by voice: "make a video ad for Northwind selling the AI re
 
 ## Motion ads, made in code
 
-**Ad Studio → Motion ad** makes a motion-graphics ad for a business to run on Reels, TikTok, Shorts or YouTube: one shape in the centre that morphs from shot to shot over a background that never stops moving, with words that slide up into place. No stock footage, no AI video and no per-video fees: it uses their real logo, photos and colours, and it's rendered on your own device.
+**Ads → Motion ad** makes a motion-graphics ad for a business to run on Reels, TikTok, Shorts or YouTube: one shape in the centre that morphs from shot to shot over a background that never stops moving, with words that slide up into place. No stock footage, no AI video and no per-video fees: it uses their real logo, photos and colours, and it's rendered on your own device.
 
 1. **Assets.** Pick a business from the pipeline (or type a name and website), the goal, offer, audience, call-to-action line and the true things to include, and a format: vertical 9:16, square 1:1 or landscape 16:9. **Gather assets and write the storyboard** reads their homepage (robots.txt respected) for the logo, up to four photos and the brand colour. Upload your own high-resolution photos (phone photos are resized in the browser to fit the 4 MB upload limit) and replace the logo (PNG, JPEG, WebP, or SVG, which is turned into a crisp PNG). Each picture is marked **4K ready** (1,500 px or more on its short side), **HD** or **Low-res**. Change the brand and accent colours there too.
 2. **Storyboard.** Claude, acting as art director, writes 6 to 9 numbered shots. Each shot has a headline, an optional line under it and voiceover line, a direction note, and its shape, fill (brand, accent, light, dark, logo or a photo by number), size, length, camera move, accent (orbiting dots, a burst, ripples, speed lines), stat and sound effects. A still of every shot shows beside it, and the preview plays your edits. Change any word or setting, reorder, duplicate, add or delete shots, **Ask Claude** for a change ("make shot 3 about the warranty"), or **Start the storyboard again**. Then **Approve storyboard**. Every storyboard is checked: prices, ratings and other numbers must come from the brief or their real data, photos and the logo must exist, and shots are kept between 1.4 and 5 seconds. Without Claude, a template builds the storyboard from the offer, your notes and their website's own words, and makes no claims of its own.
@@ -288,7 +297,7 @@ Without a database, Vercel forgets your data whenever its servers restart. The a
 
 ### What's built for the phone
 
-- **Tab bar** at the bottom (Today, Find, Pipeline, Inbox, More), with large tap targets and room for Android's gesture bar.
+- **Tab bar** at the bottom (Today, Find, Pipeline, Inbox, More), with large tap targets and room for Android's gesture bar. More has five main entries; Agents and Playbooks are under Advanced.
 - **Find clients near me:** tap the target icon next to the city to search around where you're standing, and tap it again to go back to the city. Good for walk-in prospecting. The app remembers the last place you searched.
 - **Rainmaker's own client finder, no Google needed.** It never scrapes Google Maps or directories (their terms forbid it, and they block it). Instead it combines:
   - **OpenStreetMap**, the free world map, searched through Nominatim. Good for dentists, salons, gyms, restaurants, vets, lawyers, realtors and accountants.
@@ -299,7 +308,7 @@ Without a database, Vercel forgets your data whenever its servers restart. The a
 - **Pipeline:** one stage at a time, with swipeable stage tabs and a **Move to** menu on each card. Drag-and-drop doesn't work with touch, so this replaces it.
 - **Lead screen:** big **Call, Text, Email, Website, Directions and Share** buttons. They open your phone's dialer, Messages, Gmail and Google Maps.
 - **Inbox:** tap a message to read it full screen, then send it from your own email or Messages app, or **Share** it to WhatsApp or any other app.
-- **Ad Studio:** **Share image** sends the finished ad creative straight to Instagram, WhatsApp or Gmail.
+- **Ads:** **Share image** sends the finished ad creative straight to Instagram, WhatsApp or Gmail.
 - **Share to Rainmaker:** in Google Maps or Chrome, tap Share on a business and pick Rainmaker. You can turn it into a lead (with a website audit) or make sample ads for it.
 - **Stays signed in** for 6 months. An **offline screen** appears when you lose signal, and the app pulls fresh data when you switch back to it.
 - **Updates itself.** A phone app stays open in the background for days, still running the code it loaded. When you come back to it after a new version has been deployed, it loads that version by itself. If you were in the middle of something (text typed, a job running, a panel or the Copilot open) it doesn't: it shows **New version ready** with a **Refresh** button, so nothing half-done is lost. HQ in 3D reloads itself the same way.
@@ -337,7 +346,7 @@ Reporting is basic. Data lives in a single JSON file. Pair Rainmaker with the to
 
 ```bash
 npm run typecheck
-npm test          # 156 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live
+npm test          # 170 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live, the Setup list, and that no screen shows a technical setting name
 npm run build
 ```
 
@@ -363,6 +372,7 @@ src/lib/playbooks.ts     client-finding playbooks with sources
 src/lib/store.ts         storage: Postgres (DATABASE_URL) or a JSON file; repo.ts holds the domain operations
 src/app/manifest.ts      installable app (PWA): icons, shortcuts, share target; public/sw.js is the service worker
 src/components/AppSync.tsx  what the app does when it comes back on screen: fresh data, or the new version (src/lib/build.ts)
+src/lib/setup.ts         Setup: what's connected and plain steps for the rest (the only place that names a setting)
 world/hq.html            HQ in 3D, one self-contained page; src/lib/world/ builds its live feed and hosts it at /hq
 public/vendor/           third-party files the app serves itself (Three.js r128, two fonts), with their licences
 docs/research.md         the research, with sources and caveats

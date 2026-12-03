@@ -135,7 +135,7 @@ test("with no way to charge a card and nobody paying, the feed says so and point
   const quiet = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ });
   assert.equal(quiet.notice, null, "a caller that doesn't say how the store is set up gets no notice");
   const unpaid = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: false } });
-  assert.deepEqual(unpaid.notice, { text: "Payments aren't connected yet", href: "/sell", label: "Set up" });
+  assert.deepEqual(unpaid.notice, { text: "Payments aren't connected yet", href: "/setup#payments", label: "Set up" });
   assert.match(unpaid.hub.note, /No paying clients yet\. Until Stripe or PayPal is connected/);
   assert.match(unpaid.hub.note, /record yourself in Sales/);
   const ready = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true } });
@@ -166,7 +166,7 @@ test("test purchases never reach the 3D screen", () => {
 test("payments connected only to a test account: the screen says so and points at going live", () => {
   const db = seedDb();
   const testing = buildWorldFeed({ db, visits: [], now: NOW, tz: TZ, setup: { payments: true, test: true } });
-  assert.deepEqual(testing.notice, { text: "Payments are in test mode", href: "/sell", label: "Go live" });
+  assert.deepEqual(testing.notice, { text: "Payments are in test mode", href: "/setup#payments", label: "Go live" });
   assert.match(testing.hub.note, /Payments are in test mode/);
   assert.match(testing.hub.note, /never counted here/);
   // A test purchase doesn't end the notice: nobody has paid for real.

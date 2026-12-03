@@ -703,6 +703,8 @@ export interface Db {
   motion?: MotionAd[];
   /** Reddit buyers: settings, the posts found, and the last scan. */
   reddit?: { config: RedditConfig; signals: RedditSignal[]; lastScanAt?: string; lastErrors?: string[] };
+  /** Setup screen: optional items the owner chose to skip (see lib/setup.ts). */
+  setup?: { skipped: string[] };
   /** When the owner last talked to the copilot, for its "since your last visit" greeting. */
   copilotSeen?: { lastSessionAt: string; briefSince?: string };
   seeded: boolean;

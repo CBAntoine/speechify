@@ -30,6 +30,9 @@ test("spoken requests map to the right screen", () => {
   assert.equal(matchScreen("Go to Autopilot")?.id, "autopilot");
   assert.equal(matchScreen("show me the ad studio")?.id, "ad_studio");
   assert.equal(matchScreen("open the public store")?.id, "public_store");
+  assert.equal(matchScreen("take me to setup")?.id, "setup");
+  assert.equal(matchScreen("open my connections")?.id, "setup");
+  assert.equal(matchScreen("show me the money")?.id, "sales");
   assert.equal(matchScreen("what's the weather"), undefined);
 });
 

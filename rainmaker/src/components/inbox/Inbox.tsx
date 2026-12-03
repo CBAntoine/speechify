@@ -9,6 +9,7 @@ import { shareOrCopy, useCanShare } from "@/components/pwa";
 import { AgentAvatar, Empty } from "@/components/ui";
 import { dueLabel, timeAgo } from "@/lib/format";
 import type { Draft, Task } from "@/lib/types";
+import { NeedsSetup } from "@/components/NeedsSetup";
 
 type AgentLite = { id: string; name: string; icon: string; color: string };
 
@@ -276,7 +277,9 @@ export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, le
                   </div>
                 )}
                 {sel.channel === "email" && !resend && sel.status === "pending" && (
-                  <div className="faint small">Tip: set RESEND_API_KEY and RESEND_FROM to send straight from here. Until then, &ldquo;Open in my email&rdquo; fills in your own mail app.</div>
+                  <NeedsSetup what="email" block>
+                    &ldquo;Open in my email&rdquo; fills this in in your own mail app. To send straight from here instead, set up email sending.
+                  </NeedsSetup>
                 )}
               </div>
             </>

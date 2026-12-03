@@ -7,6 +7,7 @@ import { shareOrCopy, useCanShare } from "@/components/pwa";
 import { OfferIcon } from "@/components/store/icons";
 import { dollars, priceOf, recommend } from "@/lib/catalog";
 import type { DemoAgent, Lead, PriceOverride, StoreCurrency } from "@/lib/types";
+import { NeedsSetup } from "@/components/NeedsSetup";
 
 // "Sell" section of a lead: what to pitch from the store (from their audit
 // and niche), checkout links that tie the purchase to this lead, and the
@@ -139,7 +140,11 @@ export function SellPanel({ lead, onChange }: { lead: Lead; onChange: (l: Lead) 
                 <button className="btn sm primary" style={{ marginTop: 8 }} onClick={() => void buildDemo()} disabled={busy === "demo" || !info?.elevenlabs}>
                   {busy === "demo" ? <LoaderCircle size={14} className="spin" /> : <Bot size={14} />} {busy === "demo" ? "Building (about 20 seconds)…" : "Build demo receptionist"}
                 </button>
-                {info && !info.elevenlabs && <div className="faint small" style={{ marginTop: 6 }}>Needs ELEVENLABS_API_KEY.</div>}
+                {info && !info.elevenlabs && (
+                  <div style={{ marginTop: 6 }}>
+                    <NeedsSetup what="elevenlabs" />
+                  </div>
+                )}
               </>
             )}
           </div>

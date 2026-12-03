@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { MoneyTabs } from "@/components/MoneyTabs";
 import { StoreManager } from "@/components/sell/StoreManager";
 import { PageHead } from "@/components/ui";
 import { OFFERS, monthlyCost } from "@/lib/catalog";
@@ -17,7 +18,8 @@ export default async function SellPage() {
   const base = siteUrlFrom(h);
   return (
     <div className="page">
-      <PageHead title="Store & pricing" sub="Your public sales page, prices, payments and the AI sales assistant that explains every product." />
+      <PageHead title="Money" sub="Your public store, how it takes payments, your prices and its AI sales assistant." />
+      <MoneyTabs current="sell" />
       <StoreManager
         base={base}
         store={db.store}

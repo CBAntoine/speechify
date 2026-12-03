@@ -4,6 +4,7 @@ import { resolveSalesAgentId, syncSalesAgent } from "@/lib/elevenlabs/sales-agen
 import { HttpError, route } from "@/lib/http";
 import { getProfile } from "@/lib/repo";
 import { readDb } from "@/lib/store";
+import { notConnected } from "@/lib/setup";
 
 export const maxDuration = 60;
 
@@ -11,7 +12,7 @@ export const maxDuration = 60;
 export const GET = route(async () => {
   const agentId = await resolveSalesAgentId();
   const db = await readDb();
-  if (!elevenEnabled()) return Response.json({ connected: false, agentId, reason: "Add ELEVENLABS_API_KEY" });
+  if (!elevenEnabled()) return Response.json({ connected: false, agentId, reason: notConnected("elevenlabs") });
   if (!agentId) return Response.json({ connected: false, reason: "No sales assistant yet: press Sync to create one" });
   try {
     const a = await eleven<{ name?: string }>("GET", `/v1/convai/agents/${agentId}`);
@@ -23,7 +24,7 @@ export const GET = route(async () => {
 
 /** Create the assistant, or push the prompt and tools from the code to it. */
 export const POST = route(async () => {
-  if (!elevenEnabled()) throw new HttpError(400, "Add ELEVENLABS_API_KEY first");
+  if (!elevenEnabled()) throw new HttpError(400, notConnected("elevenlabs"));
   const res = await syncSalesAgent((await getProfile()).agencyName);
   return Response.json(res);
 });

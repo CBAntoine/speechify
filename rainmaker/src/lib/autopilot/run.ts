@@ -249,7 +249,7 @@ async function personalize(
       const demo = lead.demo ?? (await buildDemo(lead.id, "agent:autopilot"));
       if (!lead.demo) counts.demos++;
       demoUrl = opts.base ? `${opts.base}${demoPath(demo.token)}` : undefined;
-      log({ kind: "demo", text: `Built a demo AI receptionist for ${lead.name}${demoUrl ? "" : " (set SITE_URL so emails can link to it)"}`, leadId });
+      log({ kind: "demo", text: `Built a demo AI receptionist for ${lead.name}${demoUrl ? "" : " (emails can link to it once the app is on the internet)"}`, leadId });
       lead = (await getLead(leadId)) ?? lead;
     } catch (err) {
       log({ kind: "error", text: `Demo for ${lead.name} failed: ${describeError(err)}`, leadId });

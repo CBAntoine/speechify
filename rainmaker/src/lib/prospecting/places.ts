@@ -2,6 +2,7 @@ import "server-only";
 import type { Niche } from "@/lib/niches";
 import { expandPlace } from "@/lib/regions";
 import type { Prospect } from "@/lib/types";
+import { notConnected } from "@/lib/setup";
 
 // Google Places API (New), Text Search. Needs GOOGLE_PLACES_API_KEY with the
 // "Places API (New)" enabled. Returns ratings and review counts, which
@@ -52,7 +53,7 @@ export async function searchPlaces(params: {
   near?: { lat: number; lon: number; radiusKm: number };
 }): Promise<Prospect[]> {
   const key = process.env.GOOGLE_PLACES_API_KEY;
-  if (!key) throw new Error("GOOGLE_PLACES_API_KEY is not set");
+  if (!key) throw new Error(notConnected("places"));
   // "London, ON" → "London, Ontario, Canada", with Canada as the region, so
   // Google doesn't pick another country's London.
   const place = expandPlace(params.location);

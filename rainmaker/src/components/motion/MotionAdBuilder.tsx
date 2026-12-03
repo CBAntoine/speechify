@@ -11,6 +11,7 @@ import type { MotionAd, MotionShot } from "@/lib/types";
 import { frameSize, loadPicture, MotionEngine, type MotionPictures } from "./engine";
 import { MotionPlayer, type PlayerAudio } from "./MotionPlayer";
 import { loadAudio } from "./sound";
+import { NeedsSetup } from "@/components/NeedsSetup";
 
 // Ad Studio → Motion ad. The four steps of a motion-graphics ad made in
 // code: (1) gather their assets, (2) a numbered storyboard you edit and
@@ -707,7 +708,7 @@ function MotionEditor({ ad, claude, elevenlabs, notes, onChange, onDelete }: { a
                   className="input"
                   value={ask}
                   onChange={(e) => setAsk(e.target.value)}
-                  placeholder={claude ? "Make shot 3 about the warranty, and end on the phone number" : "Needs ANTHROPIC_API_KEY; edit the shots by hand instead"}
+                  placeholder={claude ? "Make shot 3 about the warranty, and end on the phone number" : "Needs Claude connected; edit the shots by hand instead"}
                   disabled={!claude || Boolean(busy)}
                   onKeyDown={(e) => e.key === "Enter" && ask.trim() && void action({ action: "revise", ask }, "revise", "Storyboard changed.").then((r) => r && setAsk(""))}
                 />
@@ -779,7 +780,7 @@ function MotionEditor({ ad, claude, elevenlabs, notes, onChange, onDelete }: { a
             <div className="stack" style={{ gap: 8 }}>
               <b className="small">Voiceover</b>
               {!elevenlabs ? (
-                <span className="faint small">Add ELEVENLABS_API_KEY for narration.</span>
+                <NeedsSetup what="elevenlabs">Narration needs ElevenLabs.</NeedsSetup>
               ) : !voiceLines ? (
                 <span className="faint small">No shot has a voiceover line. Add lines in the storyboard (Edit storyboard) to narrate it.</span>
               ) : (

@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Bot, Check, CircleX, CreditCard, ExternalLink, LoaderCircle, RefreshCw, Save, Store, Wallet } from "lucide-react";
+import { Bot, Check, ChevronDown, CircleX, CreditCard, ExternalLink, LoaderCircle, RefreshCw, Save, Store, Wallet } from "lucide-react";
 import { api, CopyButton, useToast } from "@/components/client";
+import { NeedsSetup } from "@/components/NeedsSetup";
 import { Switch } from "@/components/ui";
 import { ANNUAL_MONTHS, CURRENCIES, dollars, margin } from "@/lib/catalog";
 import type { Integrations } from "@/lib/config";
@@ -78,6 +80,8 @@ export function StoreManager({
     [offers, prices]
   );
   const avg = Math.round((rows.reduce((a, r) => a + r.m, 0) / rows.length) * 10) / 10;
+  const changed = Object.values(prices).filter((p) => p.monthly !== undefined || p.setup !== undefined).length;
+  const hiddenCount = rows.filter((r) => r.hidden).length;
 
   function setPrice(id: string, key: keyof PriceOverride, value: number | boolean | undefined) {
     setPrices((p) => {
@@ -104,7 +108,7 @@ export function StoreManager({
     setBusy(provider);
     try {
       const r = await api<{ url: string; reused: boolean }>("/api/payments/setup", { method: "POST", json: { provider } });
-      toast(`${provider === "stripe" ? "Stripe" : "PayPal"} webhook ${r.reused ? "already connected" : "connected"}: ${r.url}`);
+      toast(`${provider === "stripe" ? "Stripe" : "PayPal"} ${r.reused ? "was already connected" : "is connected"}: Sales updates itself.`);
       router.refresh();
     } catch (err) {
       toast(err instanceof Error ? err.message : String(err), "error");
@@ -130,9 +134,9 @@ export function StoreManager({
   return (
     <div className="stack" style={{ gap: 18 }}>
       {!passwordSet && (
-        <div className="storage-warning" style={{ position: "static" }}>
-          Set APP_PASSWORD before you share your store: without it, anyone who finds this dashboard can change your prices.
-        </div>
+        <Link href="/setup#password" className="storage-warning" style={{ position: "static" }}>
+          Your app has no password yet, so anyone who finds it could change your prices. Set one up →
+        </Link>
       )}
 
       <div className="grid-2 wide-left">
@@ -157,6 +161,15 @@ export function StoreManager({
               <small>Visitors who aren't signed in also land here from your main address.</small>
             </div>
             <Switch checked={s.enabled} onChange={(v) => setS({ ...s, enabled: v })} label="Store is open" hint="When closed, the store shows a short 'back soon' message and takes no orders." />
+            <details className="fold">
+              <summary>
+                <span>
+                  <b>Wording, currency and billing</b>
+                  <small>Headline, assistant&apos;s name, {c.toUpperCase()}, yearly billing{s.annual ? " on" : " off"}</small>
+                </span>
+                <ChevronDown size={17} className="chev faint" aria-hidden />
+              </summary>
+              <div className="stack fold-body">
             <label className="field">
               <span>Headline</span>
               <input className="input" value={s.headline} onChange={(e) => setS({ ...s, headline: e.target.value })} maxLength={160} />
@@ -197,6 +210,8 @@ export function StoreManager({
               <input className="input" type="number" step="0.01" min="0" value={s.overagePerMinute} onChange={(e) => setS({ ...s, overagePerMinute: Number(e.target.value) })} />
               <small>Costs you about $0.10/minute all-in.</small>
             </label>
+              </div>
+            </details>
           </div>
         </section>
 
@@ -218,26 +233,26 @@ export function StoreManager({
                   <div className="row between" style={{ gap: 8, flexWrap: "wrap" }}>
                     <span className="faint small" style={{ flex: "1 1 200px", minWidth: 0, overflowWrap: "anywhere" }}>
                       {webhooks.stripe
-                        ? `Webhook connected${webhooks.stripeUrl ? `: ${webhooks.stripeUrl}` : ""}`
+                        ? "Sales updates itself when clients pay, renew or cancel."
                         : webhooks.stripeError
-                          ? `Rainmaker tried to connect the webhook by itself and Stripe said: ${webhooks.stripeError}`
-                          : "The webhook connects by itself within a minute of opening the app. It keeps renewals, failed payments and cancellations up to date."}
+                          ? `Rainmaker couldn't finish connecting to Stripe. Stripe said: ${webhooks.stripeError}`
+                          : "Finishing the connection to Stripe by itself, within a minute of opening the app."}
                     </span>
                     <button className="btn sm" onClick={() => void connect("stripe")} disabled={busy === "stripe"}>
-                      {busy === "stripe" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {webhooks.stripe ? "Reconnect" : "Connect webhook"}
+                      {busy === "stripe" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {webhooks.stripe ? "Reconnect" : "Connect now"}
                     </button>
                   </div>
                 ) : (
-                  <span className="faint small">
-                    On Vercel: open vercel.com/marketplace/stripe, install it and connect it to this project (no keys to copy), then redeploy. On another host: add STRIPE_SECRET_KEY (Stripe dashboard → Developers → API keys) to its
-                    environment variables and redeploy.
-                  </span>
+                  <NeedsSetup what="payments">Not connected yet: your store takes buyers&apos; details instead of payment.</NeedsSetup>
                 )}
                 {i.stripe && i.stripeMode === "test" && (
                   <div className="tip neutral">
                     <span>
                       <b>Test mode.</b> Your store&apos;s checkout works with Stripe&apos;s test card (4242 4242 4242 4242, any future date, any three digits) and no real money moves. Test purchases show in Sales with a Test tag and are never
-                      counted. To take real payments, connect your own Stripe account: on Vercel, open Integrations → Stripe, choose Import Existing Stripe Account, connect it to this project, then redeploy.
+                      counted.{" "}
+                      <Link href="/setup#payments" className="text-link">
+                        How to take real payments
+                      </Link>
                     </span>
                   </div>
                 )}
@@ -251,16 +266,17 @@ export function StoreManager({
                 </div>
                 {i.paypal ? (
                   <div className="row between" style={{ gap: 8, flexWrap: "wrap" }}>
-                    <span className="faint small" style={{ flex: "1 1 200px", minWidth: 0, overflowWrap: "anywhere" }}>{webhooks.paypal ? `Webhook connected${webhooks.paypalUrl ? `: ${webhooks.paypalUrl}` : ""}` : "Connect the webhook so subscriptions activate and cancel automatically."}</span>
+                    <span className="faint small" style={{ flex: "1 1 200px", minWidth: 0, overflowWrap: "anywhere" }}>
+                      {webhooks.paypal ? "Sales updates itself when PayPal subscriptions start or cancel." : "Tap Connect now so PayPal subscriptions start and cancel in Sales by themselves."}
+                    </span>
                     <button className="btn sm" onClick={() => void connect("paypal")} disabled={busy === "paypal"}>
-                      {busy === "paypal" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {webhooks.paypal ? "Reconnect" : "Connect webhook"}
+                      {busy === "paypal" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {webhooks.paypal ? "Reconnect" : "Connect now"}
                     </button>
                   </div>
                 ) : (
-                  <span className="faint small">Add PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (developer.paypal.com → Apps & Credentials) and PAYPAL_MODE=live when you're ready, redeploy, then connect the webhook here.</span>
+                  <span className="faint small">Optional: Stripe already takes cards, Apple Pay and Google Pay. To add PayPal as well, ask Rainmaker how.</span>
                 )}
               </div>
-              {!i.stripe && !i.paypal && <div className="tip">Until a payment provider is connected, the checkout collects the buyer's details and creates a callback task, so no sale is lost.</div>}
             </div>
           </section>
 
@@ -274,17 +290,17 @@ export function StoreManager({
             </div>
             <div className="card-body stack" style={{ gap: 10 }}>
               <p className="muted small" style={{ margin: 0 }}>
-                An ElevenLabs voice and chat agent on your store. It explains every product in detail from your live prices, shows products on screen, opens checkout and saves callback requests to your pipeline.
+                A voice and chat assistant on your store. It explains every product from your live prices, shows products on screen, opens checkout and saves callback requests to your pipeline.
               </p>
               {i.elevenlabs ? (
                 <>
                   <div className="faint small">
-                    {agent?.connected ? `Agent ${agentId ?? ""}${agent.name ? ` · ${agent.name}` : ""}` : agent?.reason ?? ""}
-                    {agent?.syncedAt ? ` · synced ${new Date(agent.syncedAt).toLocaleDateString()}` : ""}
+                    {agent?.connected ? `On your store${agent.name ? ` as ${agent.name}` : ""}` : agent?.reason ?? ""}
+                    {agent?.syncedAt ? ` · updated ${new Date(agent.syncedAt).toLocaleDateString()}` : ""}
                   </div>
                   <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                     <button className="btn sm" onClick={() => void syncAgent()} disabled={busy === "agent"}>
-                      {busy === "agent" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {agentId ? "Sync prompt and tools" : "Create assistant"}
+                      {busy === "agent" ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} {agentId ? "Update the assistant" : "Create the assistant"}
                     </button>
                     {agentId && (
                       <a className="btn sm" href={`https://elevenlabs.io/app/agents/agents/${agentId}`} target="_blank" rel="noopener">
@@ -294,20 +310,24 @@ export function StoreManager({
                   </div>
                 </>
               ) : (
-                <span className="faint small">Add ELEVENLABS_API_KEY (ElevenLabs → Developers → API keys, with Agents write access) to switch it on.</span>
+                <NeedsSetup what="elevenlabs">It needs ElevenLabs connected.</NeedsSetup>
               )}
             </div>
           </section>
         </div>
       </div>
 
-      <section className="card">
-        <div className="card-head">
-          <h2>Prices and margins</h2>
-          <span className="faint small">
-            Average gross margin at full included usage: <b className={marginClass(avg)}>{avg}%</b>
+      <details className="card fold-card">
+        <summary>
+          <span>
+            <b>Prices</b>
+            <small>
+              {rows.length} products · {changed ? `${changed} changed by you` : "all at the recommended prices"}
+              {hiddenCount ? ` · ${hiddenCount} hidden` : ""} · average margin {avg}%
+            </small>
           </span>
-        </div>
+          <ChevronDown size={17} className="chev faint" aria-hidden />
+        </summary>
         <div className="card-body">
           <p className="muted small" style={{ marginTop: 0 }}>
             Defaults are set for 70–99% gross margin from ElevenLabs' November 2026 rates (calls $0.08/min, voiceovers $0.08 per 1,000 characters, dubbing $0.50/min, transcription $0.20/hour) plus phone and Claude costs. Image and video need ElevenLabs Pro ($99/mo) or higher. Cost is what one customer costs you per month if they use everything included; most use less.
@@ -372,7 +392,7 @@ export function StoreManager({
             </table>
           </div>
         </div>
-      </section>
+      </details>
 
       <div className="row" style={{ gap: 10, position: "sticky", bottom: 12, justifyContent: "flex-end" }}>
         <button className="btn primary" onClick={() => void save()} disabled={saving} style={{ boxShadow: "var(--shadow-2)" }}>

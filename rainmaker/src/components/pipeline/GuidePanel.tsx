@@ -10,6 +10,7 @@ import { questionsPrompt } from "@/lib/offers/guide-content";
 import { INTENT_LABEL, estimateGuideRoi, intentFor, leadValueFor, type GuideRoi } from "@/lib/offers/guide-math";
 import type { GuideReport } from "@/lib/offers/guide";
 import type { GuideDemo, Lead } from "@/lib/types";
+import { NeedsSetup } from "@/components/NeedsSetup";
 
 // The AI Website Guide offer for one lead, step by step: is it worth it
 // (their traffic), build the guide from their site, the five demo questions,
@@ -203,7 +204,7 @@ export function GuidePanel({ lead, onChange }: { lead: Lead; onChange: (l: Lead)
                 </button>
               )}
             </div>
-            {view && !view.elevenlabs && <div className="faint small">Needs ELEVENLABS_API_KEY in your deployment settings.</div>}
+            {view && !view.elevenlabs && <NeedsSetup what="elevenlabs" block />}
             {paste !== null && (
               <div className="stack" style={{ gap: 6 }}>
                 <div className="faint small">

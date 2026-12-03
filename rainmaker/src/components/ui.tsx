@@ -73,9 +73,9 @@ export function SignalChips({ signals, max = 3, showPositive = true }: { signals
   );
 }
 
-export function Empty({ icon, title, children, action }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
+export function Empty({ icon, title, children, action, compact }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; compact?: boolean }) {
   return (
-    <div className="empty">
+    <div className={`empty ${compact ? "compact" : ""}`}>
       {icon && <div className="icon-tile lg">{icon}</div>}
       <h3>{title}</h3>
       {children && <p>{children}</p>}

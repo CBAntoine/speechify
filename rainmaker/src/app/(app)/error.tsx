@@ -13,8 +13,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
           This screen didn&apos;t load
         </h2>
         <p className="muted" style={{ margin: 0 }}>
-          Usually that means the server can&apos;t reach its database. If you just deployed, check that <span className="mono">DATABASE_URL</span> is set and the
-          database is running, then try again.
+          Usually that means the app couldn&apos;t reach the place your data is kept. Wait a moment and try again. If it keeps happening, check Setup.
         </p>
         {error.digest && <p className="faint small" style={{ margin: 0 }}>Error reference: {error.digest}</p>}
         <div className="row wrap">

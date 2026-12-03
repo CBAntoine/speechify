@@ -35,7 +35,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   stopped: { label: "Stopped", cls: "" },
 };
 
-const RUNTIME: Record<string, string> = { managed: "Claude Managed Agents", messages: "Claude Messages API", demo: "Demo script" };
+const RUNTIME: Record<string, string> = { managed: "Run by Claude", messages: "Run by Claude", demo: "Fixed script" };
 
 export function AgentConsole({
   agents,
@@ -336,7 +336,7 @@ export function AgentConsole({
                 className="input"
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder={live ? "Wait for it to finish, or stop it" : run.runtime === "demo" ? "Follow-ups need a Claude API key" : "Ask a follow-up, e.g. now write emails for the top 3"}
+                placeholder={live ? "Wait for it to finish, or stop it" : run.runtime === "demo" ? "Follow-ups need Claude connected" : "Ask a follow-up, e.g. now write emails for the top 3"}
                 disabled={Boolean(live) || run.runtime === "demo"}
               />
               <button className="btn primary" disabled={Boolean(live) || !reply.trim() || run.runtime === "demo"}>

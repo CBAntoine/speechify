@@ -169,14 +169,14 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
             <input type="checkbox" className="check" checked={voice && Boolean(data?.elevenlabs)} disabled={!data?.elevenlabs} onChange={(e) => setVoice(e.target.checked)} />
             <span>
               Narrate it with an ElevenLabs voice
-              {data && !data.elevenlabs && <small className="faint"> · needs ELEVENLABS_API_KEY</small>}
+              {data && !data.elevenlabs && <small className="faint"> · needs ElevenLabs connected</small>}
             </span>
           </label>
           <label className="vopt">
             <input type="checkbox" className="check" checked={research && Boolean(data?.claude)} disabled={!data?.claude} onChange={(e) => setResearch(e.target.checked)} />
             <span>
               Research them on the web first (reviews, specials, news)
-              {data && !data.claude && <small className="faint"> · needs ANTHROPIC_API_KEY</small>}
+              {data && !data.claude && <small className="faint"> · needs Claude connected</small>}
             </span>
           </label>
           <button className="btn primary" onClick={() => void create()} disabled={busy || !data || !picked.size}>

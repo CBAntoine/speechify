@@ -17,6 +17,7 @@ import {
 import { SiteScanError } from "@/lib/offers/site-kb";
 import { getLead } from "@/lib/repo";
 import { siteUrl } from "@/lib/site";
+import { notConnected } from "@/lib/setup";
 
 // The AI Website Guide offer for one lead. GET: the guide, its ROI and (with
 // ?report=1) what it has captured. POST { action }: roi, build, test,
@@ -49,7 +50,7 @@ export const POST = route(async (req: Request, { params }: IdParams) => {
   const id = (await params).id;
   const b = await readBody<{ action?: string; monthlyVisitors?: number; leadValue?: number; questions?: string[]; website?: string; weeks?: number; text?: string }>(req);
   const needsEleven = ["build", "test", "trial", "knowledge"];
-  if (needsEleven.includes(String(b.action)) && !elevenEnabled()) throw new HttpError(400, "Add ELEVENLABS_API_KEY to build AI guides");
+  if (needsEleven.includes(String(b.action)) && !elevenEnabled()) throw new HttpError(400, notConnected("elevenlabs", "AI guides"));
   try {
     switch (b.action) {
       case "roi":

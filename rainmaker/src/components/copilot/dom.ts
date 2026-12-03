@@ -30,6 +30,9 @@ const squash = (s: string | null | undefined, max = 120) => (s ?? "").replace(/\
 function visible(el: HTMLElement): boolean {
   if (el.closest("[data-copilot-ignore]")) return false;
   if (el.hidden || el.closest("[hidden]")) return false;
+  // Inside a folded section: only its summary line shows until someone opens it, as for a person.
+  const fold = el.closest("details:not([open])");
+  if (fold && !el.closest("summary")) return false;
   const st = getComputedStyle(el);
   if (st.visibility === "hidden" || st.display === "none") return false;
   const r = el.getBoundingClientRect();

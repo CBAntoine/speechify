@@ -25,6 +25,7 @@ import {
   updateLead,
 } from "@/lib/repo";
 import type { AgentId, ToolName } from "./roster";
+import { notConnected } from "@/lib/setup";
 
 export interface ToolContext {
   runId: string;
@@ -82,7 +83,7 @@ async function guideLead(input: Record<string, unknown>) {
   return lead ?? null;
 }
 const noLead = { result: { error: "Lead not found. Use list_leads to get its lead_id." }, summary: "Lead not found" };
-const needsEleven = { result: { error: "AI guides need ELEVENLABS_API_KEY in the hosting settings." }, summary: "ElevenLabs not connected" };
+const needsEleven = { result: { error: notConnected("elevenlabs", "AI guides") }, summary: "ElevenLabs not connected" };
 const by = (ctx: ToolContext) => (ctx.agentId === "copilot" ? "copilot" : `agent:${ctx.agentId}`);
 
 // The AI Website Guide offer: a chat and voice agent on a business's website

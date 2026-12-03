@@ -5,6 +5,7 @@ import { ensureCopilotSynced, resolveCopilotAgentId } from "@/lib/elevenlabs/cop
 import { HttpError, readBody, route } from "@/lib/http";
 import { getProfile } from "@/lib/repo";
 import { readDb, update } from "@/lib/store";
+import { notConnected } from "@/lib/setup";
 
 // A one-conversation ElevenLabs credential for the copilot: a WebRTC token
 // for voice, a signed URL for text. Signed-in owner only. Syncs the agent
@@ -18,7 +19,7 @@ export const maxDuration = 60;
 export const POST = route(async (req: Request) => {
   const b = await readBody<{ mode?: string }>(req);
   const mode = b.mode === "text" ? "text" : "voice";
-  if (!elevenEnabled()) throw new HttpError(503, "Add ELEVENLABS_API_KEY to talk to the copilot. Until then I can open screens and explain features.");
+  if (!elevenEnabled()) throw new HttpError(503, `${notConnected("elevenlabs", "Talking with me")} Until then I can open screens and explain features.`);
   await ensureCopilotSynced((await getProfile()).agencyName);
   const agentId = await resolveCopilotAgentId();
   if (!agentId) throw new HttpError(503, "The copilot isn't set up yet. Press Sync copilot in Settings.");

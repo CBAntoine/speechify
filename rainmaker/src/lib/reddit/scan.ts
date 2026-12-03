@@ -11,6 +11,7 @@ import { readDb, update } from "@/lib/store";
 import type { Draft, Lead, RedditSignal } from "@/lib/types";
 import { templateEmail, templateReply, withSignature } from "./drafts";
 import { DEFAULT_REDDIT, cleanSubreddits, parseListing, rankPosts, statedBusiness, statedContacts, type RedditConfig, type RedditPost } from "./intent";
+import { notConnected } from "@/lib/setup";
 
 // The Reddit buyer scan: newest posts from your subreddits, scored for
 // buying intent, read by Claude, and kept for you to act on. Through Reddit's
@@ -41,7 +42,7 @@ async function accessToken(): Promise<string | undefined> {
     cache: "no-store",
   });
   const data = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
-  if (!res.ok || !data.access_token) throw new Error(`Reddit didn't accept your app's credentials (HTTP ${res.status}). Check REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET.`);
+  if (!res.ok || !data.access_token) throw new Error(`Reddit didn't accept your Reddit app's details (HTTP ${res.status}). Check them in Settings → Advanced.`);
   cache.token = data.access_token;
   cache.expires = Date.now() + (data.expires_in ?? 3600) * 1000;
   return cache.token;
@@ -54,7 +55,7 @@ async function getListing(path: string): Promise<RedditPost[]> {
     throw new Error(`Couldn't reach Reddit (${friendlyNetError(err, 15_000)})`);
   });
   if (res.status === 403 || res.status === 429) {
-    throw new Error(token ? `Reddit is rate limiting this app (HTTP ${res.status}). Try again in a few minutes.` : "Reddit blocked the request from your server. Add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (a free app at reddit.com/prefs/apps).");
+    throw new Error(token ? `Reddit is rate limiting this app (HTTP ${res.status}). Try again in a few minutes.` : `Reddit blocked the request from your server. ${notConnected("reddit")}`);
   }
   if (res.status === 404) throw new Error("not found (check the name)");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
