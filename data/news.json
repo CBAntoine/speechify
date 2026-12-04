@@ -1,29 +1,491 @@
 {
-  "updatedAt": "2026-12-03T12:41:50.072Z",
+  "updatedAt": "2026-12-04T19:13:03.900Z",
   "brief": {
-    "date": "2026-12-03",
-    "headline": "72 new GTA VI stories today",
+    "date": "2026-12-04",
+    "headline": "50 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: GTA 6 Players Want More Things to Spend Money on, but What They Really Want Is a Totally Different Game",
-        "url": "https://www.ign.com/articles/gta-6-players-want-more-things-to-spend-money-on-but-what-they-really-want-is-a-totally-different-game"
+        "text": "IGN: GTA 6 PC Release Date: Everything We Know So Far",
+        "url": "https://www.ign.com/articles/gta-6-pc-release-date"
       },
       {
-        "text": "IGN: Rockstar Games Considered a Third Protagonist for GTA 6, and Fans Have Apparently Discovered References to It",
-        "url": "https://www.ign.com/articles/rockstar-games-considered-a-third-protagonist-for-gta-6-and-fans-have-apparently-discovered-references-to-it"
+        "text": "IGN: The Game Awards 2026 to Feature Live Musical Set From GTA 6",
+        "url": "https://www.ign.com/articles/the-game-awards-live-music-gta-6"
       },
       {
-        "text": "IGN: Turtle Beach Is Doing a Scavenger Hunt Inside GTA 6, And You Can Win $25,000 IRL",
-        "url": "https://www.ign.com/articles/turtle-beach-is-doing-a-scavenger-hunt-inside-gta-6-and-you-can-win-25000-irl"
+        "text": "IGN: Rockstar's Rob Nelson on How GTA 6 Makes Money Matter More Than GTA 5 And Red Dead Redemption 2 Ever Did",
+        "url": "https://www.ign.com/articles/rockstars-rob-nelson-on-how-gta-6-makes-money-matter-more-than-gta-5-and-red-dead-redemption-2-ever-did"
       },
       {
-        "text": "IGN: GTA 6's Music Licensing Costs Have Reportedly Leaked, Rockstar Estimated to Have Spent as Much as $16 Million on Songs",
-        "url": "https://www.ign.com/articles/gta-6s-music-licensing-costs-have-reportedly-leaked-rockstar-estimated-to-have-spent-as-much-as-16-million-on-songs"
+        "text": "IGN: 'This Is the New Benchmark for All of Us' — Video Game Developers Explain Why GTA 6 Is So Special",
+        "url": "https://www.ign.com/articles/this-is-the-new-benchmark-video-game-developers-blown-away-by-gta-6"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "e969f70c18c9b3ce",
+      "title": "GTA 6 players manage to boundary break into the zombie minigame, and some fans reckon it looks a lot like Liberty City",
+      "url": "https://www.eurogamer.net/gta-6-liberty-city-zombie-minigame",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-04T19:12:30.000Z",
+      "summary": "GTA 6 players have managed to break into a map housing the crime fest's playable zombie minigame, and what they've found is an area that seems almost too…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "0c1327d8160a25a0",
+      "title": "Forget the Main Missions, These 6 GTA Minigames Are Better",
+      "url": "https://www.polygon.com/best-gta-minigames-ranked/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-04T19:00:21.000Z",
+      "summary": "Grand Theft Auto 6 brought a selection of great new minigames, and its not the only GTA that has them.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "76b26cd942bf7248",
+      "title": "PS5 Shortages Are So Bad, Sony Is Putting Up Pre-Orders for Used Consoles",
+      "url": "https://www.polygon.com/sony-ps5-refurbished-console-preorders-shortage-gta-6/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-04T17:54:26.000Z",
+      "summary": "Sony is accepting preorders for refurbished PS5 Slim consoles as GTA 6 demand and holiday shopping contribute to ongoing shortages.",
+      "tags": [
+        "business"
+      ]
+    },
+    {
+      "id": "6e353cc57e0500fa",
+      "title": "How to tell which GTA 6 buildings you can enter for hidden loot and more",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-buildings-enter/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T17:43:16.000Z",
+      "summary": "There are over 1,000 enterable buildings in GTA 6, and this is how to identify them on the map",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
+    {
+      "id": "09a955c2fbaf68d9",
+      "title": "All GTA 6 Permanent Stat Boosts For Health, Focus & Stamina—Every Location",
+      "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-04T17:28:43.000Z",
+      "summary": "You can permanently boost the stats of Jason and Lucia in GTA 6 with some secret missions and methods, let's show you them.",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "5018780a9270fc10",
+      "title": "GTA 6 Full Sahara Driver secret mission walkthrough",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-sahara-driver-secret-mission-walkthrough/",
+      "source": "VGC",
+      "publishedAt": "2026-12-04T17:27:10.000Z",
+      "summary": "How to become a Sahara Delivery Driver in Grand Theft Auto 6",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
+    {
+      "id": "04ca65a9180ef112",
+      "title": "GTA 6 Officially Gets a Brand New Release in March 2027",
+      "url": "https://www.polygon.com/gta-6-new-album-vice-city-dreaming/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-04T17:13:24.000Z",
+      "summary": "Grand Theft Auto 6 is getting a new album based on tracks from CircoLoco Records.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "58ea9be85b86b76f",
+      "title": "GTA 6 PC Release Date: Everything We Know So Far",
+      "url": "https://www.ign.com/articles/gta-6-pc-release-date",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T17:09:27.000Z",
+      "summary": "GTA 6 is out on PS5 and Xbox, but PC players are still waiting: What Rockstar has said, what history suggests and when a PC version could arrive",
+      "tags": [
+        "pc",
+        "launch"
+      ]
+    },
+    {
+      "id": "1df98971cce4412f",
+      "title": "Marvel's Iron Man physical release will have an actual disc, not a GTA 6-style code-in-box",
+      "url": "https://www.gamesradar.com/games/action/marvels-iron-man-physical-release-will-have-an-actual-disc-not-a-gta-6-style-code-in-box/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T17:02:05.000Z",
+      "summary": "It releases before Sony's cutoff, but it's still good to know",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "81daf54ca3bb5698",
+      "title": "Grand Theft Auto 6 complete walkthrough hub",
+      "url": "https://www.videogameschronicle.com/guide/grand-theft-auto-6-complete-walkthrough-hub/",
+      "source": "VGC",
+      "publishedAt": "2026-12-04T17:00:06.000Z",
+      "summary": "Everything you need to know to complete GTA 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "8c32468bbbdcd9b9",
+      "title": "GTA 6 Frampton Islands Bunker Code: How to open the bunker and Easter egg explained",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-frampton-islands-bunker-code/",
+      "source": "VGC",
+      "publishedAt": "2026-12-04T16:08:57.000Z",
+      "summary": "How to open the Frampton Islands bunker",
+      "tags": [
+        "easter-egg",
+        "tips"
+      ]
+    },
+    {
+      "id": "1f62bfa8f7ceb837",
+      "title": "The Game Awards 2026 to Feature Live Musical Set From GTA 6",
+      "url": "https://www.ign.com/articles/the-game-awards-live-music-gta-6",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T16:06:52.000Z",
+      "summary": "A live performance of GTA 6’s soundtrack is heading to The Game Awards 2026.",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "ba1d4185a803f210",
+      "title": "Where to find a GTA 6 Buckingham Jubilee for Randy",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-buckingham-jubilee/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T16:03:56.000Z",
+      "summary": "You can pick up a bubblegum pink version of the British-inspired Buckingham Jubilee in GTA 6 - here's where",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "76fb825a3a39c400",
+      "title": "How to Find and Complete the Watson Bay Safehouse Illegal Operation in GTA 6—All Key Valuables",
+      "url": "https://insider-gaming.com/gta-6-watson-bay-safehouse-all-key-valuables/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-04T15:50:28.000Z",
+      "summary": "Here’s a guide to finding the Watson Bay Safehouse illegal operation in GTA 6 and grabbing all its key valuables.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "9c3aab41b169bacd",
+      "title": "Where to get a GTA 6 Benefactor Dubsta for Randy",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-benefactor-dubsta/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T15:35:36.000Z",
+      "summary": "When you're looking for the GTA 6 Benefacta Dubsta to check off Randy's list, here's where to go",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "1a183d09b59f299e",
+      "title": "GTA 6: Ocelot Jugular vehicle location",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-ocelot-jugular-vehicle-location/",
+      "source": "VGC",
+      "publishedAt": "2026-12-04T15:30:06.000Z",
+      "summary": "How to find an Ocelot Jugular that respawns over time in Grand Theft Auto 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "a4a5c5731e7e5068",
+      "title": "GTA 6 modder uncovers map that looks like Liberty City hiding in a minigame, building up DLC hopes",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-modder-uncovers-map-that-looks-just-like-liberty-city-hiding-in-a-minigame-building-up-dlc-hopes-thanks-to-the-absurd-level-of-detail-we-were-never-meant-to-see/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T15:29:08.000Z",
+      "summary": "Rockstar is just flexing at this point",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "b4e0ca1911e3587b",
+      "title": "GTA 6’s Music Will Take Center Stage At The Game Awards",
+      "url": "https://www.gamespot.com/articles/gta-6-music-will-take-center-stage-at-the-game-awards/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-04T15:13:10.000Z",
+      "summary": "The year's biggest game, Grand Theft Auto 6, is officially headed to The Game Awards.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "b9adb6928489a593",
+      "title": "GTA 6: Gang Panther location, secret Unique Animal",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-gang-panther-location-secret-unique-animal/",
+      "source": "VGC",
+      "publishedAt": "2026-12-04T15:04:00.000Z",
+      "summary": "How to find the Beaded Leonida Panther and more loot in Grand Theft Auto 6",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
+    {
+      "id": "fc063978e53c74bd",
+      "title": "Rockstar wanted GTA 6 \"to be funny,\" but had to work out \"how to find satire in a post-satire world\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-wanted-gta-6-to-be-funny-but-had-to-work-out-how-to-find-satire-in-a-post-satire-world/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T14:54:26.000Z",
+      "summary": "\"We're all older now, and especially now, nihilism just felt like a poor fit\"",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "4d9a5bb53ffaf82c",
+      "title": "Rockstar's Rob Nelson on How GTA 6 Makes Money Matter More Than GTA 5 And Red Dead Redemption 2 Ever Did",
+      "url": "https://www.ign.com/articles/rockstars-rob-nelson-on-how-gta-6-makes-money-matter-more-than-gta-5-and-red-dead-redemption-2-ever-did",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T13:37:28.000Z",
+      "summary": "GTA 6 head of development Rob Nelson has explained how the decision to bake the need to accumulate money directly into the game's narrative stemmed from a…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "b13fe382bc5fcdfe",
+      "title": "How to find a nile monitor in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-nile-monitor/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T13:07:06.000Z",
+      "summary": "Here's where you need to look to find Nile monitors for Bret in Grand Theft Auto 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "d5b22c0c39867d3d",
+      "title": "GTA 6: Full Giant Crab mission walkthrough, secret Unique Animal",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-giant-karkinos-crab-walkthrough-secret-unique-animal/",
+      "source": "VGC",
+      "publishedAt": "2026-12-04T12:55:50.000Z",
+      "summary": "Every code and puzzle solution to find and hunt the Giant Mutant Karkinos Crab in Grand Theft Auto 6",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
+    {
+      "id": "5c7e6b259c495b82",
+      "title": "'This Is the New Benchmark for All of Us' — Video Game Developers Explain Why GTA 6 Is So Special",
+      "url": "https://www.ign.com/articles/this-is-the-new-benchmark-video-game-developers-blown-away-by-gta-6",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T12:36:15.000Z",
+      "summary": "How do other game developers feel about GTA 6?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ecdab44f4ebc6c80",
+      "title": "GTA 6 had to draw the line with realism to avoid \"boring\" features, says Rockstar boss",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-had-to-draw-the-line-with-realism-to-avoid-boring-features-says-rockstar-boss-were-not-going-to-go-up-to-the-cashier-and-pay/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T12:25:16.000Z",
+      "summary": "Moments of role-play have to feel \"additive,\" otherwise they \"would be an annoying level of realism\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d54979a2848bd89b",
+      "title": "Sony Selling Preorders For Refurbished PS5 Consoles Is Proof We Live In Hell",
+      "url": "https://www.gamespot.com/articles/sony-selling-preorders-for-refurbished-ps5-consoles-is-proof-we-live-in-hell/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-04T12:24:11.000Z",
+      "summary": "If you're looking for a PlayStation 5 this holiday season, your best bet might be to preorder a refurbished console directly through Sony.",
+      "tags": [
+        "business",
+        "launch"
+      ]
+    },
+    {
+      "id": "4cb2fa14fd4626ca",
+      "title": "Some GTA 6 Players Are Confused About How to Get the Various Chapter 3 Final Mission Endings — Here's How It Actually Works",
+      "url": "https://www.ign.com/articles/some-gta-6-players-are-confused-about-how-to-get-the-various-chapter-3-final-mission-endings-heres-how-it-actually-works",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T12:21:21.000Z",
+      "summary": "Some GTA 6 players are confused about how to get the various Chapter 3 final mission endings — here's how it actually works.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "042342c059ff8f87",
+      "title": "Where to get a GTA 6 Bravado Banshee for Randy",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-bravado-banshee/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T12:15:12.000Z",
+      "summary": "If you're looking to pick up a Bravado Banshee in GTA 6, there's one in particular that I recommend",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "72ba13eef1e5afe0",
+      "title": "When to sell Audacity coin in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-audacity-coin-dacity/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-04T10:17:08.000Z",
+      "summary": "The perfect moment to sell your DaCity coin in GTA 6 is during the final mission",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d37217b8f65cd1d6",
+      "title": "From Picking Up Lucia to Becoming Irredeemable, Here Are All the Ways People Are Already Speedrunning GTA 6",
+      "url": "https://www.ign.com/articles/gta-6-speedrunning-irredeemable-pick-up-lucia-1-million-dollars",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T09:06:29.000Z",
+      "summary": "The leaderboards for GTA 6 speedrunning open later this month.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d8285017558d5d2c",
+      "title": "How to get the Gallivanter Baller ST-D in GTA 6",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-gallivanter-baller-std-location/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-04T05:24:23.000Z",
+      "summary": "Randy's after a terrific car with a rather unfortunate name.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "bb8ad06dd10641bf",
+      "title": "How to get the Ascot Paragon in GTA 6",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-ascot-paragon-location/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-04T04:09:36.000Z",
+      "summary": "Randy's request sends you to the cultish grounds of Chateau Cellerica.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "b4577c7f038c0eec",
+      "title": "The Biggest GTA 6 Merch Drops We've Found So Far in 2026",
+      "url": "https://www.ign.com/articles/best-grand-theft-auto-6-merchandise",
+      "source": "IGN",
+      "publishedAt": "2026-12-04T00:17:00.000Z",
+      "summary": "Score a six-star wanted haul with the best Grand Theft Auto 6 merch released so far.",
+      "tags": [
+        "reviews",
+        "launch"
+      ]
+    },
+    {
+      "id": "d6a52d0cf397677f",
+      "title": "While issuing takedowns against thousands of unofficial GTA 6 port projects online, Take-Two casually confirmed its own 'commercial release' of GTA 6 on PC",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/while-issuing-takedowns-against-thousands-of-unofficial-gta-6-port-projects-online-take-two-casually-confirmed-its-own-commercial-release-of-gta-6-on-pc/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-03T23:18:34.000Z",
+      "summary": "Well, there it is.",
+      "tags": [
+        "business",
+        "launch"
+      ]
+    },
+    {
+      "id": "71eeb52e481bb2cf",
+      "title": "Here's Why GTA 6's Casinos Are Locked and Prohibit You From Gambling",
+      "url": "https://www.ign.com/articles/gta-6-locked-casino-reason-rockstar-games",
+      "source": "IGN",
+      "publishedAt": "2026-12-03T22:44:33.000Z",
+      "summary": "GTA 6 doesn't allow players to visit any of its massive casinos, but that doesn't mean it will always be that way.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "371975d2422865cd",
+      "title": "Sony is offering preorders for refurbished PS5s — this is where we’re at",
+      "url": "https://www.theverge.com/gadgets/1049862/sony-playstation-5-refurbished-preorders",
+      "source": "The Verge",
+      "publishedAt": "2026-12-03T20:13:23.000Z",
+      "summary": "If you’ve been scrambling to buy a PlayStation 5 to gift for the holidays, or just to give yourself to play Grand Theft Auto VI, you know how difficult it’s…",
+      "tags": [
+        "business"
+      ]
+    },
+    {
+      "id": "e1402bb19e689a39",
+      "title": "Where to find One-Eyed Willie's in GTA 6 for unique vehicle customizations",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-one-eyed-willies/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-03T17:32:23.000Z",
+      "summary": "The GTA 6 One-Eyed Willie's Mod Shop is exclusive to the Ultimate Edition and provides bespoke mystery paint jobs for all vehicles",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "343f104cc1c18007",
+      "title": "GTA 6’s Motorcycles Have One Terrifyingly Realistic Feature That Riders Will Recognize",
+      "url": "https://www.gamespot.com/articles/gta-6-motorcycles-have-one-terrifyingly-realistic-feature-that-riders-will-recognize/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-03T17:27:09.000Z",
+      "summary": "We've been in awe of the small details in GTA 6 for weeks now, but if you ride a motorcycle, you're in for a treat when you hop on a pocket rocket.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "1326616b49690aaa",
+      "title": "The GTA 6 Physical Map Is Now Available From Rockstar Games",
+      "url": "https://www.purexbox.com/news/2026/12/the-gta-6-physical-map-is-now-available-from-rockstar-games",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-03T17:08:00.000Z",
+      "summary": "Be warned of the shipping costs though.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "af4b185205ef0e7b",
+      "title": "One of GTA 6's best missions has two dramatically different outcomes, and nobody seems to know what causes them",
+      "url": "https://www.eurogamer.net/grand-theft-auto-6-the-cartel-heist-nicole-player-debate",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-03T15:05:00.000Z",
+      "summary": "One of Grand Theft Auto 6 's early big missions takes place at the end of Chapter 3.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "cef847098e759302",
+      "title": "New PS5 Update Out Now, As Sony Adds Yet Another Layer Of Stability And “Security”",
+      "url": "https://www.gamespot.com/articles/new-ps5-update-out-now-as-sony-adds-yet-another-layer-of-stability-and-security/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-03T12:56:17.000Z",
+      "summary": "Yet another new PS5 firmware update has gone out, bringing not only a fresh round of stability to the console, but also \"security fixes\" to the hardware.",
+      "tags": [
+        "patch",
+        "business",
+        "pc"
+      ]
+    },
     {
       "id": "43556189ec8c1f02",
       "title": "Why Can’t You Get Into The Casinos in GTA 6? Locked Casino Reason, Explained",
@@ -1803,466 +2265,6 @@
       "summary": "Flying in GTA 6 is impacted by the weather, so you shouldn't always make your escape by helicopter.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "db1531b06223a16d",
-      "title": "Unofficial Lucia Pops Up in Vikings vs Falcons NFL Game, as GTA 6 Mania Permeates Popular Culture",
-      "url": "https://www.ign.com/articles/vikings-vs-falcons-nfl-game-gta-6-graphic",
-      "source": "IGN",
-      "publishedAt": "2026-11-30T12:40:55.000Z",
-      "summary": "Yesterday, the Minnesota Vikings took on the Atlanta Falcons in an NFL game that saw the Vikings secure a 28-14 win.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ac9bdd794a07d9d4",
-      "title": "GTA 6 Manhunt mission: How to find Hyde Island and kill the Hunter",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-manhunt-mission-how-to-find-hyde-island-and-kill-the-hunter/",
-      "source": "VGC",
-      "publishedAt": "2026-11-30T12:36:07.000Z",
-      "summary": "How to find Hyde Island, kill the Hunter and get the Island Poacher FF-50",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "2dc44ee423671e74",
-      "title": "Guide: These 25+ PS5 & PS Plus Games Are Coming Out This Week (30th-6th December)",
-      "url": "https://www.pushsquare.com/guides/these-25plus-ps5-and-ps-plus-games-are-coming-out-this-week-30th-6th-december",
-      "source": "Push Square",
-      "publishedAt": "2026-11-30T12:30:00.000Z",
-      "summary": "A post-GTA 6 world. With GTA 6 now out, the release schedule is going into overdrive again.",
-      "tags": [
-        "tips",
-        "launch"
-      ]
-    },
-    {
-      "id": "40189bd80d301be2",
-      "title": "GTA 6 has a new update which fixes around 120 bugs and other issues",
-      "url": "https://www.videogameschronicle.com/news/gta-6-has-a-new-update-which-fixes-around-120-bugs-and-other-issues/",
-      "source": "VGC",
-      "publishedAt": "2026-11-30T12:23:09.000Z",
-      "summary": "The version 930.087.001 patch is available now",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "97e910ac5aea1984",
-      "title": "GTA 6 Has Just Achieved Something Else No Other Video Game Has Ever Done",
-      "url": "https://www.gamespot.com/articles/gta-6-has-just-achieved-something-else-no-other-video-game-has-ever-done/",
-      "source": "GameSpot",
-      "publishedAt": "2026-11-30T12:07:47.000Z",
-      "summary": "Grand Theft Auto 6 has been breaking records since it launched earlier this month, and now the game can add a coveted world first to its list of accolades.",
-      "tags": [
-        "tips",
-        "business",
-        "launch"
-      ]
-    },
-    {
-      "id": "35c044543b308a9f",
-      "title": "Red Dead 2 and old Grand Theft Auto games surge on Steam as PC players look to scratch GTA 6 itch",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/red-dead-redemption-2-and-old-grand-theft-auto-games-surge-on-steam-as-pc-players-look-to-scratch-gta-6-itch-while-rockstar-hopefully-works-on-a-port/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-30T11:54:16.000Z",
-      "summary": "Even Manhunt had its peak after GTA 6 launched",
-      "tags": [
-        "pc",
-        "launch"
-      ]
-    },
-    {
-      "id": "2ed9b2d858575577",
-      "title": "GTA 6′s Second Patch Is A Colossal Collection Of Vital Fixes",
-      "url": "https://kotaku.com/gta6-grand-theft-auto-vi-patch-notes-game-crashes-mission-bugs-2001001865",
-      "source": "Kotaku",
-      "publishedAt": "2026-11-30T11:30:52.000Z",
-      "summary": "No sweat",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "0a8c15c1bb5db06c",
-      "title": "GTA 6 receives its biggest update yet, and here's what it fixes",
-      "url": "https://www.eurogamer.net/grand-theft-auto-6-30th-november-patch-notes-fixes",
-      "source": "Eurogamer",
-      "publishedAt": "2026-11-30T11:17:20.000Z",
-      "summary": "Grand Theft Auto 6 has just received a big new patch on PlayStation 5 and Xbox Series X/S.",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "921c7b58fdebf8b3",
-      "title": "GTA 6 FOMO Is Sending PC Players Back To Red Dead Redemption 2",
-      "url": "https://www.gamespot.com/articles/gta-6-fomo-is-sending-pc-players-back-to-red-dead-redemption-2/",
-      "source": "GameSpot",
-      "publishedAt": "2026-11-30T11:11:29.000Z",
-      "summary": "A GTA 6 PC port hasn't been officially announced yet, but for now, players on that platform are filling the void by flocking to Red Dead Redemption 2.",
-      "tags": [
-        "business",
-        "pc",
-        "launch"
-      ]
-    },
-    {
-      "id": "45b4620de28a8f18",
-      "title": "GTA 6 Gets Its Biggest Update So Far, Includes Fix For Two Big Xbox Glitches",
-      "url": "https://www.purexbox.com/news/2026/11/gta-6-gets-its-biggest-update-so-far-includes-fix-for-two-big-xbox-glitches",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-11-30T11:03:00.000Z",
-      "summary": "Here are all the patch notes.",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "611dad157561037e",
-      "title": "Grand Theft Auto 6′s Album Is The First Gaming Soundtrack To Reach No. 1 On The Billboard Top 200",
-      "url": "https://kotaku.com/grand-theft-auto-vi-gta6-billboard-top-200-album-soundtrack-2001001730",
-      "source": "Kotaku",
-      "publishedAt": "2026-11-30T11:00:24.000Z",
-      "summary": "The soundtrack for the fastest-selling game of all time is now also breaking records for the music industry",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2af9f97b211df764",
-      "title": "How to Open the Evergreen Cabin and Get the Tallaloko Knife in GTA 6",
-      "url": "https://www.videogameschronicle.com/guide/how-to-open-the-evergreen-cabin-and-get-the-tallaloko-knife-in-gta-6/",
-      "source": "VGC",
-      "publishedAt": "2026-11-30T10:56:49.000Z",
-      "summary": "Find out how to unlock the Evergreen Cabin and collect the Tallaloko Knife and $67,200 jewellery reward",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "b5c5557315166868",
-      "title": "GTA 6 PS5 Patch 1.003 Out Now, Get All the Details Here",
-      "url": "https://www.pushsquare.com/news/2026/11/gta-6-ps5-patch-1-003-out-now-get-all-the-details-here",
-      "source": "Push Square",
-      "publishedAt": "2026-11-30T10:35:00.000Z",
-      "summary": "GTA 6 update 1.003.000 patch notes revealed.",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "1241ba70c7420e53",
-      "title": "PC players missing out on GTA 6 flock to Red Dead Redemption 2 on Steam, pushing it to its highest concurrent player-count ever",
-      "url": "https://www.eurogamer.net/red-dead-redemption-2-steam-peak-concurrent-record-grand-theft-auto-6",
-      "source": "Eurogamer",
-      "publishedAt": "2026-11-30T09:25:50.000Z",
-      "summary": "The focus might be on Grand Theft Auto 6 at the moment, but Red Dead Redemption 2 just broke its all-time peak concurrent player record on Steam.",
-      "tags": [
-        "pc"
-      ]
-    },
-    {
-      "id": "f11c6139fddecb2d",
-      "title": "Rockstar 'completely rewrote' GTA 6's vehicle simulation and it's why flying planes is harder than ever before",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/rockstar-completely-rewrote-gta-6s-vehicle-simulation-and-its-why-flying-planes-is-harder-than-ever-before/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-29T23:16:08.000Z",
-      "summary": "Is it realism or is it hard mode?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "af5ae087f1b895ea",
-      "title": "GTA 6 FOMO has given Red Dead Redemption 2 its highest Steam concurrent player count ever",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-fomo-has-given-red-dead-redemption-2-its-highest-steam-concurrent-player-count-ever/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-29T19:46:57.000Z",
-      "summary": "Forget Jason and Lucia, it's Arthur and Charles' time now.",
-      "tags": [
-        "pc"
-      ]
-    },
-    {
-      "id": "d34aed2e49c45ab5",
-      "title": "I’ve Never Liked GTA Games. GTA 6 Changed My Mind",
-      "url": "https://www.polygon.com/patch-notes-gta-6-convert/",
-      "source": "Polygon",
-      "publishedAt": "2026-11-29T15:00:17.000Z",
-      "summary": "Rockstar Games' series left me cold until Grand Theft Auto 6 melted my defences and showed me what the games really are",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ba0d5866d231db9d",
-      "title": "GTA 6 Caused An Underrated Carly Rae Jepsen Song To Blow Up On The Charts",
-      "url": "https://www.polygon.com/gta-6-carly-rae-jepsen-song-popularity/",
-      "source": "Polygon",
-      "publishedAt": "2026-11-29T14:53:25.000Z",
-      "summary": "Run Away With Me is getting a new wave of fans after being featured in GTA 6",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "7beda9169de5bdaa",
-      "title": "GTA VI’s Instagram clone is a time waster that’s worth your time",
-      "url": "https://www.theverge.com/games/1043287/gta-6-instagram-snapmatic-doomscrolling-memes-quests",
-      "source": "The Verge",
-      "publishedAt": "2026-11-29T14:00:00.000Z",
-      "summary": "I don't like Instagram.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b8fa25e92f426012",
-      "title": "Feature: 12 Particularly Useful GTA 6 Tips The Game Hardly Tells You About",
-      "url": "https://www.purexbox.com/features/12-particularly-useful-gta-6-tips-the-game-hardly-tells-you-about",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-11-29T14:00:00.000Z",
-      "summary": "Quality-of-life features to make your experience better!",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "95786f79fcd0e7be",
-      "title": "Grand Theft Auto 6 is what happens when fidelity becomes game design",
-      "url": "https://www.eurogamer.net/gta-6-fidelity-design-beauty",
-      "source": "Eurogamer",
-      "publishedAt": "2026-11-29T13:05:50.000Z",
-      "summary": "I'll be honest: I am a bit of a fidelity hater.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "8b48e26ebd6e8f56",
-      "title": "Cyber Monday GTA 6 deals LIVE: Here's how to save money on the game, controllers, headsets, and more",
-      "url": "https://www.gamesradar.com/live/news/cyber-monday-gta-6-deals-live/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-29T12:47:55.000Z",
-      "summary": "I'm keeping track of all the best Cyber Monday GTA 6 deals, from game discounts to controllers, headsets, chairs, and more.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "3db14ac7ec5abfdf",
-      "title": "Rockstar \"completely rewrote the vehicle simulation for every vehicle type\" in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-completely-rewrote-the-vehicle-simulation-for-every-vehicle-type-in-gta-6-all-to-make-things-even-more-realistic/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-29T11:03:25.000Z",
-      "summary": "\"We can get a higher-fidelity experience because of this\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2ac9fcc44166fcf3",
-      "title": "Grand Theft Auto 6 took so long to make partly because of all the different ways Jason and Lucia can hold stuff: 'It was a massive pain'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-6-took-so-long-to-make-partly-because-of-all-the-different-ways-jason-and-lucia-can-hold-stuff-it-was-a-massive-pain/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-29T10:49:23.000Z",
-      "summary": "\"We made three versions for all item interactions\".",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "014899af8f9e5e41",
-      "title": "GTA 6 Fans Fear Drone Racing May Stand Between Them and the Game's Platinum Trophy",
-      "url": "https://www.pushsquare.com/news/2026/11/gta-6-fans-fear-drone-racing-may-stand-between-them-and-the-games-platinum-trophy",
-      "source": "Push Square",
-      "publishedAt": "2026-11-29T01:00:00.000Z",
-      "summary": "Drone on. GTA 6’s Platinum Trophy will require real dedication, as you’ll need to do and see virtually everything in the game to unlock it.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "9e6e16160df48c81",
-      "title": "GTA 6 Another Life walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-another-life-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-11-28T23:14:55.000Z",
-      "summary": "How to complete Another Life in GTA 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "093b16cf5d00941a",
-      "title": "GTA 6 Ocean Beach walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-ocean-beach-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-11-28T23:14:52.000Z",
-      "summary": "How to complete Ocean Beach in GTA 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "6f8c973ab0138f21",
-      "title": "Rockstar knows GTA 6 players might 'reject' the morality system, but believes it 'changes what GTA can be'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/rockstar-knows-gta-6-players-might-reject-the-morality-system-but-believes-it-changes-what-gta-can-be/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-28T20:46:21.000Z",
-      "summary": "Rockstar North co-studio head Rob Nelson said it was designed for players who choose to engage with it.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "81fe2559beb666f5",
-      "title": "9 Days After Release, One Player Has 100% Completed GTA 6’s Mythic Achievement",
-      "url": "https://insider-gaming.com/gta-6-mythic-achievement-unlocked/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-11-28T20:23:48.000Z",
-      "summary": "Nine days after its release, one player has already achieved GTA 6's Mythic Achievement on Xbox.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "973e255cf0bb5888",
-      "title": "How to Find the Gold Pegassi Lustrous Toros in GTA 6—Blinged Up Vehicle Locations",
-      "url": "https://insider-gaming.com/where-to-find-the-gold-pegassi-lustrous-toros-in-gta-6/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-11-28T19:35:05.000Z",
-      "summary": "A quick guide on how to find the Pegassi Lustrous Toros in GTA 6 for the Blinged Up challenge.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "d7bee2ea17a777e1",
-      "title": "GTA 6 The Cartel Heist walkthrough: How to get the Perfect Heist ending and save Nicole",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-the-cartel-heist-walkthrough-save-nicole-perfect-ending/",
-      "source": "VGC",
-      "publishedAt": "2026-11-28T19:20:51.000Z",
-      "summary": "How to get the Perfect Heist ending and save Nicole in The Cartel Heist",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "a32789235cfb34e5",
-      "title": "GTA 6 money glitch earns you $1M in 5 minutes, but it's so easy it'll probably be fixed soon",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/new-gta-6-money-glitch-stash-bag-dupe/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-28T18:29:10.000Z",
-      "summary": "Try it while you can.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "9832904ad0590e46",
-      "title": "How to Find the Pegassi Gold Rush Tempesta in GTA 6—Blinged Up Vehicle Locations",
-      "url": "https://insider-gaming.com/how-to-find-the-pegassi-gold-rush-tempesta-in-gta-6/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-11-28T18:27:44.000Z",
-      "summary": "A quick guide on how to find the Pegassi Gold Rush Tempesta in GTA 6 for the Blinged Up challenge.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "badeb7d43133e783",
-      "title": "All GTA 6 Lucia Naked Glitches, Sex Guides & Romance Options",
-      "url": "https://insider-gaming.com/gta-6-lucia-naked-glitches-sex/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-11-28T18:17:20.000Z",
-      "summary": "We've put together a complete hub for the naked variety of GTA 6 content, from naked Lucia glitches to how to have sex and much more.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "309cd00cba83f89d",
-      "title": "Lucia Bottomless Nude Glitch Method, Explained",
-      "url": "https://insider-gaming.com/lucia-bottomless-nude-glitch/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-11-28T17:24:28.000Z",
-      "summary": "If you want to make Lucia naked on her bottom half, there's a quick and easy glitch to make this happen in GTA 6.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "c5e165d17e563de3",
-      "title": "GTA 6's Long Development Cycle Even Made Rockstar Question If It Would Ever Launch",
-      "url": "https://www.polygon.com/gta-6-rockstar-questioning-launch/",
-      "source": "Polygon",
-      "publishedAt": "2026-11-28T16:40:06.000Z",
-      "summary": "Rockstar's Rob Nelson admitted that some within studio felt like GTA 6's launch day would never come",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "f78f5f55f9db4578",
-      "title": "All Paranormal and Creepy missions in GTA 6",
-      "url": "https://www.videogameschronicle.com/guide/all-paranormal-and-creepy-missions-in-gta-6/",
-      "source": "VGC",
-      "publishedAt": "2026-11-28T16:10:06.000Z",
-      "summary": "All of GTA 6's weird and creepy missions",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "93c863827c2fc21c",
-      "title": "So, Did GTA 6 Live up to the Hype?",
-      "url": "https://www.polygon.com/gta-6-launch-week-expectations/",
-      "source": "Polygon",
-      "publishedAt": "2026-11-28T16:01:18.000Z",
-      "summary": "Grand Theft Auto 6 was hyped up for 13 years, and Rockstar just might have actually delivered on the impossible expectations.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ce24097ea8356aa6",
-      "title": "GTA 6 has successfully done what only one other game has ever managed: a good nightclub",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-has-successfully-done-what-only-one-other-game-has-ever-managed-a-good-nightclub/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-11-28T16:00:00.000Z",
-      "summary": "I'm obsessed with Leonida's nightlife.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "9f77b9c1e38bb1de",
-      "title": "GTA 6: All Peewees Billboard locations, rewards",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-peewees-billboard-locations-rewards/",
-      "source": "VGC",
-      "publishedAt": "2026-11-28T15:42:21.000Z",
-      "summary": "How to find every Peewees Billboard location and get all possible rewards in Grand Theft Auto 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "6420037bdb7fa6e7",
-      "title": "GTA 6 Brainwashing questline walkthrough: How to get a permanent Focus boost",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-brainwashing-questline-walkthrough-how-to-get-a-permanent-focus-boost/",
-      "source": "VGC",
-      "publishedAt": "2026-11-28T15:38:38.000Z",
-      "summary": "How to start the brainwashing Easter egg in GTA 6",
-      "tags": [
-        "easter-egg",
-        "tips"
       ]
     }
   ]
