@@ -5,6 +5,25 @@
 export const SESSION_COOKIE = "rm_session";
 export const SESSION_DAYS = 180;
 
+/**
+ * Set on a device the moment someone signs in on it, and kept after the
+ * session ends. It holds no secret: it only says "the owner uses this
+ * device", so an expired or cleared sign-in there shows the sign-in screen
+ * instead of the public store.
+ */
+export const OWNER_DEVICE_COOKIE = "rm_owner";
+export const OWNER_DEVICE_DAYS = 400;
+
+/**
+ * Where the main address sends someone who isn't signed in. Customers get
+ * the store. The owner's own device, or the installed app (its start
+ * address carries ?source=app), gets the sign-in screen: customers don't
+ * install the owner's app.
+ */
+export function signedOutHome(opts: { ownerDevice: boolean; fromApp: boolean }): "/login" | "/store" {
+  return opts.ownerDevice || opts.fromApp ? "/login" : "/store";
+}
+
 const enc = new TextEncoder();
 
 function base64url(buf: ArrayBuffer): string {

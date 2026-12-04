@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 import { StoreClient } from "@/components/store/StoreClient";
 import { TalkButton } from "@/components/store/parts";
 import { getStoreView } from "@/lib/store-view";
@@ -25,8 +27,15 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The services the footer lists first, when they're on sale. */
 const FOOTER_SERVICES = ["ai-receptionist", "website-agent", "follow-up-calls", "voiceovers", "video-dubbing", "ad-creative", "ad-campaigns"];
 
+/** The owner, signed in, looking at their own store (customers never are). */
+async function ownerViewing(): Promise<boolean> {
+  const password = process.env.APP_PASSWORD;
+  if (!password) return false;
+  return verifySession((await cookies()).get(SESSION_COOKIE)?.value, password);
+}
+
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const v = await getStoreView();
+  const [v, owner] = await Promise.all([getStoreView(), ownerViewing()]);
   const year = new Date().getFullYear();
   const services = FOOTER_SERVICES.map((id) => v.products.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => Boolean(p));
   const yearlyOffer = v.settings.enabled && v.settings.annual;
@@ -34,6 +43,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <div className="store">
       <StoreClient view={v}>
+        {owner && (
+          <a className="store-banner owner" href="/">
+            You&apos;re looking at your store as customers see it. <b>← Back to Rainmaker</b>
+          </a>
+        )}
         {v.payments.testMode ? (
           <div className="store-banner test">Test mode: checkouts use Stripe or PayPal test accounts, so no real money moves.</div>
         ) : (

@@ -111,6 +111,23 @@
   color: #8a4b0f;
 }
 
+/* Only the signed-in owner sees this: a way back to the app. */
+a.store-banner.owner {
+  padding: 10px 16px;
+  background: #141414;
+  color: #fff;
+  text-decoration: none;
+}
+
+a.store-banner.owner:has(+ .store-sheet) {
+  padding-bottom: 26px;
+}
+
+a.store-banner.owner b {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
 .store-sheet {
   position: relative;
   background: var(--bg);
