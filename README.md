@@ -74,3 +74,7 @@ You run it by talking to **Atlas**, an ElevenLabs voice agent that knows everyth
 ## Also in this repo: Pilot, an app that runs your Android phone for you
 
 [`pilot/`](pilot/README.md) is a native Android app. Tell it what to do by voice or by typing ("text Mom I'm running late", "turn on Do Not Disturb", "open YouTube and play some lo-fi") and it uses your apps the way you would: it reads the screen and taps, types and scrolls through Android's accessibility service, and calls, texts, sets alarms and changes settings directly. Claude does the thinking with your own API key, and Pilot asks before anything it can't take back. Install `Pilot.apk` from the [Pilot for Android release](https://github.com/CBAntoine/speechify/releases/tag/pilot-android). It has its own Gradle build: `cd pilot && ./gradlew assembleRelease`.
+
+## Also in this repo: Diorama, a CRM that shows the business as a live 3D scene
+
+[`diorama/`](diorama/README.md) is a separate app, still being built. It's a CRM for small businesses (dental clinics first, then home services) that will show the business as a live low-poly 3D scene and answer the phone with an ElevenLabs front desk. Done so far: magic-link sign-in, businesses with row-level security on Supabase, three vertical files and a seeded sample day. It has its own `package.json`: `cd diorama && npm install && npm run dev`.
