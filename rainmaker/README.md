@@ -47,7 +47,7 @@ All of them, with defaults and optional overrides, are in [.env.example](.env.ex
 
 ## The screens
 
-On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Ads**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs) and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
+On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Ads**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
 
 | Screen | What it does |
 |---|---|
@@ -59,7 +59,7 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 | **Ads** | Three tabs. **Motion ad**: a motion-graphics ad made in code from their logo, photos and colours, with a storyboard you approve, Three.js animation, sound design and a 1080p or 4K MP4 ([below](#motion-ads-made-in-code)). **Video ad**: a short video for the owner about their own business, made from their real data and selling the products you tick ([below](#video-ads-for-the-owner)). **Ad campaign**: brief → campaign, with live feed and search-ad previews, character counters, a creative card you can restyle and download as a PNG in 3 sizes, a Google Ads Editor CSV export, and "copy all". With ElevenLabs: custom AI art behind the creative card in the business's brand colours, and an **Audio** tab that records the audio-ad script as an MP3 in the voice you pick. |
 | **Agents** (Advanced) | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
 | **Autopilot** | Turn it on, pick cities and niches, choose what it does (demo receptionists, outreach, sample ads, art, follow-ups, onboarding, auto-send), and see every run's log. "Run now" runs it on the spot. |
-| **Money → HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
+| **HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
 | **Money → Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
 | **Money → Store & pricing** | The store's link, open or closed, and how it takes payments, at the top. Folded away until you open them: its wording, currency and billing options, and **Prices** (every price and setup fee, with the margin at full usage beside each, and a switch to hide a product). Plus the AI sales assistant. |
 | **Playbooks** (Advanced) | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
@@ -167,7 +167,7 @@ The store sells what ElevenLabs makes possible as **your agency's done-for-you s
 
 ## HQ in 3D
 
-**Money → HQ in 3D** shows the business as a live 3D scene you can turn, zoom and click, full screen, with a **Rainmaker** button to come back.
+**HQ in 3D** (in More on a phone, in the sidebar on a computer, and a tab in Money) shows the business as a live 3D scene you can turn, zoom and click, full screen, with a **Rainmaker** button to come back.
 
 - **Top bar:** revenue collected today, orders today and visitors on your store right now, each against this time yesterday, plus a ticker of what just happened.
 - **The scene:** the building is your agency, with your name on the sign. Every service on sale has its own station (the ones that have sold come first, six by default and up to eight). The onboarding bay holds paying clients whose setup checklist isn't finished, and two vans carry the next two setups. One figure walks in for every few visitors on the store.
@@ -297,7 +297,7 @@ Without a database, Vercel forgets your data whenever its servers restart. The a
 
 ### What's built for the phone
 
-- **Tab bar** at the bottom (Today, Find, Pipeline, Inbox, More), with large tap targets and room for Android's gesture bar. More has five main entries; Agents and Playbooks are under Advanced.
+- **Tab bar** at the bottom (Today, Find, Pipeline, Inbox, More), with large tap targets and room for Android's gesture bar. More has six main entries; Agents and Playbooks are under Advanced.
 - **Find clients near me:** tap the target icon next to the city to search around where you're standing, and tap it again to go back to the city. Good for walk-in prospecting. The app remembers the last place you searched.
 - **Rainmaker's own client finder, no Google needed.** It never scrapes Google Maps or directories (their terms forbid it, and they block it). Instead it combines:
   - **OpenStreetMap**, the free world map, searched through Nominatim. Good for dentists, salons, gyms, restaurants, vets, lawyers, realtors and accountants.

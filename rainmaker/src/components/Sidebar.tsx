@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Bot, ChevronRight, CircleDollarSign, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
+import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
 import { openCopilot } from "./copilot/Copilot";
 import { useOverlay } from "./client";
 import { InstallButton, useInstall } from "./pwa";
 import { RainMark } from "./ui";
 
-// Every screen has one way in. The phone keeps four tabs and puts the rest
-// under More; Agents and Playbooks sit under Advanced. Money holds Sales,
-// Store & pricing and HQ in 3D as tabs; Ads holds campaigns, video ads and
-// motion ads.
+// The phone keeps four tabs and puts the rest under More; Agents and
+// Playbooks sit under Advanced. Money holds Sales, Store & pricing and HQ in
+// 3D as tabs; Ads holds campaigns, video ads and motion ads. HQ in 3D also
+// has its own entry, because it's the screen the owner opens most for fun
+// and for a quick look at the day.
 
-type Entry = { href: string; label: string; short?: string; sub?: string; icon: typeof Radar; badge?: boolean; also?: string[] };
+/** `plain`: a full page of its own outside the app (HQ in 3D), so a plain link rather than an in-app one. */
+type Entry = { href: string; label: string; short?: string; sub?: string; icon: typeof Radar; badge?: boolean; also?: string[]; plain?: boolean };
 
 const NAV: Entry[] = [
   { href: "/", label: "Today", short: "Today", icon: LayoutDashboard },
@@ -23,7 +25,8 @@ const NAV: Entry[] = [
   { href: "/inbox", label: "Inbox", short: "Inbox", icon: Inbox, badge: true },
   { href: "/ads", label: "Ads", sub: "Campaigns, video ads and motion ads", icon: Megaphone },
   { href: "/autopilot", label: "Autopilot", sub: "Finds, pitches and onboards clients daily", icon: Zap },
-  { href: "/sales", label: "Money", sub: "Sales, your store and prices, HQ in 3D", icon: CircleDollarSign, also: ["/sell"] },
+  { href: "/sales", label: "Money", sub: "Sales, your store and prices", icon: CircleDollarSign, also: ["/sell"] },
+  { href: "/hq", label: "HQ in 3D", sub: "Your sales, visitors and onboarding, live in 3D", icon: Building2, plain: true },
 ];
 
 const ADVANCED: Entry[] = [
@@ -67,18 +70,29 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
   const moreActive = [...MORE, ...ADVANCED].some((m) => active(m)) || path.startsWith("/setup");
   const setupLabel = `${setupLeft} thing${setupLeft === 1 ? "" : "s"} to set up`;
 
-  const sheetLink = (m: Entry, compact = false) => (
-    <Link key={m.href} href={m.href} className={`sheet-link ${compact ? "compact" : ""}`} aria-current={active(m) ? "page" : undefined} onClick={() => setMore(false)}>
-      <span className={`icon-tile ${compact ? "" : "lg"}`}>
-        <m.icon size={compact ? 16 : 19} />
-      </span>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 650 }}>{m.label}</div>
-        {!compact && m.sub && <div className="faint small">{m.sub}</div>}
-      </span>
-      <ChevronRight size={18} className="faint" />
-    </Link>
-  );
+  const sheetLink = (m: Entry, compact = false) => {
+    const inner = (
+      <>
+        <span className={`icon-tile ${compact ? "" : "lg"}`}>
+          <m.icon size={compact ? 16 : 19} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 650 }}>{m.label}</div>
+          {!compact && m.sub && <div className="faint small">{m.sub}</div>}
+        </span>
+        <ChevronRight size={18} className="faint" />
+      </>
+    );
+    return m.plain ? (
+      <a key={m.href} href={m.href} className={`sheet-link ${compact ? "compact" : ""}`} onClick={() => setMore(false)}>
+        {inner}
+      </a>
+    ) : (
+      <Link key={m.href} href={m.href} className={`sheet-link ${compact ? "compact" : ""}`} aria-current={active(m) ? "page" : undefined} onClick={() => setMore(false)}>
+        {inner}
+      </Link>
+    );
+  };
 
   return (
     <>
@@ -110,13 +124,20 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
           Ask Rainmaker
           <kbd aria-hidden>⌘K</kbd>
         </button>
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className="nav-link" aria-current={active(n) ? "page" : undefined}>
-            <n.icon size={17} aria-hidden />
-            {n.label}
-            {n.badge && inbox > 0 && <span className="count">{inbox}</span>}
-          </Link>
-        ))}
+        {NAV.map((n) =>
+          n.plain ? (
+            <a key={n.href} href={n.href} className="nav-link">
+              <n.icon size={17} aria-hidden />
+              {n.label}
+            </a>
+          ) : (
+            <Link key={n.href} href={n.href} className="nav-link" aria-current={active(n) ? "page" : undefined}>
+              <n.icon size={17} aria-hidden />
+              {n.label}
+              {n.badge && inbox > 0 && <span className="count">{inbox}</span>}
+            </Link>
+          )
+        )}
         <div className="nav-label">Advanced</div>
         {ADVANCED.map((n) => (
           <Link key={n.href} href={n.href} className="nav-link" aria-current={active(n) ? "page" : undefined}>
