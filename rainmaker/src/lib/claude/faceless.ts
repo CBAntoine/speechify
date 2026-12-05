@@ -2,8 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
-import type { FacelessAnalysis, FacelessFormat, FacelessLength, FacelessVisuals } from "@/lib/types";
-import { freshTopics } from "@/lib/faceless/plan";
+import type { AnimationStyle, FacelessAnalysis, FacelessFormat, FacelessLength, FacelessVisuals } from "@/lib/types";
+import { freshTopics, STYLES } from "@/lib/faceless/plan";
 
 // Faceless videos with Claude: study a video that's working and describe its
 // format (the hook, the beats, the pacing, what keeps people watching)
@@ -178,6 +178,7 @@ export async function suggestTopics(format: FacelessFormat | undefined, made: st
 
 const ScriptSchema = z.object({
   angle: z.string(),
+  look: z.string(),
   title_options: z.array(z.string()),
   description: z.string(),
   tags: z.array(z.string()),
@@ -185,6 +186,8 @@ const ScriptSchema = z.object({
 });
 
 const VISUAL_RULE: Record<FacelessVisuals, string> = {
+  animated:
+    "visual: a prompt for a short animated clip of the scene, in one or two sentences: who or what is on screen, what they do (one clear action), where, and one simple camera move (a slow push in, a pan, a tracking shot or an orbit). Name the recurring characters the same way every time, as in the look. Show the idea in pictures: no text, captions, letters, numbers, signs, logos or brands. Nobody speaks or talks to the camera (the narration is added separately). No real or famous people: show people as anonymous characters, silhouettes, hands, or from behind.",
   ai: "visual: a prompt for an AI picture of the scene, in one or two sentences: the subject, the setting, the light and the mood. No text, letters, logos, watermarks or signs in the picture. No real people's faces or likenesses: show people as anonymous figures, silhouettes, hands, or from behind.",
   stock:
     'visual: 2 to 4 words to search a free stock photo library, naming concrete things a photographer could shoot, such as "foggy forest road" or "old pocket watch". No names of people, brands or specific events.',
@@ -198,6 +201,8 @@ export interface ScriptInput {
   notes?: string;
   length: FacelessLength;
   visuals: FacelessVisuals;
+  /** Animated videos: the art style the creator picked. */
+  style?: AnimationStyle;
   targetWords: number;
   sceneSeconds: number;
   hookSeconds: number;
@@ -219,6 +224,11 @@ Rules:
 - Hook: the first scene hooks within ${i.hookSeconds} seconds, following the format's hook. Don't greet the viewer or introduce the channel.
 - Written for the ear: short sentences and plain words, read aloud by an AI voice exactly as written. No headings, lists, emojis, hashtags, URLs, stage directions or notes in brackets.
 - ${VISUAL_RULE[i.visuals]}
+- ${
+    i.visuals === "animated"
+      ? "look: the cast and world every clip shares, in two to four sentences, so clips made one at a time still match: one or two recurring characters (what they are, their build, colours and clothes) and the setting's colours and light, all in the art style given. If the subject has no characters of its own, invent a friendly guide (a curious animal or a small robot, for example) who explores it."
+      : "look: leave empty."
+  }
 - ${i.length === "short" ? "The last line pays off the hook. Shorts replay in a loop, so a last line that leads back into the first works well." : "The ending pays off the hook, then one short, natural line invites viewers to subscribe."}
 - angle: one sentence on what this video brings that others on the subject don't.
 - title_options: 3 titles that follow the format's title formula, under 70 characters, honest about what the video delivers.
@@ -233,6 +243,7 @@ function scriptBrief(i: ScriptInput): string {
     "",
     `LENGTH: ${i.length === "short" ? "a YouTube Short: vertical, under a minute" : "a long video: horizontal, about 8 minutes"}`,
     `TOPIC: ${i.topic}`,
+    i.visuals === "animated" && `ART STYLE: ${STYLES[i.style ?? "cartoon"].prompt}.${i.format ? " Keep the mood of the format's visuals, drawn in this style." : ""}`,
     i.angle && `ANGLE: ${i.angle}`,
     i.notes && `CREATOR'S NOTES: ${i.notes}`,
     i.made.length > 0 && `ALREADY MADE IN THIS FORMAT (bring a different angle): ${i.made.join("; ")}`,
@@ -243,6 +254,7 @@ function scriptBrief(i: ScriptInput): string {
 
 export interface Script {
   angle: string;
+  look: string;
   titleOptions: string[];
   description: string;
   tags: string[];
@@ -255,6 +267,7 @@ export async function writeFacelessScript(i: ScriptInput): Promise<Script> {
   if (!scenes.length) throw new Error("Claude's script came back empty. Try again.");
   return {
     angle: o.angle.trim(),
+    look: i.visuals === "animated" ? o.look.replace(/\s+/g, " ").trim().slice(0, 800) : "",
     titleOptions: tidy(o.title_options, 3),
     description: o.description.trim(),
     tags: tidy(o.tags, 15),

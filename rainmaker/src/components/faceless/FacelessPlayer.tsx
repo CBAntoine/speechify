@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, LoaderCircle, Pause, Play, RotateCcw, Share2, Volume2, VolumeX, X } from "lucide-react";
 import type { FacelessVideo } from "@/lib/types";
 import { sceneAt } from "@/lib/faceless/plan";
-import { renderVideo, saveFile } from "@/components/motion/export";
-import { CAPTION_FONT, drawFrame, frameOf, loadMedia, Pictures, renderMix, scheduleMix, timeline, type SceneMedia, type Timeline } from "./render";
+import { canRenderFrames, renderVideo, saveFile } from "@/components/motion/export";
+import { CAPTION_FONT, DecodedClips, drawFrame, frameOf, LiveClips, loadMedia, Pictures, renderMix, scheduleMix, timeline, type SceneMedia, type Timeline } from "./render";
 
 // The faceless video, live: a preview that plays with its voice and music,
 // and the finished MP4, rendered here on the device frame by frame.
@@ -34,6 +34,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loaded = useRef<Loaded | null>(null);
   const pics = useRef<Pictures | null>(null);
+  const clips = useRef<LiveClips | null>(null);
   const videoRef = useRef(video);
   const decoder = useRef<OfflineAudioContext | null>(null);
   const audioCtx = useRef<AudioContext | null>(null);
@@ -56,7 +57,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
   const size = useMemo(() => previewSize(video), [video]);
   // Reload the media when what's on screen or heard changes (not for title edits).
   const sig = useMemo(
-    () => JSON.stringify([video.visuals, video.scenes.map((s) => [s.id, s.voice?.assetId ?? s.narration, s.image?.assetId ?? ""])]),
+    () => JSON.stringify([video.visuals, video.scenes.map((s) => [s.id, s.voice?.assetId ?? s.narration, s.image?.assetId ?? "", s.clip?.assetId ?? ""])]),
     [video.visuals, video.scenes]
   );
 
@@ -68,6 +69,13 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
     const g = c.getContext("2d");
     if (!g) return;
     clock.current.drawn = time;
+    const live = clips.current;
+    if (videoRef.current.visuals === "animated" && live) {
+      // Clips play in their own hidden players; a paused preview redraws when one has its frame.
+      live.sync(time, playingRef.current);
+      drawFrame(g, { video: videoRef.current, tl: l.tl, pictures: p, clips: live }, time);
+      return;
+    }
     const i = sceneAt(l.tl.starts, time);
     const missing = videoRef.current.visuals !== "text" && [i, i - 1].some((k) => k >= 0 && l.media[k]?.picture && !p.get(k));
     if (missing) {
@@ -83,6 +91,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
     cancelAnimationFrame(raf.current);
     stopMix.current?.();
     stopMix.current = null;
+    clips.current?.pause();
     playingRef.current = false;
     setPlaying(false);
   }, []);
@@ -101,6 +110,12 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
         const next = { media, tl: timeline(media) };
         pics.current?.close();
         pics.current = new Pictures(media, Math.max(size.w, size.h), true);
+        clips.current?.close();
+        clips.current = media.some((m) => m.clip)
+          ? new LiveClips(media, next.tl, () => {
+              if (!playingRef.current && loaded.current === next) draw(clock.current.drawn);
+            })
+          : null;
         loaded.current = next;
         clock.current.t = Math.min(clock.current.t, next.tl.total);
         setT(clock.current.t);
@@ -125,6 +140,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
     () => () => {
       stop();
       pics.current?.close();
+      clips.current?.close();
       void audioCtx.current?.close().catch(() => undefined);
     },
     [stop]
@@ -198,6 +214,12 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
       // The screen may sleep; keeping it on is a nicety.
     }
     const big = new Pictures(l.media, Math.max(frame.w, frame.h), false);
+    // Animated: the clips are decoded here frame by frame (or, on a browser
+    // that records in real time, played like the preview).
+    const animated = v.visuals === "animated" && l.media.some((m) => m.clip);
+    const realtime = !canRenderFrames();
+    const decoded = animated && !realtime ? new DecodedClips(l.media, l.tl, abort.signal) : null;
+    const played = animated && realtime ? new LiveClips(l.media, l.tl, () => undefined) : null;
     try {
       await document.fonts?.load(`800 64px ${CAPTION_FONT}`).catch(() => undefined);
       setJob((j) => j && { ...j, phase: "Mixing the sound…" });
@@ -207,7 +229,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
       canvas.height = frame.h;
       const g = canvas.getContext("2d", { alpha: false });
       if (!g) throw new Error("This browser can't draw the video.");
-      const input = { video: v, tl: l.tl, pictures: big };
+      const input = { video: v, tl: l.tl, pictures: big, clips: decoded ?? played ?? undefined };
       setJob((j) => j && { ...j, phase: "Making the video" });
       let shown = 0;
       const result = await renderVideo({
@@ -215,8 +237,11 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
         height: frame.h,
         fps: 30,
         total: l.tl.total,
-        prepare: (time) => big.around(sceneAt(l.tl.starts, time)),
+        prepare: async (time) => {
+          await Promise.all([big.around(sceneAt(l.tl.starts, time)), decoded?.prepare(time)]);
+        },
         frame: (time) => {
+          played?.sync(time, true);
           drawFrame(g, input, time);
           return canvas;
         },
@@ -236,16 +261,19 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
       const file = new File([result.blob], name, { type: result.blob.type });
       if (navigator.canShare?.({ files: [file] })) setSaved(file);
       const size = result.blob.size >= 1e9 ? `${(result.blob.size / 1e9).toFixed(2)} GB` : `${(result.blob.size / 1e6).toFixed(1)} MB`;
+      const unread = decoded?.failed.size ? ` ${decoded.failed.size === 1 ? "One scene's clip" : `${decoded.failed.size} scenes' clips`} couldn't be read on this device, so ${decoded.failed.size === 1 ? "it shows" : "they show"} a plain moving background.` : "";
       setNote(
-        result.realtime
+        (result.realtime
           ? `Saved ${name} (${size}). This browser recorded it in real time, so it took as long as the video.`
-          : `Saved ${name} (${size}) to your downloads.${result.video === "avc" ? "" : " This device has no H.264 encoder, so a few players may not open it; YouTube will."}`
+          : `Saved ${name} (${size}) to your downloads.${result.video === "avc" ? "" : " This device has no H.264 encoder, so a few players may not open it; YouTube will."}`) + unread
       );
       onSaved?.();
     } catch (err) {
       if (!(err instanceof DOMException && err.name === "AbortError")) setNote(`Couldn't make the video: ${msg(err)}`);
     } finally {
       big.close();
+      decoded?.close();
+      played?.close();
       void wake?.release().catch(() => undefined);
       setJob(null);
       draw(clock.current.drawn);
@@ -273,7 +301,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
             <LoaderCircle size={16} className="spin" /> Loading scene {loading.done} of {loading.total}…
           </div>
         )}
-        {hold && !loading && <div className="mplayer-over">The preview updates when the voice and pictures are done.</div>}
+        {hold && !loading && <div className="mplayer-over">The preview updates when the voice and {video.visuals === "animated" ? "clips" : "pictures"} are done.</div>}
         {ready && !playing && !job && !loading && !hold && (
           <button type="button" className="vplayer-big" onClick={() => void play()} aria-label="Play">
             {t >= total - 0.05 ? <RotateCcw size={28} /> : <Play size={30} />}

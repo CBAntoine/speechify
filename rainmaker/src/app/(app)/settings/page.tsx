@@ -4,6 +4,7 @@ import { PageHead } from "@/components/ui";
 import { integrations } from "@/lib/config";
 import { NICHES } from "@/lib/niches";
 import { pexelsEnabled } from "@/lib/faceless/stock";
+import { xaiEnabled } from "@/lib/xai/video";
 import { redditOAuth } from "@/lib/reddit/scan";
 import { extraItems, setupSummary } from "@/lib/setup";
 import { currentSetup } from "@/lib/setup-server";
@@ -25,7 +26,7 @@ export default async function SettingsPage() {
         niches={NICHES.map((n) => ({ id: n.id, label: n.label }))}
         storage={await storageInfo()}
         setup={{ done: setup.done, total: setup.total, left: setup.left.map((x) => ({ id: x.id, title: x.title })) }}
-        extras={extraItems({ places: i.googlePlaces, redditOfficial: redditOAuth(), pexels: pexelsEnabled() })}
+        extras={extraItems({ places: i.googlePlaces, redditOfficial: redditOAuth(), pexels: pexelsEnabled(), grok: xaiEnabled() })}
       />
     </div>
   );

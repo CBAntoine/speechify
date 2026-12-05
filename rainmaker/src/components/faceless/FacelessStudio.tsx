@@ -6,20 +6,25 @@ import { ArrowLeft, CalendarDays, Clapperboard, Lightbulb, LoaderCircle, ScanSea
 import { api, useToast } from "@/components/client";
 import { NeedsSetup } from "@/components/NeedsSetup";
 import { Empty, Switch } from "@/components/ui";
-import type { FacelessFormat, FacelessLength, FacelessVideo, FacelessVisuals } from "@/lib/types";
-import { SIZES, VISUALS } from "@/lib/faceless/plan";
+import type { AnimationStyle, FacelessFormat, FacelessLength, FacelessVideo, FacelessVisuals } from "@/lib/types";
+import { clipsGuess, SIZES, STYLE_IDS, STYLES, usd, VISUALS } from "@/lib/faceless/plan";
 import { mediaStatus } from "./render";
 import { VideoEditor } from "./VideoEditor";
 
 // Faceless videos: study a video that's working (its format, not its
 // words), then make your own in that format: Claude writes an original
-// script, ElevenLabs reads it, each scene gets a picture, and the MP4 is
-// made on the device. "Write a week" makes seven different videos at once.
+// script, ElevenLabs reads it, each scene gets an animated clip (Grok) or a
+// picture, and the MP4 is made on the device. "Write a week" makes seven
+// different videos at once.
 
 export interface Ready {
   claude: boolean;
   voice: boolean;
   stock: boolean;
+  /** Grok (xAI) is connected, for animated clips. */
+  grok: boolean;
+  /** What a second of Grok clip costs, in US dollars. */
+  clipRate: number;
 }
 export interface Voice {
   voiceId: string;
@@ -159,7 +164,7 @@ function HowItWorks() {
           <b>Study it here.</b> Claude works out its format: how it hooks, its structure, its pacing, what keeps people watching. It keeps the pattern, never the words.
         </li>
         <li>
-          <b>Make your own</b> on the Videos tab: new subjects, original scripts in that format, a voice, pictures and captions, saved as an MP4.
+          <b>Make your own</b> on the Videos tab: new subjects, original scripts in that format, a voice, animated clips or pictures, and captions, saved as an MP4.
         </li>
       </ol>
     </section>
@@ -193,14 +198,15 @@ function NewVideo({
   const [topic, setTopic] = useState("");
   const [angle, setAngle] = useState("");
   const [length, setLength] = useState<FacelessLength>("short");
-  const [visuals, setVisuals] = useState<FacelessVisuals>(ready.stock ? "stock" : "ai");
+  const [visuals, setVisuals] = useState<FacelessVisuals>(ready.grok ? "animated" : ready.stock ? "stock" : "ai");
+  const [style, setStyle] = useState<AnimationStyle>("cartoon");
   const [voiceId, setVoiceId] = useState("");
   const [music, setMusic] = useState<"pad" | "none">("pad");
   const [ideas, setIdeas] = useState<{ topic: string; angle: string }[]>([]);
   const [busy, setBusy] = useState<"" | "ideas" | "one" | "week">("");
   const [week, setWeek] = useState<{ done: number; total: number } | null>(null);
 
-  const settings = () => ({ formatId: formatId || undefined, length, visuals, voiceId: voiceId || undefined, music });
+  const settings = () => ({ formatId: formatId || undefined, length, visuals, style: visuals === "animated" ? style : undefined, voiceId: voiceId || undefined, music });
 
   async function suggest() {
     setBusy("ideas");
@@ -254,7 +260,7 @@ function NewVideo({
         }
       });
       if (problem) toast(`Wrote ${made} of ${topics.length}. ${problem}`, "error");
-      else toast(`Wrote ${made} scripts. Open each one to make its voice and pictures.`);
+      else toast(`Wrote ${made} scripts. Open each one to make its voice and ${visuals === "animated" ? "clips" : "pictures"}.`);
     } catch (err) {
       toast(msg(err), "error");
     } finally {
@@ -338,20 +344,42 @@ function NewVideo({
 
         <div className="field">
           <span>Pictures</span>
-          <div className="seg" role="group" aria-label="Pictures">
-            {(["ai", "stock", "text"] as const).map((x) => (
+          <div className="seg wrap" role="group" aria-label="Pictures">
+            {(["animated", "ai", "stock", "text"] as const).map((x) => (
               <button key={x} type="button" aria-pressed={visuals === x} onClick={() => setVisuals(x)}>
                 {VISUALS[x].label}
               </button>
             ))}
           </div>
-          <small>{VISUALS[visuals].hint}</small>
+          <small>
+            {VISUALS[visuals].hint}
+            {visuals === "animated" ? ` About ${usd(clipsGuess(length, ready.clipRate))} for a ${length === "short" ? "Short" : "long video"}${length === "short" ? `, or ${usd(clipsGuess("short", ready.clipRate) * 7)} for a week of them` : ""}.` : ""}
+          </small>
           {visuals === "stock" && !ready.stock && (
             <NeedsSetup what="pexels" block>
               Stock photos need a free Pexels key.
             </NeedsSetup>
           )}
+          {visuals === "animated" && !ready.grok && (
+            <NeedsSetup what="grok" block>
+              Animated clips need Grok (xAI). You can write the script now and make the clips once it's connected.
+            </NeedsSetup>
+          )}
         </div>
+
+        {visuals === "animated" && (
+          <div className="field">
+            <span>Animation style</span>
+            <div className="chips" role="group" aria-label="Animation style">
+              {STYLE_IDS.map((x) => (
+                <button key={x} type="button" className={`chip ${style === x ? "positive" : ""}`} aria-pressed={style === x} onClick={() => setStyle(x)}>
+                  {STYLES[x].label}
+                </button>
+              ))}
+            </div>
+            <small>Claude gives every video a cast and a world in this style, and Grok draws every clip to match.</small>
+          </div>
+        )}
 
         <label className="field">
           <span>Voice</span>
@@ -424,7 +452,7 @@ function VideoList({ videos, formats, defaultVoice, onOpen }: { videos: Faceless
               <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
                 <b className="truncate">{v.title}</b>
                 <span className="faint small truncate">
-                  {v.length === "short" ? "Short" : "Long"} · {v.scenes.length} scenes · {formats.find((f) => f.id === v.formatId)?.name ?? (v.formatId ? "Deleted format" : "Classic explainer")}
+                  {v.length === "short" ? "Short" : "Long"} · {VISUALS[v.visuals].label} · {v.scenes.length} scenes · {formats.find((f) => f.id === v.formatId)?.name ?? (v.formatId ? "Deleted format" : "Classic explainer")}
                 </span>
               </span>
               <span className={`badge ${st.ready ? "good" : started ? "warm" : "outline"}`}>{st.ready ? "Ready to save" : started ? "In progress" : "Script"}</span>

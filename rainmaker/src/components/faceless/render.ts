@@ -1,12 +1,12 @@
-// Faceless videos in the browser: load each scene's picture, voice and word
-// timings; lay the scenes end to end; draw any moment of the video (a slow
-// zoom on each picture, a short crossfade, captions a few words at a time
-// with the spoken word lit up); and mix the narration with soft music made
-// in code. The preview and the MP4 use the same drawing, so what plays is
-// what's saved.
+// Faceless videos in the browser: load each scene's picture (or clip), voice
+// and word timings; lay the scenes end to end; draw any moment of the video
+// (a slow zoom on each picture or the scene's moving clip, a short
+// crossfade, captions a few words at a time with the spoken word lit up);
+// and mix the narration with soft music made in code. The preview and the
+// MP4 use the same drawing, so what plays is what's saved.
 
 import type { FacelessVideo } from "@/lib/types";
-import { captionChunks, estimateSeconds, sceneAt, sceneStarts, SIZES, TAIL, type Chunk, type Word } from "@/lib/faceless/plan";
+import { captionChunks, clipRate, clipTime, estimateSeconds, FADE, sceneAt, sceneStarts, SIZES, TAIL, type Chunk, type Word } from "@/lib/faceless/plan";
 
 export const asset = (id: string) => `/api/assets/${id}`;
 
@@ -17,7 +17,8 @@ export const voiceOf = (v: Pick<FacelessVideo, "voiceId">, fallback: string) => 
 export function mediaStatus(v: FacelessVideo, defaultVoice: string) {
   const voice = voiceOf(v, defaultVoice);
   const needsVoice = v.scenes.filter((s) => !s.voice || s.voice.voiceId !== voice);
-  const needsPicture = v.visuals === "text" ? [] : v.scenes.filter((s) => !s.image || s.image.from !== s.visual);
+  // For an animated video, a scene's "picture" is its clip.
+  const needsPicture = v.visuals === "text" ? [] : v.scenes.filter((s) => (v.visuals === "animated" ? !s.clip || s.clip.from !== s.visual : !s.image || s.image.from !== s.visual));
   return {
     needsVoice,
     needsPicture,
@@ -32,6 +33,8 @@ export function mediaStatus(v: FacelessVideo, defaultVoice: string) {
 export interface SceneMedia {
   /** The stored picture file, decoded on demand. */
   picture?: Blob;
+  /** The scene's moving clip (animated videos): played from the server in the preview, decoded on the device for the MP4. */
+  clip?: { url: string; seconds: number };
   voice?: AudioBuffer;
   /** Word timings, from the voice or (before there's a voice) spread evenly. */
   words: Word[];
@@ -104,7 +107,7 @@ export async function loadMedia(v: FacelessVideo, audio: BaseAudioContext, opts:
       seconds = voice ? voice.duration : g.seconds;
     }
     opts.onProgress?.(++done, v.scenes.length);
-    return { picture: picture ?? undefined, voice, words, seconds };
+    return { picture: picture ?? undefined, clip: v.visuals === "animated" && s.clip ? { url: asset(s.clip.assetId), seconds: s.clip.seconds } : undefined, voice, words, seconds };
   });
 }
 
@@ -196,9 +199,258 @@ export class Pictures {
   }
 }
 
+// ── Clips, for animated videos ──────────────────────────────────────
+
+/** A moment of a scene's clip, ready to draw. */
+export interface ClipFrame {
+  image: CanvasImageSource;
+  w: number;
+  h: number;
+}
+
+export interface ClipFrames {
+  /** Scene i's clip at the moment being drawn, once it's ready. */
+  frame(i: number): ClipFrame | undefined;
+}
+
+/** The scenes on screen at time t: the current one, and the one fading out at its start. */
+function onScreen(tl: Timeline, t: number): number[] {
+  const i = sceneAt(tl.starts, t);
+  return i > 0 && t - tl.starts[i] < FADE ? [i - 1, i] : [i];
+}
+
+/**
+ * The preview's clips: a hidden, muted video player for each scene near the
+ * playhead, streamed from the server and kept in step with the voice. The
+ * canvas draws whichever frame it's showing.
+ */
+export class LiveClips implements ClipFrames {
+  private els = new Map<number, HTMLVideoElement>();
+  constructor(
+    private media: SceneMedia[],
+    private tl: Timeline,
+    /** A clip has a new frame to show while the preview is paused (it loaded, or finished seeking). */
+    private onFrame: () => void
+  ) {}
+
+  private el(i: number): HTMLVideoElement | undefined {
+    const c = this.media[i]?.clip;
+    if (!c) return undefined;
+    let v = this.els.get(i);
+    if (!v) {
+      v = document.createElement("video");
+      v.muted = true;
+      v.defaultMuted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.src = c.url;
+      v.addEventListener("loadeddata", this.onFrame);
+      v.addEventListener("seeked", this.onFrame);
+      this.els.set(i, v);
+    }
+    return v;
+  }
+
+  frame(i: number): ClipFrame | undefined {
+    const v = this.els.get(i);
+    return v && v.readyState >= 2 && v.videoWidth ? { image: v, w: v.videoWidth, h: v.videoHeight } : undefined;
+  }
+
+  /** Line the clips up with time t: playing in step with the voice, or paused on the right frame. */
+  sync(t: number, playing: boolean) {
+    const { starts, spans } = this.tl;
+    if (!starts.length) return;
+    const on = onScreen(this.tl, t);
+    for (const k of on) {
+      const v = this.el(k);
+      const c = this.media[k]?.clip;
+      if (!v || !c) continue;
+      const len = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : c.seconds;
+      const want = clipTime(t - starts[k], spans[k], len);
+      if (playing && want < len - 0.06) {
+        const rate = clipRate(spans[k], len);
+        if (Math.abs(v.playbackRate - rate) > 0.01) v.playbackRate = rate;
+        if (v.paused) {
+          if (Math.abs(v.currentTime - want) > 0.05) v.currentTime = want;
+          void v.play().catch(() => undefined);
+        } else if (!v.seeking && Math.abs(v.currentTime - want) > 0.3) v.currentTime = want;
+      } else {
+        // Paused, or past the clip's end: hold the right frame.
+        if (!v.paused) v.pause();
+        if (!v.seeking && Math.abs(v.currentTime - want) > 0.04) v.currentTime = want;
+      }
+    }
+    // Load the next scene's clip ahead; pause the rest, and let go of those far away.
+    const i = on[on.length - 1];
+    this.el(i + 1);
+    for (const [k, v] of this.els) {
+      if (on.includes(k)) continue;
+      if (!v.paused) v.pause();
+      if (k < i - 1 || k > i + 2) {
+        this.release(v);
+        this.els.delete(k);
+      }
+    }
+  }
+
+  /** Stop them all (the preview paused). */
+  pause() {
+    this.els.forEach((v) => v.pause());
+  }
+
+  private release(v: HTMLVideoElement) {
+    v.removeEventListener("loadeddata", this.onFrame);
+    v.removeEventListener("seeked", this.onFrame);
+    v.pause();
+    v.removeAttribute("src");
+    v.load();
+  }
+
+  close() {
+    this.els.forEach((v) => this.release(v));
+    this.els.clear();
+  }
+}
+
+/** A stored file in full, fetched a piece at a time (the host sends at most 4.5 MB in one answer). */
+export async function fetchWhole(url: string, signal?: AbortSignal): Promise<Blob> {
+  const parts: Blob[] = [];
+  let at = 0;
+  let size = Number.POSITIVE_INFINITY;
+  let type = "";
+  while (at < size) {
+    const res = await fetch(url, { credentials: "same-origin", signal, headers: { range: `bytes=${at}-` } });
+    if (res.status === 200) return res.blob();
+    if (res.status === 416 && parts.length) break;
+    if (res.status !== 206) throw new Error(`Couldn't download a clip (${res.status}).`);
+    const total = Number(res.headers.get("content-range")?.split("/")[1]);
+    if (Number.isFinite(total)) size = total;
+    type ||= res.headers.get("content-type") ?? "";
+    const b = await res.blob();
+    if (!b.size) break;
+    parts.push(b);
+    at += b.size;
+  }
+  return new Blob(parts, { type: type || "video/mp4" });
+}
+
+/** One clip, decoded frame by frame in order (WebCodecs, through mediabunny). */
+class ClipReader {
+  private cur?: { canvas: HTMLCanvasElement | OffscreenCanvas; timestamp: number };
+  private next?: { canvas: HTMLCanvasElement | OffscreenCanvas; timestamp: number } | null;
+  private constructor(
+    private input: { dispose(): void },
+    private it: AsyncGenerator<{ canvas: HTMLCanvasElement | OffscreenCanvas; timestamp: number }, void, unknown>,
+    readonly duration: number
+  ) {}
+
+  static async open(blob: Blob): Promise<ClipReader> {
+    const mb = await import("mediabunny");
+    const input = new mb.Input({ source: new mb.BlobSource(blob), formats: mb.ALL_FORMATS });
+    try {
+      const track = await input.getPrimaryVideoTrack();
+      if (!track || !(await track.canDecode())) throw new Error("This device can't read the clip.");
+      const duration = await track.computeDuration();
+      return new ClipReader(input, new mb.CanvasSink(track).canvases(), duration);
+    } catch (err) {
+      input.dispose();
+      throw err;
+    }
+  }
+
+  /** The frame showing at time t (the last one starting at or before it). Times only go forward. */
+  async at(t: number): Promise<ClipFrame | undefined> {
+    if (this.next === undefined) this.next = (await this.it.next()).value ?? null;
+    while (this.next && (!this.cur || this.next.timestamp <= t + 1e-4)) {
+      this.cur = this.next;
+      this.next = (await this.it.next()).value ?? null;
+    }
+    const c = this.cur?.canvas;
+    return c ? { image: c, w: c.width, h: c.height } : undefined;
+  }
+
+  close() {
+    void this.it.return(undefined).catch(() => undefined);
+    this.input.dispose();
+  }
+}
+
+/**
+ * The MP4's clips: each scene's clip downloaded and decoded on the device,
+ * frame by frame in step with the frames being saved. Only the clips on
+ * screen are open; the next one downloads ahead.
+ */
+export class DecodedClips implements ClipFrames {
+  private readers = new Map<number, ClipReader>();
+  private files = new Map<number, Promise<Blob | undefined>>();
+  private shown = new Map<number, ClipFrame>();
+  /** Scenes whose clip couldn't be read here: they show a plain moving background instead. */
+  readonly failed = new Set<number>();
+  constructor(
+    private media: SceneMedia[],
+    private tl: Timeline,
+    private signal?: AbortSignal
+  ) {}
+
+  private file(i: number): Promise<Blob | undefined> {
+    const c = this.media[i]?.clip;
+    if (!c) return Promise.resolve(undefined);
+    let p = this.files.get(i);
+    if (!p) {
+      p = fetchWhole(c.url, this.signal).catch((err) => {
+        if (this.signal?.aborted) throw err;
+        return undefined;
+      });
+      this.files.set(i, p);
+    }
+    return p;
+  }
+
+  /** Have the clips' frames for time t ready (call before drawing t; times only go forward). */
+  async prepare(t: number): Promise<void> {
+    const on = onScreen(this.tl, t);
+    const i = on[on.length - 1];
+    for (const [k, r] of this.readers) {
+      if (on.includes(k)) continue;
+      r.close();
+      this.readers.delete(k);
+      this.shown.delete(k);
+    }
+    for (const k of this.files.keys()) if (k < on[0] || k > i + 1) this.files.delete(k);
+    void this.file(i + 1);
+    for (const k of on) {
+      const c = this.media[k]?.clip;
+      if (!c || this.failed.has(k)) continue;
+      let r = this.readers.get(k);
+      if (!r) {
+        const blob = await this.file(k);
+        r = blob ? await ClipReader.open(blob).catch(() => undefined) : undefined;
+        if (!r) {
+          this.failed.add(k);
+          continue;
+        }
+        this.readers.set(k, r);
+      }
+      const f = await r.at(clipTime(t - this.tl.starts[k], this.tl.spans[k], r.duration || c.seconds)).catch(() => undefined);
+      if (f) this.shown.set(k, f);
+      else if (!this.shown.has(k)) this.failed.add(k);
+    }
+  }
+
+  frame(i: number): ClipFrame | undefined {
+    return this.shown.get(i);
+  }
+
+  close() {
+    this.readers.forEach((r) => r.close());
+    this.readers.clear();
+    this.shown.clear();
+    this.files.clear();
+  }
+}
+
 // ── Drawing ──────────────────────────────────────────────────────────
 
-const FADE = 0.35;
 const CAPTION = "#ffffff";
 const LIT = "#ffd84d";
 export const CAPTION_FONT = '"Geist Variable", "Inter Variable", system-ui, sans-serif';
@@ -207,6 +459,7 @@ export interface DrawInput {
   video: Pick<FacelessVideo, "length" | "visuals" | "scenes">;
   tl: Timeline;
   pictures: Pictures;
+  clips?: ClipFrames;
 }
 
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -220,6 +473,14 @@ function drawPicture(g: CanvasRenderingContext2D, bmp: ImageBitmap, W: number, H
   const w = bmp.width * cover;
   const h = bmp.height * cover;
   g.drawImage(bmp, (W - w) / 2 + pan * W, (H - h) / 2, w, h);
+}
+
+/** A clip frame filling the canvas (cropped, never stretched). */
+function drawCover(g: CanvasRenderingContext2D, f: ClipFrame, W: number, H: number) {
+  const s = Math.max(W / f.w, H / f.h);
+  const w = f.w * s;
+  const h = f.h * s;
+  g.drawImage(f.image, (W - w) / 2, (H - h) / 2, w, h);
 }
 
 const HUES = [222, 262, 12, 168, 32, 290, 196];
@@ -241,6 +502,12 @@ function drawBackdrop(g: CanvasRenderingContext2D, W: number, H: number, i: numb
 }
 
 function drawScene(g: CanvasRenderingContext2D, d: DrawInput, W: number, H: number, i: number, t: number) {
+  if (d.video.visuals === "animated") {
+    const f = d.clips?.frame(i);
+    if (f) drawCover(g, f, W, H);
+    else drawBackdrop(g, W, H, i, t);
+    return;
+  }
   const local = t - d.tl.starts[i];
   const p = Math.min(1, Math.max(0, local / (d.tl.spans[i] + FADE)));
   const bmp = d.video.visuals === "text" ? undefined : d.pictures.get(i);

@@ -1,24 +1,37 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, CircleAlert, ImageIcon, LoaderCircle, Mic, Plus, RefreshCw, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, CircleAlert, Film, ImageIcon, LoaderCircle, Mic, Play, Plus, RefreshCw, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { api, CopyButton, useToast } from "@/components/client";
 import { NeedsSetup } from "@/components/NeedsSetup";
 import { Switch } from "@/components/ui";
 import type { FacelessFormat, FacelessScene, FacelessVideo } from "@/lib/types";
-import { descriptionWithCredits, VISUALS } from "@/lib/faceless/plan";
+import { clipLength, clipNeed, clipsEstimate, descriptionWithCredits, STYLES, usd, VISUALS } from "@/lib/faceless/plan";
 import { FacelessPlayer } from "./FacelessPlayer";
 import { asset, mediaStatus, voiceOf } from "./render";
 import type { Ready, Voice } from "./FacelessStudio";
 
 // One faceless video: the preview and the MP4, making its voice and
-// pictures scene by scene, the script to edit, and what to paste into
-// YouTube.
+// pictures (or animated clips) scene by scene, the script to edit, and what
+// to paste into YouTube.
 
 const msg = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-type Job = { sceneId: string; what: "voice" | "picture" };
+/** For an animated video, a scene's "picture" is its clip. `again` asks for a new one in place of an up-to-date one. */
+/** `again`: a new clip even though the scene has one. `resume`: only collect a clip Grok is already making (never order one). */
+type Job = { sceneId: string; what: "voice" | "picture"; again?: boolean; resume?: boolean };
 const jobKey = (j: Job) => `${j.sceneId}:${j.what}`;
+
+type ClipReply = { scene: FacelessScene; pending: boolean; progress?: number; note?: string; spent: number };
+
+const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => {
+      clearTimeout(t);
+      resolve();
+    });
+  });
 
 async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
   let next = 0;
@@ -29,7 +42,7 @@ async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<v
   );
 }
 
-const VISUAL_LABEL = { ai: "Picture", stock: "Photo search", text: "Big words on screen" } as const;
+const VISUAL_LABEL = { animated: "What moves on screen", ai: "Picture", stock: "Photo search", text: "Big words on screen" } as const;
 
 export function VideoEditor({
   video: initial,
@@ -58,7 +71,9 @@ export function VideoEditor({
   const [making, setMaking] = useState<{ done: number; total: number; abort: AbortController } | null>(null);
   const [working, setWorking] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState<Record<string, string>>({});
-  const [meta, setMeta] = useState({ title: initial.title, description: initial.description, tags: initial.tags.join(", ") });
+  const [meta, setMeta] = useState({ title: initial.title, description: initial.description, tags: initial.tags.join(", "), look: initial.look ?? "" });
+  const [peek, setPeek] = useState("");
+  const [waitNote, setWaitNote] = useState("");
   const latest = useRef(video);
   latest.current = video;
 
@@ -87,7 +102,7 @@ export function VideoEditor({
     }
   }
 
-  async function saveMeta(p: Partial<Pick<FacelessVideo, "title" | "description" | "tags" | "music" | "voiceId">> | { voiceId: string | null }) {
+  async function saveMeta(p: Partial<Pick<FacelessVideo, "title" | "description" | "tags" | "music" | "voiceId" | "look">> | { voiceId: string | null }) {
     try {
       const r = await api<{ video: FacelessVideo }>(`/api/faceless/videos/${latest.current.id}`, { method: "PATCH", json: p });
       setVideo((v) => ({ ...r.video, scenes: v.scenes }));
@@ -107,44 +122,127 @@ export function VideoEditor({
       if (!saved) return;
       v = saved;
     }
+    const animated = v.visuals === "animated";
     const st = mediaStatus(v, defaultVoice);
-    const jobs: Job[] = only ?? [...st.needsVoice.map((s) => ({ sceneId: s.id, what: "voice" as const })), ...st.needsPicture.map((s) => ({ sceneId: s.id, what: "picture" as const }))];
+    const all: Job[] = only ?? [...st.needsVoice.map((s) => ({ sceneId: s.id, what: "voice" as const })), ...st.needsPicture.map((s) => ({ sceneId: s.id, what: "picture" as const }))];
+    // Without a Grok key, an animated video can still get its voice.
+    const jobs = animated && !ready.grok ? all.filter((j) => j.what === "voice") : all;
     if (!jobs.length) return;
     const abort = new AbortController();
     setMaking({ done: 0, total: jobs.length, abort });
+    setWaitNote("");
     let failures = 0;
     let first = "";
-    const run = async (j: Job) => {
-      if (abort.signal.aborted || failures >= 3) return;
-      setWorking((w) => new Set(w).add(jobKey(j)));
-      try {
-        const r = await api<{ scene: FacelessScene }>(`/api/faceless/videos/${v.id}/scenes/${j.sceneId}`, { method: "POST", json: { make: j.what }, signal: abort.signal });
-        setVideo((cur) => ({ ...cur, scenes: cur.scenes.map((s) => (s.id === j.sceneId ? (j.what === "voice" ? { ...s, voice: r.scene.voice } : { ...s, image: r.scene.image }) : s)) }));
+    const begin = (j: Job) => setWorking((w) => new Set(w).add(jobKey(j)));
+    const end = (j: Job, scene?: FacelessScene, err?: unknown) => {
+      if (scene) {
+        setVideo((cur) => ({ ...cur, scenes: cur.scenes.map((s) => (s.id === j.sceneId ? (j.what === "voice" ? { ...s, voice: scene.voice } : { ...s, image: scene.image, clip: scene.clip, clipJob: scene.clipJob }) : s)) }));
         setFailed((f) => {
           const n = { ...f };
           delete n[jobKey(j)];
           return n;
         });
-      } catch (err) {
-        if (abort.signal.aborted) return;
+      } else if (err !== undefined && !abort.signal.aborted) {
         failures++;
         first ||= msg(err);
         setFailed((f) => ({ ...f, [jobKey(j)]: msg(err) }));
-      } finally {
-        setWorking((w) => {
-          const n = new Set(w);
-          n.delete(jobKey(j));
-          return n;
-        });
-        setMaking((m) => m && { ...m, done: m.done + 1 });
+      }
+      setWorking((w) => {
+        const n = new Set(w);
+        n.delete(jobKey(j));
+        return n;
+      });
+      setMaking((m) => m && { ...m, done: m.done + 1 });
+    };
+    const run = async (j: Job) => {
+      if (abort.signal.aborted || failures >= 3) return;
+      begin(j);
+      try {
+        const r = await api<{ scene: FacelessScene }>(`/api/faceless/videos/${v.id}/scenes/${j.sceneId}`, { method: "POST", json: { make: j.what }, signal: abort.signal });
+        end(j, r.scene);
+      } catch (err) {
+        end(j, undefined, err);
       }
     };
-    await Promise.all([mapLimit(jobs.filter((j) => j.what === "voice"), 3, run), mapLimit(jobs.filter((j) => j.what === "picture"), v.visuals === "stock" ? 3 : 2, run)]);
+    const clip = (j: Job, body: { wait: number; again?: boolean }) =>
+      api<ClipReply>(`/api/faceless/videos/${v.id}/scenes/${j.sceneId}`, { method: "POST", json: { make: "clip", resume: j.resume, ...body }, signal: abort.signal }).then((r) => {
+        // Keep the scene's clip and the one being made in step with the server.
+        setVideo((cur) => ({ ...cur, clipSpend: r.spent, scenes: cur.scenes.map((s) => (s.id === j.sceneId ? { ...s, clip: r.scene.clip, clipJob: r.scene.clipJob } : s)) }));
+        return r;
+      });
+    // After a problem the server has usually given the clip up; it says so again when the video is next opened.
+    const forget = (j: Job) => setVideo((cur) => ({ ...cur, scenes: cur.scenes.map((s) => (s.id === j.sceneId ? { ...s, clipJob: undefined } : s)) }));
+    if (animated) {
+      // The voice first: each clip is made as long as its scene's narration.
+      await mapLimit(jobs.filter((j) => j.what === "voice"), 3, run);
+      // Then start every clip (Grok makes them at the same time) and collect them as they finish.
+      const waiting: Job[] = [];
+      await mapLimit(jobs.filter((j) => j.what === "picture"), 4, async (j) => {
+        if (abort.signal.aborted || failures >= 3) return;
+        begin(j);
+        try {
+          const r = await clip(j, { wait: 0, again: j.again });
+          if (r.pending) waiting.push(j);
+          else end(j, r.scene);
+        } catch (err) {
+          if (!abort.signal.aborted) forget(j);
+          end(j, undefined, err);
+        }
+      });
+      const until = Date.now() + 25 * 60_000;
+      await mapLimit(waiting, 6, async (j) => {
+        try {
+          for (;;) {
+            if (abort.signal.aborted) return end(j);
+            if (Date.now() > until) throw new Error("Grok is taking a long time with this clip. Open this video again later to collect it (it won't be paid for twice).");
+            const asked = Date.now();
+            const r = await clip(j, { wait: 25 });
+            if (!r.pending) return end(j, r.scene);
+            if (r.note) {
+              setWaitNote(r.note);
+              await pause(8000, abort.signal);
+            } else if (Date.now() - asked < 3000) await pause(3000, abort.signal);
+          }
+        } catch (err) {
+          if (!abort.signal.aborted && !(err instanceof Error && /taking a long time/.test(err.message))) forget(j);
+          end(j, undefined, err);
+        }
+      });
+    } else {
+      await Promise.all([mapLimit(jobs.filter((j) => j.what === "voice"), 3, run), mapLimit(jobs.filter((j) => j.what === "picture"), v.visuals === "stock" ? 3 : 2, run)]);
+    }
     setMaking(null);
-    if (abort.signal.aborted) toast("Stopped. What was made is kept.");
+    setWaitNote("");
+    const kind = animated ? "clips" : "pictures";
+    if (abort.signal.aborted) toast(animated ? "Stopped. What was made is kept; clips Grok had started are collected next time." : "Stopped. What was made is kept.");
     else if (failures >= 3) toast(`Stopped after a few problems: ${first}`, "error");
     else if (first) toast(first, "error");
-    else if (!only) toast(`${v.visuals === "text" ? "The voice is" : "The voice and pictures are"} ready. Play the preview, then save the video.`);
+    else if (!only) toast(`${v.visuals === "text" || jobs.length < all.length ? "The voice is" : `The voice and ${kind} are`} ready. Play the preview, then save the video.`);
+  }
+
+  // Clips Grok was still making when this video was last closed (or the screen was reloaded): collect them now. Nothing new is ordered.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !ready.grok || initial.visuals !== "animated") return;
+    resumed.current = true;
+    const coming = initial.scenes.filter((s) => s.clipJob && s.clipJob.from === s.visual);
+    if (coming.length) void makeMedia(coming.map((s) => ({ sceneId: s.id, what: "picture", resume: true })));
+    // Once, when the video opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function dropClips() {
+    if (!window.confirm("Delete this video's clips to free up space? The script and voice stay, but saving the video again means paying Grok to make the clips again.")) return;
+    setBusy("clips");
+    try {
+      const r = await api<{ video: FacelessVideo }>(`/api/faceless/videos/${video.id}`, { method: "POST", json: { action: "drop-clips" } });
+      setVideo(r.video);
+      toast("Clips deleted.");
+    } catch (err) {
+      toast(msg(err), "error");
+    } finally {
+      setBusy("");
+    }
   }
 
   async function reword() {
@@ -162,7 +260,7 @@ export function VideoEditor({
   }
 
   async function removeVideo() {
-    if (!window.confirm("Delete this video, its voice and its pictures? This can't be undone.")) return;
+    if (!window.confirm(`Delete this video, its voice and its ${video.visuals === "animated" ? "clips" : "pictures"}? This can't be undone.`)) return;
     setBusy("delete");
     try {
       await api(`/api/faceless/videos/${video.id}`, { method: "DELETE" });
@@ -184,7 +282,19 @@ export function VideoEditor({
   const minutes = Math.round(video.scenes.reduce((a, s) => a + (s.voice?.seconds ?? s.narration.split(/\s+/).length / 2.6), 0));
   const needs = status.needsVoice.length + status.needsPicture.length;
   const textOnly = video.visuals === "text";
+  const animated = video.visuals === "animated";
+  const longVisual = animated || video.visuals === "ai";
   const started = status.voiced > 0 || (!textOnly && status.pictured > 0);
+  // Animated: what the clips still to make would cost, and what's been spent.
+  const sceneSeconds = (s: FacelessScene) => s.voice?.seconds ?? s.narration.split(/\s+/).length / 2.6;
+  const clipCost = (s: FacelessScene) => {
+    const last = video.scenes[video.scenes.length - 1]?.id === s.id;
+    return clipLength(clipNeed(sceneSeconds(s), last)) * ready.clipRate;
+  };
+  const toMake = animated ? status.needsPicture.reduce((a, s) => a + clipCost(s), 0) : 0;
+  const whole = animated ? clipsEstimate(video.scenes.map(sceneSeconds), ready.clipRate) : undefined;
+  const spent = video.clipSpend ?? 0;
+  const clipMb = video.scenes.reduce((a, s) => a + (s.clip?.bytes ?? 0), 0) / 1e6;
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -205,7 +315,7 @@ export function VideoEditor({
         <div className="stack" style={{ gap: 16, minWidth: 0 }}>
           <section className="card">
             <div className="card-head">
-              <h2>{textOnly ? "Voice" : "Voice and pictures"}</h2>
+              <h2>{textOnly ? "Voice" : animated ? "Voice and clips" : "Voice and pictures"}</h2>
               <span className={`badge ${status.ready ? "good" : "warm"}`}>{status.ready ? "Ready" : `${needs} to make`}</span>
             </div>
             <div className="card-body stack" style={{ gap: 10 }}>
@@ -215,9 +325,10 @@ export function VideoEditor({
                 </span>
                 {video.visuals !== "text" && (
                   <span>
-                    <ImageIcon size={14} /> Pictures {status.pictured} of {video.scenes.length}
+                    {animated ? <Film size={14} /> : <ImageIcon size={14} />} {animated ? "Clips" : "Pictures"} {status.pictured} of {video.scenes.length}
                   </span>
                 )}
+                {animated && spent > 0 && <span>Spent {usd(spent)}</span>}
               </div>
               {!ready.voice ? (
                 <NeedsSetup what="elevenlabs" block>
@@ -227,6 +338,10 @@ export function VideoEditor({
                 <NeedsSetup what="pexels" block>
                   Stock photos need a free Pexels key.
                 </NeedsSetup>
+              ) : animated && !ready.grok ? (
+                <NeedsSetup what="grok" block>
+                  The animated clips need Grok (xAI). Until it's connected, only the voice is made.
+                </NeedsSetup>
               ) : null}
               <div className="row wrap" style={{ gap: 6 }}>
                 {making ? (
@@ -235,7 +350,7 @@ export function VideoEditor({
                   </button>
                 ) : (
                   <button type="button" className="btn primary" onClick={() => void makeMedia()} disabled={status.ready || !ready.voice || saving}>
-                    <Wand2 size={15} /> {started ? "Make the rest" : textOnly ? "Make the voice" : "Make voice and pictures"}
+                    <Wand2 size={15} /> {started ? "Make the rest" : textOnly ? "Make the voice" : animated ? "Make voice and clips" : "Make voice and pictures"}
                   </button>
                 )}
                 <label className="field" style={{ minWidth: 180, flex: "1 1 180px" }}>
@@ -267,13 +382,23 @@ export function VideoEditor({
                     <div style={{ width: `${(making.done / making.total) * 100}%` }} />
                   </div>
                   <span className="faint small">
-                    {making.done} of {making.total} done. {video.visuals === "ai" ? "AI pictures take up to a minute each, a few at a time." : "A few at a time."} Keep this screen open; the script is locked until it's done.
+                    {making.done} of {making.total} done.{" "}
+                    {animated
+                      ? waitNote || "Grok makes the clips at the same time; each takes a minute or two."
+                      : video.visuals === "ai"
+                        ? "AI pictures take up to a minute each, a few at a time."
+                        : "A few at a time."}{" "}
+                    Keep this screen open; the script is locked until it's done.
                   </span>
                 </div>
               )}
               {!making && (
                 <span className="faint small">
-                  {video.visuals === "ai"
+                  {animated
+                    ? status.needsPicture.length
+                      ? `${status.needsPicture.length} clip${status.needsPicture.length === 1 ? "" : "s"} to make: about ${usd(toMake)} from your xAI account (the whole video's clips: about ${usd(whole?.dollars ?? 0)}). Voice from your ElevenLabs credits.`
+                      : `All ${video.scenes.length} clips are made${spent > 0 ? `; they cost ${usd(spent)}` : ""}. Voice from your ElevenLabs credits.`
+                    : video.visuals === "ai"
                     ? `About ${video.scenes.length} AI pictures and ${minutes > 1 ? `${minutes} minutes` : "a minute"} of voice, from your ElevenLabs credits.`
                     : video.visuals === "stock"
                       ? `Voice from your ElevenLabs credits; photos are free from Pexels.`
@@ -315,6 +440,22 @@ export function VideoEditor({
                   <b>Angle:</b> {video.angle}
                 </p>
               )}
+              {animated && (
+                <label className="field">
+                  <span>Characters and world (every clip){video.style ? ` · ${STYLES[video.style].label}` : ""}</span>
+                  <textarea
+                    className="textarea"
+                    value={meta.look}
+                    rows={3}
+                    maxLength={800}
+                    readOnly={locked}
+                    placeholder="Who appears in every clip and what the world looks like, so the clips match."
+                    onChange={(e) => setMeta((m) => ({ ...m, look: e.target.value }))}
+                    onBlur={() => meta.look !== (video.look ?? "") && void saveMeta({ look: meta.look })}
+                  />
+                  <small>Grok gets this with every scene, so clips made one at a time still match. Changes apply to clips made from now on.</small>
+                </label>
+              )}
               {video.copied.length > 0 && (
                 <div className="fwarn">
                   <span className="small">
@@ -332,6 +473,9 @@ export function VideoEditor({
                   const visual = d?.visual ?? s.visual;
                   const voiceStale = s.voice && s.voice.voiceId !== voiceOf(video, defaultVoice);
                   const picStale = s.image && s.image.from !== s.visual;
+                  const clipStale = s.clip && s.clip.from !== s.visual;
+                  // Grok is making a clip for what the scene shows now (a first one, or one to replace the old).
+                  const clipComing = Boolean(s.clipJob && s.clipJob.from === s.visual);
                   const errV = failed[`${s.id}:voice`];
                   const errP = failed[`${s.id}:picture`];
                   return (
@@ -339,6 +483,18 @@ export function VideoEditor({
                       <div className={`fscene-thumb ${video.length}`}>
                         {video.visuals === "text" ? (
                           <span className="fscene-words">{visual}</span>
+                        ) : animated ? (
+                          s.clip && peek === s.id ? (
+                            <video src={asset(s.clip.assetId)} autoPlay muted loop playsInline onClick={() => setPeek("")} aria-label={`Scene ${k + 1}'s clip`} />
+                          ) : working.has(`${s.id}:picture`) ? (
+                            <LoaderCircle size={16} className="spin" />
+                          ) : s.clip ? (
+                            <button type="button" className="fscene-play" onClick={() => setPeek(s.id)} aria-label={`Play scene ${k + 1}'s clip`}>
+                              <Play size={16} />
+                            </button>
+                          ) : (
+                            <Film size={16} />
+                          )
                         ) : s.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={asset(s.image.assetId)} alt={s.image.from} loading="lazy" />
@@ -359,25 +515,43 @@ export function VideoEditor({
                           onChange={(e) => setDrafts((x) => ({ ...x, [s.id]: { ...x[s.id], narration: e.target.value } }))}
                           onBlur={blurScene}
                         />
-                        <label className="fscene-visual">
+                        <label className={`fscene-visual${longVisual ? " tall" : ""}`}>
                           <span>{VISUAL_LABEL[video.visuals]}</span>
-                          <input
-                            className="input"
-                            value={visual}
-                            readOnly={locked}
-                            onChange={(e) => setDrafts((x) => ({ ...x, [s.id]: { ...x[s.id], visual: e.target.value } }))}
-                            onBlur={blurScene}
-                          />
+                          {longVisual ? (
+                            // A clip or picture prompt is a sentence or two: room to read and edit it on a phone.
+                            <textarea
+                              className="textarea"
+                              value={visual}
+                              rows={2}
+                              readOnly={locked}
+                              onChange={(e) => setDrafts((x) => ({ ...x, [s.id]: { ...x[s.id], visual: e.target.value } }))}
+                              onBlur={blurScene}
+                            />
+                          ) : (
+                            <input
+                              className="input"
+                              value={visual}
+                              readOnly={locked}
+                              onChange={(e) => setDrafts((x) => ({ ...x, [s.id]: { ...x[s.id], visual: e.target.value } }))}
+                              onBlur={blurScene}
+                            />
+                          )}
                         </label>
                         <div className="fscene-foot">
                           <span className={`fchip ${s.voice && !voiceStale ? "ok" : ""}`}>
                             {working.has(`${s.id}:voice`) ? <LoaderCircle size={12} className="spin" /> : <Mic size={12} />}
                             {s.voice ? `${s.voice.seconds.toFixed(1)} s${voiceStale ? ", other voice" : ""}` : "No voice yet"}
                           </span>
-                          {video.visuals !== "text" && (
-                            <span className={`fchip ${s.image && !picStale ? "ok" : ""}`}>
-                              <ImageIcon size={12} /> {s.image ? (picStale ? "Out of date" : s.image.source === "stock" ? "Photo" : "Picture") : "No picture yet"}
+                          {animated ? (
+                            <span className={`fchip ${s.clip && !clipStale && !clipComing ? "ok" : ""}`}>
+                              <Film size={12} /> {clipComing ? "Being made" : s.clip ? (clipStale ? "Out of date" : `Clip, ${Math.round(s.clip.seconds)} s`) : "No clip yet"}
                             </span>
+                          ) : (
+                            video.visuals !== "text" && (
+                              <span className={`fchip ${s.image && !picStale ? "ok" : ""}`}>
+                                <ImageIcon size={12} /> {s.image ? (picStale ? "Out of date" : s.image.source === "stock" ? "Photo" : "Picture") : "No picture yet"}
+                              </span>
+                            )
                           )}
                           {s.image?.credit && (
                             <a className="faint small" href={s.image.credit.url} target="_blank" rel="noopener">
@@ -390,9 +564,21 @@ export function VideoEditor({
                                 <RefreshCw size={13} />
                               </button>
                             )}
-                            {video.visuals !== "text" && s.image && (
+                            {video.visuals !== "text" && !animated && s.image && (
                               <button type="button" className="btn sm ghost icon" title="New picture" aria-label={`New picture for scene ${k + 1}`} disabled={locked || !ready.voice} onClick={() => void makeMedia([{ sceneId: s.id, what: "picture" }])}>
                                 <ImageIcon size={13} />
+                              </button>
+                            )}
+                            {animated && s.clip && (
+                              <button
+                                type="button"
+                                className="btn sm ghost icon"
+                                title={`New clip (about ${usd(clipCost(s))})`}
+                                aria-label={`New clip for scene ${k + 1}`}
+                                disabled={locked || !ready.grok}
+                                onClick={() => void makeMedia([{ sceneId: s.id, what: "picture", again: !clipStale }])}
+                              >
+                                <Film size={13} />
                               </button>
                             )}
                             <button
@@ -427,7 +613,7 @@ export function VideoEditor({
                     {saving ? <LoaderCircle size={14} className="spin" /> : <Check size={14} />} Save changes
                   </button>
                 )}
-                <span className="faint small">{saving ? "Saving…" : dirty ? "Changes save when you leave a box." : "Changing a line remakes its voice; changing a picture's words marks it out of date."}</span>
+                <span className="faint small">{saving ? "Saving…" : dirty ? "Changes save when you leave a box." : `Changing a line remakes its voice; changing ${animated ? "what a clip shows" : "a picture's words"} marks it out of date.`}</span>
               </div>
             </div>
           </section>
@@ -499,6 +685,13 @@ export function VideoEditor({
                 <li>Save the video above, then upload it in the YouTube app (tap +, then Upload a video), or in YouTube Studio on a computer.</li>
                 <li>Paste the title, description and tags.</li>
                 {video.visuals === "ai" && <li>When YouTube asks whether the video has altered or synthetic content, answer Yes if the AI pictures look like real photos of real places or events.</li>}
+                {animated && (
+                  <li>
+                    {video.style === "lifelike"
+                      ? "When YouTube asks whether the video has altered or synthetic content, answer Yes: the lifelike clips look like real footage."
+                      : "Animation that clearly isn't real footage doesn't need YouTube's altered or synthetic content label; answer No unless a clip could pass for real footage."}
+                  </li>
+                )}
                 <li>Read the script once before you post: Claude sticks to facts it's sure of, but you're the publisher.</li>
                 <li>Keep every video different: a new subject, a new angle and new facts. YouTube doesn't pay channels whose videos look mass-produced or repetitive.</li>
               </ol>
@@ -518,6 +711,11 @@ export function VideoEditor({
             <button type="button" className="btn sm ghost" onClick={() => void removeVideo()} disabled={locked || busy !== ""}>
               {busy === "delete" ? <LoaderCircle size={14} className="spin" /> : <Trash2 size={14} />} Delete this video
             </button>
+            {animated && clipMb > 0 && (
+              <button type="button" className="btn sm ghost" onClick={() => void dropClips()} disabled={locked || busy !== ""} title="Keeps the script and voice">
+                {busy === "clips" ? <LoaderCircle size={14} className="spin" /> : <Film size={14} />} Delete the clips (frees {clipMb < 1 ? "under 1" : Math.round(clipMb)} MB)
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -1,6 +1,36 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RUN, SIZES, captionChunks, cleanTags, cleanTranscript, copiedPhrases, descriptionWithCredits, estimateSeconds, fingerprint, freshTopics, sceneAt, sceneStarts, targetWords, transcriptStats, words, wordsFromAlignment } from "../src/lib/faceless/plan.ts";
+import {
+  RUN,
+  SIZES,
+  STYLE_IDS,
+  STYLES,
+  VISUALS,
+  captionChunks,
+  cleanTags,
+  cleanTranscript,
+  clipBudget,
+  clipLength,
+  clipNeed,
+  clipPrice,
+  clipRate,
+  clipTime,
+  clipsEstimate,
+  clipsGuess,
+  copiedPhrases,
+  descriptionWithCredits,
+  estimateSeconds,
+  fingerprint,
+  freshTopics,
+  isStyle,
+  sceneAt,
+  sceneStarts,
+  targetWords,
+  transcriptStats,
+  usd,
+  words,
+  wordsFromAlignment,
+} from "../src/lib/faceless/plan.ts";
 
 const PASTED = `0:00
 in 1987 a small town in Ohio woke up to find every clock had stopped at exactly the same minute
@@ -105,4 +135,66 @@ test("suggested subjects skip ones already made, and repeats", () => {
   const fresh = freshTopics(list, ["The lighthouse that kept its own log.", "Cafe Society"], 3);
   assert.deepEqual(fresh.map((t) => t.topic), ["The bridge that sang", "東京の地下鉄", "Lake that froze"]);
   assert.equal(fresh[0].angle, "b");
+});
+
+// ── Animated clips ──────────────────────────────────────────────────────
+
+test("a scene's clip is as long as the scene is on screen, to the nearest whole second from 1 to 15", () => {
+  assert.equal(clipNeed(3, false), 3.25, "its narration and the pause after it");
+  assert.equal(clipNeed(3, true), 3.8, "the last scene keeps the air at the end");
+  assert.equal(clipNeed(0.1, false), 0.75, "a very short line still gets half a second");
+  assert.equal(clipLength(clipNeed(3, false)), 3);
+  assert.equal(clipLength(clipNeed(3, true)), 4);
+  assert.equal(clipLength(0.75), 1, "Grok's shortest clip is a second");
+  assert.equal(clipLength(41), 15, "and its longest is 15");
+});
+
+test("a clip fills its scene: a little slower when the scene runs longer, never below half speed, then its last frame holds", () => {
+  assert.equal(clipRate(2.6, 3), 1, "a clip longer than its scene plays at normal speed");
+  assert.ok(Math.abs(clipRate(3.4, 3) - 3 / 3.4) < 1e-9);
+  assert.equal(clipRate(40, 15), 0.5, "a scene far longer than 15 seconds: half speed, then a hold");
+  assert.equal(clipTime(-0.3, 3.4, 3), 0, "the fade in from the scene before starts at the clip's start");
+  assert.ok(Math.abs(clipTime(1, 3.4, 3) - 3 / 3.4) < 1e-9);
+  assert.ok(Math.abs(clipTime(3.4, 3.4, 3) - 2.96) < 1e-9, "the scene ends on the clip's last frame");
+  assert.ok(Math.abs(clipTime(3.75, 3.4, 3) - 2.96) < 1e-9, "and it holds while fading into the next scene");
+  let prev = -1;
+  for (let t = -0.5; t < 6; t += 0.01) {
+    const c = clipTime(t, 3.4, 3);
+    assert.ok(c >= prev && c >= 0 && c < 3, "the clip only ever moves forward, and stays inside the clip");
+    prev = c;
+  }
+});
+
+test("clip prices: per second by model and size, an estimate from the scenes, and a guess before there's a script", () => {
+  assert.equal(clipPrice("grok-imagine-video-1.5-lite", "720p"), 0.03);
+  assert.equal(clipPrice("grok-imagine-video-1.5", "480p"), 0.08);
+  assert.equal(clipPrice("some-new-model", "720p"), undefined);
+  // 3 s + gap → 3; 3.4 s + gap → 4; the last, 2.6 s + the air at the end → 3.
+  assert.deepEqual(clipsEstimate([3, 3.4, 2.6], 0.03), { seconds: 10, dollars: 0.3 });
+  assert.deepEqual(clipsEstimate([], 0.03), { seconds: 0, dollars: 0 });
+  assert.equal(clipsGuess("short", 0.03), 1.67, "a one-minute Short is under two dollars");
+  assert.equal(clipsGuess("long", 0.03), 14.42);
+});
+
+test("one video's clips have a spending limit, with room to remake about half of them", () => {
+  assert.equal(clipBudget("short", 1.7), 5);
+  assert.equal(clipBudget("long", 14.4), 30);
+  assert.equal(clipBudget("long", 30), 45, "a longer script raises it");
+  assert.equal(clipBudget("short", 1.7, 12), 12, "the owner's own limit wins");
+  assert.equal(clipBudget("short", 1.7, Number.NaN), 5);
+  assert.equal(clipBudget("short", 1.7, 0), 5);
+  assert.equal(usd(1.8), "US$1.80");
+  assert.equal(usd(0.304), "US$0.30");
+  assert.equal(usd(-2), "US$0.00");
+});
+
+test("animation styles: each has a name and what Grok is told, and only real ones are accepted", () => {
+  assert.equal(STYLE_IDS.length, 7);
+  for (const id of STYLE_IDS) {
+    assert.ok(STYLES[id].label.length > 2 && STYLES[id].prompt.length > 40, id);
+    assert.ok(!/pixar|disney|ghibli|dreamworks|marvel/i.test(STYLES[id].prompt), "no studio or brand names");
+  }
+  assert.ok(isStyle("anime") && isStyle("3d"));
+  assert.ok(!isStyle("toString") && !isStyle("") && !isStyle(3) && !isStyle(undefined));
+  assert.equal(VISUALS.animated.label, "Animated");
 });

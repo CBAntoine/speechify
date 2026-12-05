@@ -711,15 +711,20 @@ export interface FacelessFormat {
 }
 
 export type FacelessLength = "short" | "long";
-export type FacelessVisuals = "ai" | "stock" | "text";
+export type FacelessVisuals = "animated" | "ai" | "stock" | "text";
+export type AnimationStyle = "cartoon" | "anime" | "3d" | "clay" | "storybook" | "comic" | "lifelike";
 
 export interface FacelessScene {
   id: string;
   narration: string;
-  /** What's on screen: an image prompt (AI), a search (stock) or the words to show (text). */
+  /** What's on screen: a clip prompt (animated), an image prompt (AI), a search (stock) or the words to show (text). */
   visual: string;
   /** The picture, from the scene's `visual` at the time (so an edited prompt shows as out of date). */
   image?: { assetId: string; source: "ai" | "stock"; from: string; stockId?: number; credit?: { name: string; url: string } };
+  /** The moving clip Grok made from the scene's `visual` at the time: its length, file size, and what it cost in US dollars. */
+  clip?: { assetId: string; from: string; seconds: number; bytes: number; cost: number };
+  /** A clip Grok is still making, so it's picked up again (not paid for twice) if the screen was closed. */
+  clipJob?: { requestId: string; from: string; seconds: number; startedAt: string };
   /**
    * The narration's audio, how long it runs, and a stored file with when
    * each word is said (kept out of the main data so it stays small).
@@ -735,6 +740,11 @@ export interface FacelessVideo {
   angle: string;
   length: FacelessLength;
   visuals: FacelessVisuals;
+  /** Animated videos: the art style, and the characters and world every clip shares (so clips made separately match). */
+  style?: AnimationStyle;
+  look?: string;
+  /** Animated videos: what Grok has charged for this video's clips so far, in US dollars, including clips made again. */
+  clipSpend?: number;
   voiceId?: string;
   music: "pad" | "none";
   title: string;

@@ -11,7 +11,7 @@
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit" | "pexels";
+export type ExtraId = "places" | "reddit" | "pexels" | "grok";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -218,7 +218,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
 }
 
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -265,6 +265,21 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
             REDEPLOY,
           ],
     }),
+    extra({
+      id: "grok",
+      title: "Animated Faceless videos (Grok)",
+      why: "Lets Faceless videos use a moving, animated clip for every scene, made by xAI's Grok. Paid by the second from your xAI account: about US$1.80 for a one-minute Short.",
+      done: f.grok,
+      status: f.grok ? "Connected" : "Not connected",
+      steps: f.grok
+        ? []
+        : [
+            { text: "Sign in to the xAI Console and add credits under Billing (US$10 makes about five Shorts).", link: { label: "Open xAI Console", href: "https://console.x.ai" } },
+            { text: "Open API Keys, tap Create API key, name it Rainmaker and copy the key. It's shown only once." },
+            ...addSetting("XAI_API_KEY", "For the value, paste the key."),
+            REDEPLOY,
+          ],
+    }),
   ];
 }
 
@@ -286,7 +301,7 @@ export function randomCode(bytes: Uint8Array): string {
 
 // ── "Needs …" lines for the rest of the app ─────────────────────────────
 
-export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels";
+export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels" | "grok";
 
 export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; plural?: boolean }> = {
   claude: { name: "Claude", anchor: "claude" },
@@ -297,6 +312,7 @@ export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; p
   reddit: { name: "Reddit's official access", anchor: "advanced" },
   places: { name: "Google Places", anchor: "advanced" },
   pexels: { name: "Pexels", anchor: "advanced" },
+  grok: { name: "Grok (xAI)", anchor: "advanced" },
 };
 
 /** Where to fix it: the Setup screen, or Settings → Advanced for the extras. */

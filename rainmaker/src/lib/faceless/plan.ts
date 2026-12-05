@@ -4,7 +4,7 @@
 // for copied phrases without keeping the original's words, word timings
 // from the narration, caption chunks and scene timing.
 
-import type { FacelessLength, FacelessScene, FacelessVisuals } from "../types.ts";
+import type { AnimationStyle, FacelessLength, FacelessScene, FacelessVisuals } from "../types.ts";
 
 export const SIZES: Record<FacelessLength, { w: number; h: number; label: string; art: "story" | "landscape"; minutes: number }> = {
   short: { w: 1080, h: 1920, label: "Short: vertical, about a minute", art: "story", minutes: 55 / 60 },
@@ -12,10 +12,25 @@ export const SIZES: Record<FacelessLength, { w: number; h: number; label: string
 };
 
 export const VISUALS: Record<FacelessVisuals, { label: string; hint: string }> = {
+  animated: { label: "Animated", hint: "A moving clip for every scene, made by Grok in the style you pick. Paid by the second from your xAI account." },
   ai: { label: "AI images", hint: "A new picture for every scene, made by ElevenLabs. Needs its Pro plan or above, and uses credits." },
   stock: { label: "Stock photos", hint: "Free photos from Pexels, credited in the description." },
   text: { label: "Bold text", hint: "Big words on a moving background. Free and instant." },
 };
+
+/** Art styles for animated videos: what's shown on screen, and what Grok is told. */
+export const STYLES: Record<AnimationStyle, { label: string; prompt: string }> = {
+  cartoon: { label: "Cartoon", prompt: "Bright 2D cartoon animation with bold clean outlines, flat vivid colours and simple, expressive characters" },
+  anime: { label: "Anime", prompt: "Anime-style animation with cel-shaded characters, hand-painted backgrounds and dramatic light" },
+  "3d": { label: "3D animation", prompt: "Polished 3D animated-film look with soft lighting, rounded stylised characters, rich colour and gentle depth of field" },
+  clay: { label: "Claymation", prompt: "Stop-motion claymation with handmade plasticine characters and sets, visible texture and slightly stepped movement" },
+  storybook: { label: "Storybook", prompt: "Hand-painted watercolour storybook animation with soft washes of colour, paper texture and gentle movement" },
+  comic: { label: "Comic book", prompt: "Animated comic-book style with bold ink lines, halftone shading, strong shadows and punchy colour" },
+  lifelike: { label: "Lifelike", prompt: "Cinematic live-action look with realistic light and textures, shallow depth of field and steady, professional camera work" },
+};
+export const STYLE_IDS = Object.keys(STYLES) as AnimationStyle[];
+
+export const isStyle = (s: unknown): s is AnimationStyle => typeof s === "string" && Object.hasOwn(STYLES, s);
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -166,6 +181,8 @@ export function captionChunks(list: Word[], maxWords = 3, maxChars = 20): Chunk[
 export const SCENE_GAP = 0.25;
 /** A little air after the last word, so the video doesn't end mid-breath. */
 export const TAIL = 0.8;
+/** How long one scene fades into the next. */
+export const FADE = 0.35;
 
 /** When each scene starts, from how long each scene's narration runs. */
 export function sceneStarts(lengths: number[], gap = SCENE_GAP): { starts: number[]; total: number } {
@@ -188,6 +205,66 @@ export function sceneAt(starts: number[], t: number): number {
   let i = 0;
   while (i + 1 < starts.length && starts[i + 1] <= t) i++;
   return i;
+}
+
+// ── Animated clips ──────────────────────────────────────────────────────
+
+/** Grok makes clips of 1 to 15 whole seconds. */
+export const MAX_CLIP = 15;
+
+/** How long a scene is on screen: its narration and the pause after it, or the air at the end of the video. */
+export function clipNeed(seconds: number, last: boolean): number {
+  return Math.max(0.5, seconds) + (last ? TAIL : SCENE_GAP);
+}
+
+/** The clip to ask for: the scene's time on screen, to the nearest whole second (the clip is slowed a little to fill the rest). */
+export function clipLength(need: number): number {
+  return clamp(Math.round(need), 1, MAX_CLIP);
+}
+
+/** How fast a clip plays to fill its scene: normal speed, or slower when the scene runs longer (never below half speed). */
+export function clipRate(need: number, clipSeconds: number): number {
+  return clamp(clipSeconds / Math.max(0.1, need), 0.5, 1);
+}
+
+/** Where to be in a scene's clip, `local` seconds into the scene. After its end (a long scene, or the fade into the next), the last frame holds. */
+export function clipTime(local: number, need: number, clipSeconds: number): number {
+  return Math.min(Math.max(0, local) * clipRate(need, clipSeconds), Math.max(0, clipSeconds - 0.04));
+}
+
+export type ClipResolution = "480p" | "720p" | "1080p";
+
+/** Grok Imagine's video prices, US dollars a second of clip (xAI's price list, December 2026). */
+export const CLIP_PRICES: Record<string, Record<ClipResolution, number>> = {
+  "grok-imagine-video-1.5-lite": { "480p": 0.02, "720p": 0.03, "1080p": 0.14 },
+  "grok-imagine-video-1.5": { "480p": 0.08, "720p": 0.14, "1080p": 0.25 },
+};
+
+/** What a second of clip costs with this model and size, if the price is known. */
+export function clipPrice(model: string, resolution: ClipResolution): number | undefined {
+  return CLIP_PRICES[model]?.[resolution];
+}
+
+/** The clips a video needs, from how long each scene's narration runs: their total length and what they'd cost. */
+export function clipsEstimate(seconds: number[], perSecond: number): { seconds: number; dollars: number } {
+  const total = seconds.reduce((a, s, i) => a + clipLength(clipNeed(s, i === seconds.length - 1)), 0);
+  return { seconds: total, dollars: Math.round(total * perSecond * 100) / 100 };
+}
+
+/** A rough price before there's a script: the length's usual running time, in clips. */
+export function clipsGuess(length: FacelessLength, perSecond: number): number {
+  return Math.round((SIZES[length].minutes * 60 + TAIL) * perSecond * 100) / 100;
+}
+
+/** The most one video's clips may cost (US dollars) before Rainmaker stops and asks, so clips can't be paid for over and over: room to remake about half of them. */
+export function clipBudget(length: FacelessLength, estimate: number, override?: number): number {
+  if (override && Number.isFinite(override) && override > 0) return override;
+  return Math.max(length === "short" ? 5 : 30, Math.ceil(estimate * 1.5));
+}
+
+/** US dollars (what xAI bills in), to the cent: "US$1.80". */
+export function usd(n: number): string {
+  return `US$${(Math.round(Math.max(0, n) * 100) / 100).toFixed(2)}`;
 }
 
 // ── Publishing ──────────────────────────────────────────────────────────
