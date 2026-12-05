@@ -2,7 +2,8 @@ import "server-only";
 import { getOffer, type Offer } from "@/lib/catalog";
 import { generateCampaign, templateCampaign, toCampaign, type AdBrief } from "@/lib/claude/ads";
 import { describeError } from "@/lib/claude/client";
-import { claudeEnabled, elevenEnabled, resendEnabled } from "@/lib/config";
+import { elevenEnabled, resendEnabled } from "@/lib/config";
+import { writingReady } from "@/lib/brain";
 import { artPrompt, generateArt } from "@/lib/elevenlabs/art";
 import { agentDashboardUrl, createReceptionist, promoteToClient, type BusinessFacts } from "@/lib/elevenlabs/receptionist";
 import { sendEmail } from "@/lib/email";
@@ -68,7 +69,7 @@ async function campaignStep(order: Order, lead: Lead | undefined, profile: Agenc
     audit: lead?.audit,
     notes: offer.bundles?.includes("ai-receptionist") || offer.id === "ai-receptionist" ? "They now answer every call 24/7 with an AI receptionist: 'call any time, we always pick up' is a usable angle." : undefined,
   };
-  const content = claudeEnabled() ? await generateCampaign(brief, profile) : templateCampaign(brief);
+  const content = (await writingReady()) ? await generateCampaign(brief, profile) : templateCampaign(brief);
   const campaign = await saveCampaign(toCampaign(content, brief, "agent:autopilot"));
   let art = "";
   if (elevenEnabled() && process.env.ART_ON_ORDERS !== "0") {

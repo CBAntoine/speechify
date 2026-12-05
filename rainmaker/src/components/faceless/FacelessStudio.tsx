@@ -10,6 +10,7 @@ import type { AnimationStyle, FacelessFormat, FacelessLength, FacelessVideo, Fac
 import { clipsGuess, SIZES, STYLE_IDS, STYLES, usd, VISUALS } from "@/lib/faceless/plan";
 import { mediaStatus } from "./render";
 import { VideoEditor } from "./VideoEditor";
+import { brainName, type Brain, type BrainChoice } from "@/lib/brain-words";
 
 // Faceless videos: study a video that's working (its format, not its
 // words), then make your own in that format: Claude writes an original
@@ -18,7 +19,11 @@ import { VideoEditor } from "./VideoEditor";
 // different videos at once.
 
 export interface Ready {
-  claude: boolean;
+  /** Something can write: Claude or the owner's ElevenLabs agent (Settings). */
+  ai: boolean;
+  /** Who writes right now, and who the owner picked (named when it isn't connected). */
+  brain: Brain;
+  use: BrainChoice;
   voice: boolean;
   stock: boolean;
   /** Grok (xAI) is connected, for animated clips. */
@@ -29,6 +34,11 @@ export interface Ready {
 export interface Voice {
   voiceId: string;
   name: string;
+}
+
+/** "Claude" or "your ElevenLabs agent", whoever writes (or would, once connected). */
+export function writer(r: Ready, start = false): string {
+  return brainName(r.brain === "none" ? r.use : r.brain, start);
 }
 
 type Tab = "videos" | "formats";
@@ -104,10 +114,10 @@ export function FacelessStudio({ formats: f0, videos: v0, ready, defaultVoice }:
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      {!ready.claude && (
+      {!ready.ai && (
         <div className="card card-pad">
-          <NeedsSetup what="claude" block>
-            Studying videos and writing scripts needs Claude.
+          <NeedsSetup what={ready.use === "elevenlabs" ? "elevenlabs" : "claude"} block>
+            Studying videos and writing scripts needs {ready.use === "elevenlabs" ? "your ElevenLabs agent" : "Claude"}.
           </NeedsSetup>
         </div>
       )}
@@ -161,7 +171,7 @@ function HowItWorks() {
           <b>Pick a video that's working</b> in the niche you want: a faceless channel growing fast, and one of its best videos.
         </li>
         <li>
-          <b>Study it here.</b> Claude works out its format: how it hooks, its structure, its pacing, what keeps people watching. It keeps the pattern, never the words.
+          <b>Study it here.</b> Rainmaker works out its format: how it hooks, its structure, its pacing, what keeps people watching. It keeps the pattern, never the words.
         </li>
         <li>
           <b>Make your own</b> on the Videos tab: new subjects, original scripts in that format, a voice, animated clips or pictures, and captions, saved as an MP4.
@@ -302,7 +312,7 @@ function NewVideo({
           <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={200} placeholder="For example: why lighthouse keepers went mad" />
         </label>
         <div className="row wrap" style={{ gap: 6 }}>
-          <button type="button" className="btn sm" onClick={() => void suggest()} disabled={!ready.claude || busy !== ""}>
+          <button type="button" className="btn sm" onClick={() => void suggest()} disabled={!ready.ai || busy !== ""}>
             {busy === "ideas" ? <LoaderCircle size={14} className="spin" /> : <Lightbulb size={14} />} Suggest subjects
           </button>
         </div>
@@ -327,7 +337,7 @@ function NewVideo({
         )}
         <label className="field">
           <span>Angle (optional)</span>
-          <input className="input" value={angle} onChange={(e) => setAngle(e.target.value)} maxLength={300} placeholder="What makes yours different. Leave it empty and Claude picks one." />
+          <input className="input" value={angle} onChange={(e) => setAngle(e.target.value)} maxLength={300} placeholder={`What makes yours different. Leave it empty and ${writer(ready)} picks one.`} />
         </label>
 
         <div className="field">
@@ -377,7 +387,7 @@ function NewVideo({
                 </button>
               ))}
             </div>
-            <small>Claude gives every video a cast and a world in this style, and Grok draws every clip to match.</small>
+            <small>{writer(ready, true)} gives every video a cast and a world in this style, and Grok draws every clip to match.</small>
           </div>
         )}
 
@@ -404,14 +414,18 @@ function NewVideo({
         <Switch checked={music === "pad"} onChange={(on) => setMusic(on ? "pad" : "none")} label="Soft music" hint="Quiet music made in code, under the voice. Free to use on YouTube." />
 
         <div className="row wrap" style={{ gap: 8 }}>
-          <button type="button" className="btn primary" onClick={() => void writeOne()} disabled={!ready.claude || busy !== ""}>
+          <button type="button" className="btn primary" onClick={() => void writeOne()} disabled={!ready.ai || busy !== ""}>
             {busy === "one" ? <LoaderCircle size={15} className="spin" /> : <Sparkles size={15} />} Write the script
           </button>
-          <button type="button" className="btn" onClick={() => void writeWeek()} disabled={!ready.claude || busy !== ""}>
+          <button type="button" className="btn" onClick={() => void writeWeek()} disabled={!ready.ai || busy !== ""}>
             {busy === "week" ? <LoaderCircle size={15} className="spin" /> : <CalendarDays size={15} />} Write a week (7 videos)
           </button>
         </div>
-        {busy === "one" && <span className="faint small">Claude is writing an original script{length === "long" ? ". A long one takes a minute or two." : ". About a minute."}</span>}
+        {busy === "one" && (
+          <span className="faint small">
+            {writer(ready, true)} is writing an original script{length === "long" ? ". A long one takes a minute or two." : ". About a minute."}
+          </span>
+        )}
         {week ? (
           <div className="stack" style={{ gap: 6 }}>
             <div className="progress" role="progressbar" aria-valuenow={Math.round((week.done / week.total) * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -422,7 +436,7 @@ function NewVideo({
             </span>
           </div>
         ) : (
-          busy !== "one" && <span className="faint small">A week: Claude picks 7 different subjects in this format and writes them all, so you can post every day.</span>
+          busy !== "one" && <span className="faint small">A week: {writer(ready)} picks 7 different subjects in this format and writes them all, so you can post every day.</span>
         )}
       </div>
     </section>
@@ -433,7 +447,7 @@ function VideoList({ videos, formats, defaultVoice, onOpen }: { videos: Faceless
   if (!videos.length) {
     return (
       <Empty compact icon={<Clapperboard size={20} />} title="No videos yet">
-        Pick a subject above and Claude writes the first script.
+        Pick a subject above and Rainmaker writes the first script.
       </Empty>
     );
   }
@@ -580,10 +594,10 @@ function StudyForm({ ready, onStudied }: { ready: Ready; onStudied: (f: Faceless
           <textarea className="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="What you noticed: how it opens, how fast the pictures change, the voice, the music, the captions." />
         </label>
         <div className="row wrap" style={{ gap: 8 }}>
-          <button type="button" className="btn primary" onClick={() => void study()} disabled={!ready.claude || busy}>
+          <button type="button" className="btn primary" onClick={() => void study()} disabled={!ready.ai || busy}>
             {busy ? <LoaderCircle size={15} className="spin" /> : <ScanSearch size={15} />} Study this video
           </button>
-          <span className="faint small">{busy ? "Claude is studying it. About a minute." : "Rainmaker keeps the pattern, plus a fingerprint that checks new scripts don't copy it. The transcript itself isn't saved."}</span>
+          <span className="faint small">{busy ? `${writer(ready, true)} is studying it. About a minute.` : "Rainmaker keeps the pattern, plus a fingerprint that checks new scripts don't copy it. The transcript itself isn't saved."}</span>
         </div>
       </div>
     </section>
@@ -657,7 +671,7 @@ function FormatCard({ f, onUse, onDeleted }: { f: FacelessFormat; onUse: (id: st
           </div>
         )}
         <details className="fdetails">
-          <summary className="small">Everything Claude found</summary>
+          <summary className="small">Everything the study found</summary>
           <div className="stack small" style={{ gap: 10, marginTop: 10 }}>
             <div>
               <b>Who it's for:</b> {a.audience}

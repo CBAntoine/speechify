@@ -7,6 +7,7 @@ import { api, CopyButton, useToast } from "@/components/client";
 import { timeAgo } from "@/lib/format";
 import type { VideoAd } from "@/lib/types";
 import { VideoAdPlayer } from "./VideoAdPlayer";
+import { brainName, type AiStatus } from "@/lib/brain-words";
 
 // Ad Studio → Video ad: pick a business from the pipeline, tick the products
 // to sell (the ones their findings point to come first), and get a video
@@ -14,7 +15,10 @@ import { VideoAdPlayer } from "./VideoAdPlayer";
 
 type LeadLite = { id: string; name: string; niche: string; city?: string; website?: string; email?: string };
 type Choice = { id: string; name: string; tagline: string; features: string[]; icon: string; monthly: number; recommended: boolean; why?: string };
-type Listing = { videos: VideoAd[]; choices: Choice[]; claude: boolean; elevenlabs: boolean };
+type Listing = { videos: VideoAd[]; choices: Choice[]; ai: AiStatus; elevenlabs: boolean };
+
+/** Who wrote a saved video ad. */
+const BY: Record<VideoAd["writtenBy"], string> = { claude: "Claude", elevenlabs: "Your ElevenLabs agent", template: "Template" };
 
 const MAX_PRODUCTS = 4;
 const mediaUrl = (token: string, id?: string) => (id ? `/api/public/video/${token}/${id}` : undefined);
@@ -66,15 +70,15 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
     setBusy(true);
     const steps = [
       [0, "Checking their website…"],
-      [6000, data?.claude && research ? "Researching them on the web…" : "Reading their website…"],
-      [data?.claude && research ? 40000 : 12000, data?.claude ? "Claude is writing the script from their facts…" : "Writing the script…"],
-      [data?.claude && research ? 70000 : 30000, voice && data?.elevenlabs ? "Recording the voiceover…" : "Putting it together…"],
+      [6000, data?.ai.research && research ? "Researching them on the web…" : "Reading their website…"],
+      [data?.ai.research && research ? 40000 : 12000, data?.ai.writes ? `${brainName(data.ai.brain, true)} is writing the script from their facts…` : "Writing the script…"],
+      [data?.ai.research && research ? 70000 : 30000, voice && data?.elevenlabs ? "Recording the voiceover…" : "Putting it together…"],
     ] as const;
     const timers = steps.map(([ms, text]) => setTimeout(() => setPhase(text), ms));
     try {
       const r = await api<{ video: VideoAd; notes: string[] }>("/api/videos", {
         method: "POST",
-        json: { leadId: lead.id, products: [...picked], format, voice: voice && data?.elevenlabs, research: research && data?.claude },
+        json: { leadId: lead.id, products: [...picked], format, voice: voice && data?.elevenlabs, research: research && data?.ai.research },
       });
       setData((d) => (d ? { ...d, videos: [r.video, ...d.videos] } : d));
       if (r.notes.length) setNotes((n) => ({ ...n, [r.video.id]: r.notes }));
@@ -135,7 +139,7 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
               <Film size={17} style={{ display: "inline", verticalAlign: -2 }} /> Video ad
             </h2>
             <span className="badge brand">
-              <Sparkles size={12} /> {data?.claude ? "Written by Claude" : "Template"}
+              <Sparkles size={12} /> {data?.ai.writes ? `Written by ${brainName(data.ai.brain)}` : "Template"}
             </span>
           </div>
           <label className="field">
@@ -152,7 +156,7 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
           <div className="muted small">
             A short video for the owner about <b>their</b> business: what&apos;s working, what we found on their website and listing, and how the products you tick would
             fix it. It uses only real data: their website check{lead?.website ? ", their website (headline, services, logo, photo, brand colour)" : ""}, their Google
-            rating when you have it, facts about their industry{data?.claude ? ", and web research about them" : ""}.
+            rating when you have it, facts about their industry{data?.ai.research ? ", and web research about them" : ""}.
           </div>
           <div className="field">
             <span>Format</span>
@@ -173,10 +177,10 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
             </span>
           </label>
           <label className="vopt">
-            <input type="checkbox" className="check" checked={research && Boolean(data?.claude)} disabled={!data?.claude} onChange={(e) => setResearch(e.target.checked)} />
+            <input type="checkbox" className="check" checked={research && Boolean(data?.ai.research)} disabled={!data?.ai.research} onChange={(e) => setResearch(e.target.checked)} />
             <span>
               Research them on the web first (reviews, specials, news)
-              {data && !data.claude && <small className="faint"> · needs Claude connected</small>}
+              {data && !data.ai.research && <small className="faint"> · {data.ai.use === "elevenlabs" ? "off while your ElevenLabs agent does the AI work" : "needs Claude connected"}</small>}
             </span>
           </label>
           <button className="btn primary" onClick={() => void create()} disabled={busy || !data || !picked.size}>
@@ -230,7 +234,7 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
                 {v.business} · {v.format === "vertical" ? "Vertical" : "Square"}
               </b>
               <span className="faint small">
-                {timeAgo(v.createdAt)} · {v.writtenBy === "claude" ? "Claude" : "Template"} · {v.facts.length} facts{v.views ? ` · opened ${v.views} time${v.views === 1 ? "" : "s"}` : ""}
+                {timeAgo(v.createdAt)} · {BY[v.writtenBy] ?? "Template"} · {v.facts.length} facts{v.views ? ` · opened ${v.views} time${v.views === 1 ? "" : "s"}` : ""}
               </span>
             </div>
             {vNotes && (

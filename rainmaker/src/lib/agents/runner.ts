@@ -11,6 +11,9 @@ import { getStoredRun, listStoredRuns, newId, putStoredRun, readDb, update } fro
 import type { AgencyProfile, AgentRun, RunEvent } from "@/lib/types";
 import { getAgent, type AgentDef, type AgentId } from "./roster";
 import { executeTool, toolsFor, TOOLS, type ToolContext } from "./tools";
+import { currentBrain } from "@/lib/brain";
+import type { AgentChat } from "@/lib/elevenlabs/chat";
+import { FINISH, openTeamChat, teamTools } from "./eleven-team";
 
 // Runs live in memory while they execute and are saved to the store as they
 // go, so the UI can poll them and they survive a page refresh.
@@ -27,6 +30,8 @@ interface Live {
   /** Managed Agents: custom tool calls already answered, by event id. */
   answered: Map<string, { text: string; isError: boolean }>;
   busy: boolean;
+  /** ElevenLabs runtime: the open conversation while it works. */
+  chat?: AgentChat;
 }
 
 const g = globalThis as { __rmRuns?: Map<string, Live>; __rmEnsuring?: Map<string, Promise<{ agentId: string; version: number; environmentId: string }>> };
@@ -119,6 +124,14 @@ function kickoff(profile: AgencyProfile, goal: string): string {
     .join("\n");
 }
 
+/** Who runs new agents: the owner's ElevenLabs agent if they picked it, else Claude, else the fixed script. */
+async function runtimeNow(): Promise<AgentRun["runtime"]> {
+  const brain = await currentBrain();
+  if (brain === "elevenlabs") return "elevenlabs";
+  if (brain === "none") return "demo";
+  return agentRuntime();
+}
+
 /** Start an agent run. Returns at once; `done` settles when the run ends. */
 export async function startRun(agentId: string, goal: string): Promise<{ run: AgentRun; done: Promise<void> }> {
   const def = getAgent(agentId);
@@ -129,7 +142,7 @@ export async function startRun(agentId: string, goal: string): Promise<{ run: Ag
     agentId: def.id,
     goal: text,
     status: "running",
-    runtime: agentRuntime(),
+    runtime: await runtimeNow(),
     startedAt: now(),
     events: [],
   };
@@ -157,7 +170,7 @@ export async function followUp(runId: string, text: string): Promise<{ run: Agen
     live.set(runId, l);
   }
   if (l.busy) throw new Error("The agent is still working. Wait for it to finish or stop it.");
-  if (l.run.runtime === "demo") throw new Error("Follow-up messages need a Claude API key. Start a new run instead.");
+  if (l.run.runtime === "demo") throw new Error("Follow-up messages need Claude or your ElevenLabs agent connected. Start a new run instead.");
   if (l.run.runtime === "managed" && !l.run.sessionId) throw new Error("This run has no session to continue. Start a new run.");
   l.busy = true;
   l.stopRequested = false;
@@ -205,6 +218,7 @@ async function execute(l: Live, text: string, first: boolean): Promise<void> {
   try {
     if (l.run.runtime === "managed") await runManaged(l, text);
     else if (l.run.runtime === "messages") await runMessages(l, text, first);
+    else if (l.run.runtime === "elevenlabs") await runEleven(l, text, first);
     // The demo script parses the user's own words, not the full kickoff.
     else await runDemo(l, l.run.goal);
     if (!l.stopRequested && (await stopRequestedElsewhere(l.run.id))) l.stopRequested = true;
@@ -518,6 +532,83 @@ async function runMessages(l: Live, message: string, first: boolean) {
   emit(l, { kind: "status", text: "Stopped after 40 steps" });
 }
 
+// ── The owner's ElevenLabs agent ──────────────────────────────
+
+/** A run stops before the agents route's 5-minute limit; a follow-up carries on from there. */
+const ELEVEN_RUN_MS = 270_000;
+const ELEVEN_MAX_STEPS = 40;
+
+/** What happened so far, for a follow-up: each ElevenLabs conversation starts fresh. */
+function transcript(events: RunEvent[]): string {
+  const lines: string[] = [];
+  for (const e of events) {
+    if (e.kind === "user") lines.push(`Owner: ${e.text}`);
+    else if (e.kind === "message") lines.push(`You: ${e.text}`);
+    else if (e.kind === "tool_call") lines.push(`You used ${e.tool}: ${e.text}`);
+    else if (e.kind === "tool_result") lines.push(`  ${e.ok === false ? "Failed" : "Result"}: ${e.text}`);
+    else if (e.kind === "error") lines.push(`Problem: ${e.text}`);
+  }
+  const all = lines.join("\n");
+  return all.length > 12_000 ? `…${all.slice(-12_000)}` : all;
+}
+
+async function runEleven(l: Live, message: string, first: boolean) {
+  const started = Date.now();
+  // The follow-up itself is the last event already; the conversation gets it separately.
+  const text = first
+    ? message
+    : [kickoff(await getProfile(), l.run.goal), "", "WHAT HAPPENED EARLIER IN THIS RUN", transcript(l.run.events.slice(0, -1)), "", "THE OWNER'S FOLLOW-UP", message].join("\n");
+  const allowed = teamTools(l.def);
+  let steps = 0;
+  let quiet = 0;
+  const chat = await openTeamChat(l.def);
+  l.chat = chat;
+  try {
+    chat.send(text);
+    const t = await chat.turn({
+      signal: l.abort.signal,
+      deadline: started + ELEVEN_RUN_MS,
+      // A reply with no tool call after it usually means it's done or waiting;
+      // three in a row without working ends the run.
+      settleMs: 12_000,
+      idleMs: 150_000,
+      accept: () => quiet >= 3,
+      onReply: (reply) => {
+        quiet++;
+        emit(l, { kind: "message", text: reply });
+      },
+      onTool: async (name, params) => {
+        quiet = 0;
+        if (l.stopRequested || (await stopRequestedElsewhere(l.run.id))) {
+          l.stopRequested = true;
+          l.abort.abort();
+          return { text: "The owner stopped this run.", isError: true, end: true };
+        }
+        if (name === FINISH) {
+          const summary = String(params.summary ?? "").trim().slice(0, 1500);
+          if (summary) {
+            emit(l, { kind: "message", text: summary });
+            l.run.summary = summary.slice(0, 600);
+          }
+          return { text: "Done. The owner has your summary.", isError: false, end: true };
+        }
+        if (!(allowed as string[]).includes(name)) {
+          emit(l, { kind: "status", text: `Skipped ${name}: not one of the ${l.def.name}'s tools` });
+          return { text: JSON.stringify({ error: `The ${l.def.name} can't use ${name}. Tools you may use: ${allowed.join(", ")}.` }), isError: true };
+        }
+        if (++steps > ELEVEN_MAX_STEPS) return { text: JSON.stringify({ error: `That's the limit of ${ELEVEN_MAX_STEPS} steps for one run. Stop using tools and call ${FINISH} with a summary.` }), isError: true };
+        const r = await callTool(l, name, params);
+        return { text: r.text.length > 40_000 ? r.text.slice(0, 40_000) : r.text, isError: r.isError };
+      },
+    });
+    if (t.timedOut) emit(l, { kind: "status", text: "Paused at the time limit for one run (about 4½ minutes). Send a follow-up to carry on." });
+    else if (steps > ELEVEN_MAX_STEPS) emit(l, { kind: "status", text: `Stopped after ${ELEVEN_MAX_STEPS} steps` });
+  } finally {
+    l.chat = undefined;
+    chat.close();
+  }
+}
+
 // ── Demo mode (no API key): the same tools, scripted ──────────
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -527,7 +618,7 @@ function parseCity(goal: string): string | undefined {
 }
 
 async function runDemo(l: Live, goal: string) {
-  emit(l, { kind: "status", text: "Demo mode: no Claude API key, so this agent follows a fixed script with the real tools" });
+  emit(l, { kind: "status", text: "Demo mode: no AI is connected, so this agent follows a fixed script with the real tools" });
   await pause(500);
   const profile = await getProfile();
   if (l.def.id === "prospector") return demoProspector(l, goal, profile);

@@ -4,7 +4,7 @@ import { listLeads, findDuplicate } from "@/lib/repo";
 import type { LeadSource, Prospect } from "@/lib/types";
 import { findBusinessesWithClaude } from "@/lib/claude/find-businesses";
 import { describeError as describeClaudeError } from "@/lib/claude/client";
-import { claudeEnabled } from "@/lib/config";
+import { currentBrain } from "@/lib/brain";
 import { expandPlace, parsePlace } from "@/lib/regions";
 import { auditWebsite, mapLimit } from "./audit";
 import { crawlSite, findWebsite } from "./crawler";
@@ -228,7 +228,9 @@ export async function findBusinesses(input: SearchInput): Promise<SearchResult> 
   errors.push(...open.errors);
 
   let web: Prospect[] = [];
-  const claude = claudeEnabled();
+  // Claude's web research runs only while Claude does the AI work.
+  const brain = await currentBrain();
+  const claude = brain === "claude";
   if (claude && !n.near && mergeProspects([osm, open.prospects]).length < n.limit) {
     try {
       web = await findBusinessesWithClaude(n.niche, n.location, { limit: 25, budgetMs: 80_000 });
@@ -261,6 +263,8 @@ export async function findBusinesses(input: SearchInput): Promise<SearchResult> 
   const primary: LeadSource = osm.length ? "openstreetmap" : open.prospects.length ? "open_data" : web.length ? "web" : "openstreetmap";
   const note = claude
     ? "Found with OpenStreetMap, city licence lists and Claude's web research. Websites, phones and emails come from Rainmaker's crawler; confirm before you pitch."
-    : "Free sources: OpenStreetMap (© OpenStreetMap contributors) and city licence lists (Toronto, Vancouver, Calgary, Edmonton). Websites, phones and emails come from Rainmaker's crawler. Add a Claude API key so it also searches the web, which finds far more tradespeople.";
+    : brain === "elevenlabs"
+      ? "Free sources: OpenStreetMap (© OpenStreetMap contributors) and city licence lists (Toronto, Vancouver, Calgary, Edmonton). Websites, phones and emails come from Rainmaker's crawler. Claude's web research is off while your ElevenLabs agent does the AI work."
+      : "Free sources: OpenStreetMap (© OpenStreetMap contributors) and city licence lists (Toronto, Vancouver, Calgary, Edmonton). Websites, phones and emails come from Rainmaker's crawler. Add a Claude API key so it also searches the web, which finds far more tradespeople.";
   return finish(n, { source: primary, prospects: pool, center, note, sources }, 0);
 }

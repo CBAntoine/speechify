@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <RainMark size={28} />
         </span>
         <h1>Rainmaker</h1>
-        <p className="muted">Find clients, run your pipeline and make ads with Claude.</p>
+        <p className="muted">Find clients, run your pipeline and make ads with AI.</p>
         <LoginForm next={next} />
         <p className="faint small" style={{ marginTop: 18 }}>
           You&apos;ll stay signed in on this device for 6 months.

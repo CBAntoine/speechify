@@ -6,6 +6,7 @@ import { PageHead } from "@/components/ui";
 import { integrations } from "@/lib/config";
 import { NICHES } from "@/lib/niches";
 import { getProfile } from "@/lib/repo";
+import { aiStatus } from "@/lib/brain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Find clients" };
@@ -14,6 +15,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const profile = await getProfile();
   const i = integrations();
+  const ai = await aiStatus();
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const niche = one(sp.niche) ?? profile.targetNiches[0] ?? "dentist";
   const reddit = one(sp.mode) === "reddit";
@@ -47,7 +49,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
               Data:{" "}
               {i.googlePlaces
                 ? "Google Places"
-                : `OpenStreetMap, city licence lists${i.claude ? ", Claude web research" : ""} and Rainmaker's own crawler`}
+                : `OpenStreetMap, city licence lists${ai.research ? ", Claude web research" : ""} and Rainmaker's own crawler`}
               .
             </span>
           </>
@@ -70,6 +72,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
         }))}
         initial={{ niche, location: one(sp.location) ?? profile.city, fromUrl: Boolean(one(sp.location)), go: one(sp.go) === "1" }}
         places={i.googlePlaces}
+        ai={ai}
       />
     </div>
   );

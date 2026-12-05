@@ -12,6 +12,7 @@ import { AuditDetails, SignalList } from "@/components/AuditDetails";
 import { DynIcon, Empty, ScoreRing, SignalChips, TierBadge } from "@/components/ui";
 import { PlacePicker, loadSavedPlace, savePlace } from "@/components/PlacePicker";
 import type { AuditResult, LeadSource, Prospect, Signal } from "@/lib/types";
+import type { AiStatus } from "@/lib/brain-words";
 
 export interface NicheLite {
   id: string;
@@ -49,10 +50,12 @@ export function ProspectFinder({
   niches,
   initial,
   places,
+  ai,
 }: {
   niches: NicheLite[];
   initial: { niche: string; location: string; go: boolean; fromUrl?: boolean };
   places: boolean;
+  ai: AiStatus;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -479,8 +482,19 @@ export function ProspectFinder({
                   <Empty icon={<Radar size={18} />} title={`No ${result.niche.plural} found here`}>
                     {result.source !== "google_places" ? (
                       <>
-                        None of the free sources list any near {result.location}. Try a wider radius or a bigger city nearby, or{" "}
-                        <Link href="/settings">add a Claude API key</Link> so Rainmaker also searches the web.
+                        {ai.research ? (
+                          <>None of the sources, web research included, found any near {result.location}. Try a wider radius or a bigger city nearby.</>
+                        ) : ai.use === "elevenlabs" ? (
+                          <>
+                            None of the free sources list any near {result.location}. Try a wider radius or a bigger city nearby. Claude&apos;s web research is off while your ElevenLabs agent does
+                            the AI work.
+                          </>
+                        ) : (
+                          <>
+                            None of the free sources list any near {result.location}. Try a wider radius or a bigger city nearby, or <Link href="/setup#claude">connect Claude</Link> so Rainmaker
+                            also searches the web.
+                          </>
+                        )}
                       </>
                     ) : (
                       "Try a wider radius or a bigger city nearby."

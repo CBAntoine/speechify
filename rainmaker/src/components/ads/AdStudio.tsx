@@ -15,6 +15,7 @@ import { CreativeSvg, downloadPng, sharePng, SIZES, type CreativeSize, type Crea
 import { ArtControls, AudioTab } from "./Media";
 import { shareOrCopy, useCanShare } from "@/components/pwa";
 import { Counter, FeedPreview, SearchPreview } from "./Previews";
+import { brainName, type AiStatus } from "@/lib/brain-words";
 
 type LeadLite = { id: string; name: string; niche: string; city?: string; website?: string };
 type NicheLite = { id: string; label: string; offers: string[]; booking: boolean };
@@ -27,16 +28,18 @@ export function AdStudio({
   niches,
   campaigns: initialCampaigns,
   initial,
-  claude,
+  ai,
   elevenlabs = false,
 }: {
   leads: LeadLite[];
   niches: NicheLite[];
   campaigns: AdCampaign[];
   initial: { leadId?: string; business?: string; niche?: string; location?: string; website?: string; campaignId?: string };
-  claude: boolean;
+  ai: AiStatus;
   elevenlabs?: boolean;
 }) {
+  const claude = ai.writes;
+  const who = brainName(ai.brain === "none" ? ai.use : ai.brain);
   const router = useRouter();
   const toast = useToast();
   const initialLead = leads.find((l) => l.id === initial.leadId);
@@ -169,7 +172,7 @@ export function AdStudio({
           <div className="card-head">
             <h2>Campaign brief</h2>
             <span className="badge brand">
-              <Sparkles size={12} /> {claude ? "Claude" : "Template"}
+              <Sparkles size={12} /> {claude ? (ai.brain === "elevenlabs" ? "ElevenLabs agent" : "Claude") : "Template"}
             </span>
           </div>
           <div className="card-body stack">
@@ -220,7 +223,7 @@ export function AdStudio({
             </label>
             <label className="field">
               <span>Offer</span>
-              <input className="input" value={brief.offer} onChange={(e) => setBrief({ ...brief, offer: e.target.value })} placeholder="Leave empty and Claude proposes one" />
+              <input className="input" value={brief.offer} onChange={(e) => setBrief({ ...brief, offer: e.target.value })} placeholder={`Leave empty and ${who} proposes one`} />
             </label>
             {niche && niche.offers.length > 0 && (
               <div className="chips">
@@ -232,7 +235,7 @@ export function AdStudio({
               </div>
             )}
             <label className="field">
-              <span>Notes for Claude (optional)</span>
+              <span>Notes for {who} (optional)</span>
               <textarea className="textarea" rows={3} value={brief.notes} onChange={(e) => setBrief({ ...brief, notes: e.target.value })} placeholder="Prices, specials, what makes them different, what to avoid…" />
             </label>
             {busy ? (
@@ -289,7 +292,7 @@ export function AdStudio({
               {[
                 ["Win the client", "Send a prospect a sample made for their business with your first email."],
                 ["Serve the client", "Launch-ready copy for clients you already manage, in their voice."],
-                ["Stay honest", "Claude uses only real facts and marks anything it doesn't know as [placeholder]."],
+                ["Stay honest", `${brainName(ai.brain === "none" ? ai.use : ai.brain, true)} uses only real facts and marks anything it doesn't know as [placeholder].`],
               ].map(([t, d]) => (
                 <div key={t} className="card" style={{ padding: 14, boxShadow: "none", background: "var(--panel-2)" }}>
                   <div style={{ fontWeight: 650, marginBottom: 4 }}>{t}</div>

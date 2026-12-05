@@ -9,7 +9,7 @@ import type { FacelessFormat, FacelessScene, FacelessVideo } from "@/lib/types";
 import { clipLength, clipNeed, clipsEstimate, descriptionWithCredits, STYLES, usd, VISUALS } from "@/lib/faceless/plan";
 import { FacelessPlayer } from "./FacelessPlayer";
 import { asset, mediaStatus, voiceOf } from "./render";
-import type { Ready, Voice } from "./FacelessStudio";
+import { writer, type Ready, type Voice } from "./FacelessStudio";
 
 // One faceless video: the preview and the MP4, making its voice and
 // pictures (or animated clips) scene by scene, the script to edit, and what
@@ -692,7 +692,7 @@ export function VideoEditor({
                       : "Animation that clearly isn't real footage doesn't need YouTube's altered or synthetic content label; answer No unless a clip could pass for real footage."}
                   </li>
                 )}
-                <li>Read the script once before you post: Claude sticks to facts it's sure of, but you're the publisher.</li>
+                <li>Read the script once before you post: {writer(ready)} is told to stick to facts it&apos;s sure of, but you&apos;re the publisher.</li>
                 <li>Keep every video different: a new subject, a new angle and new facts. YouTube doesn't pay channels whose videos look mass-produced or repetitive.</li>
               </ol>
               {usesStock && (

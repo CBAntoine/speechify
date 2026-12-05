@@ -13,6 +13,7 @@ import { SellPanel } from "./SellPanel";
 import { DynIcon, ScoreRing, TierBadge } from "@/components/ui";
 import { timeAgo, money } from "@/lib/format";
 import { STAGES, type AdCampaign, type Channel, type Draft, type Lead } from "@/lib/types";
+import { brainName, type AiStatus } from "@/lib/brain-words";
 
 type Outreach = {
   subject: string;
@@ -36,7 +37,7 @@ export function LeadDrawer({
   campaigns,
   nicheLabel,
   nicheIcon,
-  claude,
+  ai,
 }: {
   lead: Lead | null;
   onClose: () => void;
@@ -45,8 +46,9 @@ export function LeadDrawer({
   campaigns: AdCampaign[];
   nicheLabel?: string;
   nicheIcon?: string;
-  claude: boolean;
+  ai: AiStatus;
 }) {
+  const claude = ai.writes;
   const router = useRouter();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("overview");
@@ -300,11 +302,11 @@ export function LeadDrawer({
                 <div style={{ fontWeight: 600 }}>Write a first touch that opens with what you found</div>
                 <div className="muted small">
                   {claude
-                    ? "Claude writes an email, a 3-step follow-up, a text, a DM, a call script and a 45-second video-audit script from this lead's audit. Nothing is sent."
-                    : "Demo mode: you'll get a template built from the audit findings. Add an Anthropic key for a fully written version."}
+                    ? `${brainName(ai.brain, true)} writes an email, a 3-step follow-up, a text, a DM, a call script and a 45-second video-audit script from this lead's audit. Nothing is sent.`
+                    : `Demo mode: you'll get a template built from the audit findings. Connect ${brainName(ai.use)} for a fully written version.`}
                 </div>
                 <button className="btn primary" onClick={() => void write()} disabled={busy === "write"}>
-                  {busy === "write" ? <LoaderCircle size={15} className="spin" /> : <Wand size={15} />} {busy === "write" ? "Writing…" : claude ? "Write with Claude" : "Write from template"}
+                  {busy === "write" ? <LoaderCircle size={15} className="spin" /> : <Wand size={15} />} {busy === "write" ? "Writing…" : claude ? `Write with ${brainName(ai.brain)}` : "Write from template"}
                 </button>
               </div>
             ) : (

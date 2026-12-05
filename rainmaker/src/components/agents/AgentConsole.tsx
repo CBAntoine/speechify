@@ -8,6 +8,7 @@ import { api, useToast } from "@/components/client";
 import { AgentAvatar } from "@/components/ui";
 import { timeAgo } from "@/lib/format";
 import type { AgentRun, RunEvent } from "@/lib/types";
+import { brainName, type Brain } from "@/lib/brain-words";
 
 export type AgentLite = { id: string; name: string; role: string; description: string; icon: string; color: string; presets: string[]; tools: string[]; system: string };
 export type RunLite = Omit<AgentRun, "events"> & { steps: number };
@@ -24,7 +25,7 @@ const TOOL_LABEL: Record<string, string> = {
   create_ad_campaign: "Build ad campaigns",
   create_task: "Create tasks",
   list_tasks: "Read your to-dos",
-  research_web: "Research the web (needs a Claude key)",
+  research_web: "Research the web (Claude only)",
 };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -35,20 +36,20 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   stopped: { label: "Stopped", cls: "" },
 };
 
-const RUNTIME: Record<string, string> = { managed: "Run by Claude", messages: "Run by Claude", demo: "Fixed script" };
+const RUNTIME: Record<string, string> = { managed: "Run by Claude", messages: "Run by Claude", elevenlabs: "Run by your ElevenLabs agent", demo: "Fixed script" };
 
 export function AgentConsole({
   agents,
   runs: initialRuns,
   initialAgent,
   initialGoal,
-  claude,
+  brain,
 }: {
   agents: AgentLite[];
   runs: RunLite[];
   initialAgent?: string;
   initialGoal?: string;
-  claude: boolean;
+  brain: Brain;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -246,7 +247,9 @@ export function AgentConsole({
                   <button className="btn primary lg" disabled={starting}>
                     {starting ? <LoaderCircle size={16} className="spin" /> : <Play size={16} />} Run {agent.name}
                   </button>
-                  <span className="faint small">{claude ? "Runs on Claude. It drafts; you approve." : "Demo mode: follows a fixed script using the real tools."}</span>
+                  <span className="faint small">
+                    {brain === "none" ? "Demo mode: follows a fixed script using the real tools." : `Runs on ${brainName(brain)}. It drafts; you approve.`}
+                  </span>
                 </div>
               </form>
               <div className="tip neutral">
@@ -336,7 +339,7 @@ export function AgentConsole({
                 className="input"
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder={live ? "Wait for it to finish, or stop it" : run.runtime === "demo" ? "Follow-ups need Claude connected" : "Ask a follow-up, e.g. now write emails for the top 3"}
+                placeholder={live ? "Wait for it to finish, or stop it" : run.runtime === "demo" ? "Follow-ups need Claude or your ElevenLabs agent connected" : "Ask a follow-up, e.g. now write emails for the top 3"}
                 disabled={Boolean(live) || run.runtime === "demo"}
               />
               <button className="btn primary" disabled={Boolean(live) || !reply.trim() || run.runtime === "demo"}>

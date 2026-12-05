@@ -1,4 +1,5 @@
-import { claudeEnabled, elevenEnabled } from "@/lib/config";
+import { elevenEnabled } from "@/lib/config";
+import { aiStatus } from "@/lib/brain";
 import { describeError, RefusalError } from "@/lib/claude/client";
 import { HttpError, readBody, route } from "@/lib/http";
 import { createMotionAd, listMotion, type MotionCreate } from "@/lib/motion/make";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export const GET = route(async () => {
-  return Response.json({ ads: await listMotion(), claude: claudeEnabled(), elevenlabs: elevenEnabled() });
+  return Response.json({ ads: await listMotion(), ai: await aiStatus(), elevenlabs: elevenEnabled() });
 });
 
 export const POST = route(async (req: Request) => {

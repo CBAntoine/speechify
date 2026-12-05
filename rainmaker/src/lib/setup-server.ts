@@ -12,6 +12,7 @@ export async function currentSetup(db?: Db): Promise<SetupItem[]> {
     profile: d.profile,
     claude: i.claude,
     elevenlabs: i.elevenlabs,
+    brain: d.brain?.use ?? "claude",
     stripe: i.stripe,
     stripeMode: i.stripeMode,
     paypal: i.paypal,

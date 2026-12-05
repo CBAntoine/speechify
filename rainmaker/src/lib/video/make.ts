@@ -5,7 +5,8 @@ import { getOffer, isVisible, OFFERS, priceOf, recommend, type Offer } from "@/l
 import { describeError } from "@/lib/claude/client";
 import { researchWeb } from "@/lib/claude/research";
 import { writeVideoStory } from "@/lib/claude/video";
-import { claudeEnabled, elevenEnabled } from "@/lib/config";
+import { elevenEnabled } from "@/lib/config";
+import { currentBrain } from "@/lib/brain";
 import { synthesizeTimed } from "@/lib/elevenlabs/tts";
 import { getNiche } from "@/lib/niches";
 import { domainOf, safeFetchBytes, safeFetchText } from "@/lib/net";
@@ -133,8 +134,10 @@ export async function createVideoAd(leadId: string, opts: MakeOptions): Promise<
     notes.push(`Couldn't read their website: ${err instanceof Error ? err.message : String(err)}`);
     return { site: undefined, brand: {} as Brand };
   });
+  // Web research is Claude's; the writing is whoever the owner picked.
+  const brain = await currentBrain();
   let research: ResearchFacts | undefined;
-  if (opts.research && claudeEnabled()) {
+  if (opts.research && brain === "claude") {
     const place = lead.city ? ` in ${lead.city}` : "";
     research = await researchWeb(
       `${lead.name}${place}${lead.website ? ` (${lead.website})` : ""}: what do customers say about them in reviews, which services, specials or guarantees do they promote, and is there anything notable about them recently? Only facts about this specific business, each with its source. Bullet points.`,
@@ -168,7 +171,7 @@ export async function createVideoAd(leadId: string, opts: MakeOptions): Promise<
     hasPhoto: Boolean(photo),
   };
   const format = opts.format === "square" ? "square" : "vertical";
-  const written = claudeEnabled() ? await writeVideoStory(input, format) : templateStory(input);
+  const written = brain !== "none" ? await writeVideoStory(input, format) : templateStory(input);
   const { story, dropped } = groundStory(written, input);
   if (dropped.length) notes.push(`Removed from the script because the facts don't support it: ${dropped.join("; ")}.`);
 
@@ -204,7 +207,7 @@ export async function createVideoAd(leadId: string, opts: MakeOptions): Promise<
     brand: { color, ink: inkOn(color), logo, photo, domain: domainOf(lead.website) },
     voiceover,
     email: story.email,
-    writtenBy: claudeEnabled() ? "claude" : "template",
+    writtenBy: brain === "none" ? "template" : brain,
   };
   await update((db) => {
     db.videos = [video, ...(db.videos ?? [])].slice(0, 300);

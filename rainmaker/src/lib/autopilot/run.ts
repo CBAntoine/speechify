@@ -3,7 +3,8 @@ import { dollars, getOffer, priceOf, recommend } from "@/lib/catalog";
 import { generateCampaign, templateCampaign, toCampaign } from "@/lib/claude/ads";
 import { describeError } from "@/lib/claude/client";
 import { generateOutreach, templateOutreach, type OutreachPitch } from "@/lib/claude/outreach";
-import { claudeEnabled, elevenEnabled, resendEnabled } from "@/lib/config";
+import { elevenEnabled, resendEnabled } from "@/lib/config";
+import { writingReady } from "@/lib/brain";
 import { artPrompt, generateArt } from "@/lib/elevenlabs/art";
 import { buildDemo, demoPath } from "@/lib/elevenlabs/demo";
 import { sendEmail } from "@/lib/email";
@@ -264,7 +265,7 @@ async function personalize(
       reason: rec?.reason,
       demoUrl,
     };
-    const content = claudeEnabled() ? await generateOutreach(lead, profile, "email", pitch) : templateOutreach(lead, profile, pitch);
+    const content = (await writingReady()) ? await generateOutreach(lead, profile, "email", pitch) : templateOutreach(lead, profile, pitch);
     const draft: Draft = await createDraft({ leadId, channel: "email", subject: content.subject, body: content.body, rationale: content.rationale, createdBy: "agent:autopilot" });
     await update((d) => {
       const l = d.leads.find((x) => x.id === leadId);
@@ -289,7 +290,7 @@ async function personalize(
       audit: lead.audit,
       notes: "Sample campaign to show the owner what we'd run for them.",
     };
-    const content = claudeEnabled() ? await generateCampaign(brief, profile) : templateCampaign(brief);
+    const content = (await writingReady()) ? await generateCampaign(brief, profile) : templateCampaign(brief);
     const campaign = await saveCampaign(toCampaign(content, brief, "agent:autopilot"));
     counts.ads++;
     let artNote = "";

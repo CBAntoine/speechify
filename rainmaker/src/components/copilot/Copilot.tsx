@@ -230,7 +230,7 @@ function CopilotInner({ ownerName, agencyName, voice }: CopilotProps) {
       const agentId = str(p.agent);
       const goal = str(p.goal);
       if (!agentId || !goal) return "Needs an agent and a goal.";
-      if (p.confirmed !== true) return "Not started. Each run spends Claude credits: tell the user the agent and goal, ask \"Should I go ahead?\", and call again with confirmed true after a yes.";
+      if (p.confirmed !== true) return "Not started. Each run spends AI credits (Claude's, or ElevenLabs' when the ElevenLabs agent does the AI work): tell the user the agent and goal, ask \"Should I go ahead?\", and call again with confirmed true after a yes.";
       const r = await fetch("/api/agents/runs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ agentId, goal }) }).catch(() => null);
       const data = (await r?.json().catch(() => ({}))) as { run?: { id: string }; error?: string } | undefined;
       if (!r?.ok || !data?.run) return `Couldn't start it: ${data?.error ?? "the request failed"}.`;

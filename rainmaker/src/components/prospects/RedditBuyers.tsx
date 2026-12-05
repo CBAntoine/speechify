@@ -7,12 +7,13 @@ import { api, useToast } from "@/components/client";
 import { timeAgo } from "@/lib/format";
 import { ago, type RedditConfig } from "@/lib/reddit/intent";
 import type { Draft, Lead, RedditSignal } from "@/lib/types";
+import { brainName, type AiStatus } from "@/lib/brain-words";
 
 // Find clients → Reddit buyers: people who just asked in public for what you
 // sell. Scan your subreddits, then reply on Reddit, save them as a lead, or
 // email a business that named itself.
 
-type State = { config: RedditConfig; signals: RedditSignal[]; lastScanAt?: string; lastErrors: string[]; oauth: boolean; claude: boolean };
+type State = { config: RedditConfig; signals: RedditSignal[]; lastScanAt?: string; lastErrors: string[]; oauth: boolean; ai: AiStatus };
 type Tab = "new" | "saved" | "done" | "dismissed";
 
 const PHRASES = ["recommendations for …", "alternative to …", "looking for a good …", "got burned by …", "has anyone used …"];
@@ -139,7 +140,9 @@ export function RedditBuyers() {
         <div className="faint small">
           {state.lastScanAt ? `Last scan ${timeAgo(state.lastScanAt)}. ` : "Not scanned yet. "}
           {state.oauth ? "Through Reddit's official access." : "Through Reddit's public feed."}{" "}
-          {state.claude ? "Claude reads the best posts and drops the ones that aren't real requests." : "With Claude connected, it double-checks each post."}
+          {state.ai.writes
+            ? `${brainName(state.ai.brain, true)} reads the best posts and drops the ones that aren't real requests.`
+            : `With ${brainName(state.ai.use)} connected, it double-checks each post.`}
         </div>
         {state.lastErrors.length > 0 && (
           <div className="tip warn">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Board } from "@/components/pipeline/Board";
 import { PageHead } from "@/components/ui";
-import { integrations } from "@/lib/config";
+import { aiStatus } from "@/lib/brain";
 import { money } from "@/lib/format";
 import { NICHES } from "@/lib/niches";
 import { readDb } from "@/lib/store";
@@ -27,7 +27,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         campaigns={db.campaigns}
         niches={NICHES.map((n) => ({ id: n.id, label: n.label, icon: n.icon }))}
         openLeadId={lead}
-        claude={integrations().claude}
+        ai={await aiStatus()}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SettingsForm } from "@/components/settings/SettingsForm";
 import { PageHead } from "@/components/ui";
 import { integrations } from "@/lib/config";
+import { aiStatus } from "@/lib/brain";
 import { NICHES } from "@/lib/niches";
 import { pexelsEnabled } from "@/lib/faceless/stock";
 import { xaiEnabled } from "@/lib/xai/video";
@@ -23,6 +24,7 @@ export default async function SettingsPage() {
       <SettingsForm
         profile={db.profile}
         integrations={i}
+        ai={await aiStatus()}
         niches={NICHES.map((n) => ({ id: n.id, label: n.label }))}
         storage={await storageInfo()}
         setup={{ done: setup.done, total: setup.total, left: setup.left.map((x) => ({ id: x.id, title: x.title })) }}

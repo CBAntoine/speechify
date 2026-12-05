@@ -4,6 +4,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import type { AnimationStyle, FacelessAnalysis, FacelessFormat, FacelessLength, FacelessVisuals } from "@/lib/types";
 import { freshTopics, STYLES } from "@/lib/faceless/plan";
+import { elevenWrites } from "@/lib/brain";
+import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Faceless videos with Claude: study a video that's working and describe its
 // format (the hook, the beats, the pacing, what keeps people watching)
@@ -83,6 +85,7 @@ function studyBrief(i: StudyInput): string {
 }
 
 async function run<S extends z.ZodType>(schema: S, system: string, user: string, effort: "low" | "medium" | "high", what: string): Promise<z.infer<S>> {
+  if (await elevenWrites()) return elevenJson(schema, system, user, what);
   const stream = claude().beta.messages.stream({
     model: MODEL,
     max_tokens: 16000,

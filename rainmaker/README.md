@@ -66,7 +66,7 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 | **Money → Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
 | **Money → Store & pricing** | The store's link, open or closed, and how it takes payments, at the top. Folded away until you open them: its wording, currency and billing options, and **Prices** (every price and setup fee, with the margin at full usage beside each, and a switch to hide a product). Plus the AI sales assistant. |
 | **Playbooks** (Advanced) | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
-| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, and **Advanced**: the copilot, how agents run, where new clients come from, two optional extras (Google ratings, Reddit's official access), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
+| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, **Who does the AI work** (Claude or your ElevenLabs agent, [below](#your-elevenlabs-agent-instead-of-claude)), and **Advanced**: the copilot, how agents run, where new clients come from, two optional extras (Google ratings, Reddit's official access), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
 
 ### Setup
 
@@ -121,6 +121,7 @@ The tools:
   - Every session gets a hard budget (`AGENT_RUN_BUDGET_USD`) and can be opened in the Claude Console.
   - Managed Agents is in **beta**. It bills session runtime on top of tokens, and it keeps session history until you delete it.
 - **`messages`:** the same agents and tools, with the loop running on your server over the Messages API. Use it if Managed Agents isn't enabled for your key, or if you'd rather host the loop yourself.
+- **Your ElevenLabs agent** (Settings → **Who does the AI work**): the agents run on a text-only ElevenLabs agent instead of Claude ([below](#your-elevenlabs-agent-instead-of-claude)).
 - **Demo** (no key): a fixed script per agent that calls the real tools, so you can see the workflow.
 
 **Single Claude calls** (ads, outreach, research):
@@ -128,6 +129,16 @@ The tools:
 - Ad generation streams its progress to the browser.
 - Every call sets **server-side refusal fallback** (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`): if the model declines a request on policy grounds, the API retries on a fallback model inside the same call. Remove `FALLBACK` in `src/lib/claude/client.ts` to turn it off.
 - Platform limits are enforced after generation (Google headlines ≤30 characters, descriptions ≤90, Meta headlines ≤40), and the UI shows counters.
+
+### Your ElevenLabs agent instead of Claude
+
+Settings → **Who does the AI work** has two buttons: **Claude** and **Your ElevenLabs agent**. The pick (stored in the database as `brain.use`) covers every AI job: video scripts (faceless, animated, video ads), motion-ad storyboards, outreach, ad campaigns, reading and answering Reddit posts, the four agents and the daily Autopilot.
+
+- **Two helper agents.** Picking ElevenLabs creates two private, text-only agents in your ElevenLabs workspace (`src/lib/elevenlabs/helper-agents.ts`): the **Writer** (no tools) and the **Team** (every team tool except `research_web`, plus `finish`). They're kept in step with the code like the copilot: a hash of their settings is stored, and a change re-syncs them on next use.
+- **Conversations from the server.** `src/lib/elevenlabs/chat.ts` speaks ElevenLabs' conversation WebSocket from the server (signed URL, ping/pong, client tool calls and results), with each conversation's instructions sent as a prompt override.
+- **Writing jobs** (`src/lib/elevenlabs/write.ts`) send the same instructions Claude gets, plus the answer's JSON Schema, and check the reply with the same Zod schema. A reply that doesn't fit is sent back with what was wrong, up to twice. Rainmaker's own `{{placeholders}}` travel as `[[name]]`, because ElevenLabs treats `{{…}}` as its own variables.
+- **Agent runs** (`runEleven` in `src/lib/agents/runner.ts`, `src/lib/agents/eleven-team.ts`) send the role's instructions and the tools it may use. The server runs each tool the agent calls, refuses tools outside the role, and ends the run when the agent calls `finish` (or goes quiet). One run lasts up to about 4½ minutes, to fit the host's 5-minute limit; a follow-up carries on in a new conversation that's given what happened so far.
+- **What changes.** Claude's web research (in Find clients, video ads and the agents' `research_web`) is off while ElevenLabs does the AI work. Costs come out of ElevenLabs credits. If the one you picked isn't connected, the app uses its templates and demo scripts: it never switches to the other by itself.
 
 ## Sell ElevenLabs services: the store
 

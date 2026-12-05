@@ -3,6 +3,8 @@ import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import type { StoryInput, Story } from "@/lib/video/storyboard";
+import { elevenWrites } from "@/lib/brain";
+import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Claude writes the video ad: scenes and narration built only from the facts
 // gathered about the business and the products picked to sell, plus the
@@ -62,21 +64,26 @@ function brief(input: StoryInput, format: "vertical" | "square", sender: string)
   ].join("\n");
 }
 
-export async function writeVideoStory(input: StoryInput, format: "vertical" | "square"): Promise<Story> {
-  const sender = input.agency.owner || input.agency.name;
+async function claudeVideo(content: string): Promise<z.infer<typeof VideoSchema>> {
   const stream = claude().beta.messages.stream({
     model: MODEL,
     max_tokens: 16000,
     ...FALLBACK,
     output_config: { effort: "high", format: betaZodOutputFormat(VideoSchema) },
     system: SYSTEM,
-    messages: [{ role: "user", content: brief(input, format, sender) }],
+    messages: [{ role: "user", content }],
   });
   const final = await stream.finalMessage();
   if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to write this video. Try different products.");
   if (final.stop_reason === "max_tokens") throw new Error("The script was cut off before it finished. Try again.");
   const out = final.parsed_output;
   if (!out) throw new Error("Claude's reply didn't match the video format. Try again.");
+  return out;
+}
+
+export async function writeVideoStory(input: StoryInput, format: "vertical" | "square"): Promise<Story> {
+  const sender = input.agency.owner || input.agency.name;
+  const out = (await elevenWrites()) ? await elevenJson(VideoSchema, SYSTEM, brief(input, format, sender), "write this video") : await claudeVideo(brief(input, format, sender));
   return {
     scenes: out.scenes.map((s) => ({
       kind: s.kind,

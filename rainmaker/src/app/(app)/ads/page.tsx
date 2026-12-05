@@ -7,6 +7,7 @@ import { PageHead } from "@/components/ui";
 import { integrations } from "@/lib/config";
 import { NICHES } from "@/lib/niches";
 import { readDb } from "@/lib/store";
+import { aiStatus } from "@/lib/brain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ads" };
@@ -65,7 +66,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
           website: one(sp.website),
           campaignId: one(sp.campaign),
         }}
-        claude={integrations().claude}
+        ai={await aiStatus()}
         elevenlabs={integrations().elevenlabs}
       />
       )}

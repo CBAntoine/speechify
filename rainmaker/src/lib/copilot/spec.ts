@@ -122,6 +122,11 @@ const SLOW: Partial<Record<CopilotToolName, number>> = {
   find_reddit_buyers: 90,
 };
 
+/** Seconds to allow a slow tool (searching, auditing, writing) before the agent gives up waiting. */
+export function slowToolSecs(name: string): number | undefined {
+  return (SLOW as Record<string, number | undefined>)[name];
+}
+
 const id = (description: string): Literal => ({ type: "string", description });
 
 export const COPILOT_TOOLS: CopilotToolSpec[] = [

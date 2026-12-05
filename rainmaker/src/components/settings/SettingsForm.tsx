@@ -7,6 +7,8 @@ import { Bot, Check, ChevronDown, CircleX, Database, Film, ImageIcon, LoaderCirc
 import { api, useToast } from "@/components/client";
 import { SetupSteps } from "@/components/setup/SetupList";
 import { CopilotConnection } from "./CopilotConnection";
+import { AiChoice } from "./AiChoice";
+import type { AiStatus } from "@/lib/brain-words";
 import type { AgencyProfile } from "@/lib/types";
 import type { Integrations } from "@/lib/config";
 import type { SetupItem } from "@/lib/setup";
@@ -22,6 +24,7 @@ function Status({ ok, on, off }: { ok: boolean; on: string; off: string }) {
 export function SettingsForm({
   profile: initial,
   integrations: i,
+  ai,
   niches,
   storage,
   setup,
@@ -29,6 +32,7 @@ export function SettingsForm({
 }: {
   profile: AgencyProfile;
   integrations: Integrations;
+  ai: AiStatus;
   niches: { id: string; label: string }[];
   storage: { kind: "file" | "postgres"; label: string; persistent: boolean };
   setup: { done: number; total: number; left: { id: string; title: string }[] };
@@ -204,6 +208,8 @@ export function SettingsForm({
           </div>
         </section>
 
+        <AiChoice initial={ai} />
+
         <details className="card fold-card" id="advanced" open={advanced} onToggle={(e) => setAdvanced(e.currentTarget.open)}>
           <summary>
             <span>
@@ -221,16 +227,18 @@ export function SettingsForm({
               <span style={{ flex: 1, minWidth: 0 }}>
                 <div className="row between" style={{ gap: 8 }}>
                   <b>How agents run</b>
-                  <span className="badge">{i.agentRuntime === "demo" ? "Fixed script" : "Claude"}</span>
+                  <span className="badge">{ai.brain === "elevenlabs" ? "ElevenLabs" : ai.brain === "none" ? "Fixed script" : "Claude"}</span>
                 </div>
                 <div className="muted small">
-                  {i.agentRuntime === "managed"
-                    ? `Claude runs each agent on its own servers and this app answers its questions about your pipeline. Each run is capped at $${i.runBudgetUsd.toFixed(2)}.`
-                    : i.agentRuntime === "messages"
-                      ? `Each agent runs on this app's server, with Claude doing the thinking. Each run is capped at $${i.runBudgetUsd.toFixed(2)}.`
-                      : "Agents follow a fixed script until Claude is connected."}
+                  {ai.brain === "elevenlabs"
+                    ? "Your ElevenLabs agent does the thinking and this app's server runs the steps it asks for. A run pauses after about 4½ minutes; send a follow-up to carry on."
+                    : ai.brain === "none"
+                      ? `Agents follow a fixed script until ${ai.use === "elevenlabs" ? "ElevenLabs" : "Claude"} is connected.`
+                      : i.agentRuntime === "managed"
+                        ? `Claude runs each agent on its own servers and this app answers its questions about your pipeline. Each run is capped at $${i.runBudgetUsd.toFixed(2)}.`
+                        : `Each agent runs on this app's server, with Claude doing the thinking. Each run is capped at $${i.runBudgetUsd.toFixed(2)}.`}
                 </div>
-                {i.agentRuntime === "managed" && (
+                {ai.brain === "claude" && i.agentRuntime === "managed" && (
                   <div style={{ marginTop: 8 }}>
                     <button className="btn sm" onClick={() => void setupAgents()} disabled={settingUp}>
                       {settingUp ? <LoaderCircle size={13} className="spin" /> : <Bot size={13} />} Update your agents on Claude
@@ -257,7 +265,13 @@ export function SettingsForm({
                 <ul className="muted small" style={{ margin: "4px 0 0", paddingLeft: 18 }}>
                   <li>OpenStreetMap, the free world map.</li>
                   <li>City business-licence lists: Toronto, Vancouver, Calgary and Edmonton publish theirs, contractors included.</li>
-                  <li>{i.claude ? "Claude web research, when the free sources find fewer than 20 businesses: roughly 10–30 cents a search." : "Claude web research, once Claude is connected."}</li>
+                  <li>
+                    {ai.brain === "claude"
+                      ? "Claude web research, when the free sources find fewer than 20 businesses: roughly 10–30 cents a search."
+                      : ai.use === "elevenlabs"
+                        ? "Claude web research: off while your ElevenLabs agent does the AI work."
+                        : "Claude web research, once Claude is connected."}
+                  </li>
                   <li>Each business&apos;s own website, for its phone, email and the gaps you sell against. Rainmaker follows each site&apos;s rules for robots.</li>
                 </ul>
               </span>

@@ -6,6 +6,8 @@ import { getNiche } from "@/lib/niches";
 import { domainOf } from "@/lib/net";
 import { topSignals } from "@/lib/prospecting/score";
 import type { AgencyProfile, Channel, Lead } from "@/lib/types";
+import { elevenWrites } from "@/lib/brain";
+import { elevenJson } from "@/lib/elevenlabs/write";
 
 export const OutreachSchema = z.object({
   subject: z.string(),
@@ -89,6 +91,7 @@ function prompt(lead: Lead, profile: AgencyProfile, focus: Channel, pitch?: Outr
 }
 
 export async function generateOutreach(lead: Lead, profile: AgencyProfile, focus: Channel = "email", pitch?: OutreachPitch): Promise<OutreachContent> {
+  if (await elevenWrites()) return elevenJson(OutreachSchema, SYSTEM, prompt(lead, profile, focus, pitch), "write this message");
   const res = await claude().beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,

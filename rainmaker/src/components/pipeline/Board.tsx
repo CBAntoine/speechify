@@ -8,6 +8,7 @@ import { DynIcon, Empty, ScoreRing, SignalChips } from "@/components/ui";
 import { money, timeAgo } from "@/lib/format";
 import { STAGES, type AdCampaign, type Draft, type Lead, type Stage } from "@/lib/types";
 import { LeadDrawer } from "./LeadDrawer";
+import type { AiStatus } from "@/lib/brain-words";
 
 const COLORS: Record<Stage, string> = {
   new: "var(--cool)",
@@ -25,14 +26,14 @@ export function Board({
   campaigns,
   niches,
   openLeadId,
-  claude,
+  ai,
 }: {
   initialLeads: Lead[];
   drafts: Draft[];
   campaigns: AdCampaign[];
   niches: { id: string; label: string; icon: string }[];
   openLeadId?: string;
-  claude: boolean;
+  ai: AiStatus;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -289,7 +290,7 @@ export function Board({
         campaigns={campaigns}
         nicheLabel={open ? niche(open.niche)?.label : undefined}
         nicheIcon={open ? niche(open.niche)?.icon : undefined}
-        claude={claude}
+        ai={ai}
       />
 
       <AddLeadModal

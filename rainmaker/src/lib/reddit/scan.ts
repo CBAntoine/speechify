@@ -1,7 +1,8 @@
 import "server-only";
 import { describeError } from "@/lib/claude/client";
 import { readRedditPosts, writeRedditEmail, writeRedditReply } from "@/lib/claude/reddit";
-import { claudeEnabled } from "@/lib/config";
+import { currentBrain, writingReady } from "@/lib/brain";
+import { brainName } from "@/lib/brain-words";
 import { friendlyNetError, normalizeUrl } from "@/lib/net";
 import { auditWebsite } from "@/lib/prospecting/audit";
 import { mapLimit } from "@/lib/prospecting/audit";
@@ -125,17 +126,18 @@ export async function scanReddit(createdBy = "user", opts: { maxAgeHours?: numbe
     foundAt: now,
   }));
 
-  // Claude reads the best posts it hasn't read yet: real intent, and what they said about themselves.
+  // The AI (Claude or the owner's ElevenLabs agent) reads the best posts it hasn't read yet: real intent, and what they said about themselves.
   const known = new Map((db.reddit?.signals ?? []).map((s) => [s.id, s]));
   const unread = found.filter((s) => !known.get(s.id)?.ai).slice(0, 25);
-  if (claudeEnabled() && unread.length) {
+  const brain = await currentBrain();
+  if (brain !== "none" && unread.length) {
     try {
       const reads = await readRedditPosts(unread, db.profile);
       found = found
         .map((s) => ({ ...s, ai: reads.get(s.id) ?? known.get(s.id)?.ai }))
         .filter((s) => s.ai?.intent !== "none");
     } catch (err) {
-      errors.push(`Claude couldn't read the posts: ${describeError(err)}`);
+      errors.push(`${brainName(brain, true)} couldn't read the posts: ${describeError(err)}`);
     }
   }
 
@@ -185,7 +187,7 @@ export async function setSignalStatus(id: string, status: RedditSignal["status"]
 export async function replyToSignal(id: string): Promise<RedditSignal> {
   const s = await signal(id);
   const profile = await getProfile();
-  const reply = claudeEnabled() ? await writeRedditReply(s, profile) : templateReply(s, profile);
+  const reply = (await writingReady()) ? await writeRedditReply(s, profile) : templateReply(s, profile);
   return patchSignal(id, { reply });
 }
 
@@ -240,7 +242,7 @@ export async function emailSignal(id: string, to?: string): Promise<{ signal: Re
   }
   const profile = await getProfile();
   const name = lead?.contactName;
-  const e = claudeEnabled() ? await writeRedditEmail(s, profile, name) : templateEmail(s, profile, name);
+  const e = (await writingReady()) ? await writeRedditEmail(s, profile, name) : templateEmail(s, profile, name);
   const draft = await createDraft({
     leadId: lead?.id,
     leadName: lead?.name ?? `u/${s.author}`,

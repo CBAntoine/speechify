@@ -7,7 +7,7 @@ import { INSTALL_CAPTURE_SCRIPT, PwaSetup } from "@/components/pwa";
 
 export const metadata: Metadata = {
   title: { default: "Rainmaker", template: "%s · Rainmaker" },
-  description: "Find local-business clients, run your pipeline and build tailored ads with Claude agents.",
+  description: "Find local-business clients, run your pipeline and build tailored ads with AI agents.",
   applicationName: "Rainmaker",
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "Rainmaker", statusBarStyle: "default" },

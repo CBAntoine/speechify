@@ -4,6 +4,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import { ACCENTS, CAMERAS, FILLS, SFX, SHAPES, FORMATS } from "@/lib/motion/story";
 import type { MotionShot } from "@/lib/types";
+import { elevenWrites } from "@/lib/brain";
+import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Claude as the art director of a motion ad: a numbered storyboard of shots
 // for the Three.js engine, one centre shape morphing from shot to shot.
@@ -94,7 +96,7 @@ function describe(b: MotionBrief): string {
 
 type Board = { concept: string; shots: Partial<MotionShot>[] };
 
-async function run(user: string, effort: "medium" | "high"): Promise<Board> {
+async function claudeBoard(user: string, effort: "medium" | "high"): Promise<z.infer<typeof BoardSchema>> {
   const stream = claude().beta.messages.stream({
     model: MODEL,
     max_tokens: 16000,
@@ -108,6 +110,11 @@ async function run(user: string, effort: "medium" | "high"): Promise<Board> {
   if (final.stop_reason === "max_tokens") throw new Error("The storyboard was cut off before it finished. Try again.");
   const out = final.parsed_output;
   if (!out) throw new Error("Claude's reply didn't match the storyboard format. Try again.");
+  return out;
+}
+
+async function run(user: string, effort: "medium" | "high"): Promise<Board> {
+  const out = (await elevenWrites()) ? await elevenJson(BoardSchema, SYSTEM, user, "storyboard this ad") : await claudeBoard(user, effort);
   return {
     concept: out.concept,
     shots: out.shots.map((s) => ({

@@ -36,6 +36,23 @@ test("what's done has no steps; what isn't says exactly what to do", () => {
   assert.equal(setupSummary(setupItems(LIVE)).done, 5);
 });
 
+test("with the ElevenLabs agent doing the AI work, Claude isn't needed and ElevenLabs says what it does", () => {
+  const spare = byId({ ...LIVE, claude: false, brain: "elevenlabs" });
+  assert.equal(spare.claude.done, true);
+  assert.equal(spare.claude.status, "Not needed");
+  assert.deepEqual(spare.claude.steps, []);
+  assert.match(spare.voice.why, /AI work/);
+  const missing = byId({ ...LIVE, claude: false, brain: "claude" });
+  assert.equal(missing.claude.done, false);
+  assert.ok(missing.claude.steps.length >= 3);
+  assert.doesNotMatch(missing.voice.why, /AI work/);
+  const both = byId({ ...LIVE, brain: "elevenlabs" });
+  assert.equal(both.claude.status, "Connected");
+  assert.match(both.claude.why, /web/);
+  // Picking ElevenLabs without connecting it: ElevenLabs is what's left to do.
+  assert.equal(byId({ ...LIVE, elevenlabs: false, claude: false, brain: "elevenlabs" }).voice.done, false);
+});
+
 test("payments: not connected, then test mode, then live", () => {
   const none = byId(LIVE).payments;
   assert.equal(none.title, "Take payments");

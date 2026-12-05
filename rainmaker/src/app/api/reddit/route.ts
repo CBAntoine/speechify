@@ -1,4 +1,4 @@
-import { claudeEnabled } from "@/lib/config";
+import { aiStatus } from "@/lib/brain";
 import { describeError } from "@/lib/claude/client";
 import { HttpError, readBody, route } from "@/lib/http";
 import type { RedditConfig } from "@/lib/reddit/intent";
@@ -10,7 +10,7 @@ import { redditOAuth, redditState, saveRedditConfig, scanReddit } from "@/lib/re
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-const view = async () => ({ ...(await redditState()), oauth: redditOAuth(), claude: claudeEnabled() });
+const view = async () => ({ ...(await redditState()), oauth: redditOAuth(), ai: await aiStatus() });
 
 export const GET = route(async () => Response.json(await view()));
 

@@ -20,6 +20,8 @@ export interface SetupFacts {
   profile: { agencyName: string; ownerName: string; email: string };
   claude: boolean;
   elevenlabs: boolean;
+  /** Who does the AI work (Settings). Claude by default. */
+  brain?: "claude" | "elevenlabs";
   stripe: boolean;
   stripeMode: "test" | "live" | null;
   paypal: boolean;
@@ -94,6 +96,9 @@ export function setupItems(f: SetupFacts): SetupItem[] {
   const live = (f.stripe && f.stripeMode === "live") || (f.paypal && f.paypalMode === "live");
   const paying = f.stripe || f.paypal;
   const from = `${f.profile.ownerName.trim() || "Your Name"} <you@youragency.ca>`;
+  // With the ElevenLabs agent doing the AI work, Claude only adds web research.
+  const eleven = f.brain === "elevenlabs";
+  const claudeSpare = eleven && !f.claude;
 
   return [
     item({
@@ -126,10 +131,14 @@ export function setupItems(f: SetupFacts): SetupItem[] {
     item({
       id: "claude",
       title: "AI writing and research (Claude)",
-      why: "Writes your ads, emails and follow-ups, researches businesses and runs your agents.",
-      done: f.claude,
-      status: f.claude ? "Connected" : "Not connected",
-      steps: f.claude
+      why: claudeSpare
+        ? "Your ElevenLabs agent does the AI work (Settings → Who does the AI work), so Claude is only needed for web research."
+        : eleven
+          ? "Researches businesses on the web. Your ElevenLabs agent does the writing and runs your agents, as picked in Settings."
+          : "Writes your ads, emails and follow-ups, researches businesses and runs your agents.",
+      done: f.claude || claudeSpare,
+      status: f.claude ? "Connected" : claudeSpare ? "Not needed" : "Not connected",
+      steps: f.claude || claudeSpare
         ? []
         : [
             { text: "Create a key in the Claude Console: API keys → Create key.", link: { label: "Open Claude Console", href: "https://console.anthropic.com/settings/keys" } },
@@ -140,7 +149,9 @@ export function setupItems(f: SetupFacts): SetupItem[] {
     item({
       id: "voice",
       title: "Voices and AI assistants (ElevenLabs)",
-      why: "Powers your store's sales assistant, the copilot's voice, demo receptionists, voiceovers and ad art.",
+      why: eleven
+        ? "Does the AI work, as picked in Settings: writing, your agents and the Autopilot. Also powers your store's sales assistant, the copilot's voice, demo receptionists, voiceovers and ad art."
+        : "Powers your store's sales assistant, the copilot's voice, demo receptionists, voiceovers and ad art.",
       done: f.elevenlabs,
       status: f.elevenlabs ? "Connected" : "Not connected",
       steps: f.elevenlabs

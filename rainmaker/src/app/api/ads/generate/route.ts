@@ -1,4 +1,4 @@
-import { claudeEnabled } from "@/lib/config";
+import { writingReady } from "@/lib/brain";
 import { describeError } from "@/lib/claude/client";
 import { generateCampaign, templateCampaign, toCampaign, type AdBrief } from "@/lib/claude/ads";
 import { auditWebsite } from "@/lib/prospecting/audit";
@@ -37,7 +37,7 @@ export const POST = route(async (req: Request) => {
           send({ type: "phase", phase: "auditing" });
           brief.audit = await auditWebsite(brief.website).catch(() => undefined);
         }
-        const ai = claudeEnabled();
+        const ai = await writingReady();
         const content = ai
           ? await generateCampaign(brief, await getProfile(), (p) => send(p))
           : templateCampaign(brief);

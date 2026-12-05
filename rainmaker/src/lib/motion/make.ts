@@ -3,7 +3,9 @@ import { randomBytes } from "node:crypto";
 import { deleteAssets, putAsset } from "@/lib/assets";
 import { describeError } from "@/lib/claude/client";
 import { reviseMotionStoryboard, writeMotionStoryboard, type MotionBrief } from "@/lib/claude/motion";
-import { claudeEnabled, elevenEnabled } from "@/lib/config";
+import { elevenEnabled } from "@/lib/config";
+import { brainMissing, currentBrain } from "@/lib/brain";
+import { brainName } from "@/lib/brain-words";
 import { synthesizeTimed } from "@/lib/elevenlabs/tts";
 import { getNiche } from "@/lib/niches";
 import { domainOf, normalizeUrl, safeFetchBytes, safeFetchText } from "@/lib/net";
@@ -189,9 +191,10 @@ export async function createMotionAd(input: MotionCreate): Promise<{ ad: MotionA
 /** Write the storyboard: Claude as art director, or the template without it. */
 async function storyboard(ad: MotionAd, lead: Lead | undefined, notes: string[]): Promise<void> {
   let raw: { concept: string; shots: Partial<MotionShot>[] } | undefined;
-  if (claudeEnabled()) {
+  const brain = await currentBrain();
+  if (brain !== "none") {
     raw = await writeMotionStoryboard(briefOf(ad, lead)).catch((err) => {
-      notes.push(`Claude couldn't write the storyboard (${describeError(err)}), so this one is from the template.`);
+      notes.push(`${brainName(brain, true)} couldn't write the storyboard (${describeError(err)}), so this one is from the template.`);
       return undefined;
     });
   }
@@ -199,7 +202,7 @@ async function storyboard(ad: MotionAd, lead: Lead | undefined, notes: string[])
   const { shots, dropped } = raw ? cleanShots(raw.shots, input) : { shots: templateShots(input), dropped: [] };
   if (dropped.length) notes.push(`Removed: ${dropped.join("; ")}.`);
   if (raw && shots.length < 3) {
-    notes.push("Claude's storyboard didn't pass the checks, so this one is from the template.");
+    notes.push(`${brainName(brain, true)}'s storyboard didn't pass the checks, so this one is from the template.`);
     ad.shots = templateShots(input);
     ad.writtenBy = "template";
     ad.concept = "";
@@ -207,7 +210,7 @@ async function storyboard(ad: MotionAd, lead: Lead | undefined, notes: string[])
   }
   ad.shots = shots;
   ad.concept = raw?.concept.trim().slice(0, 240) ?? `${ad.business}: ${ad.brief.offer ?? ad.brief.goal}, one shape morphing from shot to shot.`;
-  ad.writtenBy = raw ? "claude" : "template";
+  ad.writtenBy = raw && brain !== "none" ? brain : "template";
 }
 
 export async function listMotion(): Promise<MotionAd[]> {
@@ -298,20 +301,21 @@ export async function updateMotion(id: string, patch: MotionPatch): Promise<{ ad
 export async function reviseMotion(id: string, ask: string): Promise<{ ad: MotionAd; notes: string[] }> {
   const text = clip(ask, 600);
   if (!text) throw new Error("Say what to change.");
-  if (!claudeEnabled()) throw new Error(`${notConnected("claude", "Asking for changes")} You can still edit the shots by hand.`);
+  const brain = await currentBrain();
+  if (brain === "none") throw new Error(`${await brainMissing("Asking for changes")} You can still edit the shots by hand.`);
   const current = await getMotion(id);
   if (!current) throw new Error("Motion ad not found");
   const lead = current.leadId ? await getLead(current.leadId) : undefined;
   const raw = await reviseMotionStoryboard(briefOf(current, lead), { concept: current.concept, shots: current.shots }, text);
   const { shots, dropped } = cleanShots(raw.shots, inputOf(current));
-  if (shots.length < 3) throw new Error("Claude's new storyboard didn't pass the checks. Try asking another way.");
+  if (shots.length < 3) throw new Error(`${brainName(brain, true)}'s new storyboard didn't pass the checks. Try asking another way.`);
   const notes = dropped.length ? [`Removed: ${dropped.join("; ")}.`] : [];
   const { ad } = await change(id, (ad) => {
     const freed = setShots(ad, shots);
     ad.concept = raw.concept.trim().slice(0, 240) || ad.concept;
     ad.revisions = [...ad.revisions, { at: new Date().toISOString(), ask: text }].slice(-20);
     ad.status = "storyboard";
-    ad.writtenBy = "claude";
+    ad.writtenBy = brain;
     return freed;
   });
   return { ad, notes };

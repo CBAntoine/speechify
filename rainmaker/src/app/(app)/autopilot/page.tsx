@@ -4,6 +4,7 @@ import { PageHead } from "@/components/ui";
 import { integrations } from "@/lib/config";
 import { NICHES } from "@/lib/niches";
 import { readDb } from "@/lib/store";
+import { aiStatus } from "@/lib/brain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Autopilot" };
@@ -19,6 +20,7 @@ export default async function AutopilotPage() {
         niches={NICHES.map((n) => ({ id: n.id, label: n.label }))}
         targetNiches={db.profile.targetNiches}
         integrations={integrations()}
+        ai={await aiStatus()}
         mailingAddress={Boolean(db.profile.mailingAddress.trim())}
         siteUrlSet={Boolean(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)}
       />

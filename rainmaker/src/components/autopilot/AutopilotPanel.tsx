@@ -12,6 +12,7 @@ import { Empty, Switch } from "@/components/ui";
 import type { Integrations } from "@/lib/config";
 import { timeAgo } from "@/lib/format";
 import type { AutopilotConfig, AutopilotLogLine, AutopilotRun } from "@/lib/types";
+import { brainName, type AiStatus } from "@/lib/brain-words";
 
 const ICON: Record<AutopilotLogLine["kind"], React.ReactNode> = {
   prospect: <Radar size={14} />,
@@ -33,6 +34,7 @@ export function AutopilotPanel({
   niches,
   targetNiches,
   integrations: i,
+  ai,
   mailingAddress,
   siteUrlSet,
 }: {
@@ -40,6 +42,7 @@ export function AutopilotPanel({
   niches: { id: string; label: string }[];
   targetNiches: string[];
   integrations: Integrations;
+  ai: AiStatus;
   mailingAddress: boolean;
   siteUrlSet: boolean;
 }) {
@@ -192,7 +195,7 @@ export function AutopilotPanel({
               label="Build a demo AI receptionist from their website"
               hint={i.elevenlabs ? `The outreach links to a private page where they can talk to it.${siteUrlSet ? "" : " The link works once the app is on the internet."}` : <NeedsSetup what="elevenlabs" />}
             />
-            <Switch checked={c.draftOutreach} onChange={(v) => set("draftOutreach", v)} label="Write the first email and a 3-step follow-up sequence" hint={i.claude ? "Written by Claude from their audit, pitching the product that fits them best." : "Templates until Claude is connected."} />
+            <Switch checked={c.draftOutreach} onChange={(v) => set("draftOutreach", v)} label="Write the first email and a 3-step follow-up sequence" hint={ai.writes ? `Written by ${brainName(ai.brain)} from their audit, pitching the product that fits them best.` : `Templates until ${brainName(ai.use)} is connected.`} />
             <Switch checked={c.buildAds} onChange={(v) => set("buildAds", v)} label="Build a sample ad campaign for them" hint="Meta, Google and video ads they can see before they buy." />
             <Switch checked={c.makeArt} onChange={(v) => set("makeArt", v)} disabled={!i.elevenlabs} label="Add custom ad art in their brand colours" hint={i.elevenlabs ? "ElevenLabs Image & Video: needs the Pro plan or above, and uses credits." : <NeedsSetup what="elevenlabs" />} />
             <Switch checked={c.followUps} onChange={(v) => set("followUps", v)} label="Draft follow-ups when they're due" hint="Day 3, 7 and 14 after the first email, until they reply. Plus a nudge to anyone who didn't finish checkout." />

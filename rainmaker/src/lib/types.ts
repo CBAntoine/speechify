@@ -192,7 +192,7 @@ export interface MotionAd {
   sound: { sfx: boolean; bed: "none" | "pad" | "pulse" | "track"; music: number; voice: boolean };
   /** The narration, recorded in one take: where each shot's line is in the file. */
   voiceover?: { assetId: string; model: string; text: string; segments: { shot: number; from: number; to: number }[] };
-  writtenBy: "claude" | "template";
+  writtenBy: "claude" | "elevenlabs" | "template";
 }
 
 /** A public Reddit post asking for what you sell, found by the morning scan. */
@@ -270,7 +270,7 @@ export interface VideoAd {
   brand: { color: string; ink: string; logo?: string; photo?: string; domain?: string };
   voiceover?: { assetId: string; model: string };
   email: { subject: string; body: string };
-  writtenBy: "claude" | "template";
+  writtenBy: "claude" | "elevenlabs" | "template";
   views?: number;
   lastViewedAt?: string;
 }
@@ -487,7 +487,7 @@ export interface AgentRun {
   agentId: string;
   goal: string;
   status: RunStatus;
-  runtime: "managed" | "messages" | "demo";
+  runtime: "managed" | "messages" | "demo" | "elevenlabs";
   sessionId?: string;
   startedAt: string;
   endedAt?: string;
@@ -758,6 +758,14 @@ export interface FacelessVideo {
   updatedAt: string;
 }
 
+/** An ElevenLabs agent Rainmaker made and keeps in step with the code; hash is the spec it was synced from. */
+export interface HelperAgentRecord {
+  agentId: string;
+  toolIds: Record<string, string>;
+  syncedAt: string;
+  hash?: string;
+}
+
 export interface Db {
   version: 1;
   profile: AgencyProfile;
@@ -779,6 +787,12 @@ export interface Db {
   autopilot: AutopilotState;
   /** The CRM copilot's ElevenLabs agent, once synced from this app; hash is the spec it was synced from. */
   copilot?: { agentId: string; toolIds: Record<string, string>; syncedAt: string; hash?: string };
+  /**
+   * Who does the AI work (Settings): Claude, or the owner's ElevenLabs agent.
+   * With ElevenLabs, two helper agents in their workspace do it: a writer
+   * (scripts, emails, ads) and a team agent (the Agents and Autopilot).
+   */
+  brain?: { use: "claude" | "elevenlabs"; writer?: HelperAgentRecord; team?: HelperAgentRecord };
   /** Video ads made for leads. */
   videos?: VideoAd[];
   /** Motion ads made in code. */

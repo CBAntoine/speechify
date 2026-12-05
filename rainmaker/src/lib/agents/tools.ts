@@ -1,6 +1,7 @@
 import "server-only";
 import { STAGES, type Lead, type Prospect, type Stage } from "@/lib/types";
 import { claudeEnabled, elevenEnabled } from "@/lib/config";
+import { webResearchReady, writingReady } from "@/lib/brain";
 import { getNiche } from "@/lib/niches";
 import { domainOf } from "@/lib/net";
 import { auditWebsite } from "@/lib/prospecting/audit";
@@ -711,7 +712,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
         reviewCount: lead?.reviewCount,
         audit: lead?.audit,
       };
-      const content = claudeEnabled() ? await generateCampaign(brief, await getProfile()) : templateCampaign(brief);
+      const content = (await writingReady()) ? await generateCampaign(brief, await getProfile()) : templateCampaign(brief);
       const c = await saveCampaign(toCampaign(content, brief, `agent:${ctx.agentId}`));
       return {
         result: {
@@ -773,6 +774,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     describe: (i) => `Researching: ${str(i.question, 80) ?? ""}`,
     run: async (input) => {
       if (!claudeEnabled()) return { result: { error: "Web research needs an Anthropic API key" }, summary: "Unavailable in demo mode" };
+      if (!(await webResearchReady())) return { result: { error: "Web research is off while the ElevenLabs agent does the AI work. Carry on without it." }, summary: "Off while ElevenLabs does the AI work" };
       const q = str(input.question, 600);
       if (!q) return { result: { error: "question is required" }, summary: "No question" };
       const r = await researchWeb(q);

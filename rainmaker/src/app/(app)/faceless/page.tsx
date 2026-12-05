@@ -7,6 +7,7 @@ import { DEFAULT_VOICEOVER_VOICE } from "@/lib/elevenlabs/client";
 import { pexelsEnabled } from "@/lib/faceless/stock";
 import { readDb } from "@/lib/store";
 import { clipRateNow, xaiEnabled } from "@/lib/xai/video";
+import { aiStatus } from "@/lib/brain";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Faceless videos" };
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Faceless videos" };
 export default async function FacelessPage() {
   const db = await readDb();
   const i = integrations();
+  const ai = await aiStatus();
   return (
     <div className="page">
       <PageHead title="Faceless videos" sub="Study a video that's working, then make your own in its style: an original script, a voice, animated clips or pictures, and captions, saved as an MP4 for YouTube." />
@@ -21,7 +23,7 @@ export default async function FacelessPage() {
         <FacelessStudio
           formats={db.faceless?.formats ?? []}
           videos={db.faceless?.videos ?? []}
-          ready={{ claude: i.claude, voice: i.elevenlabs, stock: pexelsEnabled(), grok: xaiEnabled(), clipRate: clipRateNow() }}
+          ready={{ ai: ai.writes, brain: ai.brain, use: ai.use, voice: i.elevenlabs, stock: pexelsEnabled(), grok: xaiEnabled(), clipRate: clipRateNow() }}
           defaultVoice={DEFAULT_VOICEOVER_VOICE}
         />
       </Suspense>

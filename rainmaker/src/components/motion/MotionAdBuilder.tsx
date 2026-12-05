@@ -12,6 +12,7 @@ import { frameSize, loadPicture, MotionEngine, type MotionPictures } from "./eng
 import { MotionPlayer, type PlayerAudio } from "./MotionPlayer";
 import { loadAudio } from "./sound";
 import { NeedsSetup } from "@/components/NeedsSetup";
+import { brainName, type AiStatus } from "@/lib/brain-words";
 
 // Ad Studio → Motion ad. The four steps of a motion-graphics ad made in
 // code: (1) gather their assets, (2) a numbered storyboard you edit and
@@ -19,7 +20,10 @@ import { NeedsSetup } from "@/components/NeedsSetup";
 // device, (4) sound design made in code, their own track, and narration.
 
 type LeadLite = { id: string; name: string; niche: string; city?: string; website?: string; phone?: string };
-type Listing = { ads: MotionAd[]; claude: boolean; elevenlabs: boolean };
+type Listing = { ads: MotionAd[]; ai: AiStatus; elevenlabs: boolean };
+
+/** Who directed a saved storyboard. */
+const BY: Record<MotionAd["writtenBy"], string> = { claude: "Directed by Claude", elevenlabs: "Directed by your ElevenLabs agent", template: "Template" };
 type Voice = { voice_id: string; name: string; category?: string };
 
 const GOALS = ["Book more appointments", "Get more calls and quote requests", "Sell more products", "Get known in town"];
@@ -251,7 +255,7 @@ export function MotionAdBuilder({ leads, initialLeadId }: { leads: LeadLite[]; i
     setBusy(true);
     const steps = [
       [0, "Reading their website for the logo, photos and colour…"],
-      [9000, data?.claude ? "Claude is directing the storyboard…" : "Writing the storyboard…"],
+      [9000, data?.ai.writes ? `${brainName(data.ai.brain, true)} is directing the storyboard…` : "Writing the storyboard…"],
       [40000, "Checking every shot…"],
     ] as const;
     const timers = steps.map(([ms, text]) => setTimeout(() => setPhase(text), ms));
@@ -285,7 +289,7 @@ export function MotionAdBuilder({ leads, initialLeadId }: { leads: LeadLite[]; i
               <Wand2 size={17} style={{ display: "inline", verticalAlign: -2 }} /> Motion ad
             </h2>
             <span className="badge brand">
-              <Sparkles size={12} /> {data?.claude ? "Directed by Claude" : "Template"}
+              <Sparkles size={12} /> {data?.ai.writes ? `Directed by ${brainName(data.ai.brain)}` : "Template"}
             </span>
           </div>
           <div className="muted small">
@@ -366,7 +370,7 @@ export function MotionAdBuilder({ leads, initialLeadId }: { leads: LeadLite[]; i
               <b>Assets.</b> Their logo, photos and brand colour come from their website. Add your own high-resolution photos (1,500 px or more for 4K).
             </li>
             <li>
-              <b>Storyboard.</b> {data?.claude ? "Claude, as art director," : "The template"} writes numbered shots. Edit the words, shapes, camera and timing, or ask
+              <b>Storyboard.</b> {data?.ai.writes ? `${brainName(data.ai.brain, true)}, as art director,` : "The template"} writes numbered shots. Edit the words, shapes, camera and timing, or ask
               for changes, then approve it.
             </li>
             <li>
@@ -418,7 +422,7 @@ export function MotionAdBuilder({ leads, initialLeadId }: { leads: LeadLite[]; i
         <MotionEditor
           key={ad.id}
           ad={ad}
-          claude={data.claude}
+          ai={data.ai}
           elevenlabs={data.elevenlabs}
           notes={messages[ad.id] ?? []}
           onChange={replace}
@@ -439,7 +443,9 @@ export function MotionAdBuilder({ leads, initialLeadId }: { leads: LeadLite[]; i
 
 // ── One motion ad: assets, storyboard, animation and sound ───
 
-function MotionEditor({ ad, claude, elevenlabs, notes, onChange, onDelete }: { ad: MotionAd; claude: boolean; elevenlabs: boolean; notes: string[]; onChange: (ad: MotionAd, notes?: string[]) => void; onDelete: () => void }) {
+function MotionEditor({ ad, ai, elevenlabs, notes, onChange, onDelete }: { ad: MotionAd; ai: AiStatus; elevenlabs: boolean; notes: string[]; onChange: (ad: MotionAd, notes?: string[]) => void; onDelete: () => void }) {
+  const claude = ai.writes;
+  const who = brainName(ai.brain === "none" ? ai.use : ai.brain);
   const toast = useToast();
   const [step, setStep] = useState<1 | 2 | 3>(ad.status === "approved" ? 3 : 2);
   const [draft, setDraft] = useState<MotionShot[]>(ad.shots);
@@ -564,7 +570,7 @@ function MotionEditor({ ad, claude, elevenlabs, notes, onChange, onDelete }: { a
         <div className="stack" style={{ gap: 2 }}>
           <b style={{ fontSize: 16 }}>{ad.business}</b>
           <span className="faint small">
-            {FORMATS[ad.format].label} · {draft.length} shots · {total.toFixed(1)}s · {ad.writtenBy === "claude" ? "Directed by Claude" : "Template"} · {ad.status === "approved" ? "Approved" : "Storyboard"}
+            {FORMATS[ad.format].label} · {draft.length} shots · {total.toFixed(1)}s · {BY[ad.writtenBy] ?? "Template"} · {ad.status === "approved" ? "Approved" : "Storyboard"}
           </span>
         </div>
         <button className="btn sm ghost" onClick={() => void remove()} aria-label="Delete motion ad">
@@ -702,13 +708,13 @@ function MotionEditor({ ad, claude, elevenlabs, notes, onChange, onDelete }: { a
               )}
             </div>
             <div className="msunken stack" style={{ gap: 8 }}>
-              <b className="small">Ask {claude ? "Claude" : "for"} a change</b>
+              <b className="small">Ask {claude ? who : "for"} a change</b>
               <div className="row" style={{ gap: 6 }}>
                 <input
                   className="input"
                   value={ask}
                   onChange={(e) => setAsk(e.target.value)}
-                  placeholder={claude ? "Make shot 3 about the warranty, and end on the phone number" : "Needs Claude connected; edit the shots by hand instead"}
+                  placeholder={claude ? "Make shot 3 about the warranty, and end on the phone number" : `Needs ${who} connected; edit the shots by hand instead`}
                   disabled={!claude || Boolean(busy)}
                   onKeyDown={(e) => e.key === "Enter" && ask.trim() && void action({ action: "revise", ask }, "revise", "Storyboard changed.").then((r) => r && setAsk(""))}
                 />
@@ -716,7 +722,7 @@ function MotionEditor({ ad, claude, elevenlabs, notes, onChange, onDelete }: { a
                   {busy === "revise" ? <LoaderCircle size={14} className="spin" /> : <Sparkles size={14} />} Ask
                 </button>
               </div>
-              {dirty && claude && <span className="faint small">Save your changes first, or Claude works from the saved storyboard.</span>}
+              {dirty && claude && <span className="faint small">Save your changes first, or {who} works from the saved storyboard.</span>}
             </div>
             <div className="row wrap" style={{ gap: 6 }}>
               <button className="btn primary" onClick={() => void approve()} disabled={Boolean(busy) || !draft.length}>

@@ -1,4 +1,5 @@
-import { claudeEnabled, elevenEnabled } from "@/lib/config";
+import { elevenEnabled } from "@/lib/config";
+import { aiStatus } from "@/lib/brain";
 import { describeError, RefusalError } from "@/lib/claude/client";
 import { HttpError, readBody, route } from "@/lib/http";
 import { getLead } from "@/lib/repo";
@@ -18,7 +19,7 @@ export const GET = route(async (req: Request) => {
   return Response.json({
     videos: await listVideos(lead?.id),
     choices: lead ? await productChoices(lead) : [],
-    claude: claudeEnabled(),
+    ai: await aiStatus(),
     elevenlabs: elevenEnabled(),
   });
 });
