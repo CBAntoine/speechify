@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
+import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Clapperboard, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
 import { openCopilot } from "./copilot/Copilot";
 import { useOverlay } from "./client";
 import { InstallButton, useInstall } from "./pwa";
@@ -24,6 +24,7 @@ const NAV: Entry[] = [
   { href: "/pipeline", label: "Pipeline", short: "Pipeline", icon: Kanban },
   { href: "/inbox", label: "Inbox", short: "Inbox", icon: Inbox, badge: true },
   { href: "/ads", label: "Ads", sub: "Campaigns, video ads and motion ads", icon: Megaphone },
+  { href: "/faceless", label: "Faceless videos", sub: "Model a winning video, then post your own daily", icon: Clapperboard },
   { href: "/autopilot", label: "Autopilot", sub: "Finds, pitches and onboards clients daily", icon: Zap },
   { href: "/sales", label: "Money", sub: "Sales, your store and prices", icon: CircleDollarSign, also: ["/sell"] },
   { href: "/hq", label: "HQ in 3D", sub: "Your sales, visitors and onboarding, live in 3D", icon: Building2, plain: true },

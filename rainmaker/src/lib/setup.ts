@@ -11,7 +11,7 @@
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit";
+export type ExtraId = "places" | "reddit" | "pexels";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -218,7 +218,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
 }
 
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -251,6 +251,20 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean }): Set
             REDEPLOY,
           ],
     }),
+    extra({
+      id: "pexels",
+      title: "Free stock photos for Faceless videos",
+      why: "Lets Faceless videos use free photos from Pexels instead of AI pictures. Pexels is free and needs no card.",
+      done: f.pexels,
+      status: f.pexels ? "Connected" : "Not connected",
+      steps: f.pexels
+        ? []
+        : [
+            { text: "Make a free Pexels account, then open Pexels API, tap Your API Key and fill in the short form.", link: { label: "Open Pexels API", href: "https://www.pexels.com/api/" } },
+            ...addSetting("PEXELS_API_KEY", "For the value, paste the key Pexels shows you."),
+            REDEPLOY,
+          ],
+    }),
   ];
 }
 
@@ -272,7 +286,7 @@ export function randomCode(bytes: Uint8Array): string {
 
 // ── "Needs …" lines for the rest of the app ─────────────────────────────
 
-export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places";
+export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels";
 
 export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; plural?: boolean }> = {
   claude: { name: "Claude", anchor: "claude" },
@@ -282,6 +296,7 @@ export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; p
   paypal: { name: "PayPal", anchor: "payments" },
   reddit: { name: "Reddit's official access", anchor: "advanced" },
   places: { name: "Google Places", anchor: "advanced" },
+  pexels: { name: "Pexels", anchor: "advanced" },
 };
 
 /** Where to fix it: the Setup screen, or Settings → Advanced for the extras. */

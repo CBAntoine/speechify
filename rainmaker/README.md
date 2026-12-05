@@ -42,12 +42,13 @@ Add `ANTHROPIC_API_KEY` to switch on Claude. Claude then writes the ads and outr
 | `PAYPAL_CLIENT_ID` + `PAYPAL_CLIENT_SECRET` | PayPal subscriptions in the store (`PAYPAL_MODE=live` when you're ready; sandbox by default). |
 | `SITE_URL` | Your public address, for checkout return links, webhooks and links in Autopilot's emails. Vercel's domain is used if empty. |
 | `CRON_SECRET` | Lets Vercel Cron start Autopilot once a day. |
+| `PEXELS_API_KEY` | Free stock photos for Faceless videos (a free key from pexels.com/api). |
 
 All of them, with defaults and optional overrides, are in [.env.example](.env.example).
 
 ## The screens
 
-On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Ads**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
+On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Ads**, **Faceless videos**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
 
 | Screen | What it does |
 |---|---|
@@ -57,6 +58,7 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 | **Pipeline** | Drag-and-drop board (or list view). Click a lead for its website audit, Claude-written outreach (email + 3 follow-ups, text, DM, call script, 45-second video-audit script), sample ads, notes and tasks. Its **Sell** section suggests what to pitch from the store (from the audit and niche), gives checkout links that tie a purchase to the lead, and builds a demo AI receptionist from their website with a private link to send them. Its **AI website guide** section runs that offer from start to finish ([below](#the-ai-website-guide-offer)). |
 | **Inbox** | Every message an agent writes lands here. Edit, then send (Resend), open in your mail or Messages app, or mark it sent. Tasks live here too. |
 | **Ads** | Three tabs. **Motion ad**: a motion-graphics ad made in code from their logo, photos and colours, with a storyboard you approve, Three.js animation, sound design and a 1080p or 4K MP4 ([below](#motion-ads-made-in-code)). **Video ad**: a short video for the owner about their own business, made from their real data and selling the products you tick ([below](#video-ads-for-the-owner)). **Ad campaign**: brief → campaign, with live feed and search-ad previews, character counters, a creative card you can restyle and download as a PNG in 3 sizes, a Google Ads Editor CSV export, and "copy all". With ElevenLabs: custom AI art behind the creative card in the business's brand colours, and an **Audio** tab that records the audio-ad script as an MP3 in the voice you pick. |
+| **Faceless videos** | Study a faceless YouTube video that's working, then make your own in its format: an original script, a voice, pictures and captions, saved as an MP4 to post ([below](#faceless-videos)). |
 | **Agents** (Advanced) | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
 | **Autopilot** | Turn it on, pick cities and niches, choose what it does (demo receptionists, outreach, sample ads, art, follow-ups, onboarding, auto-send), and see every run's log. "Run now" runs it on the spot. |
 | **HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
@@ -238,6 +240,20 @@ The copilot can do it by voice: "make a video ad for Northwind selling the AI re
 
 Why it isn't AI video: the photoreal route (Higgsfield, Kling, ElevenLabs' Image & Video API) has no reliable free option, costs credits per clip and needs approval rounds per shot. ElevenLabs' Image & Video API also needs the Pro plan. Motion graphics made in code are free to render, look the same every time, and can be edited down to a single word. Claude writes the storyboard as data that the engine animates, not code that runs in the app, so a storyboard can never run anything else.
 
+## Faceless videos
+
+**Faceless videos** (in More) turns the faceless-channel playbook into a production line on your phone: model a video that's working, write original scripts in its format, add a voice and pictures, and save an MP4 to post every day.
+
+1. **Study a video that's working.** Paste its YouTube link (the title and channel fill in), its transcript (on a computer: **…more**, then **Show transcript**, then copy; the timestamps are removed for you) and, if you like, its views, length and your own notes. Claude works out its format: the hook (its style, length and a fill-in pattern), the structure as timed sections, the pacing (how often the picture changes, how the sentences are built, how often attention is reset), what keeps people watching, the title formula, the look, the voice and what to avoid. Rainmaker keeps that pattern and a fingerprint of the wording (every six-word run), never the transcript itself.
+2. **Write videos in that format.** Type a subject or tap **Suggest subjects** (real, well-documented subjects, each with an angle of its own), then pick a length (**Short**: vertical, about a minute; **Long**: horizontal, about 8 minutes), the pictures (**AI images** from ElevenLabs, free **Stock photos** from Pexels, or **Bold text**), a voice and soft music. Claude writes an original script at the model's pace: its words a minute set the length, one idea per scene, written for the ear, with only facts it's sure of. Any six words in a row that match the model are caught and reworded before you see the script; if anything still matches, it's flagged with a **Reword them** button. **Write a week** writes 7 videos on 7 different subjects at once.
+3. **Make the voice and pictures.** ElevenLabs reads each scene and returns its word timings. Each scene gets a stock photo (searched at the video's exact size, never the same photo twice in one video, with the photographer credited) or an AI picture (no text and no recognisable people), cropped and saved as a small JPEG. Edit any line or picture and only what changed is made again; a changed line's old voice is deleted, and so are a deleted scene's files.
+4. **Preview and save.** The preview plays with the voice and music: slow zooms and pans on every picture, crossfades, and big captions that light up word by word. **Save the video (MP4)** renders it on your device: 1080 × 1920 for a Short or 1920 × 1080 for a long video, 30 frames a second, with the sound mixed in. A long video is written to the file in pieces, so it fits in a phone's memory. On a phone, **Share to YouTube…** opens the share sheet for the YouTube app.
+5. **Post it.** Copy the title (pick from three), the description (with the Pexels credits added) and the tags, then follow the checklist.
+
+YouTube's rules, in short: since July 2025 channels whose videos are mass-produced or repetitive can't earn money from them, so every video needs its own subject, angle and facts; and realistic AI pictures of real places or events must be marked as altered or synthetic content when you upload. The prompts, the copy check and the checklist are built around both, but you're the publisher: read each script before you post it.
+
+What it costs: Claude for the studying and the scripts, and ElevenLabs credits for the voice and any AI pictures. Stock photos are free with a free Pexels key (`PEXELS_API_KEY`; Setup shows the steps), and Pexels asks for the credit that's added to the description.
+
 ## Autopilot
 
 Once a day (Vercel Cron calls `/api/cron/autopilot` at 13:17 UTC with your `CRON_SECRET`; see `vercel.json`), or whenever you press **Run now**, Autopilot:
@@ -279,6 +295,7 @@ Rainmaker installs on Android as an app: Chrome adds it to your home screen and 
   - `ELEVENLABS_API_KEY`: the store's AI sales assistant, demo receptionists, voiceovers and ad art. Optional.
   - `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`: take payments in the store. Optional, and for Stripe you don't add it by hand: see "Connect payments" above.
   - `CRON_SECRET`: any long random string, so Autopilot runs every day. Optional.
+  - `PEXELS_API_KEY`: free stock photos for Faceless videos. Optional.
 - Tap **Deploy**.
 - If opening the site shows a Vercel sign-in page instead of Rainmaker's, Vercel's own login wall is on. New projects put it in front of `.vercel.app` addresses too. In the project, open **Settings → Deployment Protection** and limit **Vercel Authentication** to preview deployments, or turn it off. `APP_PASSWORD` still locks the app.
 
@@ -346,7 +363,7 @@ Reporting is basic. Data lives in a single JSON file. Pair Rainmaker with the to
 
 ```bash
 npm run typecheck
-npm test          # 170 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live, the Setup list, and that no screen shows a technical setting name
+npm test          # 179 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live, the Setup list, Faceless video pacing, captions, timing and the copy check, and that no screen shows a technical setting name
 npm run build
 ```
 

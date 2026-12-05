@@ -17,6 +17,7 @@ export const SCREENS: Screen[] = [
   { id: "ad_studio", label: "Ads", path: "/ads", aliases: ["ad studio", "ads", "campaigns", "creative"] },
   { id: "ad_studio_video", label: "Video ads", path: "/ads?mode=video", aliases: ["video ad", "video ads", "owner video"] },
   { id: "ad_studio_motion", label: "Motion ads", path: "/ads?mode=motion", aliases: ["motion ad", "motion ads", "motion graphics", "animated ad", "4k ad", "three.js ad"] },
+  { id: "faceless_videos", label: "Faceless videos", path: "/faceless", aliases: ["faceless", "faceless videos", "faceless video", "faceless channel", "youtube", "youtube videos", "youtube channel", "shorts", "youtube shorts"] },
   { id: "agents", label: "Agents", path: "/agents", aliases: ["agents", "agent", "team"] },
   { id: "autopilot", label: "Autopilot", path: "/autopilot", aliases: ["autopilot", "automation"] },
   { id: "sales", label: "Sales", path: "/sales", aliases: ["sales", "orders", "revenue", "money"] },

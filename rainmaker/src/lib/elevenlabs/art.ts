@@ -72,7 +72,10 @@ type Generation =
   | { status: "completed"; id: string; content_url: string; content_mime_type: string }
   | { status: "failed"; id: string; error_message: string; failure_reason: string };
 
-export async function generateArt(prompt: string, size: ArtSize, timeoutMs = 110_000): Promise<ArtAsset> {
+/** Turns the downloaded picture into what's stored (Faceless videos crop and shrink it). */
+export type ArtShrink = (bytes: Buffer, mime: string) => Promise<{ bytes: Buffer; mime: string }>;
+
+export async function generateArt(prompt: string, size: ArtSize, timeoutMs = 110_000, shrink?: ArtShrink): Promise<ArtAsset> {
   const created = await eleven<{ id: string }>("POST", "/v1/flows/image", { model_id: IMAGE_MODEL, prompt, aspect_ratio: RATIO[size], quality: "medium", resolution: "1K" });
   const deadline = Date.now() + timeoutMs;
   let wait = 2500;
@@ -83,8 +86,10 @@ export async function generateArt(prompt: string, size: ArtSize, timeoutMs = 110
     if (g.status === "completed") {
       const res = await fetch(g.content_url, { signal: AbortSignal.timeout(30_000) });
       if (!res.ok) throw new ElevenError(`Couldn't download the image (HTTP ${res.status})`, 502);
-      const bytes = Buffer.from(await res.arrayBuffer());
-      const assetId = await putAsset(bytes, g.content_mime_type || res.headers.get("content-type") || "image/png");
+      const raw = Buffer.from(await res.arrayBuffer());
+      const rawMime = g.content_mime_type || res.headers.get("content-type") || "image/png";
+      const out = shrink ? await shrink(raw, rawMime) : { bytes: raw, mime: rawMime };
+      const assetId = await putAsset(out.bytes, out.mime);
       return { assetId, prompt, model: IMAGE_MODEL, createdAt: new Date().toISOString() };
     }
     if (g.status === "failed") {

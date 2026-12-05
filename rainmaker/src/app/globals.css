@@ -4144,3 +4144,259 @@ details[open] > .niche-summary .chev {
   width: 100%;
   accent-color: var(--brand);
 }
+
+/* ── Faceless videos ─────────────────────────────────────── */
+
+.fedit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .fedit {
+    grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  }
+  .fedit-side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.fmeters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.fmeters span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fwarn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warm-soft);
+  color: var(--text);
+}
+
+.fwarn .small {
+  flex: 1 1 220px;
+}
+
+.fscenes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fscene {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.fscene:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.fscene .textarea {
+  min-height: 0;
+}
+
+.fscene-thumb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--sunken);
+  color: var(--text-3);
+}
+
+.fscene-thumb.long {
+  width: 92px;
+  aspect-ratio: 16 / 9;
+}
+
+.fscene-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fscene-n {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.fscene-words {
+  padding: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-2);
+  word-break: break-word;
+}
+
+.fscene-visual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fscene-visual span {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.fscene-visual .input {
+  height: 32px;
+  font-size: 13px;
+}
+
+.fscene-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.fchip.ok {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+/* The scene's buttons stay together, on the right, even when they wrap. */
+.fscene-actions {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.fscene-err {
+  color: var(--hot);
+}
+
+.fideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.fidea {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fidea b {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.fidea span {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.fidea:hover {
+  border-color: var(--brand-line);
+}
+
+.fidea.on {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+button.list-item.fvideo-row {
+  align-items: center;
+}
+
+.fbeats {
+  display: flex;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.fbeats span {
+  flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 6px 8px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fbeats span:nth-child(even) {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
+.fdetails summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 600;
+}

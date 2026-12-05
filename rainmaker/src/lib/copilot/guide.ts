@@ -16,7 +16,7 @@ export const GUIDE: GuideTopic[] = [
     id: "overview",
     title: "What Rainmaker does",
     keywords: ["overview", "what", "can", "do", "features", "help", "start", "everything"],
-    text: "Rainmaker is a CRM for an AI agency that sells to local businesses. It finds clients (map search plus website audits and an opportunity score), runs the pipeline with Claude agents that draft outreach for approval, makes tailored ad campaigns with custom art and audio, sells every ElevenLabs-powered service through a public store with Stripe and PayPal subscriptions and an AI sales assistant, and runs Autopilot every day to prospect, pitch, follow up and onboard paying clients. Screens: Today, Find clients, Pipeline, Inbox, Ads, Autopilot, Money (Sales and Store & pricing), HQ in 3D, Settings and Setup; Agents and Playbooks are under Advanced.",
+    text: "Rainmaker is a CRM for an AI agency that sells to local businesses. It finds clients (map search plus website audits and an opportunity score), runs the pipeline with Claude agents that draft outreach for approval, makes tailored ad campaigns with custom art and audio, sells every ElevenLabs-powered service through a public store with Stripe and PayPal subscriptions and an AI sales assistant, and runs Autopilot every day to prospect, pitch, follow up and onboard paying clients. Screens: Today, Find clients, Pipeline, Inbox, Ads, Faceless videos, Autopilot, Money (Sales and Store & pricing), HQ in 3D, Settings and Setup; Agents and Playbooks are under Advanced.",
   },
   {
     id: "today",
@@ -106,7 +106,7 @@ export const GUIDE: GuideTopic[] = [
     id: "install",
     title: "Install on a phone",
     keywords: ["phone", "android", "install", "app", "mobile", "pwa", "home screen"],
-    text: "Open the hosted app in Chrome on Android, sign in, then tap Install in the top bar or Chrome's menu > Install app. On phones the screens are Today, Find, Pipeline, Inbox and More at the bottom; the copilot is the round button at the top right, and Ask Rainmaker on Today. More holds Ads, Autopilot, Money, HQ in 3D, Settings, Finish setting up (while something isn't connected) and, under Advanced, Agents and Playbooks.",
+    text: "Open the hosted app in Chrome on Android, sign in, then tap Install in the top bar or Chrome's menu > Install app. On phones the screens are Today, Find, Pipeline, Inbox and More at the bottom; the copilot is the round button at the top right, and Ask Rainmaker on Today. More holds Ads, Faceless videos, Autopilot, Money, HQ in 3D, Settings, Finish setting up (while something isn't connected) and, under Advanced, Agents and Playbooks.",
   },
   {
     id: "compliance",
@@ -119,6 +119,12 @@ export const GUIDE: GuideTopic[] = [
     title: "Motion ads (motion graphics made in code)",
     keywords: ["motion", "motion ad", "motion graphics", "animated", "animation", "three.js", "4k", "storyboard", "morph", "render", "mp4", "sound design", "music", "whoosh"],
     text: "Ads → Motion ad makes a motion-graphics ad, made in code, for a business to run on Reels, TikTok, Shorts or YouTube. 1 Assets: pick a pipeline business (or type a name and website), goal, offer, audience, call-to-action line, true things to include and a format (9:16, 1:1, 16:9), then Gather assets and write the storyboard. Their logo, photos and brand colour come from their website; upload more photos (1,500 px+ on the short side for 4K; badges say 4K ready, HD or Low-res), replace the logo (PNG, JPEG, WebP, SVG) and set brand and accent colours. 2 Storyboard: numbered shots with a still, headline, line under it, voiceover line and direction, plus shape, fill (colour, logo or photo by number), size, seconds, camera (push, pull, tilt, orbit), accent and sound effects. Reorder, duplicate, delete, add, Ask Claude for a change, then Approve storyboard. 3 Animate, sound and render: Three.js animates it (every shot morphs into the next, no cross dissolves, centred action, moving background, words sliding up from a mask). Sound: effects made in code, music made in code or their own track, and an ElevenLabs voiceover the music ducks under. Render 1080p MP4 or 4K MP4 draws every frame on the device. Numbers come only from the brief and their data.",
+  },
+  {
+    id: "faceless_videos",
+    title: "Faceless videos for YouTube",
+    keywords: ["faceless", "youtube", "shorts", "channel", "model a video", "transcript", "script", "voiceover", "b-roll", "stock photos", "pexels", "post daily", "week of videos"],
+    text: "Faceless videos makes YouTube videos with a voice over pictures, modelled on a video that's working. Formats to model → Study a video that's working: paste its YouTube link (the title fills in), its transcript (on a computer: …more, then Show transcript; timestamps are removed) or notes on what you noticed, then Study this video. Claude saves its format: hook, structure, pacing, what keeps people watching, title formula, visual and voice style, and what to avoid. It keeps the pattern and a fingerprint, never the transcript. Videos → New video: pick the format, a subject (or Suggest subjects), Short (vertical, about a minute) or Long (horizontal, about 8 minutes), pictures (AI images from ElevenLabs, free stock photos from Pexels, or bold text), the voice and soft music, then Write the script, or Write a week for 7 different videos. Scripts are original: any 6 words in a row that match the model video are flagged, and Reword them fixes it. In a video: Make voice and pictures, edit any line (its voice is remade), play the preview with captions, Save the video (MP4, made on the device) or Share to YouTube, then copy the title, description and tags. YouTube doesn't pay mass-produced or repetitive channels, so each video needs its own subject and angle.",
   },
   {
     id: "hq_3d",

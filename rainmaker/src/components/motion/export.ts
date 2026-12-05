@@ -15,6 +15,15 @@ export interface RenderJob {
   audio?: AudioBuffer;
   onProgress: (p: number) => void;
   signal?: AbortSignal;
+  /** Called before each frame, for work that can't be done inside frame() (loading the next picture). */
+  prepare?: (t: number) => Promise<void> | void;
+  /** Video bits a second; by default it follows the frame size. */
+  bitrate?: number;
+  /**
+   * Long videos: write the file in pieces the browser can keep on disk
+   * rather than all in memory (the index goes at the end of the file).
+   */
+  lowMemory?: boolean;
 }
 
 export interface Rendered {
@@ -45,13 +54,17 @@ export async function renderVideo(job: RenderJob): Promise<Rendered> {
   const codec = await mb.getFirstEncodableVideoCodec(["avc", "hevc", "vp9", "av1"], { width, height, frameRate: fps });
   if (!codec) throw new Error(`This device can't encode ${width}×${height} video. Try 1080p.`);
   const audioCodec = job.audio ? await mb.getFirstEncodableAudioCodec(["aac", "opus"], { numberOfChannels: 2, sampleRate: job.audio.sampleRate }) : null;
-  const target = new mb.BufferTarget();
-  const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: "in-memory" }), target });
+  const sink = job.lowMemory ? new BlobSink() : null;
+  const target = sink
+    ? new mb.StreamTarget(new WritableStream<{ type: "write"; data: Uint8Array<ArrayBuffer>; position: number }>({ write: (c) => sink.write(c.data, c.position) }), { chunked: true, chunkSize: 4 << 20 })
+    : new mb.BufferTarget();
+  const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: sink ? false : "in-memory" }), target });
+  await job.prepare?.(0);
   const first = job.frame(0);
   const pixels = width * height;
   const video = new mb.CanvasSource(first, {
     codec,
-    bitrate: pixels >= 3840 * 2160 * 0.9 ? 24_000_000 : pixels >= 1920 * 1080 * 0.9 ? 9_000_000 : 5_000_000,
+    bitrate: job.bitrate ?? (pixels >= 3840 * 2160 * 0.9 ? 24_000_000 : pixels >= 1920 * 1080 * 0.9 ? 9_000_000 : 5_000_000),
     keyFrameInterval: 2,
     latencyMode: "quality",
   });
@@ -66,6 +79,7 @@ export async function renderVideo(job: RenderJob): Promise<Rendered> {
   try {
     for (let i = 0; i < frames; i++) {
       if (job.signal?.aborted) throw aborted();
+      await job.prepare?.(i / fps);
       job.frame(i / fps);
       await video.add(i / fps, 1 / fps);
       job.onProgress((i + 1) / frames);
@@ -82,8 +96,41 @@ export async function renderVideo(job: RenderJob): Promise<Rendered> {
     await output.cancel().catch(() => undefined);
     throw err;
   }
-  if (!target.buffer) throw new Error("The video came out empty. Try again.");
-  return { blob: new Blob([target.buffer], { type: "video/mp4" }), ext: "mp4", video: codec, audio: audioCodec ?? undefined, realtime: false };
+  const blob = sink ? sink.blob("video/mp4") : target instanceof mb.BufferTarget && target.buffer ? new Blob([target.buffer], { type: "video/mp4" }) : null;
+  if (!blob?.size) throw new Error("The video came out empty. Try again.");
+  return { blob, ext: "mp4", video: codec, audio: audioCodec ?? undefined, realtime: false };
+}
+
+/**
+ * Collects a file that's written in order, apart from one header patched at
+ * the end: the first megabyte stays in memory for that patch, and the rest
+ * goes into blobs, which the browser can keep on disk. A long video can run
+ * to hundreds of megabytes, too much to hold in a phone's memory.
+ */
+class BlobSink {
+  private head = new Uint8Array(1 << 20);
+  private headLen = 0;
+  private parts: Blob[] = [];
+  private end = 1 << 20;
+
+  write(data: Uint8Array<ArrayBuffer>, position: number) {
+    const size = this.head.length;
+    if (position < size) {
+      const n = Math.min(data.length, size - position);
+      this.head.set(data.subarray(0, n), position);
+      this.headLen = Math.max(this.headLen, position + n);
+      data = data.subarray(n);
+      position += n;
+    }
+    if (!data.length) return;
+    if (position !== this.end || this.headLen < size) throw new Error("The video file was written out of order. Try again.");
+    this.parts.push(new Blob([data]));
+    this.end += data.length;
+  }
+
+  blob(type: string): Blob {
+    return new Blob([this.head.subarray(0, this.headLen), ...this.parts], { type });
+  }
 }
 
 /** Fallback: play the ad in real time and record the canvas and the sound. */
@@ -115,6 +162,7 @@ async function recordRealtime(job: RenderJob): Promise<Rendered> {
     const step = () => {
       if (job.signal?.aborted) return reject(aborted());
       const t = Math.max(0, now());
+      void job.prepare?.(Math.min(t + 0.5, job.total));
       job.frame(Math.min(t, job.total));
       job.onProgress(Math.min(1, t / job.total));
       if (t >= job.total) return resolve();

@@ -676,6 +676,78 @@ export interface ManagedAgentRecord {
   hash: string;
 }
 
+// ── Faceless videos ─────────────────────────────────────────
+
+/** What makes a video that's working keep people watching, studied from its title and transcript. */
+export interface FacelessAnalysis {
+  niche: string;
+  audience: string;
+  hook: { style: string; seconds: number; pattern: string };
+  /** In order; share is the part of the runtime each takes (they add up to about 1). */
+  beats: { name: string; purpose: string; share: number }[];
+  pacing: { sceneSeconds: number; sentenceStyle: string; interruptEverySeconds: number };
+  retention: string[];
+  titleFormula: string;
+  titleIdeas: string[];
+  visualStyle: string;
+  voiceStyle: string;
+  avoid: string[];
+}
+
+/** A format to model: the pattern of one video that works, without its words. */
+export interface FacelessFormat {
+  id: string;
+  name: string;
+  source: { url?: string; title: string; views?: number; durationSec?: number; words: number };
+  stats: { words: number; avgSentenceWords?: number; wpm?: number };
+  analysis: FacelessAnalysis;
+  /**
+   * A stored file holding hashes of every run of 6 words in the model
+   * video's transcript, to check new scripts don't copy it. The transcript
+   * itself isn't kept.
+   */
+  fingerprintId?: string;
+  createdAt: string;
+}
+
+export type FacelessLength = "short" | "long";
+export type FacelessVisuals = "ai" | "stock" | "text";
+
+export interface FacelessScene {
+  id: string;
+  narration: string;
+  /** What's on screen: an image prompt (AI), a search (stock) or the words to show (text). */
+  visual: string;
+  /** The picture, from the scene's `visual` at the time (so an edited prompt shows as out of date). */
+  image?: { assetId: string; source: "ai" | "stock"; from: string; stockId?: number; credit?: { name: string; url: string } };
+  /**
+   * The narration's audio, how long it runs, and a stored file with when
+   * each word is said (kept out of the main data so it stays small).
+   */
+  voice?: { assetId: string; seconds: number; timingId: string; voiceId: string };
+}
+
+export interface FacelessVideo {
+  id: string;
+  formatId?: string;
+  topic: string;
+  /** The original idea this video brings, so it isn't a copy of the one it models. */
+  angle: string;
+  length: FacelessLength;
+  visuals: FacelessVisuals;
+  voiceId?: string;
+  music: "pad" | "none";
+  title: string;
+  titleOptions: string[];
+  description: string;
+  tags: string[];
+  scenes: FacelessScene[];
+  /** Runs of 6+ words that match the model video. Empty when the script is original. */
+  copied: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Db {
   version: 1;
   profile: AgencyProfile;
@@ -703,6 +775,8 @@ export interface Db {
   motion?: MotionAd[];
   /** Reddit buyers: settings, the posts found, and the last scan. */
   reddit?: { config: RedditConfig; signals: RedditSignal[]; lastScanAt?: string; lastErrors?: string[] };
+  /** Faceless videos: formats studied from videos that work, and the videos made from them. */
+  faceless?: { formats: FacelessFormat[]; videos: FacelessVideo[] };
   /** Setup screen: optional items the owner chose to skip (see lib/setup.ts). */
   setup?: { skipped: string[] };
   /** When the owner last talked to the copilot, for its "since your last visit" greeting. */
