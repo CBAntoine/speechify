@@ -23,6 +23,7 @@ export default async function AutopilotPage() {
         ai={await aiStatus()}
         mailingAddress={Boolean(db.profile.mailingAddress.trim())}
         siteUrlSet={Boolean(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL)}
+        gmail={Boolean(db.mail?.account && !db.mail.account.error)}
       />
     </div>
   );

@@ -2,26 +2,28 @@ import "server-only";
 import { elevenParams, slowToolSecs } from "@/lib/copilot/spec";
 import type { ClientToolDef } from "@/lib/elevenlabs/agent-sync";
 import { hidePlaceholders, type AgentChat } from "@/lib/elevenlabs/chat";
+import { firecrawlEnabled } from "@/lib/firecrawl";
 import { helperBody, openHelperChat, type HelperSpec } from "@/lib/elevenlabs/helper-agents";
 import { AGENTS, type AgentDef, type ToolName } from "./roster";
 import { toolsFor } from "./tools";
 
-// The team agents (Prospector, Outreach, Ads, Ops) run on the owner's
+// The team agents (Prospector, Outreach, Ads, Ops, Email Manager) run on the owner's
 // ElevenLabs "Team" agent when they picked it for the AI work. The Team
 // agent carries every team tool; each run's instructions name the ones its
 // role may use, and the runner refuses the rest.
 
-/** Claude's web research is off while ElevenLabs does the AI work. */
-const OFF: ToolName[] = ["research_web"];
+/** Claude's web research is off while ElevenLabs does the AI work; Firecrawl, when connected, does it instead. */
+const off = (): ToolName[] => (firecrawlEnabled() ? [] : ["research_web"]);
 
 export const FINISH = "finish";
 
 /** The tools this role may use on ElevenLabs. */
 export function teamTools(def: AgentDef): ToolName[] {
-  return def.tools.filter((t) => !OFF.includes(t));
+  const skip = off();
+  return def.tools.filter((t) => !skip.includes(t));
 }
 
-const TEAM_PROMPT = `You are one of Rainmaker's team agents for a marketing agency: the Prospector, Outreach, Ads or Ops agent. Each conversation brings your role, the agency's details and a goal. Do the work with your tools, then call ${FINISH} with a short summary.`;
+const TEAM_PROMPT = `You are one of Rainmaker's team agents for a marketing agency: the Prospector, Outreach, Ads, Ops or Email agent. Each conversation brings your role, the agency's details and a goal. Do the work with your tools, then call ${FINISH} with a short summary.`;
 
 let spec: HelperSpec | undefined;
 
@@ -45,7 +47,8 @@ export function teamSpec(): HelperSpec {
 /** This run's instructions: the role's own, plus how a run works here. */
 export function teamPrompt(def: AgentDef): string {
   const tools = teamTools(def);
-  const lost = def.tools.filter((t) => OFF.includes(t));
+  const skip = off();
+  const lost = def.tools.filter((t) => skip.includes(t));
   return hidePlaceholders(
     [
       def.system,

@@ -135,7 +135,7 @@ const el = <p className="x">Add SECRET_THING here</p>;`;
 });
 
 test("the app reads a known set of settings", () => {
-  for (const name of ["ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY", "STRIPE_SECRET_KEY", "RESEND_API_KEY", "RESEND_FROM", "CRON_SECRET", "APP_PASSWORD", "DATABASE_URL"]) assert.ok(SETTINGS.has(name), name);
+  for (const name of ["ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY", "STRIPE_SECRET_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "CRON_SECRET", "APP_PASSWORD", "DATABASE_URL"]) assert.ok(SETTINGS.has(name), name);
 });
 
 test("no screen or message shows the owner a setting name", () => {

@@ -3,15 +3,20 @@ import { dollars, getOffer, priceOf, recommend } from "@/lib/catalog";
 import { generateCampaign, templateCampaign, toCampaign } from "@/lib/claude/ads";
 import { describeError } from "@/lib/claude/client";
 import { generateOutreach, templateOutreach, type OutreachPitch } from "@/lib/claude/outreach";
-import { elevenEnabled, resendEnabled } from "@/lib/config";
+import { elevenEnabled } from "@/lib/config";
 import { writingReady } from "@/lib/brain";
 import { artPrompt, generateArt } from "@/lib/elevenlabs/art";
 import { buildDemo, demoPath } from "@/lib/elevenlabs/demo";
-import { sendEmail } from "@/lib/email";
+import { sendDraft } from "@/lib/mail/actions";
+import { queueOrSend } from "@/lib/mail/send";
+import { getMessage as getMailMessage } from "@/lib/mail/store";
+import { mailTick } from "@/lib/mail/tick";
 import { fulfillOrder } from "@/lib/payments/fulfill";
+import { findContactEmail } from "@/lib/prospecting/find-email";
 import { findBusinesses } from "@/lib/prospecting/search";
+import { firecrawlEnabled } from "@/lib/firecrawl";
 import { scanReddit } from "@/lib/reddit/scan";
-import { addActivity, createDraft, getLead, getProfile, patchCampaign, saveCampaign, saveProspects, updateDraft } from "@/lib/repo";
+import { addActivity, createDraft, getLead, getProfile, patchCampaign, saveCampaign, saveProspects, updateDraft, updateLead } from "@/lib/repo";
 import { siteUrlStatic } from "@/lib/site";
 import { newId, readDb, update } from "@/lib/store";
 import type { AutopilotLogLine, AutopilotRun, Draft, Lead } from "@/lib/types";
@@ -71,6 +76,13 @@ export async function runAutopilot(trigger: "cron" | "manual", opts: { base?: st
     const config = db.autopilot.config;
     const profile = await getProfile();
 
+    // 0. Read new replies and send what's scheduled first, so nobody who answered gets a follow-up.
+    if (db.mail?.account && !db.mail.account.error && left() > 120_000) {
+      const t = await mailTick({ base, force: true, budgetMs: 25_000 }).catch(() => undefined);
+      if (t?.inbox?.replies) log({ kind: "info", text: `${t.inbox.replies} new ${t.inbox.replies === 1 ? "reply" : "replies"}: see Email → Replies` });
+      if (t?.inbox?.bounces) log({ kind: "info", text: `${t.inbox.bounces} email address${t.inbox.bounces === 1 ? "" : "es"} bounced and won't be emailed again` });
+    }
+
     // 1. Customers who paid come first.
     if (config.fulfillOrders) {
       for (const o of ordersToFulfill(db.orders)) {
@@ -87,7 +99,10 @@ export async function runAutopilot(trigger: "cron" | "manual", opts: { base?: st
       const fresh = await readDb();
       for (const { lead, step } of dueFollowUps(fresh.leads, fresh.drafts, Date.now())) {
         const s = lead.sequence![step];
-        const firstSubject = fresh.drafts.find((d) => d.leadId === lead.id && d.channel === "email" && d.status === "sent")?.subject;
+        const lastSent = fresh.drafts.find((d) => d.leadId === lead.id && d.channel === "email" && d.status === "sent");
+        const firstSubject = lastSent?.subject;
+        // Follow up in the same conversation as the email before it.
+        const threadId = lastSent?.mailId ? (await getMailMessage(lastSent.mailId).catch(() => undefined))?.threadId : undefined;
         await createDraft({
           leadId: lead.id,
           channel: "email",
@@ -95,6 +110,7 @@ export async function runAutopilot(trigger: "cron" | "manual", opts: { base?: st
           body: s.body,
           rationale: `Follow-up ${step + 1} of ${lead.sequence!.length}, due ${s.dayOffset} days after the first email`,
           createdBy: "agent:autopilot",
+          threadId,
         });
         await update((d) => {
           const l = d.leads.find((x) => x.id === lead.id);
@@ -179,21 +195,25 @@ export async function runAutopilot(trigger: "cron" | "manual", opts: { base?: st
       const today = new Date().toISOString().slice(0, 10);
       let sentToday = fresh.autopilot.sent.day === today ? fresh.autopilot.sent.count : 0;
       const outbox = fresh.drafts.filter((d) => d.status === "pending" && d.createdBy === "agent:autopilot" && d.channel === "email");
+      const gmailReady = Boolean(fresh.mail?.account && !fresh.mail.account.error);
       for (const d of outbox) {
-        const gate = canAutoSend(d, profile, config, sentToday, resendEnabled());
+        const gate = canAutoSend(d, profile, config, sentToday, gmailReady);
         if (!gate.ok) {
           if (gate.reason === "Daily send cap reached") break;
           continue;
         }
         try {
-          await sendEmail({ to: d.to!, subject: d.subject!, text: d.body, replyTo: profile.email || undefined });
-          await updateDraft(d.id, { status: "sent", sentAt: now(), sentVia: "resend", error: undefined });
+          const r = await sendDraft(d.id, {}, "autopilot", { base, queue: true });
           sentToday++;
           counts.sent++;
           await update((x) => {
             x.autopilot.sent = { day: today, count: sentToday };
           });
-          log({ kind: "send", text: `Sent "${d.subject}" to ${d.to}`, leadId: d.leadId });
+          log({
+            kind: "send",
+            text: r.message.status === "scheduled" ? `Queued "${d.subject}" for ${d.to}: Gmail's limit for now is reached, so it goes out in a while` : `Sent "${d.subject}" to ${d.to} from your Gmail`,
+            leadId: d.leadId,
+          });
         } catch (err) {
           await updateDraft(d.id, { error: describeError(err) });
           log({ kind: "error", text: `Couldn't send to ${d.to}: ${describeError(err)}`, leadId: d.leadId });
@@ -258,6 +278,14 @@ async function personalize(
   }
 
   if (opts.outreach) {
+    // No address yet: look on their website (and, with Firecrawl, a web search) first.
+    if (!lead.email && (lead.website || firecrawlEnabled())) {
+      const found = await findContactEmail({ website: lead.website, name: lead.name, city: lead.city, deadline: Date.now() + 35_000 }).catch(() => undefined);
+      if (found?.best) {
+        lead = await updateLead(lead.id, { email: found.best }, "agent:autopilot");
+        log({ kind: "prospect", text: `Found ${lead.name}'s email (${found.emails[0]?.where ?? "their website"})`, leadId });
+      }
+    }
     const price = rec ? priceOf(rec.offer, db.store) : undefined;
     const pitch: OutreachPitch = {
       offerName: rec?.offer.name,
@@ -314,12 +342,17 @@ async function personalize(
 
 async function emailSummary(run: AutopilotRun) {
   const db = await readDb();
-  if (!db.autopilot.config.emailSummary || !resendEnabled() || !db.profile.email) return;
+  const account = db.mail?.account;
+  if (!db.autopilot.config.emailSummary || !account || account.error) return;
+  const to = db.profile.email || account.email;
   const c = run.counts;
   if (!c.saved && !c.drafted && !c.fulfilled && !c.sent) return;
   const pendingCount = db.drafts.filter((d) => d.status === "pending").length;
-  await sendEmail({
-    to: db.profile.email,
+  await queueOrSend({
+    to,
+    kind: "transactional",
+    createdBy: "system",
+    track: { opens: false, clicks: false },
     subject: `Autopilot: ${c.saved} new leads, ${c.drafted} drafts, ${c.fulfilled} orders onboarded`,
     text: [
       `Autopilot ${run.status === "done" ? "finished" : "stopped early"} (${run.trigger}).`,

@@ -177,7 +177,7 @@ const NO_KEYS: Integrations = {
   model: "x",
   agentRuntime: "demo",
   googlePlaces: false,
-  resend: false,
+  gmailKeys: false,
   runBudgetUsd: 3,
   elevenlabs: false,
   salesAgent: false,

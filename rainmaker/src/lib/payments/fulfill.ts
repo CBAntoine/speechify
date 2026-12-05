@@ -2,11 +2,11 @@ import "server-only";
 import { getOffer, type Offer } from "@/lib/catalog";
 import { generateCampaign, templateCampaign, toCampaign, type AdBrief } from "@/lib/claude/ads";
 import { describeError } from "@/lib/claude/client";
-import { elevenEnabled, resendEnabled } from "@/lib/config";
+import { elevenEnabled } from "@/lib/config";
 import { writingReady } from "@/lib/brain";
 import { artPrompt, generateArt } from "@/lib/elevenlabs/art";
 import { agentDashboardUrl, createReceptionist, promoteToClient, type BusinessFacts } from "@/lib/elevenlabs/receptionist";
-import { sendEmail } from "@/lib/email";
+import { queueOrSend } from "@/lib/mail/send";
 import { addActivity, createTask, getLead, getProfile, patchCampaign, saveCampaign } from "@/lib/repo";
 import { readDb, update } from "@/lib/store";
 import type { AgencyProfile, FulfillmentStep, Lead, Order } from "@/lib/types";
@@ -121,12 +121,26 @@ function welcomeText(order: Order, offer: Offer, profile: AgencyProfile): string
 async function welcomeStep(order: Order, lead: Lead | undefined, offer: Offer, profile: AgencyProfile): Promise<StepResult> {
   const to = order.email ?? lead?.email;
   if (!to) return { status: "skipped", detail: "No email address on the order" };
-  if (!resendEnabled()) {
-    await createTask({ title: `Send ${order.business ?? to} a welcome email (email sending isn't connected)`, leadId: lead?.id, createdBy: "store" });
-    return { status: "skipped", detail: "Email sending isn't set up yet, so a task was added to send it yourself" };
+  const account = (await readDb()).mail?.account;
+  if (!account || account.error) {
+    await createTask({ title: `Send ${order.business ?? to} a welcome email (your Gmail isn't connected to Rainmaker)`, leadId: lead?.id, createdBy: "store" });
+    return { status: "skipped", detail: "Gmail isn't connected yet, so a task was added to send it yourself" };
   }
-  await sendEmail({ to, subject: `Welcome to ${profile.agencyName}: next steps for your ${offer.name}`, text: welcomeText(order, offer, profile), replyTo: profile.email || undefined });
-  return { status: "done", detail: `Sent to ${to}` };
+  // A receipt-like email: it reaches customers even if they unsubscribed from marketing.
+  const m = await queueOrSend(
+    {
+      to: { email: to, name: order.name },
+      subject: `Welcome to ${profile.agencyName}: next steps for your ${offer.name}`,
+      text: welcomeText(order, offer, profile),
+      kind: "transactional",
+      createdBy: "store",
+      leadId: lead?.id,
+      idempotencyKey: `welcome:${order.id}`,
+    },
+    { queue: true }
+  );
+  if (m.status === "failed") throw new Error(m.error ?? "The welcome email wasn't sent");
+  return { status: "done", detail: m.status === "scheduled" ? `Queued for ${to}: it goes out shortly` : `Sent to ${to} from your Gmail` };
 }
 
 export async function fulfillOrder(orderId: string, _base?: string): Promise<Order | undefined> {

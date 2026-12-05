@@ -7,6 +7,7 @@ import postgres from "postgres";
 import type { AgentRun, Db } from "./types";
 import { removeDemoData } from "./fresh";
 import { seedDb } from "./seed";
+import { upgradeMailState } from "./mail/types";
 import { casUpdate, compactRun, type Backend } from "./store-core";
 
 // Two storage backends behind one API:
@@ -52,6 +53,7 @@ function upgrade(raw: Partial<Db>): Db {
       paypal: { products: {}, plans: {}, ...(payments?.paypal ?? {}) },
       seenEvents: payments?.seenEvents ?? [],
     },
+    mail: upgradeMailState(raw.mail),
     autopilot: {
       ...base.autopilot,
       ...(autopilot ?? {}),

@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import {
-  Activity, Bug, Calculator, Car, Compass, Dumbbell, HeartPulse, House, KeyRound, Megaphone, PawPrint, PenLine,
+  Activity, Bug, Calculator, Car, Compass, Dumbbell, HeartPulse, House, KeyRound, MailCheck, Megaphone, PawPrint, PenLine,
   Radar, Scale, Scissors, Sparkles, SprayCan, Store, Thermometer, ToothbrushSparkles, Trees, TrendingUp,
   UtensilsCrossed, Wrench, type LucideIcon,
 } from "lucide-react";
 
 // Only the icons niches and agents use, so the client bundle stays small.
 const ICONS: Record<string, LucideIcon> = {
-  Activity, Bug, Calculator, Car, Compass, Dumbbell, HeartPulse, House, KeyRound, Megaphone, PawPrint, PenLine,
+  Activity, Bug, Calculator, Car, Compass, Dumbbell, HeartPulse, House, KeyRound, MailCheck, Megaphone, PawPrint, PenLine,
   Radar, Scale, Scissors, Sparkles, SprayCan, Store, Thermometer, ToothbrushSparkles, Trees, UtensilsCrossed, Wrench,
 };
 import { tierOf, topSignals } from "@/lib/prospecting/score";

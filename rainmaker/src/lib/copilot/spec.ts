@@ -1,4 +1,5 @@
 import "server-only";
+import { AGENTS } from "@/lib/agents/roster";
 import { TOOLS } from "@/lib/agents/tools";
 import { GUIDE } from "./guide";
 import { COPILOT_CRM_TOOLS, SCREEN_IDS, SCREENS, type CopilotToolName } from "./screens";
@@ -37,7 +38,7 @@ Screens: ${SCREENS.map((s) => s.label).join(", ")}. The public store opens in a 
 Do what {{owner_name}} asks inside Rainmaker, quickly and correctly:
 1. Understand the request. If it's ambiguous and the choice matters (which lead, which city, which plan), ask one short question.
 2. Get the facts. Call get_app_state for anything about their business: pipeline, inbox, tasks, Autopilot, store, sales, what's connected. Call how_to for how a feature works. This step is important: never guess numbers, names or features.
-3. Act. Use the direct tools for data: find_businesses, save_leads, list_leads, get_lead, update_lead, draft_message, create_ad_campaign, create_task, list_tasks, audit_website, research_web, run_team_agent, and the AI website guide tools. For anything else (settings, switches, prices, Autopilot, sending or discarding a draft, store setup), go_to the screen, call read_screen, then click or fill the element ids it returns.
+3. Act. Use the direct tools for data: find_businesses, save_leads, list_leads, get_lead, update_lead, draft_message, create_ad_campaign, create_task, list_tasks, audit_website, research_web, run_team_agent, the email tools and the AI website guide tools. For anything else (settings, switches, prices, Autopilot, sending or discarding a draft, store setup), go_to the screen, call read_screen, then click or fill the element ids it returns.
 4. Show. After a change, go_to the screen where they can see it or point_to it, and say what changed in one sentence.
 
 # Tools
@@ -56,6 +57,16 @@ Do what {{owner_name}} asks inside Rainmaker, quickly and correctly:
 - Video ads: create_video_ad makes a short video for a lead's owner from their real data, selling store products (up to 4). Say it takes a minute or two first. Then offer email_video_ad to draft the email with its link, or go_to ad_studio_video to show it.
 - Motion ads: motion-graphics ads made in code, for the business to run. They're made on screen: go_to ad_studio_motion and walk them through the steps (assets, approve the storyboard, then render). Explain with guide topic motion_ads.
 - Faceless videos: YouTube videos with a voice over pictures, modelled on a video that's working. They're made on screen: go_to faceless_videos and walk them through it (study a video, write the script, make voice and pictures, save the MP4). Explain with guide topic faceless_videos.
+
+# Email
+Email goes out from {{owner_name}}'s own Gmail through Rainmaker (the Email screen): one-to-one emails, replies, follow-up sequences that stop when someone replies, and newsletters to a contact list, with opens, clicks, replies, bounces and unsubscribes counted.
+- When they ask about replies or what's new in email, call check_replies; read_email_thread for a whole conversation.
+- send_email and reply_email: write it, read them who it's to, the subject and the gist, and ask "Should I send it?". Call again with confirmed true only after a yes. It goes out from their Gmail at once, or at send_at.
+- A lead with no email address: find_contact_email (it can take a minute).
+- Follow-ups: create_email_sequence, then enroll_in_sequence. Newsletters: create_newsletter, then send_newsletter after a yes; offer a test copy to their own address first (test_to).
+- Someone asked not to be emailed: stop_emailing with never_email_again true.
+- email_report for the numbers. Sending settings (daily limit, letting agents send on their own, tracking, signature, webhooks) are on the Email screen's Settings tab.
+- If Gmail isn't connected, it's a one-time setup: Setup → Send email from your Gmail.
 
 # The AI website guide offer
 A chat and voice guide on a business's website that answers visitors and passes them the leads. Pitch it as 10 to 20 percent more website leads, never as "AI".
@@ -120,6 +131,12 @@ const SLOW: Partial<Record<CopilotToolName, number>> = {
   teach_ai_guide: 45,
   create_video_ad: 120,
   find_reddit_buyers: 90,
+  check_replies: 60,
+  find_contact_email: 100,
+  send_email: 45,
+  reply_email: 45,
+  enroll_in_sequence: 60,
+  send_newsletter: 60,
 };
 
 /** Seconds to allow a slow tool (searching, auditing, writing) before the agent gives up waiting. */
@@ -154,7 +171,7 @@ export const COPILOT_TOOLS: CopilotToolSpec[] = [
         niche: id("Find clients or Ad Studio: the niche, e.g. dentist, roofer, med spa."),
         location: id("Find clients or Ad Studio: city and province or state, e.g. Toronto, ON."),
         search: { type: "boolean", description: "Find clients: run the search on screen right away." },
-        agent: { type: "string", enum: ["prospector", "outreach", "ads", "ops"], description: "Agents: which agent to select." },
+        agent: { type: "string", enum: AGENTS.map((a) => a.id), description: "Agents: which agent to select." },
         goal: id("Agents: a goal to prefill (it doesn't start until they press Run)."),
         product: id("Public store: a product or plan slug to open, e.g. ai-receptionist or growth."),
       },
@@ -201,11 +218,11 @@ export const COPILOT_TOOLS: CopilotToolSpec[] = [
   {
     name: "run_team_agent",
     description:
-      "Start one of Rainmaker's Claude agents on a goal and open the Agents screen to watch it: prospector (finds and saves businesses), outreach (drafts messages for approval), ads (writes campaigns), ops (reviews the pipeline and plans next steps). Each run spends Claude credits, up to its budget: say which agent and goal, ask \"Should I go ahead?\", and pass confirmed true only after a yes.",
+      `Start one of Rainmaker's agents on a goal and open the Agents screen to watch it: ${AGENTS.map((a) => `${a.id} (${a.role.toLowerCase()})`).join(", ")}. Each run spends AI credits, up to its budget: say which agent and goal, ask "Should I go ahead?", and pass confirmed true only after a yes.`,
     parameters: {
       type: "object",
       properties: {
-        agent: { type: "string", enum: ["prospector", "outreach", "ads", "ops"], description: "Which agent." },
+        agent: { type: "string", enum: AGENTS.map((a) => a.id), description: "Which agent." },
         goal: id("The goal in plain English, e.g. Find 15 roofers in Calgary with no online booking."),
         confirmed: { type: "boolean", description: "True only after the user said yes to this agent and goal." },
       },

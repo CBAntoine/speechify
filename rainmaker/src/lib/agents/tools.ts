@@ -27,6 +27,8 @@ import {
 } from "@/lib/repo";
 import type { AgentId, ToolName } from "./roster";
 import { notConnected } from "@/lib/setup";
+import { fcResearch, firecrawlEnabled } from "@/lib/firecrawl";
+import { MAIL_TOOLS } from "./mail-tools";
 
 export interface ToolContext {
   runId: string;
@@ -769,19 +771,31 @@ export const TOOLS: Record<ToolName, ToolDef> = {
   research_web: {
     name: "research_web",
     description:
-      "Research a question on the live web (Claude web search). Use for facts about a specific business (services, specials, reviews, owner name, whether a website exists) or a local market. Ask one focused question.",
+      "Research a question on the live web (Claude's web search, or a Firecrawl search that returns the top pages to read). Use for facts about a specific business (services, specials, reviews, owner name, whether a website exists) or a local market. Ask one focused question.",
     input_schema: { type: "object", properties: { question: { type: "string" } }, required: ["question"] },
     describe: (i) => `Researching: ${str(i.question, 80) ?? ""}`,
     run: async (input) => {
-      if (!claudeEnabled()) return { result: { error: "Web research needs an Anthropic API key" }, summary: "Unavailable in demo mode" };
-      if (!(await webResearchReady())) return { result: { error: "Web research is off while the ElevenLabs agent does the AI work. Carry on without it." }, summary: "Off while ElevenLabs does the AI work" };
       const q = str(input.question, 600);
       if (!q) return { result: { error: "question is required" }, summary: "No question" };
-      const r = await researchWeb(q);
-      return { result: { answer: r.answer.slice(0, 6000), sources: r.sources }, summary: `${r.sources.length} sources` };
+      if (claudeEnabled() && (await webResearchReady())) {
+        const r = await researchWeb(q);
+        return { result: { answer: r.answer.slice(0, 6000), sources: r.sources }, summary: `${r.sources.length} sources` };
+      }
+      if (firecrawlEnabled()) {
+        const r = await fcResearch(q);
+        return {
+          result: { answer: null, note: "Search results to read: answer from them, and name the page you used.", results: r.results },
+          summary: `${r.results.length} pages read`,
+        };
+      }
+      return {
+        result: { error: claudeEnabled() ? "Web research is off while the ElevenLabs agent does the AI work, unless Firecrawl is connected. Carry on without it." : "Web research needs Claude or Firecrawl connected. Carry on without it." },
+        summary: "Web research isn't available",
+      };
     },
   },
   ...GUIDE_TOOLS,
+  ...MAIL_TOOLS,
 };
 
 export function toolsFor(names: ToolName[]): ToolDef[] {

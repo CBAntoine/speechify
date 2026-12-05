@@ -8,6 +8,7 @@ import { pexelsEnabled } from "@/lib/faceless/stock";
 import { xaiEnabled } from "@/lib/xai/video";
 import { redditOAuth } from "@/lib/reddit/scan";
 import { extraItems, setupSummary } from "@/lib/setup";
+import { firecrawlEnabled } from "@/lib/firecrawl";
 import { currentSetup } from "@/lib/setup-server";
 import { readDb, storageInfo } from "@/lib/store";
 
@@ -28,7 +29,7 @@ export default async function SettingsPage() {
         niches={NICHES.map((n) => ({ id: n.id, label: n.label }))}
         storage={await storageInfo()}
         setup={{ done: setup.done, total: setup.total, left: setup.left.map((x) => ({ id: x.id, title: x.title })) }}
-        extras={extraItems({ places: i.googlePlaces, redditOfficial: redditOAuth(), pexels: pexelsEnabled(), grok: xaiEnabled() })}
+        extras={extraItems({ places: i.googlePlaces, redditOfficial: redditOAuth(), pexels: pexelsEnabled(), grok: xaiEnabled(), firecrawl: firecrawlEnabled() })}
       />
     </div>
   );

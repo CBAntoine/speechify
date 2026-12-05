@@ -11,7 +11,7 @@
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit" | "pexels" | "grok";
+export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -26,7 +26,10 @@ export interface SetupFacts {
   stripeMode: "test" | "live" | null;
   paypal: boolean;
   paypalMode: "sandbox" | "live";
-  resend: boolean;
+  /** Gmail: whether the Google keys are in the hosting, and whether the owner connected their Gmail. */
+  gmail: { keys: boolean; connected: boolean; error?: string };
+  /** Where Google sends the owner back after they say yes: it goes in the Google Cloud form. */
+  gmailCallback?: string;
   /** The daily schedule's secret is set in the hosting. */
   cron: boolean;
   autopilotOn: boolean;
@@ -70,7 +73,12 @@ export const VERCEL = {
   deployments: vercelPage("/deployments", "Open Deployments"),
   stripeMarketplace: "https://vercel.com/marketplace/stripe",
   stripeConnection: `https://vercel.com/d?to=${encodeURIComponent("/[team]/~/integrations/stripe")}&title=${encodeURIComponent("Open your Stripe connection")}`,
-  resendMarketplace: "https://vercel.com/marketplace/resend",
+} as const;
+
+/** Google Cloud pages for connecting Gmail. */
+export const GOOGLE = {
+  gmailApi: "https://console.cloud.google.com/apis/library/gmail.googleapis.com",
+  personalClient: "https://console.cloud.google.com/auth/overview/personal",
 } as const;
 
 const REDEPLOY: SetupStep = {
@@ -95,7 +103,8 @@ export function setupItems(f: SetupFacts): SetupItem[] {
   const agencyDone = Boolean(f.profile.agencyName.trim() && f.profile.agencyName.trim() !== DEFAULT_AGENCY && f.profile.ownerName.trim() && f.profile.email.trim());
   const live = (f.stripe && f.stripeMode === "live") || (f.paypal && f.paypalMode === "live");
   const paying = f.stripe || f.paypal;
-  const from = `${f.profile.ownerName.trim() || "Your Name"} <you@youragency.ca>`;
+  const gmailDone = f.gmail.keys && f.gmail.connected && !f.gmail.error;
+  const callback = f.gmailCallback || "https://your-app.vercel.app/api/mail/google/callback";
   // With the ElevenLabs agent doing the AI work, Claude only adds web research.
   const eleven = f.brain === "elevenlabs";
   const claudeSpare = eleven && !f.claude;
@@ -211,25 +220,34 @@ export function setupItems(f: SetupFacts): SetupItem[] {
     }),
     item({
       id: "email",
-      title: "Send email from Rainmaker",
-      why: "Approved emails go out from the app. Until then, each one opens in your own email app, filled in, and you tap send.",
-      done: f.resend,
-      status: f.resend ? "Connected" : "Using your email app",
-      steps: f.resend
+      title: "Send email from your Gmail",
+      why: "Emails, follow-ups and newsletters go out from your own Gmail, and replies, bounces and unsubscribes come back into Rainmaker by themselves. Until then, each email opens in your email app and you tap send.",
+      done: gmailDone,
+      status: gmailDone ? "Connected" : f.gmail.error ? "Needs reconnecting" : f.gmail.keys ? "Not connected" : "Using your email app",
+      steps: gmailDone
         ? []
-        : [
-            { text: "You'll need your own domain, such as youragency.ca." },
-            { text: "Open Resend on Vercel, tap Install, and connect this app.", link: { label: "Open Resend on Vercel", href: VERCEL.resendMarketplace } },
-            { text: "In Resend, add your domain and copy the records it shows into your domain's settings, where you bought it.", link: { label: "Open Resend", href: "https://resend.com/domains" } },
-            ...addSetting("RESEND_FROM", `For the value, enter who your emails come from, for example: ${from}.`),
-            REDEPLOY,
-          ],
+        : f.gmail.keys
+          ? [
+              ...(f.gmail.error ? [{ text: `Gmail stopped accepting Rainmaker: ${f.gmail.error}` }] : []),
+              { text: "Open Email and tap Connect Gmail. Sign in with the Gmail you send from and tap Allow.", link: { label: "Open Email", href: "/email" } },
+            ]
+          : [
+              { text: "Sign in to Google Cloud with the Gmail you'll send from (make a project called Rainmaker if it asks), then tap Enable on the Gmail API.", link: { label: "Open the Gmail API", href: GOOGLE.gmailApi } },
+              { text: "Open Google Auth Platform for personal use and tap Get started. Choose Personal use, then create a client of the type Web application, named Rainmaker.", link: { label: "Open Google Auth Platform", href: GOOGLE.personalClient } },
+              { text: `Under Authorized redirect URIs, tap Add URI and paste this address: ${callback}`, copy: { label: "Copy address", value: callback } },
+              { text: "Tap Create. Copy the Client ID and the Client secret it shows (the secret is shown only once)." },
+              ...addSetting("GOOGLE_CLIENT_ID", "For the value, paste the Client ID."),
+              ...addSetting("GOOGLE_CLIENT_SECRET", "For the value, paste the Client secret."),
+              REDEPLOY,
+              { text: "Then open Email in Rainmaker and tap Connect Gmail.", link: { label: "Open Email", href: "/email" } },
+            ],
+      action: gmailDone ? { label: "Open Email", href: "/email" } : undefined,
     }),
   ];
 }
 
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -291,6 +309,20 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
             REDEPLOY,
           ],
     }),
+    extra({
+      id: "firecrawl",
+      title: "Find more emails (Firecrawl)",
+      why: "Finds business email addresses Rainmaker's own reader misses: on websites built with JavaScript, and with a web search when their site has none. Agents use it for web research too when Claude's isn't on. Each page read uses one Firecrawl credit; it has a free allowance to start.",
+      done: Boolean(f.firecrawl),
+      status: f.firecrawl ? "Connected" : "Using Rainmaker's own reader",
+      steps: f.firecrawl
+        ? []
+        : [
+            { text: "Make a Firecrawl account (sign in with Google works), then open API Keys and copy your key. It starts with fc-.", link: { label: "Open Firecrawl", href: "https://www.firecrawl.dev/app/api-keys" } },
+            ...addSetting("FIRECRAWL_API_KEY", "For the value, paste the key."),
+            REDEPLOY,
+          ],
+    }),
   ];
 }
 
@@ -312,18 +344,19 @@ export function randomCode(bytes: Uint8Array): string {
 
 // ── "Needs …" lines for the rest of the app ─────────────────────────────
 
-export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels" | "grok";
+export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels" | "grok" | "firecrawl";
 
 export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; plural?: boolean }> = {
   claude: { name: "Claude", anchor: "claude" },
   elevenlabs: { name: "ElevenLabs", anchor: "voice" },
-  email: { name: "email sending", anchor: "email" },
+  email: { name: "Gmail", anchor: "email" },
   payments: { name: "card payments", anchor: "payments", plural: true },
   paypal: { name: "PayPal", anchor: "payments" },
   reddit: { name: "Reddit's official access", anchor: "advanced" },
   places: { name: "Google Places", anchor: "advanced" },
   pexels: { name: "Pexels", anchor: "advanced" },
   grok: { name: "Grok (xAI)", anchor: "advanced" },
+  firecrawl: { name: "Firecrawl", anchor: "advanced" },
 };
 
 /** Where to fix it: the Setup screen, or Settings → Advanced for the extras. */

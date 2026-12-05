@@ -20,7 +20,7 @@ const CHANNEL = {
   call: { label: "Call script", icon: PhoneCall },
 } as const;
 
-export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, leads }: { drafts: Draft[]; tasks: Task[]; agents: AgentLite[]; resend: boolean; leads: { id: string; name: string }[] }) {
+export function Inbox({ drafts: initial, tasks: initialTasks, agents, gmail, leads }: { drafts: Draft[]; tasks: Task[]; agents: AgentLite[]; gmail: boolean; leads: { id: string; name: string }[] }) {
   const router = useRouter();
   const toast = useToast();
   const [drafts, setDrafts] = useState(initial);
@@ -33,6 +33,8 @@ export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, le
   const [edit, setEdit] = useState({ to: "", subject: "", body: "" });
   const [busy, setBusy] = useState<string | null>(null);
   const [newTask, setNewTask] = useState("");
+  // "Send later": a time to send it, in the phone's own time zone.
+  const [later, setLater] = useState<string | null>(null);
 
   useEffect(() => setDrafts(initial), [initial]);
   useEffect(() => setTasks(initialTasks), [initialTasks]);
@@ -42,6 +44,7 @@ export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, le
 
   useEffect(() => {
     if (sel) setEdit({ to: sel.to ?? "", subject: sel.subject ?? "", body: sel.body });
+    setLater(null);
   }, [sel?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const counts = { pending: drafts.filter((d) => d.status === "pending").length, sent: drafts.filter((d) => d.status === "sent").length, discarded: drafts.filter((d) => d.status === "discarded").length };
@@ -60,8 +63,10 @@ export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, le
     if (!sel) return;
     setBusy(manual ? "manual" : "send");
     try {
-      const res = await api<{ draft: Draft }>(`/api/drafts/${sel.id}/send`, { method: "POST", json: { ...edit, manual } });
-      after(res.draft, manual ? "Marked as sent" : `Sent to ${edit.to}`);
+      const sendAt = !manual && later ? new Date(later).toISOString() : undefined;
+      const res = await api<{ draft: Draft; message?: { status: string; sendAt?: string } }>(`/api/drafts/${sel.id}/send`, { method: "POST", json: { ...edit, manual, sendAt } });
+      const when = res.message?.status === "scheduled" && res.message.sendAt ? new Date(res.message.sendAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+      after(res.draft, manual ? "Marked as sent" : when ? `Scheduled for ${when}` : `Sent to ${edit.to}`);
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
     } finally {
@@ -237,12 +242,28 @@ export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, le
                 )}
                 {sel.status === "pending" ? (
                   <div className="row wrap">
-                    {sel.channel === "email" && resend && (
+                    {sel.channel === "email" && gmail && (
                       <button className="btn primary" onClick={() => void send(false)} disabled={busy !== null}>
-                        {busy === "send" ? <LoaderCircle size={15} className="spin" /> : <Send size={15} />} Approve and send
+                        {busy === "send" ? <LoaderCircle size={15} className="spin" /> : later ? <CalendarClock size={15} /> : <Send size={15} />} {later ? "Approve and schedule" : "Approve and send"}
                       </button>
                     )}
-                    {sel.channel === "email" && !resend && (
+                    {sel.channel === "email" && gmail && (
+                      <label className="row" style={{ gap: 6 }} title="Send it later instead of now">
+                        <input
+                          type="checkbox"
+                          checked={later !== null}
+                          onChange={(e) => {
+                            if (!e.target.checked) return setLater(null);
+                            const t = new Date(Date.now() + 86_400_000);
+                            t.setHours(9, 0, 0, 0);
+                            setLater(new Date(t.getTime() - t.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
+                          }}
+                        />
+                        <span className="small">Later</span>
+                        {later !== null && <input className="input" type="datetime-local" value={later} onChange={(e) => setLater(e.target.value)} style={{ width: "auto" }} />}
+                      </label>
+                    )}
+                    {sel.channel === "email" && !gmail && (
                       <a className="btn primary" href={mailto}>
                         <Mail size={15} /> Open in my email
                       </a>
@@ -272,13 +293,22 @@ export function Inbox({ drafts: initial, tasks: initialTasks, agents, resend, le
                 ) : (
                   <div className="row">
                     <span className={`badge ${sel.status === "sent" ? "good" : ""}`}>
-                      {sel.status === "sent" ? `Sent ${sel.sentVia === "resend" ? "by Rainmaker" : "by you"} ${timeAgo(sel.sentAt)}` : "Discarded"}
+                      {sel.status === "sent"
+                        ? sel.sentAt && Date.parse(sel.sentAt) > Date.now()
+                          ? `Scheduled for ${new Date(sel.sentAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}`
+                          : `Sent ${sel.sentVia === "gmail" ? "from your Gmail" : sel.sentVia === "resend" ? "by Rainmaker" : "by you"} ${timeAgo(sel.sentAt)}`
+                        : "Discarded"}
                     </span>
+                    {sel.mailId && (
+                      <Link className="btn sm ghost" href={`/email?tab=sent&m=${sel.mailId}`}>
+                        Opens and replies
+                      </Link>
+                    )}
                   </div>
                 )}
-                {sel.channel === "email" && !resend && sel.status === "pending" && (
+                {sel.channel === "email" && !gmail && sel.status === "pending" && (
                   <NeedsSetup what="email" block>
-                    &ldquo;Open in my email&rdquo; fills this in in your own mail app. To send straight from here instead, set up email sending.
+                    &ldquo;Open in my email&rdquo; fills this in in your own mail app. To send straight from here instead, connect your Gmail.
                   </NeedsSetup>
                 )}
               </div>

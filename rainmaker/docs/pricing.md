@@ -92,7 +92,8 @@ From the code (`UNIT_COSTS` in `src/lib/catalog.ts`):
 | Twilio | ~$1.15/number + carrier minutes | One number per receptionist client |
 | Hosting + database | $0–$20/mo | Vercel + Neon free tiers work to start |
 | Card and PayPal fees | ~3% of each payment | Not in the margin figures above |
-| Email sending (Resend) | free tier, then usage | For Autopilot outreach |
+| Email sending (your own Gmail) | free | Up to about 500 emails a day from a Gmail address, 2,000 from Google Workspace |
+| Firecrawl (optional) | free credits to start, then a paid plan | Finds more email addresses for leads |
 
 For scale: five Launch clients bring in $1,485 a month and cost about $250 in usage if they use every included minute; ten Growth clients bring in $5,970 and cost about $1,430 at full usage. Add your ElevenLabs plan on top. One Growth client pays for an ElevenLabs Scale plan ($299) about twice.
 

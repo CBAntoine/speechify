@@ -37,6 +37,7 @@ export function AutopilotPanel({
   ai,
   mailingAddress,
   siteUrlSet,
+  gmail,
 }: {
   initial: State;
   niches: { id: string; label: string }[];
@@ -45,6 +46,8 @@ export function AutopilotPanel({
   ai: AiStatus;
   mailingAddress: boolean;
   siteUrlSet: boolean;
+  /** The owner's Gmail is connected, so Rainmaker can send. */
+  gmail: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -214,21 +217,21 @@ export function AutopilotPanel({
             <Switch
               checked={c.autoSend}
               onChange={(v) => set("autoSend", v)}
-              disabled={!i.resend}
+              disabled={!gmail}
               label="Send emails without waiting for my approval"
               hint={
-                i.resend
+                gmail
                   ? mailingAddress
                     ? "Only emails that include your postal address and an opt-out line, to a real address, with no [placeholders], up to the daily cap. Everything else waits in your Inbox."
                     : "Add your postal address in Settings first: commercial email must include it."
-                  : <NeedsSetup what="email">Needs email sending. Until then, everything waits in your Inbox for you to send.</NeedsSetup>
+                  : <NeedsSetup what="email">Needs your Gmail connected. Until then, everything waits in your Inbox for you to send.</NeedsSetup>
               }
             />
             <label className="field" style={{ maxWidth: 220, marginTop: 10 }}>
               <span>Daily send cap</span>
               <input className="input" type="number" min={1} max={100} value={c.dailySendCap} onChange={(e) => set("dailySendCap", Number(e.target.value))} disabled={!c.autoSend} />
             </label>
-            <Switch checked={c.emailSummary} onChange={(v) => set("emailSummary", v)} disabled={!i.resend} label="Email me a summary after each run" />
+            <Switch checked={c.emailSummary} onChange={(v) => set("emailSummary", v)} disabled={!gmail} label="Email me a summary after each run" />
             <div className="tip" style={{ marginTop: 10 }}>
               Autopilot never texts or calls prospects. AI calls and texts need the person's prior consent, so those always wait for you.
             </div>

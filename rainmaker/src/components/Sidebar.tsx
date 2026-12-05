@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Clapperboard, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
+import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Clapperboard, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Mail, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
 import { openCopilot } from "./copilot/Copilot";
 import { useOverlay } from "./client";
 import { InstallButton, useInstall } from "./pwa";
@@ -16,13 +16,14 @@ import { RainMark } from "./ui";
 // and for a quick look at the day.
 
 /** `plain`: a full page of its own outside the app (HQ in 3D), so a plain link rather than an in-app one. */
-type Entry = { href: string; label: string; short?: string; sub?: string; icon: typeof Radar; badge?: boolean; also?: string[]; plain?: boolean };
+type Entry = { href: string; label: string; short?: string; sub?: string; icon: typeof Radar; badge?: "inbox" | "replies"; also?: string[]; plain?: boolean };
 
 const NAV: Entry[] = [
   { href: "/", label: "Today", short: "Today", icon: LayoutDashboard },
   { href: "/prospects", label: "Find clients", short: "Find", icon: Radar },
   { href: "/pipeline", label: "Pipeline", short: "Pipeline", icon: Kanban },
-  { href: "/inbox", label: "Inbox", short: "Inbox", icon: Inbox, badge: true },
+  { href: "/inbox", label: "Inbox", short: "Inbox", icon: Inbox, badge: "inbox" },
+  { href: "/email", label: "Email", sub: "Your Gmail: replies, follow-ups and newsletters", icon: Mail, badge: "replies" },
   { href: "/ads", label: "Ads", sub: "Campaigns, video ads and motion ads", icon: Megaphone },
   { href: "/faceless", label: "Faceless videos", sub: "Model a winning video, then post your own daily", icon: Clapperboard },
   { href: "/autopilot", label: "Autopilot", sub: "Finds, pitches and onboards clients daily", icon: Zap },
@@ -44,6 +45,7 @@ const TITLES: [string, string][] = [
   ["/prospects", "Find clients"],
   ["/pipeline", "Pipeline"],
   ["/inbox", "Inbox"],
+  ["/email", "Email"],
   ["/ads", "Ads"],
   ["/agents", "Agents"],
   ["/playbooks", "Playbooks"],
@@ -60,7 +62,7 @@ async function signOut() {
   window.location.href = "/login";
 }
 
-export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: number; agencyName: string; canSignOut: boolean; setupLeft: number }) {
+export function Sidebar({ inbox, replies = 0, agencyName, canSignOut, setupLeft }: { inbox: number; replies?: number; agencyName: string; canSignOut: boolean; setupLeft: number }) {
   const path = usePathname();
   const [more, setMore] = useState(false);
   const { canInstall, install } = useInstall();
@@ -70,6 +72,7 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
   const title = TITLES.find(([p]) => path.startsWith(p))?.[1] ?? "Rainmaker";
   const moreActive = [...MORE, ...ADVANCED].some((m) => active(m)) || path.startsWith("/setup");
   const setupLabel = `${setupLeft} thing${setupLeft === 1 ? "" : "s"} to set up`;
+  const countOf = (e: Entry) => (e.badge === "inbox" ? inbox : e.badge === "replies" ? replies : 0);
 
   const sheetLink = (m: Entry, compact = false) => {
     const inner = (
@@ -81,6 +84,7 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
           <div style={{ fontWeight: 650 }}>{m.label}</div>
           {!compact && m.sub && <div className="faint small">{m.sub}</div>}
         </span>
+        {countOf(m) > 0 && <span className="badge brand">{countOf(m)}</span>}
         <ChevronRight size={18} className="faint" />
       </>
     );
@@ -135,7 +139,7 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
             <Link key={n.href} href={n.href} className="nav-link" aria-current={active(n) ? "page" : undefined}>
               <n.icon size={17} aria-hidden />
               {n.label}
-              {n.badge && inbox > 0 && <span className="count">{inbox}</span>}
+              {countOf(n) > 0 && <span className="count">{countOf(n)}</span>}
             </Link>
           )
         )}
@@ -174,7 +178,7 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
           <Link key={n.href} href={n.href} className="tab-link" aria-current={active(n) ? "page" : undefined}>
             <span className="tab-icon">
               <n.icon size={21} aria-hidden />
-              {n.badge && inbox > 0 && <span className="tab-badge">{inbox > 9 ? "9+" : inbox}</span>}
+              {countOf(n) > 0 && <span className="tab-badge">{countOf(n) > 9 ? "9+" : countOf(n)}</span>}
             </span>
             {n.short}
           </Link>
@@ -182,7 +186,7 @@ export function Sidebar({ inbox, agencyName, canSignOut, setupLeft }: { inbox: n
         <button className="tab-link" aria-current={moreActive ? "page" : undefined} aria-expanded={more} onClick={() => setMore(true)}>
           <span className="tab-icon">
             <Ellipsis size={21} aria-hidden />
-            {setupLeft > 0 && <span className="tab-badge dot-badge" aria-label={setupLabel} />}
+            {(setupLeft > 0 || replies > 0) && <span className="tab-badge dot-badge" aria-label={replies > 0 ? `${replies} email repl${replies === 1 ? "y" : "ies"} waiting` : setupLabel} />}
           </span>
           More
         </button>

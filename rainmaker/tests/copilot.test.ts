@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GUIDE, searchGuide } from "../src/lib/copilot/guide.ts";
+import { AGENTS } from "../src/lib/agents/roster.ts";
 import { COPILOT_CRM_TOOLS, SCREENS, matchScreen, screenById, screenForPath } from "../src/lib/copilot/screens.ts";
 import { buildAppState } from "../src/lib/copilot/state.ts";
 import { briefingWindow, buildBriefing } from "../src/lib/copilot/briefing.ts";
@@ -13,7 +14,7 @@ const NO_KEYS: Integrations = {
   model: "claude-opus-5-5",
   agentRuntime: "demo",
   googlePlaces: false,
-  resend: false,
+  gmailKeys: false,
   runBudgetUsd: 3,
   elevenlabs: false,
   salesAgent: false,
@@ -55,9 +56,13 @@ test("the guide answers how-to questions", () => {
   for (const t of GUIDE) assert.ok(t.text.length > 120 && t.text.length < 1600, `${t.id} guide length`);
 });
 
-test("the copilot reuses the agents' CRM tools", () => {
+test("the copilot reuses the agents' CRM tools; email is the only thing it can send, and newsletters only it or the owner", () => {
   assert.ok(COPILOT_CRM_TOOLS.includes("find_businesses"));
-  assert.ok(!(COPILOT_CRM_TOOLS as readonly string[]).includes("send_email"), "no tool sends anything");
+  const sends = COPILOT_CRM_TOOLS.filter((t) => /^(send|reply)_/.test(t));
+  assert.deepEqual([...sends].sort(), ["reply_email", "send_email", "send_newsletter"]);
+  assert.ok(!AGENTS.some((a) => (a.tools as string[]).includes("send_newsletter")), "no agent sends a newsletter");
+  assert.ok(AGENTS.every((a) => !(a.tools as string[]).some((t) => /sms|text_message|call/.test(t))), "no agent texts or calls");
+  assert.match(AGENTS.find((a) => a.id === "mail")?.system ?? "", /stop_emailing/);
 });
 
 test("the app snapshot covers everything and stays small", () => {

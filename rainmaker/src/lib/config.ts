@@ -19,10 +19,6 @@ export function runBudgetCents(): number {
   return Math.max(50, Math.round((Number.isFinite(usd) ? usd : 3) * 100));
 }
 
-export function resendEnabled(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM);
-}
-
 // ── Selling: ElevenLabs, Stripe, PayPal, Autopilot ───────────
 
 /**
@@ -71,7 +67,8 @@ export interface Integrations {
   model: string;
   agentRuntime: "managed" | "messages" | "demo";
   googlePlaces: boolean;
-  resend: boolean;
+  /** The Google keys for connecting Gmail are set (whether Gmail is connected is in the database). */
+  gmailKeys: boolean;
   runBudgetUsd: number;
   elevenlabs: boolean;
   salesAgent: boolean;
@@ -88,7 +85,7 @@ export function integrations(): Integrations {
     model: CLAUDE_MODEL,
     agentRuntime: agentRuntime(),
     googlePlaces: Boolean(process.env.GOOGLE_PLACES_API_KEY),
-    resend: resendEnabled(),
+    gmailKeys: Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()),
     runBudgetUsd: runBudgetCents() / 100,
     elevenlabs: elevenEnabled(),
     salesAgent: Boolean(salesAgentId()),

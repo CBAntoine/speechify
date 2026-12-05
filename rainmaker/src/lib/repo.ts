@@ -8,7 +8,7 @@ import type { Activity, AdCampaign, AgencyProfile, Db, Draft, Lead, Prospect, St
 
 const now = () => new Date().toISOString();
 
-function pushActivity(db: Db, a: Omit<Activity, "id" | "at">) {
+export function pushActivity(db: Db, a: Omit<Activity, "id" | "at">) {
   db.activity.unshift({ id: newId("act"), at: now(), ...a });
 }
 
@@ -207,7 +207,7 @@ export async function createDraft(input: Omit<Draft, "id" | "createdAt" | "statu
   });
 }
 
-export async function updateDraft(id: string, patch: Partial<Pick<Draft, "subject" | "body" | "to" | "status" | "sentAt" | "sentVia" | "error">>): Promise<Draft> {
+export async function updateDraft(id: string, patch: Partial<Pick<Draft, "subject" | "body" | "to" | "status" | "sentAt" | "sentVia" | "error" | "mailId">>): Promise<Draft> {
   return update((db) => {
     const d = db.drafts.find((x) => x.id === id);
     if (!d) throw new Error("Draft not found");

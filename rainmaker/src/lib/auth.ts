@@ -88,6 +88,9 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/api/store/") ||
     pathname === "/api/payments/stripe/webhook" ||
     pathname === "/api/payments/paypal/webhook" ||
-    pathname.startsWith("/api/cron/")
+    pathname.startsWith("/api/cron/") ||
+    // Email: the open picture, click and unsubscribe links, and the unsubscribe page.
+    pathname.startsWith("/api/m/") ||
+    pathname.startsWith("/u/")
   );
 }

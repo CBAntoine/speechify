@@ -1,4 +1,5 @@
 import type { RedditConfig } from "./reddit/intent.ts";
+import type { MailState } from "./mail/types.ts";
 
 // Shared data model. Kept free of runtime imports so tests can load it with
 // Node's type stripping.
@@ -343,7 +344,14 @@ export interface Draft {
   runId?: string;
   createdAt: string;
   sentAt?: string;
-  sentVia?: "resend" | "manual";
+  /** gmail: sent from Rainmaker through the owner's Gmail; resend: by the email service older versions used. */
+  sentVia?: "gmail" | "resend" | "manual";
+  /** The email Rainmaker sent for it (lib/mail). */
+  mailId?: string;
+  /** Send it as a reply in this Gmail conversation. */
+  threadId?: string;
+  /** A sequence email waiting for approval: sending it moves the sequence on. */
+  enrollmentId?: string;
   error?: string;
   sample?: boolean;
 }
@@ -805,5 +813,7 @@ export interface Db {
   setup?: { skipped: string[] };
   /** When the owner last talked to the copilot, for its "since your last visit" greeting. */
   copilotSeen?: { lastSessionAt: string; briefSince?: string };
+  /** Email through the owner's Gmail: the connection, settings, templates, sequences and newsletters (lib/mail). */
+  mail?: MailState;
   seeded: boolean;
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NEEDS, OPTIONAL, SETUP_IDS, VERCEL, needHref, notConnected, randomCode, setupItems, setupSummary, type SetupFacts } from "../src/lib/setup.ts";
+import { GOOGLE, NEEDS, OPTIONAL, SETUP_IDS, VERCEL, needHref, notConnected, randomCode, setupItems, setupSummary, type SetupFacts } from "../src/lib/setup.ts";
 
 // Today's live app, roughly: Claude, ElevenLabs, a database and a password; no payments, email or schedule.
 const LIVE: SetupFacts = {
@@ -11,7 +11,7 @@ const LIVE: SetupFacts = {
   stripeMode: null,
   paypal: false,
   paypalMode: "sandbox",
-  resend: false,
+  gmail: { keys: false, connected: false },
   cron: false,
   autopilotOn: false,
   passwordSet: true,
@@ -102,7 +102,7 @@ test("optional items can be skipped; required ones can't", () => {
   assert.equal(i.email.skipped, true);
   assert.equal(i.payments.skipped, false, "payments is required: a skip is ignored");
   assert.deepEqual(setupSummary(items).left.map((x) => x.id), ["payments", "schedule"]);
-  assert.equal(byId({ ...LIVE, resend: true, skipped: ["email"] }).email.skipped, false, "a done item isn't skipped");
+  assert.equal(byId({ ...LIVE, gmail: { keys: true, connected: true }, skipped: ["email"] }).email.skipped, false, "a done item isn't skipped");
 });
 
 test("the Vercel links ask which team and app, like Vercel's own docs do", () => {
@@ -111,10 +111,30 @@ test("the Vercel links ask which team and app, like Vercel's own docs do", () =>
   for (const href of Object.values(VERCEL)) assert.match(href, /^https:\/\/vercel\.com\//);
 });
 
-test("an email sender example uses the owner's name", () => {
-  const steps = byId(LIVE).email.steps;
-  assert.ok(steps.some((s) => s.copy?.value === "RESEND_FROM" && s.text.includes("Sam Rivera <you@youragency.ca>")));
-  assert.ok(steps.some((s) => s.link?.href === VERCEL.resendMarketplace));
+test("Gmail: the Google steps first, then Connect Gmail, then reconnecting if Google stops it", () => {
+  const callback = "https://rainmaker.example/api/mail/google/callback";
+  const fresh = byId({ ...LIVE, gmailCallback: callback }).email;
+  assert.equal(fresh.status, "Using your email app");
+  assert.ok(fresh.steps.some((s) => s.link?.href === GOOGLE.gmailApi));
+  assert.ok(fresh.steps.some((s) => s.link?.href === GOOGLE.personalClient));
+  assert.ok(fresh.steps.some((s) => s.copy?.value === callback && s.text.includes(callback)), "the exact redirect address, copyable");
+  for (const name of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]) assert.ok(fresh.steps.some((s) => s.copy?.value === name), name);
+  assert.equal(fresh.steps.at(-1)?.link?.href, "/email");
+
+  const keys = byId({ ...LIVE, gmail: { keys: true, connected: false } }).email;
+  assert.equal(keys.status, "Not connected");
+  assert.equal(keys.steps.length, 1);
+  assert.match(keys.steps[0].text, /Connect Gmail/);
+
+  const broken = byId({ ...LIVE, gmail: { keys: true, connected: true, error: "Google took back Rainmaker's access" } }).email;
+  assert.equal(broken.done, false);
+  assert.equal(broken.status, "Needs reconnecting");
+  assert.match(broken.steps[0].text, /took back/);
+
+  const done = byId({ ...LIVE, gmail: { keys: true, connected: true } }).email;
+  assert.equal(done.done, true);
+  assert.deepEqual(done.steps, []);
+  assert.equal(done.action?.href, "/email");
 });
 
 test("plain messages for the rest of the app point to where it's fixed", () => {

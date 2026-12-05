@@ -4,12 +4,15 @@ import { after } from "next/server";
 import { AppSync } from "@/components/AppSync";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
+import { MailHeartbeat } from "@/components/MailHeartbeat";
 import { integrations } from "@/lib/config";
+import { K } from "@/lib/mail/store";
 import { ensureStripeWebhook } from "@/lib/payments/auto-webhook";
 import { shouldAutoConnectWebhook } from "@/lib/payments/encode";
 import { setupSummary } from "@/lib/setup";
 import { currentSetup } from "@/lib/setup-server";
 import { stripeKeyMark } from "@/lib/payments/stripe";
+import { countRecs } from "@/lib/records";
 import { siteUrlFrom } from "@/lib/site";
 import { readDb, storageInfo } from "@/lib/store";
 
@@ -18,17 +21,20 @@ export const dynamic = "force-dynamic";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [db, storage, h] = await Promise.all([readDb(), storageInfo(), headers()]);
   const i = integrations();
-  const setupLeft = setupSummary(await currentSetup(db)).left.length;
+  const base = siteUrlFrom(h);
+  // Gmail connected: the app checks for mail while it's open, and the menu counts replies waiting.
+  const mailOn = Boolean(db.mail?.account && !db.mail.account.error);
+  const [setup, replies] = await Promise.all([currentSetup(db, base), mailOn ? countRecs(K.thread, { match: { status: "new" } }).catch(() => 0) : 0]);
+  const setupLeft = setupSummary(setup).left.length;
   // A Stripe key that has no webhook yet (new, or the test account swapped for the live one): register it
   // once the page is on its way, so the owner never has to. See lib/payments/auto-webhook.ts.
-  const base = siteUrlFrom(h);
   if (shouldAutoConnectWebhook({ keyMark: stripeKeyMark(), envSecret: Boolean(process.env.STRIPE_WEBHOOK_SECRET), saved: db.payments.stripe, base, now: Date.now() })) {
     after(() => ensureStripeWebhook(base));
   }
   const inbox = db.drafts.filter((d) => d.status === "pending").length;
   return (
     <div className="app">
-      <Sidebar inbox={inbox} agencyName={db.profile.agencyName} canSignOut={Boolean(process.env.APP_PASSWORD)} setupLeft={setupLeft} />
+      <Sidebar inbox={inbox} replies={replies} agencyName={db.profile.agencyName} canSignOut={Boolean(process.env.APP_PASSWORD)} setupLeft={setupLeft} />
       <main className="main">
         {!storage.persistent && (
           <Link href="/setup#storage" className="storage-warning">
@@ -39,6 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </main>
       <Copilot ownerName={db.profile.ownerName} agencyName={db.profile.agencyName} voice={i.elevenlabs} />
       <AppSync />
+      {mailOn && <MailHeartbeat />}
     </div>
   );
 }

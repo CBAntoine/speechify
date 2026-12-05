@@ -14,7 +14,7 @@ const ago = (iso: string | undefined, now: number) => {
   return m < 60 ? `${Math.max(0, m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
 };
 
-export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; path?: string; now?: Date }) {
+export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; path?: string; now?: Date; email?: Record<string, unknown> }) {
   const nowDate = opts.now ?? new Date();
   const now = nowDate.getTime();
   const open = db.leads.filter((l) => l.stage !== "won" && l.stage !== "lost");
@@ -37,7 +37,7 @@ export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; 
       store_sales_assistant: i.salesAgent,
       stripe: i.stripe ? (i.stripeMode ?? "on") : false,
       paypal: i.paypal ? i.paypalMode : false,
-      email_sending_resend: i.resend,
+      gmail_connected: db.mail?.account ? (db.mail.account.error ? "needs reconnecting" : true) : false,
       google_places: i.googlePlaces,
       daily_autopilot_schedule: i.cron,
     },
@@ -51,6 +51,7 @@ export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; 
         .slice(0, 8)
         .map((l) => ({ lead_id: l.id, name: l.name, stage: l.stage, score: l.score ?? null, niche: l.niche, city: l.city ?? null, next_step: l.nextStep ?? null })),
     },
+    email: opts.email ?? { gmail: db.mail?.account ? (db.mail.account.error ? "needs reconnecting" : db.mail.account.email) : "not connected" },
     inbox: {
       drafts_waiting: pending.length,
       newest: pending.slice(0, 5).map((d) => ({ draft_id: d.id, lead: d.leadName ?? leadName(d.leadId) ?? null, channel: d.channel, subject: d.subject ?? null, written: ago(d.createdAt, now) })),

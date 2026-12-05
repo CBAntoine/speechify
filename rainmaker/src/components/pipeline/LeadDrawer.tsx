@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ExternalLink, Globe, LoaderCircle, Mail, MapPinned, Megaphone, MessageSquare, Phone, PhoneCall, RefreshCw, Save, Send, Share2, Trash, Video, Wand, X } from "lucide-react";
+import { AtSign, ExternalLink, Globe, LoaderCircle, Mail, MapPinned, Megaphone, MessageSquare, Phone, PhoneCall, RefreshCw, Save, Send, Share2, Trash, Video, Wand, X } from "lucide-react";
 import { api, CopyButton, Drawer, useToast } from "@/components/client";
 import { shareOrCopy, useCanShare } from "@/components/pwa";
 import { topSignals } from "@/lib/prospecting/score";
@@ -86,6 +86,30 @@ export function LeadDrawer({
       onChange(res.lead);
       if (msg) toast(msg);
       router.refresh();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), "error");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function findEmail() {
+    setBusy("find-email");
+    try {
+      const res = await api<{ lead: Lead; emails: { email: string; where: string; check?: boolean }[]; best: string | null; note: string | null; saved: boolean }>(
+        `/api/leads/${lead!.id}/find-email`,
+        { method: "POST" }
+      );
+      if (res.saved) {
+        onChange(res.lead);
+        setForm((f) => ({ ...f, email: res.lead.email }));
+        toast(`Found ${res.best} (${res.emails[0]?.where ?? "their website"}) and saved it`);
+        router.refresh();
+      } else if (res.emails.length) {
+        const first = res.emails[0];
+        setForm((f) => ({ ...f, email: first.email }));
+        toast(`Found ${first.email} on ${first.where}. Check it's theirs, then tap Save details.`);
+      } else toast(res.note ?? "No email address found on their website.", "error");
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
     } finally {
@@ -222,6 +246,11 @@ export function LeadDrawer({
                 <button className="btn primary sm" onClick={() => void patch(form, "Saved")} disabled={busy === "patch"}>
                   <Save size={14} /> Save details
                 </button>
+                {!lead.email && (lead.website || lead.name) && (
+                  <button className="btn sm" onClick={() => void findEmail()} disabled={busy === "find-email"}>
+                    {busy === "find-email" ? <LoaderCircle size={14} className="spin" /> : <AtSign size={14} />} {busy === "find-email" ? "Looking…" : "Find their email"}
+                  </button>
+                )}
                 {lead.phone && (
                   <a className="btn sm" href={`tel:${lead.phone}`}>
                     <Phone size={14} /> Call

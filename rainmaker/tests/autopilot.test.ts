@@ -65,7 +65,7 @@ test("auto-send only lets compliant emails through", () => {
   const ok = { channel: "email" as const, to: "owner@clinic.example", subject: "your missed calls", body, status: "pending" as const };
   assert.deepEqual(canAutoSend(ok, profile, config, 0, true), { ok: true });
   assert.equal(canAutoSend(ok, profile, { ...config, autoSend: false }, 0, true).ok, false);
-  assert.equal(canAutoSend(ok, profile, config, 0, false).ok, false, "needs Resend");
+  assert.equal(canAutoSend(ok, profile, config, 0, false).ok, false, "needs Gmail connected");
   assert.equal(canAutoSend({ ...ok, channel: "sms" }, profile, config, 0, true).ok, false, "never texts");
   assert.equal(canAutoSend({ ...ok, to: "nope" }, profile, config, 0, true).ok, false);
   assert.equal(canAutoSend(ok, { mailingAddress: "" }, config, 0, true).ok, false, "needs a postal address");

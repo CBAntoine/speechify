@@ -56,6 +56,20 @@ const CRM_LABEL: Record<CopilotCrmTool, (p: Params) => string> = {
   create_video_ad: () => "Making a video ad from their real data (a minute or two)",
   email_video_ad: () => "Drafting the video ad email for your approval",
   find_reddit_buyers: () => "Reading Reddit for people asking for what you sell",
+  send_email: (p) => (p.confirmed ? `Sending the email to ${str(p.to) || "them"}` : "Writing the email"),
+  reply_email: (p) => (p.confirmed ? "Sending the reply" : "Writing the reply"),
+  check_replies: () => "Checking Gmail for replies",
+  read_email_thread: () => "Reading the conversation",
+  email_report: () => "Reading the email numbers",
+  list_emails: () => "Reading sent email",
+  cancel_email: () => "Cancelling a scheduled email",
+  create_email_sequence: (p) => `Creating the follow-ups ${str(p.name)}`,
+  enroll_in_sequence: () => "Adding people to follow-ups",
+  stop_emailing: (p) => `Stopping emails to ${str(p.email)}`,
+  create_newsletter: (p) => `Writing the newsletter ${str(p.name)}`,
+  send_newsletter: (p) => (p.test_to ? "Sending a test newsletter" : "Sending the newsletter"),
+  add_email_contacts: () => "Adding email contacts",
+  find_contact_email: () => "Looking for their email address (about a minute)",
 };
 
 /** Tools that change data: the screen refreshes after them. */
@@ -74,6 +88,17 @@ const MUTATES = new Set<CopilotCrmTool>([
   "teach_ai_guide",
   "create_video_ad",
   "email_video_ad",
+  "send_email",
+  "reply_email",
+  "check_replies",
+  "cancel_email",
+  "create_email_sequence",
+  "enroll_in_sequence",
+  "stop_emailing",
+  "create_newsletter",
+  "send_newsletter",
+  "add_email_contacts",
+  "find_contact_email",
 ]);
 
 function friendly(msg: string): string {
@@ -284,6 +309,20 @@ function CopilotInner({ ownerName, agencyName, voice }: CopilotProps) {
   useConversationClientTool("create_video_ad", (p: Params) => crm("create_video_ad", p));
   useConversationClientTool("email_video_ad", (p: Params) => crm("email_video_ad", p));
   useConversationClientTool("find_reddit_buyers", (p: Params) => crm("find_reddit_buyers", p));
+  useConversationClientTool("send_email", (p: Params) => crm("send_email", p));
+  useConversationClientTool("reply_email", (p: Params) => crm("reply_email", p));
+  useConversationClientTool("check_replies", (p: Params) => crm("check_replies", p));
+  useConversationClientTool("read_email_thread", (p: Params) => crm("read_email_thread", p));
+  useConversationClientTool("email_report", (p: Params) => crm("email_report", p));
+  useConversationClientTool("list_emails", (p: Params) => crm("list_emails", p));
+  useConversationClientTool("cancel_email", (p: Params) => crm("cancel_email", p));
+  useConversationClientTool("create_email_sequence", (p: Params) => crm("create_email_sequence", p));
+  useConversationClientTool("enroll_in_sequence", (p: Params) => crm("enroll_in_sequence", p));
+  useConversationClientTool("stop_emailing", (p: Params) => crm("stop_emailing", p));
+  useConversationClientTool("create_newsletter", (p: Params) => crm("create_newsletter", p));
+  useConversationClientTool("send_newsletter", (p: Params) => crm("send_newsletter", p));
+  useConversationClientTool("add_email_contacts", (p: Params) => crm("add_email_contacts", p));
+  useConversationClientTool("find_contact_email", (p: Params) => crm("find_contact_email", p));
 
   /** Without the AI: open screens and answer from the guide. */
   const answerLocally = useCallback(

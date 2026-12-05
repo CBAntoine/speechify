@@ -34,7 +34,8 @@ Add `ANTHROPIC_API_KEY` to switch on Claude. Claude then writes the ads and outr
 | `AGENT_RUNTIME` | `managed` (default) or `messages`. See "How the agents run". |
 | `AGENT_RUN_BUDGET_USD` | Hard spending cap per agent run (default $3). |
 | `GOOGLE_PLACES_API_KEY` | Google Places API (New): better coverage plus ratings and review counts, which unlock the review-gap signals. |
-| `RESEND_API_KEY` + `RESEND_FROM` | Send approved emails from the Inbox, from your own verified domain. Without them, "Open in my email" fills in your own mail app. |
+| `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` | Email from your own Gmail: send, schedule, follow-ups, newsletters, replies and bounces ([below](#email-from-your-gmail)). Without them, "Open in my email" fills in your own mail app. |
+| `FIRECRAWL_API_KEY` | Optional. Finds more email addresses for leads (contact pages and the web) and does web research when Claude isn't connected. |
 | `APP_PASSWORD` | Puts the whole app behind a sign-in page. **Set it before you deploy anywhere public.** |
 | `DATABASE_URL` | Postgres for cloud hosting (required on Vercel). Without it, data goes to a local JSON file. |
 | `ELEVENLABS_API_KEY` | The copilot, the store's AI sales assistant (voice and chat), demo receptionists for prospects, receptionists for paying clients, ad voiceovers and custom ad art. |
@@ -49,15 +50,16 @@ All of them, with defaults and optional overrides, are in [.env.example](.env.ex
 
 ## The screens
 
-On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Ads**, **Faceless videos**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
+On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Email**, **Ads**, **Faceless videos**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
 
 | Screen | What it does |
 |---|---|
 | **Today** | **Ask Rainmaker** (the copilot, by voice or text), **Finish setting up** while anything isn't connected, one row of numbers (monthly revenue, open deals, hot leads, what's waiting on you), **Do next** and **Just happened**. About one phone screen. |
-| **Setup** | What's connected and plain steps for the rest, each with Open and Copy buttons: your agency details, a password, a database, Claude, ElevenLabs, payments, Autopilot every morning and email sending ([below](#setup)). |
+| **Setup** | What's connected and plain steps for the rest, each with Open and Copy buttons: your agency details, a password, a database, Claude, ElevenLabs, payments, Autopilot every morning and email from your Gmail ([below](#setup)). |
 | **Find clients** | Two modes. **Reddit buyers**: people who just asked on Reddit for what you sell ([below](#reddit-buyers)). **Businesses**: pick a niche, a province or state, and a city: every Canadian province and territory and every US state, each with its main cities, plus "Other city or town" and "Somewhere else" for anywhere. Places are looked up inside their country, so London, ON never lands in England. Results come from Rainmaker's own finder (below). Each result shows an opportunity score (0–100) and the gaps you can sell against. Filter by "No website", "No online booking", "Not running ads", "Few reviews" and more, then add the best ones to the pipeline in one click. The side panel shows what one customer is worth in that niche, offers that convert, and sources. |
 | **Pipeline** | Drag-and-drop board (or list view). Click a lead for its website audit, Claude-written outreach (email + 3 follow-ups, text, DM, call script, 45-second video-audit script), sample ads, notes and tasks. Its **Sell** section suggests what to pitch from the store (from the audit and niche), gives checkout links that tie a purchase to the lead, and builds a demo AI receptionist from their website with a private link to send them. Its **AI website guide** section runs that offer from start to finish ([below](#the-ai-website-guide-offer)). |
-| **Inbox** | Every message an agent writes lands here. Edit, then send (Resend), open in your mail or Messages app, or mark it sent. Tasks live here too. |
+| **Inbox** | Every message an agent writes that waits for your OK lands here. Edit, then send (from your Gmail), open in your mail or Messages app, or mark it sent. Tasks live here too. |
+| **Email** | Your Gmail inside Rainmaker: every email and what happened to it, replies, follow-up sequences, newsletters, contacts and lists, the do-not-email list, templates and settings ([below](#email-from-your-gmail)). |
 | **Ads** | Three tabs. **Motion ad**: a motion-graphics ad made in code from their logo, photos and colours, with a storyboard you approve, Three.js animation, sound design and a 1080p or 4K MP4 ([below](#motion-ads-made-in-code)). **Video ad**: a short video for the owner about their own business, made from their real data and selling the products you tick ([below](#video-ads-for-the-owner)). **Ad campaign**: brief → campaign, with live feed and search-ad previews, character counters, a creative card you can restyle and download as a PNG in 3 sizes, a Google Ads Editor CSV export, and "copy all". With ElevenLabs: custom AI art behind the creative card in the business's brand colours, and an **Audio** tab that records the audio-ad script as an MP3 in the voice you pick. |
 | **Faceless videos** | Study a faceless YouTube video that's working, then make your own in its format: an original script, a voice, animated clips or pictures, and captions, saved as an MP4 to post ([below](#faceless-videos)). |
 | **Agents** (Advanced) | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
@@ -70,7 +72,7 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 
 ### Setup
 
-**Setup** is the one place that says what isn't connected yet and how to connect it, in plain words. Today shows the first few as **Finish setting up**, and More shows a dot until everything is done. Each item lists its steps with buttons that open the right page (Vercel's pages ask which team and app) and copy what to paste. Most steps add one setting in Vercel and then redeploy; payments and email connect through Vercel's Marketplace, with no keys to copy. The daily Autopilot run gets a fresh secret code made in your browser. Autopilot every morning and email sending are optional and can be skipped.
+**Setup** is the one place that says what isn't connected yet and how to connect it, in plain words. Today shows the first few as **Finish setting up**, and More shows a dot until everything is done. Each item lists its steps with buttons that open the right page (Vercel's pages ask which team and app) and copy what to paste. Most steps add one setting in Vercel and then redeploy; payments connect through Vercel's Marketplace, with no keys to copy, and email connects to your own Gmail with a one-time Google set-up. The daily Autopilot run gets a fresh secret code made in your browser. Autopilot every morning and email from your Gmail are optional and can be skipped.
 
 The rest of the app never shows a setting's technical name: it says what's missing ("Needs ElevenLabs. Set up") and links to Setup. A test (`tests/plain-words.test.ts`) fails if a setting name or words like "environment variable" or "redeploy" reach a screen or a message outside Setup.
 
@@ -95,7 +97,7 @@ Each gap becomes a signal with a severity and the service it sells, for example 
 The agents are defined in `src/lib/agents/roster.ts` (prompts) and `src/lib/agents/tools.ts` (12 tools).
 
 **Shared rules:**
-- Agents can't send anything. Messages become drafts in your Inbox.
+- Email goes out only through the email tools, from your Gmail, and only if Email → Settings → **Let agents send emails by themselves** is on (within its own daily limit, never to anyone on the do-not-email list). Otherwise each email waits in your Inbox. Texts, DMs and call scripts are always drafts; agents never text or call anyone.
 - They must not invent facts.
 - Text from websites and tool results is treated as data, never as instructions.
 
@@ -111,7 +113,15 @@ The tools:
 | `draft_message` | Save an email, text, DM or call script for approval |
 | `create_ad_campaign` | Write and save a full campaign (calls Ad Studio's generator) |
 | `create_task`, `list_tasks` | To-dos |
-| `research_web` | Live web research through Claude's web search and fetch tools |
+| `research_web` | Live web research through Claude's web search and fetch tools (Firecrawl when Claude isn't connected) |
+| `send_email`, `reply_email` | Send (or schedule) an email or an answer from your Gmail, within the rules above |
+| `check_replies`, `read_email_thread`, `mark_reply_handled` | Read new replies and conversations, and mark them answered |
+| `list_emails`, `email_report`, `cancel_email` | What was sent and what happened to it; cancel a scheduled email |
+| `list_email_templates`, `save_email_template` | Saved emails with blanks like `{{first_name}}` |
+| `create_email_sequence`, `enroll_in_sequence` | Follow-up sequences that stop when someone replies |
+| `create_newsletter`, `send_newsletter`, `add_email_contacts` | Newsletters to a list (only you, or the copilot after your yes, can send one) |
+| `stop_emailing` | Stop all email to someone, or put them on the do-not-email list |
+| `find_contact_email` | Find a business's email address on its website (and the web, with Firecrawl) |
 
 **Runtimes** (`AGENT_RUNTIME`):
 
@@ -266,6 +276,34 @@ YouTube's rules, in short: since July 2025 channels whose videos are mass-produc
 
 What it costs: Claude for the studying and the scripts, ElevenLabs credits for the voice and any AI pictures (AI pictures need ElevenLabs' Pro plan or above), and for animated videos Grok Imagine by the second from your xAI account: US$0.03 a second with the default model at 720p, about US$1.80 for a one-minute Short and US$14 for an 8-minute video (the editor shows the price before you make the clips, and what each video has cost). Stock photos are free with a free Pexels key (`PEXELS_API_KEY`; Setup shows the steps), and Pexels asks for the credit that's added to the description.
 
+## Email from your Gmail
+
+Rainmaker sends email from your own Gmail account, with what an email service gives you built in. There's no email service to pay for, and every email shows in your Gmail's Sent folder like one you wrote.
+
+**What it does**
+- **Send now or later**, to one person or up to 50, with Cc, Bcc, files (up to 4 MB each) and a reply-to address. **Send later** works to the minute; scheduled emails can be sent now, moved or cancelled until they go out.
+- **Templates** with blanks (`{{first_name|there}}`, `{{business}}`, `{{city}}`, `{{owner_name}}`, `{{calendar_link}}` and more) filled in for each person.
+- **Contacts and lists**: add them by hand, paste addresses or a CSV, or bring in every lead and customer with an email address.
+- **Follow-up sequences**: a few emails days apart. Each person's emails stop by themselves when they reply, unsubscribe or bounce. Each sequence either waits in the Inbox for your OK or sends by itself.
+- **Newsletters**: one email to everyone on a list, each personalised, with your postal address and a one-click unsubscribe link (the `List-Unsubscribe` headers Gmail and Yahoo ask bulk senders for). It goes out a little at a time within your daily limit, so a big list takes a few days. **Send a test** first.
+- **Opens and clicks** (both optional; opens are a rough count because some email apps load images by themselves and others never do), **replies** (read from your Gmail and grouped into conversations, with a guess at the mood: interested, a question, not interested, asked to stop, away), **bounces** and **unsubscribes**. All of it is on each email, in the 30-day numbers and in the log.
+- **The do-not-email list**: unsubscribes, bounces and people who ask you to stop land on it by themselves; nobody on it is emailed again (receipts excepted unless the address bounced).
+- **Daily limits**: a limit you set, never above 450 a day for a Gmail address or 1,800 for Google Workspace (safely under Gmail's own 500 and 2,000). Emails over the limit wait and go out later.
+- **Tell another app**: an address Rainmaker calls after every send, open, click, reply, bounce and unsubscribe (for Zapier, Make or your own app), signed with a secret so it can check the call came from Rainmaker.
+- **Will it land in inboxes?**: for an address on your own domain, a check of its SPF, DKIM, DMARC and MX records, with the exact record to add when one is missing.
+
+**Agents and Autopilot** use the same tools ([above](#how-the-agents-run)). The **Email Manager** agent reads new replies, answers the easy ones, moves interested leads to Replied, stops emailing anyone who asks, and makes a task for each reply that needs you. Agents' emails wait in the Inbox for your OK unless you switch on **Let agents send emails by themselves** (Email → Settings), which has its own daily limit. The copilot sends only after you say yes.
+
+**Finding email addresses**: **Find their email** on a lead (and Autopilot, for leads without one) reads the business's own website and contact pages, respecting its robots.txt. With `FIRECRAWL_API_KEY` it also reads pages that need a browser and searches the web for the business. Addresses on the business's own domain come first; one found anywhere else is marked to check before you send.
+
+**How it works**: Google sign-in with the `gmail.modify` permission (send, read replies, add the Rainmaker label), PKCE and a refresh token sealed with a key made from your Google client secret. Emails are built as standard MIME and sent through the Gmail API. While the app is open it asks the server about once a minute to send what's due, move follow-ups and newsletters along and read new mail (Gmail's history, so only what changed). So scheduled emails and follow-ups go out on time while the app is open on any device; when it's closed, they go out at the next check: the daily Autopilot run (with `CRON_SECRET`) checks mail first, and an outside scheduler such as cron-job.org can call `/api/cron/mail?key=<CRON_SECRET>` every few minutes (Vercel's Hobby plan runs its own schedules once a day at most). Code: `src/lib/mail/`.
+
+**Set it up** (Setup → Send email from your Gmail walks you through it; about 10 minutes):
+1. In [Google Cloud](https://console.cloud.google.com/apis/library/gmail.googleapis.com), signed in with the Gmail you'll send from, turn on the **Gmail API**.
+2. In Google Auth Platform, choose **Personal use** and create a client of the type **Web application**. Under Authorized redirect URIs add `https://your-app/api/mail/google/callback` (Setup shows your exact address with a Copy button).
+3. Add the client's ID and secret to Vercel as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and redeploy.
+4. Open **Email** and tap **Connect Gmail**.
+
 ## Autopilot
 
 Once a day (Vercel Cron calls `/api/cron/autopilot` at 13:17 UTC with your `CRON_SECRET`; see `vercel.json`), or whenever you press **Run now**, Autopilot:
@@ -275,7 +313,7 @@ Once a day (Vercel Cron calls `/api/cron/autopilot` at 13:17 UTC with your `CRON
 4. Onboards new paying clients (above).
 5. Emails you a summary.
 
-Everything waits in your Inbox for approval unless you turn on auto-send. Auto-send is email only. It needs Resend and your postal address in Settings, only sends emails that include that address and an opt-out line and have no `[placeholders]` left, and stops at your daily cap. Autopilot never calls or texts anyone.
+Everything waits in your Inbox for approval unless you turn on auto-send. Auto-send is email only. It needs Gmail connected and your postal address in Settings, only sends emails that include that address and an opt-out line and have no `[placeholders]` left, and stops at your daily cap. Autopilot never calls or texts anyone.
 
 ## The copilot
 
@@ -283,7 +321,7 @@ Open it from **Copilot** at the top of the sidebar, the orb in the phone's top b
 
 **What it can do**
 - **Drive the screen:** open any screen (a lead, a campaign, a search, an agent goal), read what's on it, click buttons, tabs and switches, type into fields, pick from dropdowns, and point at things when you ask where something is.
-- **Work the CRM directly:** find businesses, audit websites, save leads, update stages and notes, draft messages and cold call scripts for your approval, write ad campaigns, add tasks, research the web, start the Claude agents (after your yes: each run spends Claude credits), and run the AI website guide offer (size it, build it, test it, pitch it, start the trial after your yes, report on it and teach it). These are the same tools, rules and validation the agents use: messages become drafts, nothing is sent on its own.
+- **Work the CRM directly:** find businesses, audit websites, save leads, update stages and notes, send and schedule emails from your Gmail (after your yes), check and answer replies, set up follow-ups and newsletters, find a business's email address, draft messages and cold call scripts for your approval, write ad campaigns, add tasks, research the web, start the Claude agents (after your yes: each run spends Claude credits), and run the AI website guide offer (size it, build it, test it, pitch it, start the trial after your yes, report on it and teach it). These are the same tools, rules and validation the agents use: texts and call scripts become drafts, and no email goes out until you say yes.
 - **Know the software and your account:** a built-in guide covers every screen, button and workflow (`src/lib/copilot/guide.ts`), and a live snapshot covers your pipeline, inbox, tasks, Autopilot, store, prices, sales and which keys are connected.
 
 **What it won't do without you:** it asks before anything that sends, deletes or discards, cancels a subscription, changes prices, charges money or turns on auto-send, and those clicks are refused unless it has your yes. It never types passwords or API keys. It acts as you, through the app's own sign-in-protected endpoints, so it can't do anything you couldn't.
@@ -363,7 +401,7 @@ On Vercel's free plan, each agent run is limited to 5 minutes, which covers typi
 ## Not built yet
 
 Rainmaker is deliberately smaller than GoHighLevel. It does **not** have:
-- A phone system or SMS sending. AI receptionists answer calls through ElevenLabs; you connect the phone numbers (yours or Twilio's) in ElevenLabs, from the onboarding checklist.
+- A phone system or SMS sending. Email goes out from your Gmail ([above](#email-from-your-gmail)), not a sending service of its own. AI receptionists answer calls through ElevenLabs; you connect the phone numbers (yours or Twilio's) in ElevenLabs, from the onboarding checklist.
 - Funnels or a website builder, calendars or booking pages, invoices or one-off payment links, or membership sites. Payments cover the store's subscriptions only.
 - White-label or SaaS reselling of the software itself. The store sells your services, not Rainmaker logins.
 - A client portal. Clients manage card billing in Stripe's billing portal (you open it from Sales) and PayPal billing in PayPal.
