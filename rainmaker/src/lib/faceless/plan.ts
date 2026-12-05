@@ -12,7 +12,7 @@ export const SIZES: Record<FacelessLength, { w: number; h: number; label: string
 };
 
 export const VISUALS: Record<FacelessVisuals, { label: string; hint: string }> = {
-  ai: { label: "AI images", hint: "A new picture for every scene, made by ElevenLabs. Uses your ElevenLabs credits." },
+  ai: { label: "AI images", hint: "A new picture for every scene, made by ElevenLabs. Needs its Pro plan or above, and uses credits." },
   stock: { label: "Stock photos", hint: "Free photos from Pexels, credited in the description." },
   text: { label: "Bold text", hint: "Big words on a moving background. Free and instant." },
 };

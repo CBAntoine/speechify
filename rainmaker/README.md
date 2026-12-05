@@ -252,7 +252,7 @@ Why it isn't AI video: the photoreal route (Higgsfield, Kling, ElevenLabs' Image
 
 YouTube's rules, in short: since July 2025 channels whose videos are mass-produced or repetitive can't earn money from them, so every video needs its own subject, angle and facts; and realistic AI pictures of real places or events must be marked as altered or synthetic content when you upload. The prompts, the copy check and the checklist are built around both, but you're the publisher: read each script before you post it.
 
-What it costs: Claude for the studying and the scripts, and ElevenLabs credits for the voice and any AI pictures. Stock photos are free with a free Pexels key (`PEXELS_API_KEY`; Setup shows the steps), and Pexels asks for the credit that's added to the description.
+What it costs: Claude for the studying and the scripts, and ElevenLabs credits for the voice and any AI pictures (AI pictures need ElevenLabs' Pro plan or above). Stock photos are free with a free Pexels key (`PEXELS_API_KEY`; Setup shows the steps), and Pexels asks for the credit that's added to the description.
 
 ## Autopilot
 
