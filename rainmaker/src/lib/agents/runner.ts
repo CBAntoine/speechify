@@ -3,7 +3,8 @@ import { placeInText } from "@/lib/regions";
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { agentRuntime, runBudgetCents } from "@/lib/config";
-import { claude, describeError, FALLBACK, MODEL } from "@/lib/claude/client";
+import { claude, claudeBlock, describeError, FALLBACK, MODEL } from "@/lib/claude/client";
+import { ClaudeBlockedError, takeoverNote, type ClaudeBlock } from "@/lib/claude/blocked";
 import { templateOutreach } from "@/lib/claude/outreach";
 import { getNiche, matchNiche, NICHES } from "@/lib/niches";
 import { addActivity, getLead, getProfile, listDrafts, listLeads } from "@/lib/repo";
@@ -11,7 +12,8 @@ import { getStoredRun, listStoredRuns, newId, putStoredRun, readDb, update } fro
 import type { AgencyProfile, AgentRun, RunEvent } from "@/lib/types";
 import { getAgent, type AgentDef, type AgentId } from "./roster";
 import { executeTool, toolsFor, TOOLS, type ToolContext } from "./tools";
-import { currentBrain } from "@/lib/brain";
+import { brainFacts, claudeIsBlocked, claudeWorks } from "@/lib/brain";
+import { brainOf, canCover, firstTry } from "@/lib/brain-words";
 import type { AgentChat } from "@/lib/elevenlabs/chat";
 import { FINISH, openTeamChat, teamTools } from "./eleven-team";
 
@@ -124,11 +126,11 @@ function kickoff(profile: AgencyProfile, goal: string): string {
     .join("\n");
 }
 
-/** Who runs new agents: the owner's ElevenLabs agent if they picked it, else Claude, else the fixed script. */
+/** Who runs new agents: the owner's ElevenLabs agent if they picked it or it's covering for Claude, else Claude, else the fixed script. */
 async function runtimeNow(): Promise<AgentRun["runtime"]> {
-  const brain = await currentBrain();
-  if (brain === "elevenlabs") return "elevenlabs";
-  if (brain === "none") return "demo";
+  const f = await brainFacts();
+  if (brainOf(f) === "none") return "demo";
+  if (firstTry(f, Date.now()) === "elevenlabs") return "elevenlabs";
   return agentRuntime();
 }
 
@@ -214,10 +216,48 @@ export async function stopRun(runId: string): Promise<void> {
   }
 }
 
+/**
+ * A run on Claude. If Claude can't work at all (out of credits, key refused)
+ * and the owner's ElevenLabs agent may take over, it carries the run on from
+ * wherever Claude stopped, and keeps the run for any follow-ups.
+ */
+async function runOnClaude(l: Live, text: string, first: boolean) {
+  // The time limit for one run counts from here: what Claude uses before it stops comes off the ElevenLabs agent's share.
+  const began = Date.now();
+  const f = await brainFacts();
+  // Already known to be blocked (a follow-up to a run Claude started): don't open with a call that's sure to fail.
+  let why: ClaudeBlock | undefined = f.down && firstTry(f, Date.now()) === "elevenlabs" ? f.down.why : undefined;
+  if (!why) {
+    const before = l.run.events.length;
+    try {
+      if (l.run.runtime === "managed") await runManaged(l, text);
+      else await runMessages(l, text, first);
+      const answered = l.run.events.slice(before).some((e) => e.kind === "message" || e.kind === "tool_call" || e.kind === "thinking");
+      if (f.down && answered) await claudeWorks();
+      return;
+    } catch (err) {
+      const block = l.stopRequested ? undefined : claudeBlock(err);
+      if (!block) throw err;
+      await claudeIsBlocked(block);
+      // Nothing may take over: the run ends with what's wrong, in plain words (describeError).
+      if (!canCover(f)) throw err;
+      why = block;
+      // Claude's own session is told to stop, so it can't pick the work up again beside the ElevenLabs agent.
+      if (l.run.runtime === "managed" && l.run.sessionId) {
+        void claude()
+          .beta.sessions.events.send(l.run.sessionId, { events: [{ type: "user.interrupt" }] })
+          .catch(() => undefined);
+      }
+    }
+  }
+  emit(l, { kind: "status", text: takeoverNote(why) });
+  l.run.runtime = "elevenlabs";
+  await runEleven(l, text, first, began);
+}
+
 async function execute(l: Live, text: string, first: boolean): Promise<void> {
   try {
-    if (l.run.runtime === "managed") await runManaged(l, text);
-    else if (l.run.runtime === "messages") await runMessages(l, text, first);
+    if (l.run.runtime === "managed" || l.run.runtime === "messages") await runOnClaude(l, text, first);
     else if (l.run.runtime === "elevenlabs") await runEleven(l, text, first);
     // The demo script parses the user's own words, not the full kickoff.
     else await runDemo(l, l.run.goal);
@@ -384,7 +424,8 @@ async function runManaged(l: Live, message: string) {
         if (l.stopRequested && l.run.status !== "running") return;
       }
     } catch (err) {
-      if (attempt === 3) throw err;
+      // Reconnecting can't fix a block (out of credits, key refused).
+      if (attempt === 3 || claudeBlock(err)) throw err;
     }
     emit(l, { kind: "status", text: "Reconnecting to the session…" });
   }
@@ -438,6 +479,8 @@ async function handleEvent(l: Live, sid: string, ev: SessionEvent): Promise<"con
       return "continue";
     }
     case "session.error":
+      // Out of credits or over its spending limit: Claude can't go on, so the ElevenLabs agent may (runOnClaude).
+      if (ev.error.type === "billing_error") throw new ClaudeBlockedError("billing");
       emit(l, { kind: "error", text: ev.error.message });
       return "continue";
     case "session.status_idle": {
@@ -536,15 +579,21 @@ async function runMessages(l: Live, message: string, first: boolean) {
 
 /** A run stops before the agents route's 5-minute limit; a follow-up carries on from there. */
 const ELEVEN_RUN_MS = 270_000;
+/** Taking over from Claude with less than this left of that time, the ElevenLabs agent starts on the follow-up instead. */
+const ELEVEN_MIN_MS = 30_000;
 const ELEVEN_MAX_STEPS = 40;
 
-/** What happened so far, for a follow-up: each ElevenLabs conversation starts fresh. */
-function transcript(events: RunEvent[]): string {
+/**
+ * What happened so far, for a follow-up: each ElevenLabs conversation starts
+ * fresh. `details` adds what each tool was given (which lead, which subject),
+ * for an agent that has to carry on from the middle.
+ */
+function transcript(events: RunEvent[], details = false): string {
   const lines: string[] = [];
   for (const e of events) {
     if (e.kind === "user") lines.push(`Owner: ${e.text}`);
     else if (e.kind === "message") lines.push(`You: ${e.text}`);
-    else if (e.kind === "tool_call") lines.push(`You used ${e.tool}: ${e.text}`);
+    else if (e.kind === "tool_call") lines.push(`You used ${e.tool}${details && e.input ? ` with ${JSON.stringify(e.input).slice(0, 600)}` : ""}: ${e.text}`);
     else if (e.kind === "tool_result") lines.push(`  ${e.ok === false ? "Failed" : "Result"}: ${e.text}`);
     else if (e.kind === "error") lines.push(`Problem: ${e.text}`);
   }
@@ -552,12 +601,39 @@ function transcript(events: RunEvent[]): string {
   return all.length > 12_000 ? `…${all.slice(-12_000)}` : all;
 }
 
-async function runEleven(l: Live, message: string, first: boolean) {
-  const started = Date.now();
-  // The follow-up itself is the last event already; the conversation gets it separately.
-  const text = first
-    ? message
-    : [kickoff(await getProfile(), l.run.goal), "", "WHAT HAPPENED EARLIER IN THIS RUN", transcript(l.run.events.slice(0, -1)), "", "THE OWNER'S FOLLOW-UP", message].join("\n");
+/**
+ * What the ElevenLabs agent is told. Each of its conversations starts fresh,
+ * so a follow-up gets what happened earlier along with it, and a run taken
+ * over from Claude partway gets what Claude had already done.
+ */
+async function elevenBrief(l: Live, message: string, first: boolean): Promise<string> {
+  const events = l.run.events;
+  // The instruction in hand is the last thing the owner said; it goes in separately.
+  const at = events.map((e) => e.kind).lastIndexOf("user");
+  const earlier = transcript(events.slice(0, Math.max(at, 0)));
+  const since = transcript(events.slice(at + 1), true);
+  if (first && !since) return message;
+  const parts = [first ? message : kickoff(await getProfile(), l.run.goal)];
+  if (earlier) parts.push("", "WHAT HAPPENED EARLIER IN THIS RUN", earlier);
+  if (!first) parts.push("", "THE OWNER'S FOLLOW-UP", message);
+  if (since)
+    parts.push(
+      "",
+      "WHAT WAS ALREADY DONE ON THIS",
+      since,
+      "",
+      "The work stopped partway. Carry on from there and finish it. Never send, save, draft or create something a second time. Look things up again if you need their details."
+    );
+  return parts.join("\n");
+}
+
+async function runEleven(l: Live, message: string, first: boolean, started = Date.now()) {
+  if (started + ELEVEN_RUN_MS - Date.now() < ELEVEN_MIN_MS) {
+    // Claude used up this run's time before it stopped: a conversation opened now would be cut off at once.
+    emit(l, { kind: "status", text: "This run is at its time limit (about 4½ minutes). Send a follow-up and your ElevenLabs agent carries on from here." });
+    return;
+  }
+  const text = await elevenBrief(l, message, first);
   const allowed = teamTools(l.def);
   let steps = 0;
   let quiet = 0;

@@ -6,7 +6,7 @@ import { describeError } from "@/lib/claude/client";
 import { researchWeb } from "@/lib/claude/research";
 import { writeVideoStory } from "@/lib/claude/video";
 import { elevenEnabled } from "@/lib/config";
-import { currentBrain } from "@/lib/brain";
+import { claudeOnly, currentBrain } from "@/lib/brain";
 import { synthesizeTimed } from "@/lib/elevenlabs/tts";
 import { getNiche } from "@/lib/niches";
 import { domainOf, safeFetchBytes, safeFetchText } from "@/lib/net";
@@ -134,19 +134,18 @@ export async function createVideoAd(leadId: string, opts: MakeOptions): Promise<
     notes.push(`Couldn't read their website: ${err instanceof Error ? err.message : String(err)}`);
     return { site: undefined, brand: {} as Brand };
   });
-  // Web research is Claude's; the writing is whoever the owner picked.
-  const brain = await currentBrain();
+  // Web research is Claude's; the writing is whoever does the AI work (the ElevenLabs agent if Claude can't).
   let research: ResearchFacts | undefined;
-  if (opts.research && brain === "claude") {
+  if (opts.research && (await currentBrain()) === "claude") {
     const place = lead.city ? ` in ${lead.city}` : "";
-    research = await researchWeb(
-      `${lead.name}${place}${lead.website ? ` (${lead.website})` : ""}: what do customers say about them in reviews, which services, specials or guarantees do they promote, and is there anything notable about them recently? Only facts about this specific business, each with its source. Bullet points.`,
-      { maxSearches: 3 }
-    ).catch((err) => {
+    const question = `${lead.name}${place}${lead.website ? ` (${lead.website})` : ""}: what do customers say about them in reviews, which services, specials or guarantees do they promote, and is there anything notable about them recently? Only facts about this specific business, each with its source. Bullet points.`;
+    research = await claudeOnly(() => researchWeb(question, { maxSearches: 3 })).catch((err) => {
       notes.push(`Web research didn't work: ${describeError(err)}`);
       return undefined;
     });
   }
+  // Asked again after the research: if that found Claude out of credits, the ElevenLabs agent writes.
+  const brain = await currentBrain();
   const [logo, photo] = await Promise.all([keepImage(brand.logo), keepImage(brand.image)]);
 
   const facts = businessFacts({ lead, niche, site, research });

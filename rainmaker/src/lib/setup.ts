@@ -8,6 +8,8 @@
 // into Vercel, each next to a Copy button. Everywhere else says what's
 // missing in plain words and links here (see NEEDS below).
 
+import { blockedClause, blockedLabel, blockedLink, CLAUDE_KEYS_URL, type ClaudeBlock } from "./claude/blocked.ts";
+
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
@@ -22,6 +24,10 @@ export interface SetupFacts {
   elevenlabs: boolean;
   /** Who does the AI work (Settings). Claude by default. */
   brain?: "claude" | "elevenlabs";
+  /** Claude is connected but can't work right now (out of credits, key refused): why. */
+  claudeDown?: ClaudeBlock;
+  /** The ElevenLabs agent is doing Claude's jobs meanwhile. */
+  claudeCovered?: boolean;
   stripe: boolean;
   stripeMode: "test" | "live" | null;
   paypal: boolean;
@@ -96,6 +102,28 @@ function addSetting(name: string, value: string): SetupStep[] {
 
 const DEFAULT_AGENCY = "Your Agency";
 
+/** Claude is connected but can't work: how to fix it, how to check, and the other way out. */
+function claudeDownSteps(down: ClaudeBlock, f: SetupFacts): SetupStep[] {
+  const fix: SetupStep[] =
+    down === "key"
+      ? [
+          { text: "Create a new key in the Claude Console: API keys → Create key.", link: { label: "Open Claude Console", href: CLAUDE_KEYS_URL } },
+          ...addSetting("ANTHROPIC_API_KEY", "If it's already in the list, tap it and choose Edit instead. For the value, paste the new key."),
+          REDEPLOY,
+        ]
+      : down === "limit"
+        ? [{ text: "Raise the spending limit in the Claude Console, or wait until it resets.", link: blockedLink(down) }]
+        : down === "access"
+          ? [{ text: "In the Claude Console, check what this key is allowed to do, or create a new key for this app.", link: blockedLink(down) }]
+          : [{ text: "Add credits in the Claude Console, under Billing.", link: blockedLink(down) }];
+  const otherWay = f.claudeCovered
+    ? "Or keep your ElevenLabs agent for good: in Settings → Who does the AI work, pick Your ElevenLabs agent."
+    : f.elevenlabs
+      ? "Or let your ElevenLabs agent do the AI work instead: in Settings → Who does the AI work, pick Your ElevenLabs agent."
+      : "Or connect ElevenLabs (the next item) and your agent can do the AI work instead.";
+  return [...fix, { text: "Then open Settings → Who does the AI work and tap Check Claude again." }, { text: otherWay }];
+}
+
 export function setupItems(f: SetupFacts): SetupItem[] {
   const skipped = (id: SetupId) => OPTIONAL.includes(id) && f.skipped.includes(id);
   const item = (x: Omit<SetupItem, "optional" | "skipped"> & { id: SetupId }): SetupItem => ({ ...x, optional: OPTIONAL.includes(x.id), skipped: !x.done && skipped(x.id) });
@@ -108,6 +136,8 @@ export function setupItems(f: SetupFacts): SetupItem[] {
   // With the ElevenLabs agent doing the AI work, Claude only adds web research.
   const eleven = f.brain === "elevenlabs";
   const claudeSpare = eleven && !f.claude;
+  // Connected, but it can't work: out of credits, over its spending limit, or its key refused.
+  const down = f.claude && !eleven ? f.claudeDown : undefined;
 
   return [
     item({
@@ -140,20 +170,23 @@ export function setupItems(f: SetupFacts): SetupItem[] {
     item({
       id: "claude",
       title: "AI writing and research (Claude)",
-      why: claudeSpare
-        ? "Your ElevenLabs agent does the AI work (Settings → Who does the AI work), so Claude is only needed for web research."
-        : eleven
-          ? "Researches businesses on the web. Your ElevenLabs agent does the writing and runs your agents, as picked in Settings."
-          : "Writes your ads, emails and follow-ups, researches businesses and runs your agents.",
-      done: f.claude || claudeSpare,
-      status: f.claude ? "Connected" : claudeSpare ? "Not needed" : "Not connected",
-      steps: f.claude || claudeSpare
-        ? []
-        : [
-            { text: "Create a key in the Claude Console: API keys → Create key.", link: { label: "Open Claude Console", href: "https://console.anthropic.com/settings/keys" } },
-            ...addSetting("ANTHROPIC_API_KEY", "For the value, paste the key."),
-            REDEPLOY,
-          ],
+      why: down
+        ? f.claudeCovered
+          ? `${blockedClause(down)}, so your ElevenLabs agent is doing the AI work for now, using your ElevenLabs credits. Claude takes it back by itself once it can.`
+          : `${blockedClause(down)}, so writing, research and your agents can't run until that's fixed.`
+        : claudeSpare
+          ? "Your ElevenLabs agent does the AI work (Settings → Who does the AI work), so Claude is only needed for web research."
+          : eleven
+            ? "Researches businesses on the web. Your ElevenLabs agent does the writing and runs your agents, as picked in Settings."
+            : "Writes your ads, emails and follow-ups, researches businesses and runs your agents.",
+      done: (f.claude && !down) || claudeSpare,
+      status: down ? blockedLabel(down) : f.claude ? "Connected" : claudeSpare ? "Not needed" : "Not connected",
+      steps: down
+        ? claudeDownSteps(down, f)
+        : f.claude || claudeSpare
+          ? []
+          : [{ text: "Create a key in the Claude Console: API keys → Create key.", link: { label: "Open Claude Console", href: CLAUDE_KEYS_URL } }, ...addSetting("ANTHROPIC_API_KEY", "For the value, paste the key."), REDEPLOY],
+      ...(down ? { action: { label: "Open Settings", href: "/settings#ai" } } : {}),
     }),
     item({
       id: "voice",

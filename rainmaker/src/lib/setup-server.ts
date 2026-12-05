@@ -4,17 +4,21 @@ import { callbackUrl, googleConfigured } from "@/lib/mail/google";
 import { siteUrlStatic } from "@/lib/site";
 import { readDb, storageInfo } from "@/lib/store";
 import type { Db } from "@/lib/types";
+import { brainFactsOf, statusOf } from "./brain-words";
 import { setupItems, type SetupItem } from "./setup";
 
 /** The setup list for this deployment, from its settings and the database. `base`: this app's address. */
 export async function currentSetup(db?: Db, base?: string): Promise<SetupItem[]> {
   const [d, storage] = await Promise.all([db ?? readDb(), storageInfo()]);
   const i = integrations();
+  const ai = statusOf(brainFactsOf(d.brain, i));
   return setupItems({
     profile: d.profile,
     claude: i.claude,
     elevenlabs: i.elevenlabs,
-    brain: d.brain?.use ?? "claude",
+    brain: ai.use,
+    claudeDown: ai.down?.why,
+    claudeCovered: ai.covering,
     stripe: i.stripe,
     stripeMode: i.stripeMode,
     paypal: i.paypal,

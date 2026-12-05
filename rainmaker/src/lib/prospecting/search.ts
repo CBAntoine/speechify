@@ -4,7 +4,7 @@ import { listLeads, findDuplicate } from "@/lib/repo";
 import type { LeadSource, Prospect } from "@/lib/types";
 import { findBusinessesWithClaude } from "@/lib/claude/find-businesses";
 import { describeError as describeClaudeError } from "@/lib/claude/client";
-import { currentBrain } from "@/lib/brain";
+import { claudeOnly, currentBrain } from "@/lib/brain";
 import { expandPlace, parsePlace } from "@/lib/regions";
 import { auditWebsite, mapLimit } from "./audit";
 import { crawlSite, findWebsite } from "./crawler";
@@ -233,7 +233,7 @@ export async function findBusinesses(input: SearchInput): Promise<SearchResult> 
   const claude = brain === "claude";
   if (claude && !n.near && mergeProspects([osm, open.prospects]).length < n.limit) {
     try {
-      web = await findBusinessesWithClaude(n.niche, n.location, { limit: 25, budgetMs: 80_000 });
+      web = await claudeOnly(() => findBusinessesWithClaude(n.niche, n.location, { limit: 25, budgetMs: 80_000 }));
     } catch (e) {
       errors.push(`${WEB_RESEARCH}: ${describeClaudeError(e)}`);
     }

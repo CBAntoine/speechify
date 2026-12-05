@@ -268,7 +268,7 @@ export function SettingsForm({
                   <li>
                     {ai.brain === "claude"
                       ? "Claude web research, when the free sources find fewer than 20 businesses: roughly 10–30 cents a search."
-                      : ai.use === "elevenlabs"
+                      : ai.brain === "elevenlabs"
                         ? "Claude web research: off while your ElevenLabs agent does the AI work."
                         : "Claude web research, once Claude is connected."}
                   </li>

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { after } from "next/server";
+import { AiNotice } from "@/components/AiNotice";
 import { AppSync } from "@/components/AppSync";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
 import { MailHeartbeat } from "@/components/MailHeartbeat";
+import { brainFactsOf, statusOf } from "@/lib/brain-words";
 import { integrations } from "@/lib/config";
 import { K } from "@/lib/mail/store";
 import { ensureStripeWebhook } from "@/lib/payments/auto-webhook";
@@ -32,6 +34,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     after(() => ensureStripeWebhook(base));
   }
   const inbox = db.drafts.filter((d) => d.status === "pending").length;
+  // Claude out of credits or its key refused: one line says who does the AI work meanwhile.
+  const ai = statusOf(brainFactsOf(db.brain, i));
   return (
     <div className="app">
       <Sidebar inbox={inbox} replies={replies} agencyName={db.profile.agencyName} canSignOut={Boolean(process.env.APP_PASSWORD)} setupLeft={setupLeft} />
@@ -41,6 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             Your data isn&apos;t saved permanently yet. See how to keep it →
           </Link>
         )}
+        <AiNotice key={`${ai.down?.why ?? "ok"}-${ai.covering}`} initial={ai} />
         {children}
       </main>
       <Copilot ownerName={db.profile.ownerName} agencyName={db.profile.agencyName} voice={i.elevenlabs} />

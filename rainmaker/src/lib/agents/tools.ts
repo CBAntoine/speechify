@@ -1,7 +1,8 @@
 import "server-only";
 import { STAGES, type Lead, type Prospect, type Stage } from "@/lib/types";
 import { claudeEnabled, elevenEnabled } from "@/lib/config";
-import { webResearchReady, writingReady } from "@/lib/brain";
+import { claudeOnly, webResearchReady, writingReady } from "@/lib/brain";
+import { claudeBlock } from "@/lib/claude/client";
 import { getNiche } from "@/lib/niches";
 import { domainOf } from "@/lib/net";
 import { auditWebsite } from "@/lib/prospecting/audit";
@@ -778,8 +779,13 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       const q = str(input.question, 600);
       if (!q) return { result: { error: "question is required" }, summary: "No question" };
       if (claudeEnabled() && (await webResearchReady())) {
-        const r = await researchWeb(q);
-        return { result: { answer: r.answer.slice(0, 6000), sources: r.sources }, summary: `${r.sources.length} sources` };
+        try {
+          const r = await claudeOnly(() => researchWeb(q));
+          return { result: { answer: r.answer.slice(0, 6000), sources: r.sources }, summary: `${r.sources.length} sources` };
+        } catch (err) {
+          // Claude can't work at all (out of credits, key refused): the other way to research may still.
+          if (!claudeBlock(err)) throw err;
+        }
       }
       if (firecrawlEnabled()) {
         const r = await fcResearch(q);

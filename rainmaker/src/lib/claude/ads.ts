@@ -6,7 +6,7 @@ import { getNiche, type Niche } from "@/lib/niches";
 import { enforceLimits, fitTo, LIMITS } from "@/lib/ads/limits";
 import { deriveSignals, topSignals } from "@/lib/prospecting/score";
 import type { AdCampaign, AgencyProfile, AuditResult } from "@/lib/types";
-import { elevenWrites } from "@/lib/brain";
+import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
 
 export const META_CTAS = ["Book Now", "Learn More", "Get Quote", "Call Now", "Contact Us", "Get Offer", "Sign Up", "Order Now", "Send Message", "Shop Now"] as const;
@@ -134,20 +134,29 @@ function brief(b: AdBrief, profile: AgencyProfile, niche: Niche | undefined): st
 
 export type AdProgress = { type: "phase"; phase: "thinking" | "writing" } | { type: "progress"; chars: number };
 
-/** Stream a campaign from Claude. Calls onProgress while it writes. */
+/**
+ * A campaign from Claude, streamed, or from the owner's ElevenLabs agent when
+ * it's picked or covering for Claude. Calls onProgress while it writes.
+ */
 export async function generateCampaign(b: AdBrief, profile: AgencyProfile, onProgress?: (p: AdProgress) => void): Promise<CampaignContent> {
-  const niche = getNiche(b.niche);
-  if (await elevenWrites()) {
-    onProgress?.({ type: "phase", phase: "writing" });
-    return enforceLimits(await elevenJson(CampaignSchema, SYSTEM, brief(b, profile, niche), "write ads for this brief"));
-  }
+  const content = brief(b, profile, getNiche(b.niche));
+  return aiJob<CampaignContent>({
+    claude: () => claudeCampaign(content, onProgress),
+    eleven: async () => {
+      onProgress?.({ type: "phase", phase: "writing" });
+      return enforceLimits(await elevenJson(CampaignSchema, SYSTEM, content, "write ads for this brief"));
+    },
+  });
+}
+
+async function claudeCampaign(content: string, onProgress?: (p: AdProgress) => void): Promise<CampaignContent> {
   const stream = claude().beta.messages.stream({
     model: MODEL,
     max_tokens: 32000,
     ...FALLBACK,
     output_config: { effort: "high", format: betaZodOutputFormat(CampaignSchema) },
     system: SYSTEM,
-    messages: [{ role: "user", content: brief(b, profile, niche) }],
+    messages: [{ role: "user", content }],
   });
   let chars = 0;
   let writing = false;

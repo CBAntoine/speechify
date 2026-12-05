@@ -1,5 +1,6 @@
 import type { RedditConfig } from "./reddit/intent.ts";
 import type { MailState } from "./mail/types.ts";
+import type { ClaudeDown } from "./brain-words.ts";
 
 // Shared data model. Kept free of runtime imports so tests can load it with
 // Node's type stripping.
@@ -799,8 +800,18 @@ export interface Db {
    * Who does the AI work (Settings): Claude, or the owner's ElevenLabs agent.
    * With ElevenLabs, two helper agents in their workspace do it: a writer
    * (scripts, emails, ads) and a team agent (the Agents and Autopilot).
+   * With Claude picked, the ElevenLabs agent also takes over while Claude
+   * can't work (out of credits, key refused), unless backup is false.
    */
-  brain?: { use: "claude" | "elevenlabs"; writer?: HelperAgentRecord; team?: HelperAgentRecord };
+  brain?: {
+    use: "claude" | "elevenlabs";
+    writer?: HelperAgentRecord;
+    team?: HelperAgentRecord;
+    /** false: never let the ElevenLabs agent take over from Claude. Missing means it may. */
+    backup?: boolean;
+    /** Set while Claude can't work at all; cleared when it works again or the owner changes the pick. */
+    claudeDown?: ClaudeDown;
+  };
   /** Video ads made for leads. */
   videos?: VideoAd[];
   /** Motion ads made in code. */

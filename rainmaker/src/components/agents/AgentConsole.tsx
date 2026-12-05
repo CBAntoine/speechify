@@ -289,7 +289,7 @@ export function AgentConsole({
                 </div>
               </div>
               <div className="row">
-                {run.sessionId && (
+                {run.sessionId && run.runtime === "managed" && (
                   <a className="btn sm ghost" href={`https://platform.claude.com/workspaces/default/sessions/${run.sessionId}`} target="_blank" rel="noreferrer">
                     Console <ExternalLink size={12} />
                   </a>

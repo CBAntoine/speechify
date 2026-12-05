@@ -4,7 +4,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import type { AnimationStyle, FacelessAnalysis, FacelessFormat, FacelessLength, FacelessVisuals } from "@/lib/types";
 import { freshTopics, STYLES } from "@/lib/faceless/plan";
-import { elevenWrites } from "@/lib/brain";
+import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Faceless videos with Claude: study a video that's working and describe its
@@ -84,8 +84,7 @@ function studyBrief(i: StudyInput): string {
   );
 }
 
-async function run<S extends z.ZodType>(schema: S, system: string, user: string, effort: "low" | "medium" | "high", what: string): Promise<z.infer<S>> {
-  if (await elevenWrites()) return elevenJson(schema, system, user, what);
+async function claudeRun<S extends z.ZodType>(schema: S, system: string, user: string, effort: "low" | "medium" | "high", what: string): Promise<z.infer<S>> {
   const stream = claude().beta.messages.stream({
     model: MODEL,
     max_tokens: 16000,
@@ -100,6 +99,11 @@ async function run<S extends z.ZodType>(schema: S, system: string, user: string,
   const out = final.parsed_output as z.infer<S> | null | undefined;
   if (!out) throw new Error(`Claude's reply didn't come back in the right shape. Try again.`);
   return out;
+}
+
+/** Claude, or the owner's ElevenLabs agent when it's picked or covering for Claude (lib/brain.ts). */
+function run<S extends z.ZodType>(schema: S, system: string, user: string, effort: "low" | "medium" | "high", what: string): Promise<z.infer<S>> {
+  return aiJob<z.infer<S>>({ claude: () => claudeRun(schema, system, user, effort, what), eleven: () => elevenJson(schema, system, user, what) });
 }
 
 const num = (n: number, lo: number, hi: number, fallback: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback);

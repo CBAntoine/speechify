@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CircleCheck, CircleExclamationPoint, X } from "lucide-react";
 
+/** Fired on the window after a job was sent to the server, so a notice that's always on screen can look again. */
+export const JOB_DONE = "rainmaker:job-done";
+
 /** fetch JSON and throw the server's error message on failure. */
 export async function api<T = unknown>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
@@ -11,6 +14,7 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
     headers: { ...(json !== undefined ? { "content-type": "application/json" } : {}), ...(rest.headers ?? {}) },
     body: json !== undefined ? JSON.stringify(json) : rest.body,
   });
+  if (rest.method?.toUpperCase() === "POST" && typeof window !== "undefined") window.dispatchEvent(new Event(JOB_DONE));
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
   return data as T;

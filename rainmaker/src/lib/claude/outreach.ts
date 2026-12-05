@@ -6,7 +6,7 @@ import { getNiche } from "@/lib/niches";
 import { domainOf } from "@/lib/net";
 import { topSignals } from "@/lib/prospecting/score";
 import type { AgencyProfile, Channel, Lead } from "@/lib/types";
-import { elevenWrites } from "@/lib/brain";
+import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
 
 export const OutreachSchema = z.object({
@@ -90,19 +90,24 @@ function prompt(lead: Lead, profile: AgencyProfile, focus: Channel, pitch?: Outr
   return lines.filter((l) => l !== "").join("\n");
 }
 
-export async function generateOutreach(lead: Lead, profile: AgencyProfile, focus: Channel = "email", pitch?: OutreachPitch): Promise<OutreachContent> {
-  if (await elevenWrites()) return elevenJson(OutreachSchema, SYSTEM, prompt(lead, profile, focus, pitch), "write this message");
+async function claudeOutreach(content: string): Promise<OutreachContent> {
   const res = await claude().beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,
     ...FALLBACK,
     output_config: { effort: "medium", format: betaZodOutputFormat(OutreachSchema) },
     system: SYSTEM,
-    messages: [{ role: "user", content: prompt(lead, profile, focus, pitch) }],
+    messages: [{ role: "user", content }],
   });
   if (res.stop_reason === "refusal") throw new RefusalError("Claude declined to write this message. Edit the lead notes and try again.");
   if (!res.parsed_output) throw new Error("Claude's reply didn't match the outreach format. Try again.");
   return res.parsed_output;
+}
+
+/** Written by Claude, or by the owner's ElevenLabs agent when it's picked or covering for Claude. */
+export async function generateOutreach(lead: Lead, profile: AgencyProfile, focus: Channel = "email", pitch?: OutreachPitch): Promise<OutreachContent> {
+  const content = prompt(lead, profile, focus, pitch);
+  return aiJob<OutreachContent>({ claude: () => claudeOutreach(content), eleven: () => elevenJson(OutreachSchema, SYSTEM, content, "write this message") });
 }
 
 /** A no-AI message built from the audit, for demo mode. */

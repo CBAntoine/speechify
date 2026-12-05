@@ -484,7 +484,7 @@ export function ProspectFinder({
                       <>
                         {ai.research ? (
                           <>None of the sources, web research included, found any near {result.location}. Try a wider radius or a bigger city nearby.</>
-                        ) : ai.use === "elevenlabs" ? (
+                        ) : ai.brain === "elevenlabs" ? (
                           <>
                             None of the free sources list any near {result.location}. Try a wider radius or a bigger city nearby. Claude&apos;s web research is off while your ElevenLabs agent does
                             the AI work.

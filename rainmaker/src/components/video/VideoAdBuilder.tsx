@@ -180,7 +180,7 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
             <input type="checkbox" className="check" checked={research && Boolean(data?.ai.research)} disabled={!data?.ai.research} onChange={(e) => setResearch(e.target.checked)} />
             <span>
               Research them on the web first (reviews, specials, news)
-              {data && !data.ai.research && <small className="faint"> · {data.ai.use === "elevenlabs" ? "off while your ElevenLabs agent does the AI work" : "needs Claude connected"}</small>}
+              {data && !data.ai.research && <small className="faint"> · {data.ai.brain === "elevenlabs" ? "off while your ElevenLabs agent does the AI work" : "needs Claude connected"}</small>}
             </span>
           </label>
           <button className="btn primary" onClick={() => void create()} disabled={busy || !data || !picked.size}>

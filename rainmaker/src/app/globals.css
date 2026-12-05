@@ -2330,6 +2330,18 @@ details.fold > .fold-body {
   text-align: center;
 }
 
+/* Claude can't work and the ElevenLabs agent is covering: news, not a warning. */
+.ai-notice {
+  display: block;
+  padding: 9px 16px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-bottom: 1px solid var(--brand-line);
+  font-size: 13px;
+  font-weight: 550;
+  text-align: center;
+}
+
 .login {
   min-height: 100dvh;
   display: grid;

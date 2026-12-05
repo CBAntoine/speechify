@@ -4,7 +4,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import type { AgencyProfile, RedditSignal } from "@/lib/types";
 import { needOf } from "@/lib/reddit/drafts";
-import { elevenWrites } from "@/lib/brain";
+import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Claude reads Reddit posts the scan found: does the poster want to buy what
@@ -42,21 +42,22 @@ export async function readRedditPosts(posts: RedditSignal[], profile: Pick<Agenc
   if (!posts.length) return new Map();
   const list = posts.map((p) => `ID ${p.id} | r/${p.subreddit}\nTITLE: ${p.title}\nBODY: ${p.body.slice(0, 1500) || "(no text)"}`).join("\n\n---\n\n");
   const content = `THE AGENCY: ${profile.agencyName}. Services: ${profile.services.join(", ") || "marketing for local businesses"}.${profile.coreOffer ? ` Offer: ${profile.coreOffer}` : ""}\n\nPOSTS:\n\n${list}`;
-  let read: z.infer<typeof ReadSchema> | null | undefined;
-  if (await elevenWrites()) read = await elevenJson(ReadSchema, READ_SYSTEM, content, "read these posts");
-  else {
-    const stream = claude().beta.messages.stream({
-      model: MODEL,
-      max_tokens: 16000,
-      ...FALLBACK,
-      output_config: { effort: "low", format: betaZodOutputFormat(ReadSchema) },
-      system: READ_SYSTEM,
-      messages: [{ role: "user", content }],
-    });
-    const final = await stream.finalMessage();
-    if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to read these posts.");
-    read = final.parsed_output;
-  }
+  const read = await aiJob<z.infer<typeof ReadSchema> | null | undefined>({
+    eleven: () => elevenJson(ReadSchema, READ_SYSTEM, content, "read these posts"),
+    claude: async () => {
+      const stream = claude().beta.messages.stream({
+        model: MODEL,
+        max_tokens: 16000,
+        ...FALLBACK,
+        output_config: { effort: "low", format: betaZodOutputFormat(ReadSchema) },
+        system: READ_SYSTEM,
+        messages: [{ role: "user", content }],
+      });
+      const final = await stream.finalMessage();
+      if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to read these posts.");
+      return final.parsed_output;
+    },
+  });
   const out = new Map<string, NonNullable<RedditSignal["ai"]>>();
   for (const p of read?.posts ?? []) {
     out.set(p.id, {
@@ -101,19 +102,23 @@ async function draft(system: string, s: RedditSignal, profile: AgencyProfile, ex
   ]
     .filter(Boolean)
     .join("\n");
-  if (await elevenWrites()) return elevenJson(DraftSchema, system, content, "write this");
-  const stream = claude().beta.messages.stream({
-    model: MODEL,
-    max_tokens: 4000,
-    ...FALLBACK,
-    output_config: { effort: "low", format: betaZodOutputFormat(DraftSchema) },
-    system,
-    messages: [{ role: "user", content }],
+  return aiJob<{ subject: string; body: string }>({
+    eleven: () => elevenJson(DraftSchema, system, content, "write this"),
+    claude: async () => {
+      const stream = claude().beta.messages.stream({
+        model: MODEL,
+        max_tokens: 4000,
+        ...FALLBACK,
+        output_config: { effort: "low", format: betaZodOutputFormat(DraftSchema) },
+        system,
+        messages: [{ role: "user", content }],
+      });
+      const final = await stream.finalMessage();
+      if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to write this.");
+      if (!final.parsed_output) throw new Error("Claude's reply didn't match the expected format. Try again.");
+      return final.parsed_output;
+    },
   });
-  const final = await stream.finalMessage();
-  if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to write this.");
-  if (!final.parsed_output) throw new Error("Claude's reply didn't match the expected format. Try again.");
-  return final.parsed_output;
 }
 
 export async function writeRedditReply(s: RedditSignal, profile: AgencyProfile): Promise<string> {

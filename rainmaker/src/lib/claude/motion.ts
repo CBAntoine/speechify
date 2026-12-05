@@ -4,7 +4,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import { ACCENTS, CAMERAS, FILLS, SFX, SHAPES, FORMATS } from "@/lib/motion/story";
 import type { MotionShot } from "@/lib/types";
-import { elevenWrites } from "@/lib/brain";
+import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Claude as the art director of a motion ad: a numbered storyboard of shots
@@ -114,7 +114,7 @@ async function claudeBoard(user: string, effort: "medium" | "high"): Promise<z.i
 }
 
 async function run(user: string, effort: "medium" | "high"): Promise<Board> {
-  const out = (await elevenWrites()) ? await elevenJson(BoardSchema, SYSTEM, user, "storyboard this ad") : await claudeBoard(user, effort);
+  const out = await aiJob<z.infer<typeof BoardSchema>>({ claude: () => claudeBoard(user, effort), eleven: () => elevenJson(BoardSchema, SYSTEM, user, "storyboard this ad") });
   return {
     concept: out.concept,
     shots: out.shots.map((s) => ({

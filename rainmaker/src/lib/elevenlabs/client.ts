@@ -44,6 +44,9 @@ function explain(status: number, detail: unknown): string {
       : Array.isArray(d?.detail)
         ? d.detail.map((x) => x.msg).filter(Boolean).join("; ")
         : (d?.detail as { message?: string } | undefined)?.message ?? d?.message;
+  // Out of credits comes back as a 401 too, so it's told apart from a bad key by its code.
+  const code = d?.detail && typeof d.detail === "object" && !Array.isArray(d.detail) ? d.detail.status : undefined;
+  if (code === "quota_exceeded") return "ElevenLabs is out of credits. Add credits in ElevenLabs, or wait until your plan renews.";
   if (status === 401) return "ElevenLabs didn't accept its key, or the key is missing a permission. Setup in Rainmaker shows how to add a new one.";
   if (status === 402) return `Your ElevenLabs plan doesn't include this${raw ? `: ${raw}` : ""}. Image & Video needs the Pro plan or above.`;
   if (status === 403) return `The ElevenLabs key isn't allowed to do this${raw ? `: ${raw}` : ""}. Give the key the matching permission.`;

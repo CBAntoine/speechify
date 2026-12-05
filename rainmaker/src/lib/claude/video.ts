@@ -3,7 +3,7 @@ import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { claude, FALLBACK, MODEL, RefusalError } from "./client";
 import type { StoryInput, Story } from "@/lib/video/storyboard";
-import { elevenWrites } from "@/lib/brain";
+import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
 
 // Claude writes the video ad: scenes and narration built only from the facts
@@ -83,7 +83,8 @@ async function claudeVideo(content: string): Promise<z.infer<typeof VideoSchema>
 
 export async function writeVideoStory(input: StoryInput, format: "vertical" | "square"): Promise<Story> {
   const sender = input.agency.owner || input.agency.name;
-  const out = (await elevenWrites()) ? await elevenJson(VideoSchema, SYSTEM, brief(input, format, sender), "write this video") : await claudeVideo(brief(input, format, sender));
+  const content = brief(input, format, sender);
+  const out = await aiJob<z.infer<typeof VideoSchema>>({ claude: () => claudeVideo(content), eleven: () => elevenJson(VideoSchema, SYSTEM, content, "write this video") });
   return {
     scenes: out.scenes.map((s) => ({
       kind: s.kind,
