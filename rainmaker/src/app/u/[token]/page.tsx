@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false, follow: false } };
 
 const wrap: React.CSSProperties = { minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24, background: "var(--bg, #fdfcfc)" };
-const card: React.CSSProperties = { maxWidth: 420, width: "100%", textAlign: "center", display: "grid", gap: 14 };
+const card: React.CSSProperties = { maxWidth: 420, width: "100%", textAlign: "center", display: "grid", gap: 14, padding: "28px 22px" };
 
 export default async function UnsubscribePage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ done?: string }> }) {
   const [{ token }, { done }] = await Promise.all([params, searchParams]);
