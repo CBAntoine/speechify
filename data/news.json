@@ -1,29 +1,162 @@
 {
-  "updatedAt": "2026-12-05T18:49:09.934Z",
+  "updatedAt": "2026-12-06T18:45:35.397Z",
   "brief": {
-    "date": "2026-12-05",
-    "headline": "30 new GTA VI stories today",
+    "date": "2026-12-06",
+    "headline": "24 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: Another 99 Incredible Details in GTA 6",
-        "url": "https://www.ign.com/articles/another-99-incredible-details-in-gta-6"
+        "text": "GameSpot: Meet Leonida Man, The Worst Thing To Happen To GTA 6",
+        "url": "https://www.gamespot.com/articles/meet-leonida-man-the-worst-thing-to-happen-to-gta-6/"
       },
       {
-        "text": "IGN: Brian's Voice Actor Recorded 15,000 Lines of Dialogue for GTA 6",
-        "url": "https://www.ign.com/articles/brians-voice-actor-recorded-15000-lines-of-dialogue-for-gta-6"
+        "text": "Eurogamer: Rockstar's past is key to understanding GTA 6's present: its message on America is more clear than ever",
+        "url": "https://www.eurogamer.net/rockstars-past-gta-6-present-message-on-america"
       },
       {
-        "text": "IGN: Carly Rae Jepsen Plays GTA 6 in New Video Featuring One of the Game's Best Missions",
-        "url": "https://www.ign.com/articles/carly-rae-jepsen-plays-gta-6-in-new-video-featuring-one-of-the-games-best-missions"
+        "text": "Eurogamer: GTA 6 players on Xbox Series X/S are already 100 percenting Rockstar's massive game and unlocking its 55 achievements, just nine days after release",
+        "url": "https://www.eurogamer.net/grand-theft-auto-6-xbox-first-mythic-achivement-unlocked"
       },
       {
-        "text": "GameSpot: In GTA 6, The Most Dangerous Crime Is Texting And Driving",
-        "url": "https://www.gamespot.com/articles/in-gta-6-the-most-dangerous-crime-is-texting-and-driving/"
+        "text": "Eurogamer: GTA 6 receives its biggest update yet, and here's what it fixes",
+        "url": "https://www.eurogamer.net/grand-theft-auto-6-30th-november-patch-notes-fixes"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "70f24d8659ceeafc",
+      "title": "Modder breaks into GTA 6's zombie minigame as Jason & Lucia to discover shockingly detailed city",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/modder-breaks-into-gta-6s-zombie-minigame-as-jason-and-lucia-to-discover-shockingly-detailed-city/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-06T18:27:58.000Z",
+      "summary": "Neat.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "025a2184412a4c3a",
+      "title": "GTA 6 Proves More Games Need to Embrace Failure",
+      "url": "https://www.polygon.com/gta-6-mission-failure-shark-breakfast-run/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-06T17:00:17.000Z",
+      "summary": "GTA 6 lets you fail several key missions and live with the consequences, if you choose",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "5a7d066cca37338d",
+      "title": "Branding Podcasters Lament That GTA VI Doesn’t Feature Real Brands: ‘They’re Not Following Fortnite’",
+      "url": "https://kotaku.com/branding-podcasters-lament-that-gta-vi-doesnt-feature-real-brands-theyre-not-following-fortnite-2001005258",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-06T16:30:16.000Z",
+      "summary": "Art Of The Brand hosts Camille Moore and Phillip Millar feel Rockstar is missing out on the 'innovation' of selling out like other popular games",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "bcd8adff106c3820",
+      "title": "Should You Kill Andy in GTA 6? Cellerica Mission Ending, Explained",
+      "url": "https://insider-gaming.com/can-you-kill-andy-in-gta-6-cellerica-mission-explained/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-06T15:36:34.000Z",
+      "summary": "If you climb the Cellerichain in GTA 6, you'll eventually be asked by Cecilia to kill Andy, but should you?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "58fb8553fc6c76ff",
+      "title": "Should Lucia Take Steroids in GTA 6? VCIA Gym Missions, Explained",
+      "url": "https://insider-gaming.com/lucia-steroids-gta-6-gym-missions-explained/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-06T15:27:43.000Z",
+      "summary": "In Chapter Four of GTA 6, Lucia is offered steroids in the gym, but should she take them?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "f79e89890599bd3a",
+      "title": "GTA 6 is still a \"power fantasy,\" but Rockstar also asked \"what if there's something else?\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-still-meant-to-be-a-power-fantasy-but-rockstar-also-wanted-to-give-players-an-objective-that-is-larger-than-yourself/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-06T13:41:46.000Z",
+      "summary": "Lucia and Jason have something else on their mind",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "1cb25087890ced9e",
+      "title": "Rockstar's past is key to understanding GTA 6's present: its message on America is more clear than ever",
+      "url": "https://www.eurogamer.net/rockstars-past-gta-6-present-message-on-america",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-06T12:14:50.000Z",
+      "summary": "For the last 10 years, it's been my job to watch what Rockstar has been saying about America.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "f08258fbf208b725",
+      "title": "Widow's Bay actor Stephen Root says he recorded 15,000 lines of incidental dialogue for Grand Theft Auto 6's Brian: 'It's lots and lots of different scenarios'",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/widows-bay-actor-stephen-root-says-he-recorded-15-000-lines-of-incidental-dialogue-for-grand-theft-auto-6s-brian-its-lots-and-lots-of-different-scenarios/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-06T11:39:09.000Z",
+      "summary": "\"You can actually call yourself on the phone.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "2cba5f154e60c462",
+      "title": "GTA 6 Snow Weather Showcased in Clips Online",
+      "url": "https://insider-gaming.com/gta-6-snow-weather-showcased-online-clips-reveal/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-06T00:29:08.000Z",
+      "summary": "In a series of clips circulating on social media, we've seen what GTA 6's snowy weather mechanics look like.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "b425463215a66bd2",
+      "title": "GTA 6 Developers: Quiet Missions Were Hardest to Make",
+      "url": "https://insider-gaming.com/gta-6-quiet-missions-hardest-to-make/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-05T22:20:24.000Z",
+      "summary": "Developers reveal that GTA 6’s quiet, nonviolent missions were the hardest to build.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "bcb0003c3d3927b3",
+      "title": "GTA 6’s Brian Voice Actor Recorded 15,000 Lines of ADR",
+      "url": "https://insider-gaming.com/gta-6-brian-voice-actor-15000-lines-adr/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-05T20:01:21.000Z",
+      "summary": "Emmy-winning actor Stephen Root says he recorded 15,000 lines of ADR (additional dialogue replacement) as Brian Heder in GTA 6 to cover its many scenarios.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "2360731256e57295",
+      "title": "Meet Leonida Man, The Worst Thing To Happen To GTA 6",
+      "url": "https://www.gamespot.com/articles/meet-leonida-man-the-worst-thing-to-happen-to-gta-6/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-05T19:00:00.000Z",
+      "summary": "Several years ago, the GameSpot video team ran a series of Red Dead Redemption 2 Dirty Arty videos with one goal in mind: Turning Arthur Morgan into the…",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
     {
       "id": "cba1a56e57d408f4",
       "title": "How would Dan Houser have tackled GTA 6? American Caper offers one possible answer",
@@ -2126,142 +2259,6 @@
       "summary": "Rockstar isn't going to make you wait a decade to play new GTA content",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "37daad958bb0064e",
-      "title": "'We're Very Happy with How It's Looking': Bethesda Full Steam Ahead on Elder Scrolls 6",
-      "url": "https://www.pushsquare.com/news/2026/11/were-very-happy-with-how-its-looking-bethesda-full-steam-ahead-on-elder-scrolls-6",
-      "source": "Push Square",
-      "publishedAt": "2026-11-30T18:30:00.000Z",
-      "summary": "Sentinel shaping up nicely.",
-      "tags": [
-        "patch",
-        "pc"
-      ]
-    },
-    {
-      "id": "5fb9c81af91a7fd9",
-      "title": "GTA 6 Mushroom Trip: Find the secret mission and get a permanent Stamina boost",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-mushroom-trip-secret-mission/",
-      "source": "VGC",
-      "publishedAt": "2026-11-30T18:25:27.000Z",
-      "summary": "Learn how to complete the obstacle course, pull the lever and unlock the Stamina boost and secret tattoo.",
-      "tags": [
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "120f20980fb91ef8",
-      "title": "Remember When Harry Potter Played the Boss of Rockstar Games and Rockstar Absolutely Hated It?",
-      "url": "https://www.ign.com/articles/remember-when-harry-potter-played-the-boss-of-rockstar-games-and-rockstar-absolutely-hated-it",
-      "source": "IGN",
-      "publishedAt": "2026-11-30T18:00:00.000Z",
-      "summary": "With a whole new generation of Grand Theft Auto fans getting acquainted with Rockstar Games courtesy of GTA 6, now seems like an excellent time to revisit one…",
-      "tags": [
-        "secrets",
-        "launch"
-      ]
-    },
-    {
-      "id": "59e74e1210005b4f",
-      "title": "Rockstar Kills GTA 6 Xbox 60fps Glitch With Latest Patch",
-      "url": "https://www.ign.com/articles/rockstar-kills-gta-6-xbox-60fps-glitch-with-latest-patch",
-      "source": "IGN",
-      "publishedAt": "2026-11-30T17:41:04.000Z",
-      "summary": "Shortly after launch, GTA 6 players found a glitch that unlocks the game's framerate on Xbox Series X, but Rockstar has now patched it out of the game.",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "268f262d49d1a345",
-      "title": "How to do the GTA 6 money glitch using stashes",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-money-glitch/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-30T17:39:38.000Z",
-      "summary": "Here's how you can use a glitch in GTA 6 to make stashes much more valuable",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "9047604be17ed9ea",
-      "title": "The fastest bikes in GTA 6 and how to get them",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-fastest-bikes/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-30T17:37:25.000Z",
-      "summary": "The GTA 6 fastest bikes are the Principe Burnished Alvino, Principe Emilio's Lectro, and Nagasaki KD's SFB 1000",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "c68e5789451ba83b",
-      "title": "Where to find a Grotti Itali in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-grotti-itali/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-30T17:32:06.000Z",
-      "summary": "The GTA 6 Grotti Itali RSX is a flashy sports car you can boost one from one of these locations",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ab6b6b7dcb9c3848",
-      "title": "The Wildest Sex Scene In GTA 6 Isn’t Between Jason And Lucia",
-      "url": "https://kotaku.com/grand-theft-auto-6-sex-scenes-jason-raina-bdsm-dominatrix-wrestle-2001001939",
-      "source": "Kotaku",
-      "publishedAt": "2026-11-30T17:30:08.000Z",
-      "summary": "20 years after ‘Hot Coffee,’ Grand Theft Auto has a new playable sex mini-game",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "12bcc6acc6c13910",
-      "title": "GTA 6 DLC and Content Updates Could Happen, as Rockstar Is Set Up for 'Sideways Expansion'",
-      "url": "https://www.pushsquare.com/news/2026/11/gta-6-dlc-and-content-updates-could-happen-as-rockstar-is-set-up-for-sideways-expansion",
-      "source": "Push Square",
-      "publishedAt": "2026-11-30T17:30:00.000Z",
-      "summary": "Bang for your buck. It's currently unclear whether GTA 6 will be supported with new content, through updates and potentially even DLC, going forward.",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "cc4bff47b647839a",
-      "title": "GTA 6's latest money-making scheme survived the patch, and I'm $1 million richer as a result",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-latest-money-making-scheme-survived-the-patch-and-im-usd1-million-richer-as-a-result/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-30T17:26:25.000Z",
-      "summary": "I have to imagine it's first on the list for the next one",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "648d2bf132f479c2",
-      "title": "GTA 6 Is Dominating Console Game Time In A Way Nothing Else Ever Has",
-      "url": "https://kotaku.com/gta6-grand-theft-auto-vi-ps5-xbox-charts-console-games-rockstar-2001001915",
-      "source": "Kotaku",
-      "publishedAt": "2026-11-30T17:00:11.000Z",
-      "summary": "You could go so far as to argue that the game is performing quite well",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "a5c296f52455f816",
-      "title": "How to find every Kitty Litter Lab in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-kitty-litter-labs/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-11-30T16:39:47.000Z",
-      "summary": "Here are the locations for all 20 Kitty Litter labs in GTA 6 for Tyrone",
-      "tags": [
-        "tips"
       ]
     }
   ]
