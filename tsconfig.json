@@ -42,6 +42,10 @@
     "node_modules",
     "scripts",
     "rainmaker",
-    "clipfactory"
+    "clipfactory",
+    "mainstreet",
+    "patch",
+    "pilot",
+    "dashcam"
   ]
 }

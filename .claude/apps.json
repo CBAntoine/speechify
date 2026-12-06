@@ -1,0 +1,80 @@
+{
+  "_": "One entry per app in this repo. The verify gate (.claude/hooks/verify-gate.mjs) runs an app's checks when a session changed files under its paths. Add a new app here when you add its folder.",
+  "apps": [
+    {
+      "name": "site",
+      "dir": ".",
+      "paths": [
+        "src/",
+        "scripts/",
+        "data/",
+        "public/",
+        "package.json",
+        "package-lock.json",
+        "next.config.ts",
+        "tsconfig.json"
+      ],
+      "install": "npm ci --no-audit --no-fund",
+      "checks": [
+        "npm run typecheck",
+        "npm test"
+      ]
+    },
+    {
+      "name": "rainmaker",
+      "dir": "rainmaker",
+      "install": "npm ci --no-audit --no-fund",
+      "checks": [
+        "npm run typecheck",
+        "npm test"
+      ]
+    },
+    {
+      "name": "clipfactory",
+      "dir": "clipfactory",
+      "install": "npm ci --no-audit --no-fund",
+      "checks": [
+        "npm run typecheck",
+        "npm test"
+      ]
+    },
+    {
+      "name": "mainstreet",
+      "dir": "mainstreet",
+      "install": "npm ci --no-audit --no-fund",
+      "checks": [
+        "npm run typecheck",
+        "npm test"
+      ]
+    },
+    {
+      "name": "patch",
+      "dir": "patch",
+      "install": "npm ci --no-audit --no-fund",
+      "checks": [
+        "npm test"
+      ]
+    },
+    {
+      "name": "pilot",
+      "dir": "pilot",
+      "ci": "pilot-android.yml",
+      "checks": []
+    },
+    {
+      "name": "dashcam",
+      "dir": "dashcam",
+      "checks": []
+    },
+    {
+      "name": "claude-layer",
+      "dir": ".",
+      "paths": [
+        ".claude/"
+      ],
+      "checks": [
+        "node --test .claude/hooks/test/*.test.mjs"
+      ]
+    }
+  ]
+}
