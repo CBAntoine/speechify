@@ -163,8 +163,7 @@ export function listEnrollments(sequenceId?: string, limit = 500): Promise<Seque
  */
 export async function processSequences(opts: { base?: string; deadline: number; max?: number }): Promise<{ sent: number; waiting: number; stopped: number }> {
   const out = { sent: 0, waiting: 0, stopped: 0 };
-  const state = await mailState();
-  if (!state.account || state.account.error) return out;
+  // Usually nothing is due: find that out before loading the sequences themselves.
   const due = await listRecs<SequenceEnrollment>(K.enroll, {
     match: { status: "active" },
     range: { field: "nextAt", lte: nowIso() },
@@ -172,6 +171,8 @@ export async function processSequences(opts: { base?: string; deadline: number; 
     order: "asc",
   });
   if (!due.length) return out;
+  const state = await mailState();
+  if (!state.account || state.account.error) return out;
   let room = dailyLimit(state.settings, state.account) - (await sentLastDay()).all;
   const db = await readDb();
   const profile = db.profile;

@@ -1,28 +1,21 @@
-import { timingSafeEqual } from "node:crypto";
 import { AutopilotBusy, runAutopilot } from "@/lib/autopilot/run";
+import { backgroundAuthorized, noteAutopilotDay } from "@/lib/background/check";
+import { localClock } from "@/lib/background/plan";
 import { siteUrl, siteUrlStatic } from "@/lib/site";
+import { readBrief } from "@/lib/store";
 
-// Scheduled Autopilot run. Vercel Cron calls it with
-// "Authorization: Bearer $CRON_SECRET" (see vercel.json); any other
-// scheduler can call it with the same header or ?key=$CRON_SECRET.
+// An Autopilot run, started now and waited for. Vercel Cron calls it once a
+// day with "Authorization: Bearer $CRON_SECRET" when that setting exists
+// (see vercel.json). Without it, the background check (/api/cron/tick)
+// starts the morning run instead, and the two never both run on one day.
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
-function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const header = req.headers.get("authorization") ?? "";
-  const given = header.startsWith("Bearer ") ? header.slice(7) : (new URL(req.url).searchParams.get("key") ?? "");
-  const a = Buffer.from(given);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET) return Response.json({ error: "The daily run isn't set up yet: see Setup in Rainmaker" }, { status: 401 });
-  if (!authorized(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!backgroundAuthorized(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {
+    await noteAutopilotDay(localClock(Date.now(), (await readBrief()).timeZone).day).catch(() => undefined);
     const run = await runAutopilot("cron", { base: siteUrlStatic() ?? siteUrl(req), budgetMs: 250_000 });
     return Response.json({ ok: true, status: run.status, counts: run.counts });
   } catch (err) {

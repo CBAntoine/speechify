@@ -475,6 +475,8 @@ export interface AgencyProfile {
   proof: string;
   /** Postal address for the email footer (US CAN-SPAM requires one). */
   mailingAddress: string;
+  /** The owner's time zone, as their browser gave it ("America/Toronto"): the morning jobs go by it. */
+  timeZone?: string;
 }
 
 export type RunStatus = "running" | "waiting" | "done" | "error" | "stopped";

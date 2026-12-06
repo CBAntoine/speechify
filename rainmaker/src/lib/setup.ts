@@ -36,9 +36,11 @@ export interface SetupFacts {
   gmail: { keys: boolean; connected: boolean; error?: string };
   /** Where Google sends the owner back after they say yes: it goes in the Google Cloud form. */
   gmailCallback?: string;
-  /** The daily schedule's secret is set in the hosting. */
+  /** The hosting's own once-a-day schedule can start Autopilot (its secret is set). */
   cron: boolean;
   autopilotOn: boolean;
+  /** The checks that keep the app working while it's closed. Left out: none have arrived. */
+  background?: BackgroundFacts;
   passwordSet: boolean;
   /** Data is kept in a database, not on a server's disk that's wiped. */
   storageSaved: boolean;
@@ -46,13 +48,25 @@ export interface SetupFacts {
   skipped: readonly string[];
 }
 
+/** The checks an outside scheduler sends so the app works while it's closed (lib/background). */
+export interface BackgroundFacts {
+  /** The private address the scheduler calls. Missing when there's no database to make its key from. */
+  address?: string;
+  /** never: no check has arrived. on: they're arriving. often: arriving too often. stopped: they were, and aren't now. */
+  state: "never" | "on" | "often" | "stopped";
+  /** When the last one arrived: "12 minutes ago". */
+  last?: string;
+  /** About how many minutes apart they arrive. */
+  everyMin?: number;
+  /** The address carries the host's pass for automated callers (see hostPassSteps). */
+  pass?: boolean;
+}
+
 export interface SetupStep {
   text: string;
   link?: { label: string; href: string };
   /** A value to put on the clipboard with one tap. */
   copy?: { label: string; value: string };
-  /** Show a fresh random code (made in the browser) with a Copy button. */
-  code?: boolean;
 }
 
 export interface SetupItem {
@@ -76,9 +90,18 @@ const vercelPage = (path: string, title: string) => `https://vercel.com/d?to=${e
 export const VERCEL = {
   project: vercelPage("", "Open your app in Vercel"),
   settings: vercelPage("/settings/environment-variables", "Open your app's settings"),
+  protection: vercelPage("/settings/deployment-protection", "Open your app's protection settings"),
   deployments: vercelPage("/deployments", "Open Deployments"),
   stripeMarketplace: "https://vercel.com/marketplace/stripe",
   stripeConnection: `https://vercel.com/d?to=${encodeURIComponent("/[team]/~/integrations/stripe")}&title=${encodeURIComponent("Open your Stripe connection")}`,
+} as const;
+
+/** The free scheduler that wakes the app while it's closed. */
+export const SCHEDULER = {
+  signup: "https://console.cron-job.org/signup",
+  console: "https://console.cron-job.org/",
+  /** What its "Every" list should be set to, in minutes. */
+  everyMin: 30,
 } as const;
 
 /** Google Cloud pages for connecting Gmail. */
@@ -101,6 +124,74 @@ function addSetting(name: string, value: string): SetupStep[] {
 }
 
 const DEFAULT_AGENCY = "Your Agency";
+
+/** "Keep working while the app is closed": what it says and what's left to do, from whether checks are arriving. */
+function backgroundItem(f: SetupFacts): Pick<SetupItem, "why" | "done" | "status" | "steps"> {
+  const bg = f.background ?? { state: "never" as const };
+  const last = bg.last ? ` The last check came ${bg.last}.` : "";
+  const copyAddress = bg.address ? { copy: { label: "Copy address", value: bg.address } } : {};
+  const autopilotOff: SetupStep[] = f.autopilotOn
+    ? []
+    : [{ text: "Autopilot is off, so mornings only onboard paid orders and draft the follow-ups that are due. Turn it on to have it find new clients too.", link: { label: "Open Autopilot", href: "/autopilot" } }];
+
+  if (bg.state === "on") {
+    return {
+      why: `Emails go out on time, replies come in and the morning jobs run, even with Rainmaker closed on every device.${last}`,
+      done: true,
+      status: "On",
+      steps: [],
+    };
+  }
+  if (bg.state === "often") {
+    return {
+      why: `Checks are arriving about every ${bg.everyMin ?? "few"} minutes, which is more often than it needs. Each one wakes your database, and a free database only has so many hours a month: if they run out, the app stops until the next month.`,
+      done: false,
+      status: "Checking too often",
+      steps: [{ text: `Sign in to cron-job.org, open the Rainmaker job, change Every to ${SCHEDULER.everyMin} minutes and save.`, link: { label: "Open cron-job.org", href: SCHEDULER.console } }],
+    };
+  }
+  if (bg.state === "stopped") {
+    return {
+      why: `Checks were arriving and have stopped.${last} Until they start again, scheduled emails and the morning jobs wait until you open the app.`,
+      done: false,
+      status: "Stopped",
+      steps: [
+        { text: "Sign in to cron-job.org and open the Rainmaker job. If it's switched off, switch it back on: the service switches a job off after it fails many times in a row.", link: { label: "Open cron-job.org", href: SCHEDULER.console } },
+        { text: "Check its URL is still your app's private address (paste it in again to be sure), tap Test run, then save.", ...copyAddress },
+        ...(bg.pass ? [] : hostPassSteps()),
+      ],
+    };
+  }
+  const waiting = f.cron
+    ? "Autopilot already starts each morning, but scheduled emails, follow-ups and newsletters only go out while Rainmaker is open."
+    : "Until then, scheduled emails, follow-ups, newsletters and Autopilot's morning run wait until you open the app.";
+  return {
+    why: `A free service wakes Rainmaker every half hour, so emails go out on time, replies come in and Autopilot runs each morning, even with the app closed on every device. ${waiting}`,
+    done: false,
+    status: f.cron ? "Mornings only" : "Not set up yet",
+    steps: bg.address
+      ? [
+          { text: "Make a free account at cron-job.org. It asks for your name, an email and a password, and no card.", link: { label: "Open cron-job.org", href: SCHEDULER.signup } },
+          { text: "Signed in, tap Create cronjob. For Title, type Rainmaker. For URL, paste your app's private address. Keep it to yourself: it's what lets the service wake your app.", ...copyAddress },
+          { text: `Under Execution schedule, set Every to ${SCHEDULER.everyMin} minutes. More often isn't better: each check wakes your database, and a free one only has so many hours a month.` },
+          { text: "Tap Test run. It should come back as successful (200 OK). Then tap Create." },
+          { text: "That's all. Open this page again: it shows On as soon as a check has arrived, and the test run counts as one." },
+          ...(bg.pass ? [] : hostPassSteps()),
+          ...autopilotOff,
+        ]
+      : [{ text: "First give your data somewhere safe to live (Somewhere safe for your data, above). The private address is made from it.", link: { label: "See that step", href: "/setup#storage" } }],
+  };
+}
+
+/** For when the scheduler is turned away at the host's front door: Vercel's own pass for automated callers. */
+function hostPassSteps(): SetupStep[] {
+  return [
+    {
+      text: "Only if the test run comes back with 403 or 429: Vercel is stopping the service at its front door. Open your app's protection settings in Vercel, find Protection Bypass for Automation, add a secret and save. Then redeploy (Deployments → ⋯ → Redeploy), copy the address above again (it's longer now) and paste it over the old one in cron-job.org.",
+      link: { label: "Open protection settings", href: VERCEL.protection },
+    },
+  ];
+}
 
 /** Claude is connected but can't work: how to fix it, how to check, and the other way out. */
 function claudeDownSteps(down: ClaudeBlock, f: SetupFacts): SetupStep[] {
@@ -234,23 +325,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
             ],
       action: { label: "Open Store & pricing", href: "/sell" },
     }),
-    item({
-      id: "schedule",
-      title: "Autopilot every morning",
-      why: "Finds new clients, writes to them and follows up every day, without you pressing anything.",
-      done: f.cron && f.autopilotOn,
-      status: f.cron && f.autopilotOn ? "On" : !f.autopilotOn ? "Autopilot is off" : "Not scheduled yet",
-      steps: [
-        ...(f.autopilotOn ? [] : [{ text: "Turn Autopilot on and add the cities it should look in.", link: { label: "Open Autopilot", href: "/autopilot" } }]),
-        ...(f.cron
-          ? []
-          : [
-              { text: "Copy this secret code. It lets Vercel start Autopilot each morning, and nobody else.", code: true },
-              ...addSetting("CRON_SECRET", "For the value, paste the code."),
-              REDEPLOY,
-            ]),
-      ],
-    }),
+    item({ id: "schedule", title: "Keep working while the app is closed", ...backgroundItem(f) }),
     item({
       id: "email",
       title: "Send email from your Gmail",
@@ -368,11 +443,6 @@ export interface SetupSummary {
 
 export function setupSummary(items: SetupItem[]): SetupSummary {
   return { done: items.filter((i) => i.done).length, total: items.length, left: items.filter((i) => !i.done && !i.skipped) };
-}
-
-/** A fresh secret code for the daily schedule: 48 hex characters from the browser's random source. */
-export function randomCode(bytes: Uint8Array): string {
-  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 // ── "Needs …" lines for the rest of the app ─────────────────────────────

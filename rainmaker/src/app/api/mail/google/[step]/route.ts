@@ -5,7 +5,7 @@ import { syncPipelineContacts } from "@/lib/mail/contacts";
 import { authUrl, describeAccount, exchangeCode, GMAIL_SCOPE, googleConfigured, MailError, primeAccessToken, revokeToken, sealRefreshToken } from "@/lib/mail/google";
 import { gmailCeiling } from "@/lib/mail/plan";
 import { pkce, randomToken } from "@/lib/mail/seal";
-import { mailState, updateMail } from "@/lib/mail/store";
+import { clearTick, mailState, updateMail } from "@/lib/mail/store";
 import { siteUrl } from "@/lib/site";
 
 // Connecting Gmail: start sends the owner to Google; Google sends them back
@@ -95,5 +95,6 @@ export const POST = route(async (_req: Request, { params }: Params) => {
     mail.account = undefined;
     mail.tick = undefined;
   });
+  await clearTick();
   return Response.json({ ok: true });
 });

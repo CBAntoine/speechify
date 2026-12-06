@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { LoaderCircle, Paperclip, X } from "lucide-react";
+import { useClosedWork } from "@/components/Background";
 import { useToast } from "@/components/client";
 import type { MailOverview } from "@/lib/mail/overview";
 import type { MailAttachmentRef, MailMessage, MailStatus } from "@/lib/mail/types";
@@ -104,8 +106,22 @@ export function LaterPicker({ value, onChange, label = "Send later" }: { value: 
         <input type="checkbox" checked={value !== null} onChange={(e) => onChange(e.target.checked ? tomorrowNine() : null)} /> {label}
       </label>
       {value !== null && <input className="input" type="datetime-local" value={value} onChange={(e) => onChange(e.target.value)} style={{ width: "auto" }} aria-label="When to send" />}
-      {value !== null && <span className="faint small">It goes out at that time while Rainmaker is open on any device, or at the next check after.</span>}
+      {value !== null && <LaterNote />}
     </div>
+  );
+}
+
+/** When a scheduled email really leaves: on time with the app closed once Setup's last step is done, else when the app is next open. */
+function LaterNote() {
+  const closed = useClosedWork();
+  if (closed) return <span className="faint small">It goes out at that time, or within half an hour after, even with Rainmaker closed.</span>;
+  return (
+    <span className="faint small">
+      It goes out at that time if Rainmaker is open on any device, or the next time you open it.{" "}
+      <Link href="/setup#schedule" className="text-link">
+        Have it sent while the app is closed
+      </Link>
+    </span>
   );
 }
 

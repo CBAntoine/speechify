@@ -38,6 +38,7 @@ export function AutopilotPanel({
   mailingAddress,
   siteUrlSet,
   gmail,
+  scheduled,
 }: {
   initial: State;
   niches: { id: string; label: string }[];
@@ -48,6 +49,8 @@ export function AutopilotPanel({
   siteUrlSet: boolean;
   /** The owner's Gmail is connected, so Rainmaker can send. */
   gmail: boolean;
+  /** Something starts the morning run with the app closed: the outside scheduler's checks, or the host's own schedule. */
+  scheduled: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -131,13 +134,13 @@ export function AutopilotPanel({
           </div>
           <div className="card-body stack" style={{ gap: 12 }}>
             <div className="muted small">
-              {i.cron ? (
-                "Runs early every morning by itself, plus whenever you press Run now."
+              {scheduled ? (
+                "Runs every morning by itself, plus whenever you press Run now."
               ) : (
                 <>
                   Press Run now any time.{" "}
                   <Link href="/setup#schedule" className="text-link">
-                    Set up the daily run
+                    Keep it working while the app is closed
                   </Link>{" "}
                   to have it run every morning by itself.
                 </>

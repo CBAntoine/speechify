@@ -42,7 +42,7 @@ Add `ANTHROPIC_API_KEY` to switch on Claude. Claude then writes the ads and outr
 | `STRIPE_SECRET_KEY` | Card payments and subscriptions in the store. A `sk_test_` key puts the store in test mode. |
 | `PAYPAL_CLIENT_ID` + `PAYPAL_CLIENT_SECRET` | PayPal subscriptions in the store (`PAYPAL_MODE=live` when you're ready; sandbox by default). |
 | `SITE_URL` | Your public address, for checkout return links, webhooks and links in Autopilot's emails. Vercel's domain is used if empty. |
-| `CRON_SECRET` | Lets Vercel Cron start Autopilot once a day. |
+| `CRON_SECRET` | Optional. Lets Vercel Cron start Autopilot once a day. Not needed when an outside scheduler wakes the app ([below](#while-the-app-is-closed)). |
 | `PEXELS_API_KEY` | Free stock photos for Faceless videos (a free key from pexels.com/api). |
 | `XAI_API_KEY` | Animated Faceless videos: a moving clip for every scene from xAI's Grok Imagine (a key from console.x.ai, with credits added). Optional: `XAI_VIDEO_MODEL` (default `grok-imagine-video-1.5-lite`), `XAI_VIDEO_RESOLUTION` (`480p`, `720p` default, or `1080p`), `XAI_VIDEO_BUDGET` (the most one video's clips may cost, in US dollars) and `CLIP_STORAGE_MB` (the most space all clips may take, 300 by default). |
 
@@ -55,7 +55,7 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 | Screen | What it does |
 |---|---|
 | **Today** | **Ask Rainmaker** (the copilot, by voice or text), **Finish setting up** while anything isn't connected, one row of numbers (monthly revenue, open deals, hot leads, what's waiting on you), **Do next** and **Just happened**. About one phone screen. |
-| **Setup** | What's connected and plain steps for the rest, each with Open and Copy buttons: your agency details, a password, a database, Claude, ElevenLabs, payments, Autopilot every morning and email from your Gmail ([below](#setup)). |
+| **Setup** | What's connected and plain steps for the rest, each with Open and Copy buttons: your agency details, a password, a database, Claude, ElevenLabs, payments, working while the app is closed and email from your Gmail ([below](#setup)). |
 | **Find clients** | Two modes. **Reddit buyers**: people who just asked on Reddit for what you sell ([below](#reddit-buyers)). **Businesses**: pick a niche, a province or state, and a city: every Canadian province and territory and every US state, each with its main cities, plus "Other city or town" and "Somewhere else" for anywhere. Places are looked up inside their country, so London, ON never lands in England. Results come from Rainmaker's own finder (below). Each result shows an opportunity score (0–100) and the gaps you can sell against. Filter by "No website", "No online booking", "Not running ads", "Few reviews" and more, then add the best ones to the pipeline in one click. The side panel shows what one customer is worth in that niche, offers that convert, and sources. |
 | **Pipeline** | Drag-and-drop board (or list view). Click a lead for its website audit, Claude-written outreach (email + 3 follow-ups, text, DM, call script, 45-second video-audit script), sample ads, notes and tasks. Its **Sell** section suggests what to pitch from the store (from the audit and niche), gives checkout links that tie a purchase to the lead, and builds a demo AI receptionist from their website with a private link to send them. Its **AI website guide** section runs that offer from start to finish ([below](#the-ai-website-guide-offer)). |
 | **Inbox** | Every message an agent writes that waits for your OK lands here. Edit, then send (from your Gmail), open in your mail or Messages app, or mark it sent. Tasks live here too. |
@@ -72,7 +72,17 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 
 ### Setup
 
-**Setup** is the one place that says what isn't connected yet and how to connect it, in plain words. Today shows the first few as **Finish setting up**, and More shows a dot until everything is done. Each item lists its steps with buttons that open the right page (Vercel's pages ask which team and app) and copy what to paste. Most steps add one setting in Vercel and then redeploy; payments connect through Vercel's Marketplace, with no keys to copy, and email connects to your own Gmail with a one-time Google set-up. The daily Autopilot run gets a fresh secret code made in your browser. Autopilot every morning and email from your Gmail are optional and can be skipped.
+**Setup** is the one place that says what isn't connected yet and how to connect it, in plain words. Today shows the first few as **Finish setting up**, and More shows a dot until everything is done. Each item lists its steps with buttons that open the right page (Vercel's pages ask which team and app) and copy what to paste. Most steps add one setting in Vercel and then redeploy; payments connect through Vercel's Marketplace, with no keys to copy, and email connects to your own Gmail with a one-time Google set-up. Keep working while the app is closed and email from your Gmail are optional and can be skipped.
+
+#### While the app is closed
+
+While Rainmaker is open it checks mail about once a minute. To keep going when it's closed (scheduled emails, follow-ups, newsletters, reading replies, and Autopilot's morning run), something has to wake it. **Setup → Keep working while the app is closed** gives a private address and the steps: a free [cron-job.org](https://console.cron-job.org/signup) account calls it every 30 minutes.
+
+- The address is `/api/cron/tick?key=…`. Its key is made from the database's own secret address (`src/lib/background/key.ts`), so there is no setting to add, and a call is checked without touching the database. `CRON_SECRET`, when set, is accepted too.
+- Each call is answered at once and the work runs afterwards (the scheduler gives a call 30 seconds): the mail check, then, with the first check from 8:00 to 14:00 in the owner's time zone, Autopilot's morning run. The time zone comes from the owner's browser.
+- A check with nothing to do reads about a kilobyte (`src/lib/brief.ts`) and a few small records, never the whole document. That matters on a free database, which counts the hours it's awake and the bytes it sends: every 30 minutes is about 30 compute-hours of Neon's 100 a month. Setup warns when checks arrive less than about 15 minutes apart.
+- Setup shows whether checks are arriving (On, Checking too often, Stopped). If Vercel turns the scheduler away (a 403 or 429 in its test run), add a secret under the project's **Deployment Protection → Protection Bypass for Automation** and redeploy: the address Setup shows then carries it.
+
 
 The rest of the app never shows a setting's technical name: it says what's missing ("Needs ElevenLabs. Set up") and links to Setup. A test (`tests/plain-words.test.ts`) fails if a setting name or words like "environment variable" or "redeploy" reach a screen or a message outside Setup.
 
@@ -297,7 +307,7 @@ Rainmaker sends email from your own Gmail account, with what an email service gi
 
 **Finding email addresses**: **Find their email** on a lead (and Autopilot, for leads without one) reads the business's own website and contact pages, respecting its robots.txt. With `FIRECRAWL_API_KEY` it also reads pages that need a browser and searches the web for the business. Addresses on the business's own domain come first; one found anywhere else is marked to check before you send.
 
-**How it works**: Google sign-in with the `gmail.modify` permission (send, read replies, add the Rainmaker label), PKCE and a refresh token sealed with a key made from your Google client secret. Emails are built as standard MIME and sent through the Gmail API. While the app is open it asks the server about once a minute to send what's due, move follow-ups and newsletters along and read new mail (Gmail's history, so only what changed). So scheduled emails and follow-ups go out on time while the app is open on any device; when it's closed, they go out at the next check: the daily Autopilot run (with `CRON_SECRET`) checks mail first, and an outside scheduler such as cron-job.org can call `/api/cron/mail?key=<CRON_SECRET>` every few minutes (Vercel's Hobby plan runs its own schedules once a day at most). Code: `src/lib/mail/`.
+**How it works**: Google sign-in with the `gmail.modify` permission (send, read replies, add the Rainmaker label), PKCE and a refresh token sealed with a key made from your Google client secret. Emails are built as standard MIME and sent through the Gmail API. While the app is open it asks the server about once a minute to send what's due, move follow-ups and newsletters along and read new mail (Gmail's history, so only what changed). So scheduled emails and follow-ups go out on time while the app is open on any device; when it's closed, they go out at the next check from an outside scheduler ([While the app is closed](#while-the-app-is-closed); Vercel's Hobby plan runs its own schedules once a day at most). Code: `src/lib/mail/`.
 
 **Set it up** (Setup → Send email from your Gmail walks you through it; about 10 minutes):
 1. In [Google Cloud](https://console.cloud.google.com/apis/library/gmail.googleapis.com), signed in with the Gmail you'll send from, turn on the **Gmail API**.
@@ -307,7 +317,7 @@ Rainmaker sends email from your own Gmail account, with what an email service gi
 
 ## Autopilot
 
-Once a day (Vercel Cron calls `/api/cron/autopilot` at 13:17 UTC with your `CRON_SECRET`; see `vercel.json`), or whenever you press **Run now**, Autopilot:
+Once a day (the first check of the morning from the outside scheduler, see [While the app is closed](#while-the-app-is-closed); or Vercel Cron at 13:17 UTC when `CRON_SECRET` is set, see `vercel.json`), or whenever you press **Run now**, Autopilot:
 1. Searches the next niche and city in rotation, audits each website, and saves the businesses above your minimum score.
 2. For the best few new leads: builds a demo AI receptionist from their website (a private link, up to 12 conversations a day), writes a personal email and a 3-step follow-up sequence pitching the product their audit points to, and builds a sample ad campaign with custom art in their brand colours.
 3. Drafts follow-ups on days 3, 7 and 14 until they reply, and a nudge to anyone who started checkout but didn't finish.
@@ -345,7 +355,7 @@ Rainmaker installs on Android as an app: Chrome adds it to your home screen and 
   - `GOOGLE_PLACES_API_KEY`: adds ratings and review counts to search. Optional.
   - `ELEVENLABS_API_KEY`: the store's AI sales assistant, demo receptionists, voiceovers and ad art. Optional.
   - `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`: take payments in the store. Optional, and for Stripe you don't add it by hand: see "Connect payments" above.
-  - `CRON_SECRET`: any long random string, so Autopilot runs every day. Optional.
+  - `CRON_SECRET`: any long random string, so Vercel's own schedule can start Autopilot once a day. Optional, and not needed once Setup → Keep working while the app is closed is done.
   - `PEXELS_API_KEY`: free stock photos for Faceless videos. Optional.
   - `XAI_API_KEY`: animated clips for Faceless videos, from xAI's Grok. Optional, paid by the second.
 - Tap **Deploy**.
@@ -433,12 +443,14 @@ src/lib/catalog.ts       what the store sells: plans, products, prices, unit cos
 src/lib/payments/        Stripe and PayPal (REST, no SDKs), orders, webhooks, onboarding after payment
 src/lib/elevenlabs/      agents (sales assistant, receptionists, demos), text to speech, image art
 src/lib/autopilot/       the daily run: plan.ts decides (pure, tested), run.ts does
+src/lib/background/      working while the app is closed: the private address's key, when the morning jobs are due, and the check itself
 src/lib/prospecting/     OpenStreetMap + Google Places search, website audit, scoring
 src/lib/claude/          Claude client, ad campaigns, outreach, web research
 src/lib/agents/          agent roster, CRM tools, runtimes (Managed Agents, Messages API, demo)
 src/lib/niches.ts        18 niches: map tags, offers, angles, pain points, sourced values
 src/lib/playbooks.ts     client-finding playbooks with sources
 src/lib/store.ts         storage: Postgres (DATABASE_URL) or a JSON file; repo.ts holds the domain operations
+src/lib/brief.ts         the few facts frequent checks need, saved beside the main document so they read a kilobyte, not everything
 src/app/manifest.ts      installable app (PWA): icons, shortcuts, share target; public/sw.js is the service worker
 src/components/AppSync.tsx  what the app does when it comes back on screen: fresh data, or the new version (src/lib/build.ts)
 src/lib/setup.ts         Setup: what's connected and plain steps for the rest (the only place that names a setting)

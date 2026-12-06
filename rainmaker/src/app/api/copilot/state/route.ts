@@ -1,3 +1,4 @@
+import { backgroundStatus } from "@/lib/background/check";
 import { integrations } from "@/lib/config";
 import { buildAppState } from "@/lib/copilot/state";
 import { emailSnapshot } from "@/lib/mail/overview";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async (req: Request) => {
   const path = new URL(req.url).searchParams.get("path") ?? undefined;
-  const [db, email] = await Promise.all([readDb(), emailSnapshot().catch(() => undefined)]);
-  return Response.json(buildAppState(db, integrations(), { baseUrl: siteUrl(req), path, email }));
+  const [db, email, bg] = await Promise.all([readDb(), emailSnapshot().catch(() => undefined), backgroundStatus()]);
+  const closedWork = ({ on: "on", often: "too often", stopped: "stopped", never: "not set up" } as const)[bg.state];
+  return Response.json(buildAppState(db, integrations(), { baseUrl: siteUrl(req), path, email, closedWork }));
 });

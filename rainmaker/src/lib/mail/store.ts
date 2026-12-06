@@ -18,7 +18,42 @@ export const K = {
   enroll: "mail_enroll",
   bq: "mail_bq",
   seen: "mail_seen",
+  state: "mail_state",
 } as const;
+
+/**
+ * The mail check's own notes: when it last ran, and how far into Gmail's
+ * history it has read. A record of its own (not part of Db.mail), so a check
+ * that finds nothing to do doesn't load or rewrite the main document.
+ */
+export interface MailTick {
+  lastAt?: string;
+  /** A check holds this until it finishes, so two never overlap. */
+  lockUntil?: string;
+  lastSyncAt?: string;
+  lastError?: string;
+  /** Where the last check stopped in Gmail's history, and whose mailbox that was. */
+  historyId?: string;
+  forEmail?: string;
+}
+
+const TICK_ID = "tick";
+
+export function getTick(): Promise<MailTick | undefined> {
+  return getRec<MailTick>(K.state, TICK_ID);
+}
+
+/** Change the mail check's notes in place; return false to leave them. `fn` may run more than once. */
+export function patchTick(fn: (t: MailTick) => void | false): Promise<MailTick | undefined> {
+  return patchRec<MailTick>(K.state, TICK_ID, (cur) => {
+    const t = cur ?? {};
+    return fn(t) === false ? undefined : t;
+  });
+}
+
+export function clearTick(): Promise<void> {
+  return deleteRec(K.state, TICK_ID);
+}
 
 export async function mailState(): Promise<MailState> {
   return upgradeMailState((await readDb()).mail);

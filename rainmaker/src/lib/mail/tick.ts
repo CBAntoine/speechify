@@ -1,16 +1,21 @@
 import "server-only";
 import { listRecs, pruneRecs } from "@/lib/records";
+import { readBrief } from "@/lib/store";
 import { processBroadcasts } from "./broadcasts";
 import { deliver } from "./send";
 import { processSequences } from "./sequences";
-import { K, mailState, patchMessage, updateMail } from "./store";
+import { K, patchMessage, patchTick } from "./store";
 import { syncInbox, type SyncResult } from "./sync";
 import type { MailMessage } from "./types";
 
 // The mail check: sends what's scheduled, moves follow-ups and newsletters
 // along, and reads new replies and bounces. It runs about once a minute
 // while the app is open (the app pings it), after Autopilot starts, and
-// from an outside scheduler if one is set up (/api/cron/mail).
+// from an outside scheduler while the app is closed (lib/background).
+//
+// Most checks find nothing to do, and they run all day, so that path is
+// kept light: it reads the brief (lib/brief.ts) and a few small records,
+// never the whole document.
 
 export interface TickResult {
   ran: boolean;
@@ -26,18 +31,19 @@ const MIN_GAP_MS = 45_000;
 const LOCK_MS = 120_000;
 
 export async function mailTick(opts: { base?: string; force?: boolean; budgetMs?: number } = {}): Promise<TickResult> {
-  const state = await mailState();
-  if (!state.account) return { ran: false, why: "Gmail isn't connected" };
-  if (state.account.error) return { ran: false, why: state.account.error };
+  const { mail } = await readBrief();
+  if (!mail.account) return { ran: false, why: "Gmail isn't connected" };
+  if (mail.account.error) return { ran: false, why: mail.account.error };
 
   // One check at a time, and not more than about once a minute.
-  const got = await updateMail((mail) => {
+  let got = "go" as "go" | "busy" | "recent";
+  await patchTick((t) => {
     const now = Date.now();
-    const t = mail.tick ?? {};
-    if (t.lockUntil && Date.parse(t.lockUntil) > now) return "busy";
-    if (!opts.force && t.lastAt && now - Date.parse(t.lastAt) < MIN_GAP_MS) return "recent";
-    mail.tick = { ...t, lastAt: new Date(now).toISOString(), lockUntil: new Date(now + LOCK_MS).toISOString() };
-    return "go";
+    if (t.lockUntil && Date.parse(t.lockUntil) > now) return (got = "busy"), false;
+    if (!opts.force && t.lastAt && now - Date.parse(t.lastAt) < MIN_GAP_MS) return (got = "recent"), false;
+    got = "go";
+    t.lastAt = new Date(now).toISOString();
+    t.lockUntil = new Date(now + LOCK_MS).toISOString();
   });
   if (got === "busy") return { ran: false, why: "Rainmaker is checking your email right now. Try again in a minute." };
   if (got !== "go") return { ran: false, why: "Checked a moment ago" };
@@ -69,7 +75,9 @@ export async function mailTick(opts: { base?: string; force?: boolean; budgetMs?
     // 2. Follow-ups. 3. Newsletters.
     if (Date.now() < deadline - 6_000)
       result.sequences = await processSequences({ base: opts.base, deadline: deadline - 6_000 }).catch((e) => (errors.push(String(e?.message ?? e)), undefined));
-    if (Date.now() < deadline - 6_000)
+    // The brief says whether a newsletter is scheduled or going out; with none, there's nothing to look at.
+    if (!mail.newsletters) result.newsletters = { sent: 0, failed: 0, finished: 0 };
+    else if (Date.now() < deadline - 6_000)
       result.newsletters = await processBroadcasts({ base: opts.base, deadline: deadline - 6_000 }).catch((e) => (errors.push(String(e?.message ?? e)), undefined));
 
     // 4. Replies and bounces.
@@ -84,8 +92,9 @@ export async function mailTick(opts: { base?: string; force?: boolean; budgetMs?
     errors.push(e instanceof Error ? e.message : String(e));
   } finally {
     result.error = errors[0];
-    await updateMail((mail) => {
-      mail.tick = { ...(mail.tick ?? {}), lockUntil: undefined, lastError: errors[0] };
+    await patchTick((t) => {
+      t.lockUntil = undefined;
+      t.lastError = errors[0];
     }).catch(() => undefined);
   }
   return result;

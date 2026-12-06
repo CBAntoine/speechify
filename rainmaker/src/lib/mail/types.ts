@@ -255,6 +255,7 @@ export interface MailAccount {
   connectedAt: string;
   /** A Google Workspace address (higher daily limit) rather than @gmail.com. */
   workspace: boolean;
+  /** Gmail's history position when the address was connected. The mail check keeps its own from then on (MailTick). */
   historyId?: string;
   /** Gmail's signature for the address emails go out from (HTML). */
   signature?: string;
@@ -303,6 +304,7 @@ export interface MailState {
   broadcasts: MailBroadcast[];
   /** List names, in the order they were made. */
   lists: string[];
+  /** No longer used: the mail check keeps its notes in a record of its own (MailTick in mail/store.ts). */
   tick?: { lastAt?: string; lockUntil?: string; lastSyncAt?: string; lastError?: string };
   /** This app's address when Gmail was connected, for links in emails sent with no visitor around (agents, Autopilot). */
   siteUrl?: string;

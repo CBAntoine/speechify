@@ -1,6 +1,7 @@
 // Storage-agnostic core: compare-and-set updates with retries. No Node or
 // Next imports, so it can be unit tested with an in-memory backend.
 
+import type { Brief } from "./brief.ts";
 import type { AgentRun, Db } from "./types.ts";
 
 export interface Backend {
@@ -13,6 +14,8 @@ export interface Backend {
   load(): Promise<{ db: Db; version: number }>;
   /** Save if nobody else saved since `version`. Returns the new version, or null on conflict. */
   save(db: Db, version: number): Promise<number | null>;
+  /** The few facts frequent checks need (lib/brief.ts), without loading the whole document. */
+  brief?(): Promise<Brief>;
   getRun(id: string): Promise<AgentRun | undefined>;
   putRun(run: AgentRun): Promise<void>;
   listRuns(limit: number): Promise<AgentRun[]>;

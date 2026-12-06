@@ -2,7 +2,7 @@ import "server-only";
 import { countRecs, listRecs } from "@/lib/records";
 import { callbackUrl, googleConfigured } from "./google";
 import { dailyLimit, dailySeries, gmailCeiling, messageStats, type MailStats } from "./plan";
-import { K, mailState, sentLastDay, suppressionCount } from "./store";
+import { getTick, K, mailState, sentLastDay, suppressionCount } from "./store";
 import type { MailAccount, MailBroadcast, MailMessage, MailSequence, MailSettings, MailTemplate, SequenceEnrollment } from "./types";
 
 // Everything the Email screen shows at the top, in one call.
@@ -43,7 +43,8 @@ export function publicAccount(a: MailAccount | undefined): PublicAccount | null 
 export async function mailOverview(base: string): Promise<MailOverview> {
   const state = await mailState();
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [recent, used, scheduled, repliesNew, contacts, doNotEmail, enrollments] = await Promise.all([
+  const [tick, recent, used, scheduled, repliesNew, contacts, doNotEmail, enrollments] = await Promise.all([
+    getTick(),
     listRecs<MailMessage>(K.msg, { range: { field: "createdAt", gte: since }, limit: 5000 }),
     sentLastDay(),
     countRecs(K.msg, { match: { status: "scheduled" } }),
@@ -74,9 +75,9 @@ export async function mailOverview(base: string): Promise<MailOverview> {
     templates: state.templates,
     sequences: state.sequences.map((s) => ({ ...s, people: people(s.id) })),
     broadcasts: state.broadcasts,
-    lastCheckAt: state.tick?.lastAt,
-    lastSyncAt: state.tick?.lastSyncAt,
-    lastError: state.tick?.lastError,
+    lastCheckAt: tick?.lastAt,
+    lastSyncAt: tick?.lastSyncAt,
+    lastError: tick?.lastError,
   };
 }
 

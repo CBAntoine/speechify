@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GOOGLE, NEEDS, OPTIONAL, SETUP_IDS, VERCEL, needHref, notConnected, randomCode, setupItems, setupSummary, type SetupFacts } from "../src/lib/setup.ts";
+import { GOOGLE, NEEDS, OPTIONAL, SCHEDULER, SETUP_IDS, VERCEL, needHref, notConnected, setupItems, setupSummary, type SetupFacts } from "../src/lib/setup.ts";
 
-// Today's live app, roughly: Claude, ElevenLabs, a database and a password; no payments, email or schedule.
+/** The private address an outside scheduler calls (made by the server from the database's own secret). */
+const ADDRESS = "https://rainmaker.example/api/cron/tick?key=k3y-made-from-the-database";
+
+// Today's live app, roughly: Claude, ElevenLabs, a database and a password; no payments, email or scheduler.
 const LIVE: SetupFacts = {
   profile: { agencyName: "Bow Valley AI", ownerName: "Sam Rivera", email: "sam@example.com" },
   claude: true,
@@ -14,6 +17,7 @@ const LIVE: SetupFacts = {
   gmail: { keys: false, connected: false },
   cron: false,
   autopilotOn: false,
+  background: { state: "never", address: ADDRESS },
   passwordSet: true,
   storageSaved: true,
   skipped: [],
@@ -73,18 +77,65 @@ test("payments: not connected, then test mode, then live", () => {
   assert.equal(byId({ ...LIVE, paypal: true, paypalMode: "sandbox" }).payments.status, "Test mode");
 });
 
-test("the daily schedule needs Autopilot on and the secret set, and gives a code to paste", () => {
-  const both = byId(LIVE).schedule;
-  assert.equal(both.status, "Autopilot is off");
-  assert.equal(both.steps[0].link?.href, "/autopilot");
-  assert.ok(both.steps.some((s) => s.code), "a fresh code to paste");
-  assert.ok(both.steps.some((s) => s.copy?.value === "CRON_SECRET"), "the exact name, with a Copy button");
-  const onlyCron = byId({ ...LIVE, autopilotOn: true }).schedule;
-  assert.equal(onlyCron.status, "Not scheduled yet");
-  assert.ok(!onlyCron.steps.some((s) => s.link?.href === "/autopilot"));
-  const onlyOn = byId({ ...LIVE, cron: true }).schedule;
-  assert.deepEqual(onlyOn.steps.map((s) => s.link?.href), ["/autopilot"]);
-  assert.equal(byId({ ...LIVE, cron: true, autopilotOn: true }).schedule.done, true);
+test("working while the app is closed: a free scheduler's steps, with the private address to paste", () => {
+  const s = byId(LIVE).schedule;
+  assert.equal(s.title, "Keep working while the app is closed");
+  assert.equal(s.done, false);
+  assert.equal(s.status, "Not set up yet");
+  assert.equal(s.optional, true);
+  assert.match(s.why, /wait until you open the app/);
+  assert.equal(s.steps[0].link?.href, SCHEDULER.signup);
+  assert.ok(s.steps.some((x) => x.copy?.value === ADDRESS && x.copy.label === "Copy address"), "the address, with a Copy button");
+  assert.ok(s.steps.every((x) => !x.text.includes("key=")), "the address is copied, never printed: it's private");
+  assert.ok(s.steps.some((x) => x.text.includes(`Every to ${SCHEDULER.everyMin} minutes`)), "how often");
+  assert.ok(s.steps.some((x) => /Test run/.test(x.text)), "how to check it worked");
+  // No setting to add in the hosting, and no secret code: the address is all there is.
+  assert.ok(!s.steps.some((x) => x.copy && /^[A-Z_]+$/.test(x.copy.value)));
+
+  // Autopilot being off doesn't hold this up, but the steps say what mornings do meanwhile.
+  assert.equal(s.steps.at(-1)?.link?.href, "/autopilot");
+  assert.ok(!byId({ ...LIVE, autopilotOn: true }).schedule.steps.some((x) => x.link?.href === "/autopilot"));
+
+  // If the host turns the scheduler away, its own pass gets it through: offered until the address carries it.
+  assert.ok(s.steps.some((x) => x.link?.href === VERCEL.protection && /403 or 429/.test(x.text)));
+  assert.ok(!byId({ ...LIVE, background: { state: "never", address: ADDRESS, pass: true } }).schedule.steps.some((x) => x.link?.href === VERCEL.protection));
+
+  // No database yet means no address: that step comes first.
+  assert.deepEqual(byId({ ...LIVE, storageSaved: false, background: { state: "never" } }).schedule.steps.map((x) => x.link?.href), ["/setup#storage"]);
+  // Facts with nothing about the checks read as "none have arrived".
+  const { background: _none, ...bare } = LIVE;
+  assert.equal(byId(bare).schedule.status, "Not set up yet");
+  // The host's own once-a-day schedule covers the morning run, not the emails.
+  const hostOnly = byId({ ...LIVE, cron: true }).schedule;
+  assert.equal(hostOnly.status, "Mornings only");
+  assert.equal(hostOnly.done, false);
+  assert.match(hostOnly.why, /only go out while Rainmaker is open/);
+});
+
+test("working while the app is closed: on, checking too often, stopped", () => {
+  const on = byId({ ...LIVE, background: { state: "on", address: ADDRESS, last: "12 minutes ago", everyMin: 30 } }).schedule;
+  assert.equal(on.done, true);
+  assert.equal(on.status, "On");
+  assert.deepEqual(on.steps, []);
+  assert.match(on.why, /The last check came 12 minutes ago\./);
+  assert.equal(byId({ ...LIVE, autopilotOn: false, background: { state: "on" } }).schedule.done, true, "done whether or not Autopilot is on");
+
+  const often = byId({ ...LIVE, background: { state: "often", address: ADDRESS, last: "2 minutes ago", everyMin: 5 } }).schedule;
+  assert.equal(often.done, false, "it works, but it would use up a free database's month");
+  assert.equal(often.status, "Checking too often");
+  assert.match(often.why, /about every 5 minutes/);
+  assert.match(often.why, /the app stops until the next month/);
+  assert.equal(often.steps.length, 1);
+  assert.equal(often.steps[0].link?.href, SCHEDULER.console);
+  assert.ok(often.steps[0].text.includes(`${SCHEDULER.everyMin} minutes`));
+
+  const stopped = byId({ ...LIVE, background: { state: "stopped", address: ADDRESS, last: "3 days ago", everyMin: 30 } }).schedule;
+  assert.equal(stopped.done, false);
+  assert.equal(stopped.status, "Stopped");
+  assert.match(stopped.why, /The last check came 3 days ago\./);
+  assert.equal(stopped.steps[0].link?.href, SCHEDULER.console);
+  assert.ok(stopped.steps.some((x) => x.copy?.value === ADDRESS), "the address again, in case it changed");
+  assert.deepEqual(setupSummary(setupItems({ ...LIVE, background: { state: "stopped", address: ADDRESS } })).left.map((x) => x.id), ["payments", "schedule", "email"], "back on the to-do list");
 });
 
 test("the agency's details count as done only when they're really filled in", () => {
@@ -145,10 +196,4 @@ test("plain messages for the rest of the app point to where it's fixed", () => {
   assert.equal(needHref("elevenlabs"), "/setup#voice");
   assert.equal(needHref("places"), "/settings#advanced");
   for (const n of Object.keys(NEEDS) as (keyof typeof NEEDS)[]) assert.doesNotMatch(notConnected(n), /[A-Z]{3,}_[A-Z]/, n);
-});
-
-test("the schedule's secret code is long, random-looking hex", () => {
-  const code = randomCode(new Uint8Array([0, 1, 15, 16, 255, 128]));
-  assert.equal(code, "00010f10ff80");
-  assert.match(randomCode(crypto.getRandomValues(new Uint8Array(24))), /^[0-9a-f]{48}$/);
 });

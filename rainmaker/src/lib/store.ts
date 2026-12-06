@@ -5,6 +5,7 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import postgres from "postgres";
 import type { AgentRun, Db } from "./types";
+import { briefOf, briefUsable, type Brief } from "./brief";
 import { removeDemoData } from "./fresh";
 import { seedDb } from "./seed";
 import { upgradeMailState } from "./mail/types";
@@ -142,6 +143,10 @@ function fileBackend(): Backend {
       void persist(JSON.stringify(db));
       return version;
     },
+    async brief() {
+      if (!cache) await (loading ??= init());
+      return structuredClone(briefOf(cache!));
+    },
     async getRun(id) {
       const { db } = await self.load();
       return db.runs.find((r) => r.id === id);
@@ -185,6 +190,8 @@ function pgBackend(url: string): Backend {
   function init() {
     ready ??= (async () => {
       await sql`create table if not exists rainmaker_store (id text primary key, version bigint not null, data jsonb not null, updated_at timestamptz not null default now())`;
+      // The brief: a small summary kept beside the document (lib/brief.ts).
+      await sql`alter table rainmaker_store add column if not exists brief jsonb`;
       await sql`create table if not exists rainmaker_runs (id text primary key, started_at timestamptz not null, data jsonb not null, updated_at timestamptz not null default now())`;
       await sql`create index if not exists rainmaker_runs_started on rainmaker_runs (started_at desc)`;
     })().catch((err) => {
@@ -194,7 +201,7 @@ function pgBackend(url: string): Backend {
     return ready;
   }
 
-  return {
+  const self: Backend = {
     kind: "postgres",
     label: `Postgres (${host})`,
     persistent: true,
@@ -203,7 +210,7 @@ function pgBackend(url: string): Backend {
       let rows = await sql<{ version: string; data: Partial<Db> }[]>`select version, data from rainmaker_store where id = 'main'`;
       if (!rows.length) {
         const seed = seedDb();
-        await sql`insert into rainmaker_store (id, version, data) values ('main', 1, ${json({ ...seed, runs: [] })}) on conflict (id) do nothing`;
+        await sql`insert into rainmaker_store (id, version, data, brief) values ('main', 1, ${json({ ...seed, runs: [] })}, ${json(briefOf(seed))}) on conflict (id) do nothing`;
         rows = await sql<{ version: string; data: Partial<Db> }[]>`select version, data from rainmaker_store where id = 'main'`;
       }
       const db = migrate(parseJson<Partial<Db>>(rows[0].data));
@@ -213,9 +220,20 @@ function pgBackend(url: string): Backend {
     async save(db, version) {
       // Runs live in their own table; never store them in the main document.
       const rows = await sql<{ version: string }[]>`
-        update rainmaker_store set data = ${json({ ...db, runs: [] })}, version = version + 1, updated_at = now()
+        update rainmaker_store set data = ${json({ ...db, runs: [] })}, brief = ${json(briefOf(db))}, version = version + 1, updated_at = now()
         where id = 'main' and version = ${version} returning version`;
       return rows.length ? Number(rows[0].version) : null;
+    },
+    async brief() {
+      await init();
+      const rows = await sql<{ brief: unknown }[]>`select brief from rainmaker_store where id = 'main'`;
+      const saved = rows[0]?.brief ? parseJson<unknown>(rows[0].brief) : undefined;
+      if (briefUsable(saved)) return saved;
+      // Saved before the brief existed, or by older code: work it out from the whole document once, and keep it.
+      const { db, version } = await self.load();
+      const brief = briefOf(db);
+      await sql`update rainmaker_store set brief = ${json(brief)} where id = 'main' and version = ${version}`;
+      return brief;
     },
     async getRun(id) {
       await init();
@@ -239,11 +257,12 @@ function pgBackend(url: string): Backend {
       return rows.map((r) => parseJson<AgentRun>(r.data));
     },
   };
+  return self;
 }
 
 // ── Public API ────────────────────────────────────────────────
 
-type State = { backend: Backend | null; chain: Promise<unknown>; cached: { db: Db; at: number } | null };
+type State = { backend: Backend | null; chain: Promise<unknown>; cached: { db: Db; at: number } | null; brief?: { value: Brief; at: number } | null };
 const g = globalThis as { __rmStore2?: State };
 const state: State = (g.__rmStore2 ??= { backend: null, chain: Promise.resolve(), cached: null });
 
@@ -271,11 +290,26 @@ export async function readDb(): Promise<Db> {
   return structuredClone(db);
 }
 
+/**
+ * The few facts frequent checks need (is Gmail connected, what's switched
+ * on), without loading the whole document. See lib/brief.ts.
+ */
+export async function readBrief(): Promise<Brief> {
+  const b = backend();
+  if (b.kind === "postgres" && state.brief && Date.now() - state.brief.at < 1000) return structuredClone(state.brief.value);
+  const value = b.brief ? await b.brief() : briefOf((await b.load()).db);
+  if (b.kind === "postgres") state.brief = { value, at: Date.now() };
+  return structuredClone(value);
+}
+
 /** Run fn against the latest data and save. fn may re-run on a conflict. */
 export function update<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   const run = state.chain.then(async () => {
     const out = await casUpdate(backend(), fn);
-    if (backend().kind === "postgres") state.cached = { db: out.db, at: Date.now() };
+    if (backend().kind === "postgres") {
+      state.cached = { db: out.db, at: Date.now() };
+      state.brief = { value: briefOf(out.db), at: Date.now() };
+    }
     return out.result;
   });
   state.chain = run.catch(() => undefined);

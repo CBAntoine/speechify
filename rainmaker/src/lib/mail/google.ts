@@ -1,6 +1,6 @@
 import "server-only";
 import { notConnected } from "@/lib/setup";
-import { readDb, update } from "@/lib/store";
+import { readBrief, update } from "@/lib/store";
 import { randomToken, seal, unseal } from "./seal";
 import { upgradeMailState, type MailAccount } from "./types";
 
@@ -113,8 +113,9 @@ export async function markAccountError(message: string | undefined) {
   });
 }
 
+/** The connected Gmail. Read from the brief: every Gmail call asks, so it mustn't load the whole document. */
 export async function connectedAccount(): Promise<MailAccount | undefined> {
-  return (await readDb()).mail?.account;
+  return (await readBrief()).mail.account;
 }
 
 export async function accessToken(): Promise<string> {

@@ -1,8 +1,9 @@
 import "server-only";
 import { getRec, listRecs, putRec } from "@/lib/records";
 import { pushActivity } from "@/lib/repo";
+import { readBrief } from "@/lib/store";
 import { getMessage as gmailGet, getProfile, labelMessage, listHistory, listMessages, MailError, type GmailMessage } from "./google";
-import { getContact, getThread, K, logEvent, mailState, patchMessage, patchThread, saveThread, stopEnrollments, suppress, updateMail, upsertContact } from "./store";
+import { getContact, getThread, getTick, K, logEvent, patchMessage, patchThread, patchTick, saveThread, stopEnrollments, suppress, updateMail, upsertContact } from "./store";
 import { bodyText, classifyReply, headerOf, isAutoReply, MOOD_LABEL, normEmail, parseAddresses, parseBounce, stripQuoted } from "./text";
 import type { MailMessage, MailThread, ThreadMessage } from "./types";
 
@@ -44,21 +45,25 @@ async function lastSentTo(email: string): Promise<MailMessage | undefined> {
 /** Check Gmail for what came in since the last check. */
 export async function syncInbox(opts: { deadline?: number; maxMessages?: number } = {}): Promise<SyncResult> {
   const out: SyncResult = { checked: 0, replies: 0, bounces: 0 };
-  const state = await mailState();
+  const state = (await readBrief()).mail;
   const acc = state.account;
   if (!acc || acc.error) return out;
   const deadline = opts.deadline ?? Date.now() + 20_000;
   const own = [acc.email, ...(acc.aliases ?? []).map((a) => a.email)].map(normEmail);
 
+  // Carry on from where the last check stopped; the first check starts where Gmail was when the address was connected.
+  const tick = await getTick();
+  const from = tick?.historyId && tick.forEmail === acc.email ? tick.historyId : acc.historyId;
+
   let refs: Ref[] = [];
   let newHistoryId: string | undefined;
-  if (!acc.historyId) {
+  if (!from) {
     newHistoryId = (await getProfile()).historyId;
   } else {
     try {
       let pageToken: string | undefined;
       for (let i = 0; i < 5; i++) {
-        const page = await listHistory(acc.historyId, pageToken);
+        const page = await listHistory(from, pageToken);
         for (const h of page.history ?? []) for (const a of h.messagesAdded ?? []) refs.push(a.message);
         newHistoryId = page.historyId ?? newHistoryId;
         pageToken = page.nextPageToken;
@@ -70,6 +75,12 @@ export async function syncInbox(opts: { deadline?: number; maxMessages?: number 
       newHistoryId = (await getProfile()).historyId;
       refs = (await listMessages("newer_than:7d -in:chats -in:spam -in:trash", 300)).messages ?? [];
     }
+  }
+
+  // Nothing came in or went out since the last check, which is most of them: note how far it got, and that's all.
+  if (!refs.length) {
+    await noteSync(acc.email, newHistoryId);
+    return out;
   }
 
   const seenRec = (await getRec<Seen>(K.seen, SEEN_ID)) ?? { ids: [] };
@@ -85,7 +96,7 @@ export async function syncInbox(opts: { deadline?: number; maxMessages?: number 
     }
     out.checked++;
     try {
-      await handle(ref, own, state.account?.labelId, state.settings.label, out);
+      await handle(ref, own, acc.labelId, state.settings.label, out);
       done.push(ref.id);
     } catch (err) {
       // A message that can't be read is skipped; Gmail being unreachable stops the check.
@@ -100,12 +111,19 @@ export async function syncInbox(opts: { deadline?: number; maxMessages?: number 
   const doneSet = new Set(done);
   const ids = [...seenRec.ids.filter((id) => !doneSet.has(id)), ...doneSet].slice(-SEEN_KEEP);
   await putRec<Seen>(K.seen, SEEN_ID, { ids });
-  await updateMail((mail) => {
-    if (!mail.account) return;
-    if (!out.more && newHistoryId) mail.account.historyId = newHistoryId;
-    mail.tick = { ...(mail.tick ?? {}), lastSyncAt: new Date().toISOString() };
-  });
+  await noteSync(acc.email, out.more ? undefined : newHistoryId);
   return out;
+}
+
+/** Note that Gmail was checked and, when everything new was dealt with, where the next check carries on from. */
+async function noteSync(email: string, historyId: string | undefined) {
+  await patchTick((t) => {
+    if (historyId) {
+      t.historyId = historyId;
+      t.forEmail = email;
+    }
+    t.lastSyncAt = new Date().toISOString();
+  });
 }
 
 async function handle(ref: Ref, own: string[], labelId: string | undefined, label: boolean, out: SyncResult) {

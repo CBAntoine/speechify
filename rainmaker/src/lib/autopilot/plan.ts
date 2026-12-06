@@ -2,7 +2,7 @@
 // prospect next, which leads to work on, which follow-ups are due, and
 // whether an email may go out without a human.
 
-import type { AgencyProfile, AutopilotConfig, AutopilotState, Draft, Lead, Order } from "../types.ts";
+import type { AgencyProfile, AutopilotConfig, AutopilotState, Db, Draft, Lead, Order } from "../types.ts";
 
 export const DAY_MS = 86_400_000;
 
@@ -144,4 +144,18 @@ export function ordersToFulfill(orders: Order[], max = 3): Order[] {
 /** Checkouts started more than a day ago that never completed: worth a nudge. */
 export function abandonedCheckouts(orders: Order[], now: number): Order[] {
   return orders.filter((o) => !o.test && o.status === "pending" && o.email && now - Date.parse(o.createdAt) > DAY_MS && now - Date.parse(o.createdAt) < 14 * DAY_MS);
+}
+
+/**
+ * Whether a morning run would have anything to do: Autopilot is on, the
+ * Reddit morning scan is, a paid order is waiting to be onboarded, or a
+ * follow-up is due. With none of those the run is skipped, so an app with
+ * Autopilot off doesn't log an empty run every day.
+ */
+export function morningWork(db: Pick<Db, "autopilot" | "orders" | "leads" | "drafts" | "reddit">, now: number): boolean {
+  const c = db.autopilot.config;
+  if (c.enabled || db.reddit?.config.morning) return true;
+  if (c.fulfillOrders && ordersToFulfill(db.orders, 1).length) return true;
+  if (c.followUps && (dueFollowUps(db.leads, db.drafts, now, 1).length || abandonedCheckouts(db.orders, now).some((o) => !o.nudgedAt))) return true;
+  return false;
 }

@@ -14,7 +14,7 @@ const ago = (iso: string | undefined, now: number) => {
   return m < 60 ? `${Math.max(0, m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
 };
 
-export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; path?: string; now?: Date; email?: Record<string, unknown> }) {
+export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; path?: string; now?: Date; email?: Record<string, unknown>; closedWork?: "on" | "too often" | "stopped" | "not set up" }) {
   const nowDate = opts.now ?? new Date();
   const now = nowDate.getTime();
   const open = db.leads.filter((l) => l.stage !== "won" && l.stage !== "lost");
@@ -39,7 +39,9 @@ export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; 
       paypal: i.paypal ? i.paypalMode : false,
       gmail_connected: db.mail?.account ? (db.mail.account.error ? "needs reconnecting" : true) : false,
       google_places: i.googlePlaces,
-      daily_autopilot_schedule: i.cron,
+      // Whether an outside scheduler wakes the app while it's closed (Setup → Keep working while the app is closed).
+      works_while_app_closed: opts.closedWork ?? "not set up",
+      daily_autopilot_schedule: i.cron || opts.closedWork === "on" || opts.closedWork === "too often",
     },
     pipeline: {
       leads_by_stage: Object.fromEntries(STAGES.map((s) => [s.id, db.leads.filter((l) => l.stage === s.id).length])),

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, Check, CircleDashed, LoaderCircle, MinusCircle } from "lucide-react";
 import { api, CopyButton, useToast } from "@/components/client";
-import { randomCode, type SetupItem, type SetupStep } from "@/lib/setup";
+import type { SetupItem, SetupStep } from "@/lib/setup";
 
 // The Setup screen: what's still to do (with plain steps and copy buttons),
 // what was skipped, and what's done.
@@ -127,7 +127,6 @@ function Step({ step: s }: { step: SetupStep }) {
   return (
     <div className="stack" style={{ gap: 8 }}>
       <span>{s.text}</span>
-      {s.code && <SecretCode />}
       {(s.link || s.copy) && (
         <span className="row wrap" style={{ gap: 6 }}>
           {s.link &&
@@ -144,17 +143,5 @@ function Step({ step: s }: { step: SetupStep }) {
         </span>
       )}
     </div>
-  );
-}
-
-/** A random code made in this browser, for the owner to paste into Vercel. The app never needs to see it. */
-function SecretCode() {
-  const [code, setCode] = useState("");
-  useEffect(() => setCode(randomCode(crypto.getRandomValues(new Uint8Array(24)))), []);
-  return (
-    <span className="copy-field">
-      <input className="input mono" readOnly value={code} aria-label="Secret code" onFocus={(e) => e.currentTarget.select()} />
-      <CopyButton text={code} label="Copy code" />
-    </span>
   );
 }

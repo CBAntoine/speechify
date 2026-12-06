@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { AiNotice } from "@/components/AiNotice";
 import { AppSync } from "@/components/AppSync";
+import { ClosedWork, TimeZoneSync } from "@/components/Background";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
 import { MailHeartbeat } from "@/components/MailHeartbeat";
@@ -12,7 +13,7 @@ import { K } from "@/lib/mail/store";
 import { ensureStripeWebhook } from "@/lib/payments/auto-webhook";
 import { shouldAutoConnectWebhook } from "@/lib/payments/encode";
 import { setupSummary } from "@/lib/setup";
-import { currentSetup } from "@/lib/setup-server";
+import { currentSetup, worksWhileClosed } from "@/lib/setup-server";
 import { stripeKeyMark } from "@/lib/payments/stripe";
 import { countRecs } from "@/lib/records";
 import { siteUrlFrom } from "@/lib/site";
@@ -26,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const base = siteUrlFrom(h);
   // Gmail connected: the app checks for mail while it's open, and the menu counts replies waiting.
   const mailOn = Boolean(db.mail?.account && !db.mail.account.error);
-  const [setup, replies] = await Promise.all([currentSetup(db, base), mailOn ? countRecs(K.thread, { match: { status: "new" } }).catch(() => 0) : 0]);
+  const [setup, replies, closedWork] = await Promise.all([currentSetup(db, base), mailOn ? countRecs(K.thread, { match: { status: "new" } }).catch(() => 0) : 0, worksWhileClosed()]);
   const setupLeft = setupSummary(setup).left.length;
   // A Stripe key that has no webhook yet (new, or the test account swapped for the live one): register it
   // once the page is on its way, so the owner never has to. See lib/payments/auto-webhook.ts.
@@ -46,10 +47,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
         )}
         <AiNotice key={`${ai.down?.why ?? "ok"}-${ai.covering}`} initial={ai} />
-        {children}
+        <ClosedWork on={closedWork}>{children}</ClosedWork>
       </main>
       <Copilot ownerName={db.profile.ownerName} agencyName={db.profile.agencyName} voice={i.elevenlabs} />
       <AppSync />
+      <TimeZoneSync saved={db.profile.timeZone} />
       {mailOn && <MailHeartbeat />}
     </div>
   );
