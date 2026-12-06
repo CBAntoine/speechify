@@ -790,8 +790,73 @@ export interface FacelessVideo {
   scenes: FacelessScene[];
   /** Runs of 6+ words that match the model video. Empty when the script is original. */
   copied: string[];
+  /** Where it went on YouTube, once it's been posted from here. */
+  posted?: { youtubeId: string; url: string; at: string; privacy: YouTubePrivacy; channelTitle?: string };
+  /** A daily video: the owner's day it was made for ("2026-12-06"). */
+  daily?: string;
+  /** A daily video whose voice, pictures and clips were removed to save space after it was posted: when. That's done once; made again, they stay. */
+  cleared?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+// ── YouTube ─────────────────────────────────────────────────
+
+export type YouTubePrivacy = "public" | "unlisted" | "private";
+
+/** The owner's YouTube channel, connected by signing in with Google. The key is kept sealed, like Gmail's. */
+export interface YouTubeAccount {
+  channelId: string;
+  channelTitle: string;
+  /** "@northpeak", when the channel has one. */
+  handle?: string;
+  /** Google's lasting key, sealed (lib/mail/seal.ts). Never sent to the browser. */
+  token: string;
+  scope: string;
+  connectedAt: string;
+  /** Google stopped accepting the key: what to tell the owner. */
+  error?: string;
+}
+
+export interface YouTubeState {
+  account?: YouTubeAccount;
+  /** Who can see a video posted from here, unless changed for that video. Public when not set. */
+  privacy?: YouTubePrivacy;
+  /** Whether the channel's videos are made for children (YouTube asks for every video). No when not set. */
+  madeForKids?: boolean;
+}
+
+/** What the daily video is made with, and where today's has got to. */
+export interface DailyVideos {
+  on: boolean;
+  formatId?: string;
+  visuals: FacelessVisuals;
+  style?: AnimationStyle;
+  voiceId?: string;
+  music: "pad" | "none";
+  /** What the channel is about, in the owner's words: every subject is picked to fit it. */
+  about?: string;
+  /** The owner's day the last daily video was started for. */
+  day?: string;
+  /** A check is picking a subject and writing the script right now: its mark. Switching daily videos off clears it, and that check then stops at the script. */
+  starting?: string;
+  /** The video being made now, until its voice and pictures are all there. */
+  makingId?: string;
+  /** The video being made needs the owner (this is what they'll be told), but clips already ordered are still being drawn: the checks only collect those, then it ends. */
+  endNote?: string;
+  /** How many checks have worked on it without it getting further (it's given up on after a few). */
+  tries?: number;
+  /** When a check last worked on it without getting further: the next try waits a few minutes. */
+  triedAt?: string;
+  /** Why the last one couldn't be made or finished, in plain words. Cleared when one is made. */
+  note?: string;
+  noteAt?: string;
+  /** The video the note is about, when it's about one (the note goes once that video is finished, posted or deleted). */
+  noteFor?: string;
+  /** Starting a day's video failed (the writer was down, say): which day, how many times, and when last. It's tried again a few times that day. */
+  startFails?: { day: string; n: number; at: string };
+  /** The subjects of the daily videos made so far, newest first. Kept after a video is deleted or leaves the list, so a subject isn't made twice. */
+  subjects?: string[];
 }
 
 /** An ElevenLabs agent Rainmaker made and keeps in step with the code; hash is the spec it was synced from. */
@@ -845,8 +910,10 @@ export interface Db {
   motion?: MotionAd[];
   /** Reddit buyers: settings, the posts found, and the last scan. */
   reddit?: { config: RedditConfig; signals: RedditSignal[]; lastScanAt?: string; lastErrors?: string[] };
-  /** Faceless videos: formats studied from videos that work, and the videos made from them. */
-  faceless?: { formats: FacelessFormat[]; videos: FacelessVideo[] };
+  /** Faceless videos: formats studied from videos that work, the videos made from them, and the one made every day. */
+  faceless?: { formats: FacelessFormat[]; videos: FacelessVideo[]; daily?: DailyVideos };
+  /** The owner's YouTube channel, for posting finished videos. */
+  youtube?: YouTubeState;
   /** Setup screen: optional items the owner chose to skip (see lib/setup.ts). */
   setup?: { skipped: string[] };
   /** When the owner last talked to the copilot, for its "since your last visit" greeting. */

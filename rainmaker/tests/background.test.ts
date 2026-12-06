@@ -173,6 +173,8 @@ test("the brief holds what a check needs and nothing it doesn't", () => {
   assert.deepEqual(none.mail.settings, defaultMailSettings());
   assert.equal(none.mail.newsletters, 0);
   assert.deepEqual(none.autopilot, { enabled: false });
+  assert.deepEqual(none.youtube, { account: undefined });
+  assert.deepEqual(none.videos, { daily: false, day: undefined, making: false });
   assert.equal(none.timeZone, undefined);
   assert.ok(JSON.stringify(none).length < 1500, "small: this is what every check reads");
   assert.ok(!JSON.stringify(none).includes(db.leads[0].name), "no leads in it");
@@ -193,9 +195,19 @@ test("the brief holds what a check needs and nothing it doesn't", () => {
   assert.deepEqual(b.autopilot, { enabled: true });
   assert.equal(b.timeZone, "America/Edmonton");
 
+  // The YouTube channel (a piece of a video is sent without loading everything) and where the daily video has got to.
+  db.youtube = { account: { channelId: "UC1", channelTitle: "North Peak", token: "sealed", scope: "s", connectedAt: "2026-12-01T00:00:00Z" }, privacy: "unlisted" };
+  db.faceless = { formats: [], videos: [], daily: { on: true, visuals: "animated", music: "pad", day: "2026-12-06", makingId: "fv_1" } };
+  const withVideos = briefOf(db);
+  assert.equal(withVideos.youtube.account?.channelTitle, "North Peak");
+  assert.deepEqual(withVideos.videos, { daily: true, day: "2026-12-06", making: true });
+  assert.ok(JSON.stringify(withVideos).length < 2500, "still small");
+
   assert.equal(briefUsable(b), true);
   assert.equal(briefUsable(JSON.parse(JSON.stringify(b))), true, "as it comes back from the database");
   for (const old of [null, undefined, "x", {}, { ...b, v: BRIEF_VERSION - 1 }, { v: BRIEF_VERSION }]) assert.equal(briefUsable(old), false, JSON.stringify(old));
+  // One saved before the brief knew about YouTube and daily videos is worked out again.
+  assert.equal(briefUsable({ v: BRIEF_VERSION, mail: b.mail, autopilot: b.autopilot }), false);
 });
 
 test("the morning run is skipped when it would have nothing to do", () => {

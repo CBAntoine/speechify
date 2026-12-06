@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { Download, LoaderCircle, Pause, Play, RotateCcw, Share2, Volume2, VolumeX, X } from "lucide-react";
 import type { FacelessVideo } from "@/lib/types";
 import { sceneAt } from "@/lib/faceless/plan";
 import { canRenderFrames, renderVideo, saveFile } from "@/components/motion/export";
-import { CAPTION_FONT, DecodedClips, drawFrame, frameOf, LiveClips, loadMedia, Pictures, renderMix, scheduleMix, timeline, type SceneMedia, type Timeline } from "./render";
+import { CAPTION_FONT, DecodedClips, drawFrame, frameOf, LiveClips, loadMedia, missingText, Pictures, renderMix, scheduleMix, timeline, type SceneMedia, type Timeline } from "./render";
 
 // The faceless video, live: a preview that plays with its voice and music,
-// and the finished MP4, rendered here on the device frame by frame.
+// and the finished MP4, rendered here on the device frame by frame. The file
+// is kept after it's made, so saving it and posting it to YouTube (or doing
+// either twice) makes it once.
 
 const mm = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const msg = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -24,13 +26,59 @@ export function fileName(title: string, ext: string) {
 
 type Loaded = { media: SceneMedia[]; tl: Timeline };
 
+/** The finished video file. */
+export interface MadeFile {
+  file: File;
+  /** Recorded in real time, on a browser that can't encode frame by frame. */
+  realtime: boolean;
+  /** What the picture is encoded with; "avc" (H.264) plays everywhere. */
+  codec: string;
+  /** Scenes whose clip couldn't be read on this device. */
+  unread: number;
+}
+
+/** What the screen around the player can ask of it. */
+export interface PlayerHandle {
+  /**
+   * The finished file: made now, or the one made a moment ago when nothing
+   * seen or heard has changed since. A file in which some clips couldn't be
+   * read is only handed back a second time with `asIs`; otherwise it's made
+   * again, in case they can be read this time.
+   */
+  makeFile: (o?: { asIs?: boolean }) => Promise<MadeFile>;
+  /** Stop making it. */
+  cancel: () => void;
+}
+
+/** Whether the player can make the file now, and how far it has got. */
+export interface PlayerStatus {
+  ready: boolean;
+  making?: { phase: string; progress: number };
+}
+
+const isAbort = (err: unknown) => err instanceof DOMException && err.name === "AbortError";
+const sizeText = (bytes: number) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : `${(bytes / 1e6).toFixed(1)} MB`);
+
 /** The still shown before playing: the end of the first caption, so its words are on screen. */
 const posterTime = (tl: Timeline) => {
   const c = tl.chunks[0]?.[0];
   return Math.min(c ? c.e : 1.5, tl.total / 2);
 };
 
-export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo; hold: boolean; onSaved?: () => void }) {
+export function FacelessPlayer({
+  video,
+  hold,
+  onSaved,
+  onStatus,
+  ref,
+}: {
+  video: FacelessVideo;
+  hold: boolean;
+  onSaved?: () => void;
+  /** Told whenever the player becomes ready (or stops being), and as the file is made. Pass a stable function. */
+  onStatus?: (s: PlayerStatus) => void;
+  ref?: Ref<PlayerHandle>;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loaded = useRef<Loaded | null>(null);
   const pics = useRef<Pictures | null>(null);
@@ -51,8 +99,18 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
   const [muted, setMuted] = useState(false);
   const [job, setJob] = useState<{ phase: string; progress: number; abort: AbortController } | null>(null);
   const [note, setNote] = useState("");
+  // Part of the video didn't load: what, in plain words. Nothing is made from it until it's loaded again.
+  const [lost, setLost] = useState("");
+  const [again, setAgain] = useState(0);
   const [saved, setSaved] = useState<File | null>(null);
+  // The file last made, and what it was made from.
+  const made = useRef<{ key: string; out: MadeFile } | null>(null);
+  const jobRef = useRef<AbortController | null>(null);
+  const holdRef = useRef(hold);
   videoRef.current = video;
+  holdRef.current = hold;
+  const lostRef = useRef(lost);
+  lostRef.current = lost;
 
   const size = useMemo(() => previewSize(video), [video]);
   // Reload the media when what's on screen or heard changes (not for title edits).
@@ -60,6 +118,20 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
     () => JSON.stringify([video.visuals, video.scenes.map((s) => [s.id, s.voice?.assetId ?? s.narration, s.image?.assetId ?? "", s.clip?.assetId ?? ""])]),
     [video.visuals, video.scenes]
   );
+  // Everything the finished file depends on: the media, the music, and (for bold-text videos) the words on screen.
+  const fileKey = useMemo(
+    () => JSON.stringify([sig, video.music, video.length, video.visuals === "text" ? video.scenes.map((s) => s.visual) : 0]),
+    [sig, video.music, video.length, video.visuals, video.scenes]
+  );
+  const keyRef = useRef(fileKey);
+  keyRef.current = fileKey;
+  // Something seen or heard changed: the kept file is out of date.
+  useEffect(() => {
+    if (made.current && made.current.key !== fileKey) {
+      made.current = null;
+      setSaved(null);
+    }
+  }, [fileKey]);
 
   const draw = useCallback((time: number) => {
     const c = canvasRef.current;
@@ -103,6 +175,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
     stop();
     decoder.current ??= new OfflineAudioContext(1, 1, 44100);
     setLoading({ done: 0, total: videoRef.current.scenes.length });
+    setLost("");
     loadMedia(videoRef.current, decoder.current, { signal: abort.signal, onProgress: (done, total) => setLoading({ done, total }) })
       .then(async (media) => {
         await document.fonts?.load(`800 48px ${CAPTION_FONT}`).catch(() => undefined);
@@ -121,15 +194,17 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
         setT(clock.current.t);
         setReady(next);
         setLoading(null);
+        setLost(missingText(media));
         draw(clock.current.t || posterTime(next.tl));
       })
       .catch((err) => {
         if (abort.signal.aborted) return;
         setLoading(null);
-        setNote(`Couldn't load the preview: ${msg(err)}`);
+        // What's on screen (if anything) is the video as it was before: nothing is made from that.
+        setLost(`The video didn't load (${msg(err)}).`);
       });
     return () => abort.abort();
-  }, [sig, hold, size, stop, draw]);
+  }, [sig, hold, size, stop, draw, again]);
 
   // Text edits (big words) redraw straight away.
   useEffect(() => {
@@ -139,6 +214,8 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
   useEffect(
     () => () => {
       stop();
+      // Leaving the screen stops a file that's being made.
+      jobRef.current?.abort();
       pics.current?.close();
       clips.current?.close();
       void audioCtx.current?.close().catch(() => undefined);
@@ -197,30 +274,39 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
     draw(clock.current.t);
   };
 
-  async function save() {
+  const makeFile = useCallback(async (o: { asIs?: boolean } = {}): Promise<MadeFile> => {
     const l = loaded.current;
-    if (!l || job) return;
-    stop();
+    if (!l || holdRef.current) throw new Error("The preview is still loading. Try again in a moment.");
+    if (lostRef.current) throw new Error(`${lostRef.current} Check your connection and tap Load again first, so the video isn't made with a gap.`);
+    if (jobRef.current) throw new Error("The video is already being made. Wait for it to finish.");
     const v = videoRef.current;
+    const key = keyRef.current;
+    const kept = made.current;
+    // Made a moment ago and nothing has changed: the same file, under the title as it is now.
+    if (kept && kept.key === key && (!kept.out.unread || o.asIs)) {
+      const ext = kept.out.file.name.split(".").pop() ?? "mp4";
+      return { ...kept.out, file: new File([kept.out.file], fileName(v.title, ext), { type: kept.out.file.type }) };
+    }
+    stop();
     const frame = frameOf(v);
     const abort = new AbortController();
-    setNote("");
-    setSaved(null);
+    jobRef.current = abort;
+    made.current = null;
     setJob({ phase: "Getting ready…", progress: 0, abort });
     let wake: WakeLockSentinel | undefined;
+    let big: Pictures | undefined;
+    let decoded: DecodedClips | null = null;
+    let played: LiveClips | null = null;
     try {
-      wake = await navigator.wakeLock?.request("screen");
-    } catch {
       // The screen may sleep; keeping it on is a nicety.
-    }
-    const big = new Pictures(l.media, Math.max(frame.w, frame.h), false);
-    // Animated: the clips are decoded here frame by frame (or, on a browser
-    // that records in real time, played like the preview).
-    const animated = v.visuals === "animated" && l.media.some((m) => m.clip);
-    const realtime = !canRenderFrames();
-    const decoded = animated && !realtime ? new DecodedClips(l.media, l.tl, abort.signal) : null;
-    const played = animated && realtime ? new LiveClips(l.media, l.tl, () => undefined) : null;
-    try {
+      wake = await navigator.wakeLock?.request("screen").catch(() => undefined);
+      const pictures = (big = new Pictures(l.media, Math.max(frame.w, frame.h), false));
+      // Animated: the clips are decoded here frame by frame (or, on a browser
+      // that records in real time, played like the preview).
+      const animated = v.visuals === "animated" && l.media.some((m) => m.clip);
+      const realtime = !canRenderFrames();
+      const clipsDecoded = (decoded = animated && !realtime ? new DecodedClips(l.media, l.tl, abort.signal) : null);
+      const clipsPlayed = (played = animated && realtime ? new LiveClips(l.media, l.tl, () => undefined) : null);
       await document.fonts?.load(`800 64px ${CAPTION_FONT}`).catch(() => undefined);
       setJob((j) => j && { ...j, phase: "Mixing the sound…" });
       const mix = await renderMix({ media: l.media, tl: l.tl, music: v.music }, v.length === "long" ? 1 : 2);
@@ -229,7 +315,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
       canvas.height = frame.h;
       const g = canvas.getContext("2d", { alpha: false });
       if (!g) throw new Error("This browser can't draw the video.");
-      const input = { video: v, tl: l.tl, pictures: big, clips: decoded ?? played ?? undefined };
+      const input = { video: v, tl: l.tl, pictures, clips: clipsDecoded ?? clipsPlayed ?? undefined };
       setJob((j) => j && { ...j, phase: "Making the video" });
       let shown = 0;
       const result = await renderVideo({
@@ -238,10 +324,10 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
         fps: 30,
         total: l.tl.total,
         prepare: async (time) => {
-          await Promise.all([big.around(sceneAt(l.tl.starts, time)), decoded?.prepare(time)]);
+          await Promise.all([pictures.around(sceneAt(l.tl.starts, time)), clipsDecoded?.prepare(time)]);
         },
         frame: (time) => {
-          played?.sync(time, true);
+          clipsPlayed?.sync(time, true);
           drawFrame(g, input, time);
           return canvas;
         },
@@ -256,27 +342,48 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
           }
         },
       });
-      const name = fileName(v.title, result.ext);
-      saveFile(result.blob, name);
-      const file = new File([result.blob], name, { type: result.blob.type });
-      if (navigator.canShare?.({ files: [file] })) setSaved(file);
-      const size = result.blob.size >= 1e9 ? `${(result.blob.size / 1e9).toFixed(2)} GB` : `${(result.blob.size / 1e6).toFixed(1)} MB`;
-      const unread = decoded?.failed.size ? ` ${decoded.failed.size === 1 ? "One scene's clip" : `${decoded.failed.size} scenes' clips`} couldn't be read on this device, so ${decoded.failed.size === 1 ? "it shows" : "they show"} a plain moving background.` : "";
-      setNote(
-        (result.realtime
-          ? `Saved ${name} (${size}). This browser recorded it in real time, so it took as long as the video.`
-          : `Saved ${name} (${size}) to your downloads.${result.video === "avc" ? "" : " This device has no H.264 encoder, so a few players may not open it; YouTube will."}`) + unread
-      );
-      onSaved?.();
-    } catch (err) {
-      if (!(err instanceof DOMException && err.name === "AbortError")) setNote(`Couldn't make the video: ${msg(err)}`);
+      const out: MadeFile = { file: new File([result.blob], fileName(v.title, result.ext), { type: result.blob.type }), realtime: result.realtime, codec: result.video, unread: clipsDecoded?.failed.size ?? 0 };
+      made.current = { key, out };
+      return out;
     } finally {
-      big.close();
+      big?.close();
       decoded?.close();
       played?.close();
       void wake?.release().catch(() => undefined);
+      jobRef.current = null;
       setJob(null);
       draw(clock.current.drawn);
+    }
+  }, [draw, stop]);
+
+  useImperativeHandle(ref, () => ({ makeFile, cancel: () => jobRef.current?.abort() }), [makeFile]);
+
+  const canMake = Boolean(ready) && !loading && !hold && !lost;
+  const making = job ? job.phase : "";
+  const progress = job ? job.progress : 0;
+  useEffect(() => {
+    onStatus?.({ ready: canMake, making: making ? { phase: making, progress } : undefined });
+  }, [onStatus, canMake, making, progress]);
+
+  async function save() {
+    if (jobRef.current) return;
+    setNote("");
+    setSaved(null);
+    try {
+      const m = await makeFile();
+      const name = m.file.name;
+      saveFile(m.file, name);
+      if (navigator.canShare?.({ files: [m.file] })) setSaved(m.file);
+      const size = sizeText(m.file.size);
+      const unread = m.unread ? ` ${m.unread === 1 ? "One scene's clip" : `${m.unread} scenes' clips`} couldn't be read on this device, so ${m.unread === 1 ? "it shows" : "they show"} a plain moving background.` : "";
+      setNote(
+        (m.realtime
+          ? `Saved ${name} (${size}). This browser recorded it in real time, so it took as long as the video.`
+          : `Saved ${name} (${size}) to your downloads.${m.codec === "avc" ? "" : " This device has no H.264 encoder, so a few players may not open it; YouTube will."}`) + unread
+      );
+      onSaved?.();
+    } catch (err) {
+      if (!isAbort(err)) setNote(`Couldn't make the video: ${msg(err)}`);
     }
   }
 
@@ -351,7 +458,7 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
       )}
       <div className="stack" style={{ gap: 6 }}>
         <div className="row wrap" style={{ gap: 6 }}>
-          <button type="button" className="btn primary" onClick={() => void save()} disabled={!ready || Boolean(job) || hold}>
+          <button type="button" className="btn primary" onClick={() => void save()} disabled={!canMake || Boolean(job)}>
             {job ? <LoaderCircle size={15} className="spin" /> : <Download size={15} />} Save the video (MP4)
           </button>
           {saved && (
@@ -368,6 +475,14 @@ export function FacelessPlayer({ video, hold, onSaved }: { video: FacelessVideo;
         {job?.phase === "Making the video" && (
           <div className="mprogress" role="progressbar" aria-valuenow={Math.round(job.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
             <span style={{ width: `${job.progress * 100}%` }} />
+          </div>
+        )}
+        {lost && !loading && !hold && (
+          <div className="fwarn" role="alert">
+            <span className="small">{lost} Check your connection, then load it again: saved or posted like this, the video would have a gap.</span>
+            <button type="button" className="btn sm" onClick={() => setAgain((n) => n + 1)} disabled={Boolean(job)}>
+              Load again
+            </button>
           </div>
         )}
         <span className="faint small">

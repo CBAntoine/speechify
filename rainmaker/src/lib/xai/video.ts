@@ -46,6 +46,9 @@ function problem(status: number, j: Json, text: string): HttpError {
   return new HttpError(502, `Grok had a problem (${status})${why ? `: ${why}` : ""}. Try again in a minute.`);
 }
 
+/** Grok says there's no such thing (404). */
+class Missing extends HttpError {}
+
 async function xai(method: "GET" | "POST", path: string, body?: Json): Promise<Json> {
   const key = process.env.XAI_API_KEY?.trim();
   if (!key) throw new HttpError(503, "Animated clips need Grok (xAI), which isn't connected yet. Settings → Advanced in Rainmaker shows how.");
@@ -68,7 +71,10 @@ async function xai(method: "GET" | "POST", path: string, body?: Json): Promise<J
   } catch {
     // Not JSON: the text is the message.
   }
-  if (!res.ok) throw problem(res.status, j, text);
+  if (!res.ok) {
+    const p = problem(res.status, j, text);
+    throw res.status === 404 ? new Missing(p.status, p.message) : p;
+  }
   return j;
 }
 
@@ -97,12 +103,22 @@ export type ClipStatus =
   | { state: "pending"; progress?: number }
   | { state: "done"; url: string; seconds?: number; cost?: number }
   | { state: "blocked"; cost?: number }
-  | { state: "failed"; why: string; cost?: number };
+  | { state: "failed"; why: string; cost?: number }
+  /** Made, and paid for, but not collected in time: Grok no longer keeps it. */
+  | { state: "expired"; cost?: number }
+  /** Grok has no clip under this id (it forgets them after a while). */
+  | { state: "unknown" };
 
 /** How a clip is going. */
 export async function clipStatus(requestId: string): Promise<ClipStatus> {
   if (!/^[\w-]{1,200}$/.test(requestId)) throw new HttpError(400, "That isn't a Grok clip id.");
-  const j = await xai("GET", `/videos/${encodeURIComponent(requestId)}`);
+  let j: Json;
+  try {
+    j = await xai("GET", `/videos/${encodeURIComponent(requestId)}`);
+  } catch (err) {
+    if (err instanceof Missing) return { state: "unknown" };
+    throw err;
+  }
   const status = String(j.status ?? "").toLowerCase();
   const usage = (j.usage && typeof j.usage === "object" ? j.usage : {}) as Json;
   const ticks = Number(usage.cost_in_usd_ticks);
@@ -117,7 +133,7 @@ export async function clipStatus(requestId: string): Promise<ClipStatus> {
     return { state: "done", url, seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : undefined, cost };
   }
   if (status === "failed" || status === "error") return { state: "failed", why: detail(j, "") || "Grok couldn't make this clip.", cost };
-  if (status === "expired") return { state: "failed", why: "Grok's clip expired before it was collected." };
+  if (status === "expired") return { state: "expired", cost };
   const p = Number(j.progress);
   return { state: "pending", progress: Number.isFinite(p) ? p : undefined };
 }
@@ -136,6 +152,8 @@ export async function downloadClip(url: string): Promise<Buffer> {
   if (u.protocol !== "https:") throw new HttpError(502, "Grok gave an unsafe link for the clip.");
   // The link is a plain file link: the key is never sent with it.
   const res = await fetch(u, { signal: AbortSignal.timeout(90_000) }).catch(() => undefined);
+  // The link only lasts a while. Once it has run out the file can't be had any more (410 says so to the caller).
+  if (res && (res.status === 403 || res.status === 404 || res.status === 410)) throw new HttpError(410, "Grok no longer has this clip's file.");
   if (!res?.ok) throw new HttpError(502, `Couldn't download the clip from Grok${res ? ` (${res.status})` : ""}. Try again.`);
   const size = Number(res.headers.get("content-length"));
   if (size > MAX_CLIP_BYTES) throw new HttpError(502, `Grok's clip is too big to keep (${Math.round(size / 1e6)} MB).`);

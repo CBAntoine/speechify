@@ -10,23 +10,8 @@ import { captionChunks, clipRate, clipTime, estimateSeconds, FADE, sceneAt, scen
 
 export const asset = (id: string) => `/api/assets/${id}`;
 
-/** The voice that reads a video, as the server picks it. */
-export const voiceOf = (v: Pick<FacelessVideo, "voiceId">, fallback: string) => v.voiceId || fallback;
-
-/** What's still to make for each scene, and whether the video is ready to save. */
-export function mediaStatus(v: FacelessVideo, defaultVoice: string) {
-  const voice = voiceOf(v, defaultVoice);
-  const needsVoice = v.scenes.filter((s) => !s.voice || s.voice.voiceId !== voice);
-  // For an animated video, a scene's "picture" is its clip.
-  const needsPicture = v.visuals === "text" ? [] : v.scenes.filter((s) => (v.visuals === "animated" ? !s.clip || s.clip.from !== s.visual : !s.image || s.image.from !== s.visual));
-  return {
-    needsVoice,
-    needsPicture,
-    voiced: v.scenes.length - needsVoice.length,
-    pictured: v.visuals === "text" ? v.scenes.length : v.scenes.length - needsPicture.length,
-    ready: needsVoice.length === 0 && needsPicture.length === 0,
-  };
-}
+// What's made and what's left is worked out the same way on the server (the daily video).
+export { mediaStatus, voiceOf } from "@/lib/faceless/plan";
 
 // ── Loading ──────────────────────────────────────────────────────────
 
@@ -39,6 +24,8 @@ export interface SceneMedia {
   /** Word timings, from the voice or (before there's a voice) spread evenly. */
   words: Word[];
   seconds: number;
+  /** Something this scene has on the server didn't arrive here (a dropped connection, say): a file made now would have a gap. */
+  missing?: "voice" | "picture";
 }
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T, i: number) => Promise<R>): Promise<R[]> {
@@ -71,13 +58,30 @@ export function guessWords(narration: string): { words: Word[]; seconds: number 
 }
 
 async function fetchOk(url: string, signal?: AbortSignal): Promise<Response | undefined> {
-  try {
-    const res = await fetch(url, { credentials: "same-origin", signal });
-    return res.ok ? res : undefined;
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") throw err;
-    return undefined;
+  // Two goes: a phone's connection drops for a second often enough.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, { credentials: "same-origin", signal });
+      if (res.ok) return res;
+      // Deleted: asking again won't bring it back.
+      if (res.status === 404 || res.status === 410) return undefined;
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") throw err;
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 700));
   }
+  return undefined;
+}
+
+/** What didn't load, in plain words ("" when everything did). */
+export function missingText(media: SceneMedia[]): string {
+  const gaps = media.flatMap((m, i) => (m.missing ? [{ n: i + 1, what: m.missing }] : []));
+  if (!gaps.length) return "";
+  if (gaps.length === 1) return `Scene ${gaps[0].n}'s ${gaps[0].what} didn't load.`;
+  return `${gaps.length} scenes didn't load fully (scenes ${gaps
+    .slice(0, 6)
+    .map((g) => g.n)
+    .join(", ")}${gaps.length > 6 ? "…" : ""}).`;
 }
 
 /**
@@ -107,7 +111,9 @@ export async function loadMedia(v: FacelessVideo, audio: BaseAudioContext, opts:
       seconds = voice ? voice.duration : g.seconds;
     }
     opts.onProgress?.(++done, v.scenes.length);
-    return { picture: picture ?? undefined, clip: v.visuals === "animated" && s.clip ? { url: asset(s.clip.assetId), seconds: s.clip.seconds } : undefined, voice, words, seconds };
+    // The scene has a voice (or picture) on the server and it didn't get here. An empty list of timings is fine: some voices come without.
+    const missing = s.voice && (!voice || !Array.isArray(timing)) ? ("voice" as const) : s.image && (v.visuals === "ai" || v.visuals === "stock") && !picture ? ("picture" as const) : undefined;
+    return { picture: picture ?? undefined, clip: v.visuals === "animated" && s.clip ? { url: asset(s.clip.assetId), seconds: s.clip.seconds } : undefined, voice, words, seconds, missing };
   });
 }
 

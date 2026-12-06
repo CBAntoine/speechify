@@ -156,14 +156,14 @@ export async function youtubeInfo(raw: string): Promise<{ title?: string; channe
 
 // ── Subjects and scripts ───────────────────────────────────────────────
 
-export async function topicIdeas(formatId: string | undefined, count = 6): Promise<{ topic: string; angle: string }[]> {
+/** `about`: what the channel is about, in the owner's words (the daily video's subjects are picked to fit it). */
+export async function topicIdeas(formatId: string | undefined, count = 6, about?: string, also: string[] = []): Promise<{ topic: string; angle: string }[]> {
   const db = await readDb();
   const format = findFormat(db, formatId);
-  const made = (db.faceless?.videos ?? [])
-    .filter((v) => !format || v.formatId === format.id)
-    .slice(0, 40)
-    .map((v) => v.topic);
-  return suggestTopics(format, made, clamp(Math.round(count) || 6, 1, 10));
+  // Nothing already made is suggested again, whatever format it was made in: a channel that repeats its
+  // subjects is what YouTube calls repetitive. `also`: subjects made before whose videos have left the list.
+  const made = [...new Set([...(db.faceless?.videos ?? []).map((v) => v.topic), ...also].map((t) => t.trim()).filter(Boolean))].slice(0, 250);
+  return suggestTopics(format, made, clamp(Math.round(count) || 6, 1, 10), about?.trim().slice(0, 600) || undefined);
 }
 
 export interface NewVideo {
@@ -180,7 +180,8 @@ export interface NewVideo {
 
 const VISUAL_KINDS: FacelessVisuals[] = ["animated", "ai", "stock", "text"];
 
-export async function makeVideo(r: NewVideo): Promise<FacelessVideo> {
+/** `mark.daily`: this is a daily video, made for that day (the owner's date). */
+export async function makeVideo(r: NewVideo, mark?: { daily: string }): Promise<FacelessVideo> {
   const topic = oneLine(r.topic, 200);
   if (!topic) throw new HttpError(400, "Add a subject for the video, or tap Suggest subjects.");
   const length: FacelessLength = r.length === "long" ? "long" : "short";
@@ -238,6 +239,7 @@ export async function makeVideo(r: NewVideo): Promise<FacelessVideo> {
     tags: cleanTags(script.tags),
     scenes,
     copied,
+    ...(mark?.daily ? { daily: mark.daily } : {}),
     createdAt: t,
     updatedAt: t,
   };
@@ -433,6 +435,8 @@ export async function pictureScene(videoId: string, sceneId: string): Promise<Fa
 
 /** A clip Grok hasn't finished within 3 hours is given up on (its download link wouldn't last). */
 const JOB_STALE_MS = 3 * 60 * 60 * 1000;
+/** A clip ordered this long ago is given up on even when Grok can't be asked about it. */
+const JOB_DEAD_MS = 48 * 60 * 60 * 1000;
 /** Another request is starting this clip; if it doesn't finish starting in this long, it failed. */
 const STARTING_MS = 90_000;
 /** The most space the clips of all videos may take in the database, in megabytes. */
@@ -578,6 +582,50 @@ async function collect(videoId: string, sceneId: string, job: Job, done: Extract
   }
 }
 
+const BLOCKED = "Grok's safety filter stopped this clip. Change what the scene shows, then make it again.";
+
+/**
+ * A clip ordered hours ago and never collected (the app was closed, say). It
+ * was paid for when it was ordered, so it's kept if Grok still has it. If
+ * not, it's cleared from the scene and counted, and nothing comes back: the
+ * caller may then order it again. When Grok can't be asked right now the
+ * problem is thrown and the clip stays as it is, so a later call asks again.
+ */
+async function collectLate(videoId: string, sceneId: string, job: Job): Promise<FacelessScene | undefined> {
+  const full = job.seconds * clipRateNow();
+  // It never got as far as Grok.
+  if (!job.requestId) {
+    await dropJob(videoId, sceneId, job, 0);
+    return undefined;
+  }
+  const dead = Date.now() - Date.parse(job.startedAt) > JOB_DEAD_MS;
+  let st: ClipStatus;
+  try {
+    st = await clipStatus(job.requestId);
+  } catch (err) {
+    if (!dead) throw err;
+    await dropJob(videoId, sceneId, job, full);
+    return undefined;
+  }
+  if (st.state === "done") {
+    try {
+      return await collect(videoId, sceneId, job, st);
+    } catch (err) {
+      // 410: the link to the file has run out. Anything else may pass, so it's tried again later.
+      if (!dead && !(err instanceof HttpError && err.status === 410)) throw err;
+    }
+    await dropJob(videoId, sceneId, job, st.cost ?? full);
+    return undefined;
+  }
+  if (st.state === "blocked") {
+    await dropJob(videoId, sceneId, job, st.cost ?? 0);
+    throw new HttpError(422, BLOCKED);
+  }
+  // It failed, Grok let it run out or has forgotten it, or it still isn't made after all this time.
+  await dropJob(videoId, sceneId, job, st.state === "failed" ? (st.cost ?? 0) : (st.state === "expired" ? st.cost : undefined) ?? full);
+  return undefined;
+}
+
 /**
  * Make a scene's clip, or carry on with one being made. Starts it at Grok
  * (unless the scene already has an up-to-date clip, or `again` asks for a
@@ -598,9 +646,15 @@ export async function clipScene(videoId: string, sceneId: string, opts: { wait?:
   const visual = s0.visual;
   if (!visual.trim()) throw new HttpError(400, "Say what this scene should show first.");
   let job = s0.clipJob;
-  // A clip for words since changed, or one left far too long, is given up on.
-  if (job && (job.from !== visual || Date.now() - Date.parse(job.startedAt) > JOB_STALE_MS)) {
+  // A clip for words since changed is given up on (Grok can't cancel one, so it's still paid for).
+  if (job && job.from !== visual) {
     await dropJob(videoId, sceneId, job, job.seconds * clipRateNow());
+    job = undefined;
+  }
+  // One ordered hours ago is paid for too: Grok is asked for it before it's given up on.
+  if (job && Date.now() - Date.parse(job.startedAt) > JOB_STALE_MS) {
+    const late = await collectLate(videoId, sceneId, job);
+    if (late) return { scene: late, pending: false, spent: (await fresh()).spent };
     job = undefined;
   }
   if (!job) {
@@ -626,16 +680,27 @@ export async function clipScene(videoId: string, sceneId: string, opts: { wait?:
     }
     const st = await clipStatus(job.requestId);
     if (st.state === "done") {
-      const scene = await collect(videoId, sceneId, job, st);
+      let scene: FacelessScene;
+      try {
+        scene = await collect(videoId, sceneId, job, st);
+      } catch (err) {
+        if (!(err instanceof HttpError && err.status === 410)) throw err;
+        // Made and paid for, but the file is no longer there to fetch.
+        await dropJob(videoId, sceneId, job, st.cost ?? job.seconds * clipRateNow());
+        throw new HttpError(502, "Grok no longer has this clip's file. Make it again.");
+      }
       return { scene, pending: false, spent: (await fresh()).spent };
     }
     if (st.state === "blocked" || st.state === "failed") {
       await dropJob(videoId, sceneId, job, st.cost ?? 0);
-      throw new HttpError(
-        st.state === "blocked" ? 422 : 502,
-        st.state === "blocked" ? "Grok's safety filter stopped this clip. Change what the scene shows, then make it again." : `${st.why} Make it again.`
-      );
+      throw new HttpError(st.state === "blocked" ? 422 : 502, st.state === "blocked" ? BLOCKED : `${st.why} Make it again.`);
     }
+    if (st.state === "expired") {
+      await dropJob(videoId, sceneId, job, st.cost ?? job.seconds * clipRateNow());
+      throw new HttpError(502, "Grok's clip ran out before it was collected. Make it again.");
+    }
+    // A clip just ordered that Grok can't find yet: it stays, and is asked about again. (One ordered hours ago is given up on above.)
+    if (st.state === "unknown") throw new HttpError(502, "Grok couldn't find this clip just now. Try again in a minute.");
     if (Date.now() + 3000 > deadline) return { ...(await fresh()), pending: true, progress: st.progress };
     await sleep(Math.min(3000, deadline - Date.now()));
   }

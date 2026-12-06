@@ -1,22 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarDays, Clapperboard, Lightbulb, LoaderCircle, ScanSearch, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, CircleCheck, Clapperboard, Lightbulb, LoaderCircle, ScanSearch, Sparkles, Trash2, X } from "lucide-react";
 import { api, useToast } from "@/components/client";
 import { NeedsSetup } from "@/components/NeedsSetup";
 import { Empty, Switch } from "@/components/ui";
 import type { AnimationStyle, FacelessFormat, FacelessLength, FacelessVideo, FacelessVisuals } from "@/lib/types";
+import { dayLabel, type DailyView } from "@/lib/faceless/daily-plan";
 import { clipsGuess, SIZES, STYLE_IDS, STYLES, usd, VISUALS } from "@/lib/faceless/plan";
+import { DailyCard, useDaily } from "./DailyCard";
 import { mediaStatus } from "./render";
 import { VideoEditor } from "./VideoEditor";
+import { YouTubeCard } from "./YouTubeCard";
 import { brainName, type Brain, type BrainChoice } from "@/lib/brain-words";
+import { connectResult, type YouTubeView } from "@/lib/youtube/plan";
 
 // Faceless videos: study a video that's working (its format, not its
 // words), then make your own in that format: Claude writes an original
 // script, ElevenLabs reads it, each scene gets an animated clip (Grok) or a
-// picture, and the MP4 is made on the device. "Write a week" makes seven
-// different videos at once.
+// picture, the MP4 is made on the device, and it posts to the owner's
+// YouTube channel. "Write a week" makes seven different videos at once, and
+// the daily video makes one every morning by itself.
 
 export interface Ready {
   /** Something can write: Claude or the owner's ElevenLabs agent (Settings). */
@@ -64,10 +69,42 @@ function useVoices(on: boolean): Voice[] | null {
   return voices;
 }
 
-export function FacelessStudio({ formats: f0, videos: v0, ready, defaultVoice }: { formats: FacelessFormat[]; videos: FacelessVideo[]; ready: Ready; defaultVoice: string }) {
+export function FacelessStudio({
+  formats: f0,
+  videos: v0,
+  ready,
+  defaultVoice,
+  youtube: y0,
+  daily: d0,
+}: {
+  formats: FacelessFormat[];
+  videos: FacelessVideo[];
+  ready: Ready;
+  defaultVoice: string;
+  youtube: YouTubeView;
+  daily: DailyView;
+}) {
+  const toast = useToast();
   const [formats, setFormats] = useState(f0);
   const [videos, setVideos] = useState(v0);
+  const [yt, setYt] = useState(y0);
+  // What Google's sign-in came back with (?youtube=…), and "post it now" from Today (?post=1): read once,
+  // then taken out of the address so reloading the page doesn't say it, or do it, again.
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [autoPost, setAutoPost] = useState("");
   const [tab, setTab] = useState<Tab>(f0.length || v0.length ? "videos" : "formats");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has("youtube") && !q.has("post")) return;
+    const result = connectResult(q.get("youtube"), q.get("why"));
+    if (result) setNote(result);
+    // Back from Google's sign-in: the YouTube card is on the Videos tab, which is where it was tapped.
+    if (q.has("youtube")) setTab("videos");
+    if (q.get("post") === "1" && q.get("v")) setAutoPost(q.get("v")!);
+    for (const k of ["youtube", "why", "post"]) q.delete(k);
+    const rest = q.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
+  }, []);
   const [formatId, setFormatId] = useState(f0[0]?.id ?? "");
   const voices = useVoices(ready.voice);
   const openId = useSearchParams().get("v");
@@ -87,6 +124,46 @@ export function FacelessStudio({ formats: f0, videos: v0, ready, defaultVoice }:
   }, []);
   const saveVideo = useCallback((v: FacelessVideo) => setVideos((list) => list.map((x) => (x.id === v.id ? v : x))), []);
   const addVideo = useCallback((v: FacelessVideo) => setVideos((list) => [v, ...list.filter((x) => x.id !== v.id)]), []);
+  // A video as the server has it now: updated where it is in the list, or added at the top.
+  const putVideo = useCallback((v: FacelessVideo) => setVideos((list) => (list.some((x) => x.id === v.id) ? list.map((x) => (x.id === v.id ? v : x)) : [v, ...list])), []);
+  const unposted = useMemo(
+    () =>
+      videos
+        .filter((v) => v.daily && !v.posted)
+        .map((v) => v.id)
+        .sort()
+        .join(","),
+    [videos]
+  );
+  const { view: daily, setView: setDaily, fetchVideo } = useDaily(d0, putVideo, unposted);
+  const makingId = daily.making?.id;
+  /** Open a video, unless the daily maker is still working on it. `fresh`: as saved now. `post`: start posting it once it's open. */
+  const openChecked = useCallback(
+    async (id: string, o: { fresh?: boolean; post?: boolean } = {}) => {
+      if (id === makingId) {
+        toast("That one is still being made. It opens once its voice and clips are done.");
+        return;
+      }
+      if (o.fresh) await fetchVideo(id).catch(() => undefined);
+      if (o.post) setAutoPost(id);
+      openVideo(id);
+    },
+    [makingId, fetchVideo, openVideo, toast]
+  );
+  // "Post it" is asked for once: going back to the list forgets it, so opening the video again doesn't post it.
+  useEffect(() => {
+    if (!openId) setAutoPost("");
+  }, [openId]);
+
+  const notice = note && (
+    <div className={`fnote ${note.ok ? "ok" : ""}`} role={note.ok ? "status" : "alert"}>
+      {note.ok && <CircleCheck size={16} />}
+      <span className="small">{note.text}</span>
+      <button type="button" className="btn ghost sm icon" onClick={() => setNote(null)} aria-label="Dismiss">
+        <X size={14} />
+      </button>
+    </div>
+  );
 
   if (openId) {
     if (!open) {
@@ -94,26 +171,41 @@ export function FacelessStudio({ formats: f0, videos: v0, ready, defaultVoice }:
         <Empty compact icon={<Clapperboard size={20} />} title="That video was deleted" action={<button type="button" className="btn sm" onClick={closeVideo}><ArrowLeft size={14} /> All videos</button>} />
       );
     }
+    if (open.id === makingId) {
+      // Opened from its address while the daily maker is on it: two hands on one video would only get in each other's way.
+      return (
+        <Empty compact icon={<Clapperboard size={20} />} title="This one is still being made" action={<button type="button" className="btn sm" onClick={closeVideo}><ArrowLeft size={14} /> All videos</button>}>
+          It opens here once its voice and clips are done.
+        </Empty>
+      );
+    }
     return (
-      <VideoEditor
-        key={open.id}
-        video={open}
-        format={formats.find((f) => f.id === open.formatId)}
-        ready={ready}
-        voices={voices}
-        defaultVoice={defaultVoice}
-        onChange={saveVideo}
-        onDelete={() => {
-          setVideos((list) => list.filter((x) => x.id !== open.id));
-          closeVideo();
-        }}
-        onBack={closeVideo}
-      />
+      <div className="stack" style={{ gap: 16 }}>
+        {notice}
+        <VideoEditor
+          key={open.id}
+          video={open}
+          format={formats.find((f) => f.id === open.formatId)}
+          ready={ready}
+          voices={voices}
+          defaultVoice={defaultVoice}
+          youtube={yt}
+          onYouTube={setYt}
+          autoPost={autoPost === open.id}
+          onChange={saveVideo}
+          onDelete={() => {
+            setVideos((list) => list.filter((x) => x.id !== open.id));
+            closeVideo();
+          }}
+          onBack={closeVideo}
+        />
+      </div>
     );
   }
 
   return (
     <div className="stack" style={{ gap: 16 }}>
+      {notice}
       {!ready.ai && (
         <div className="card card-pad">
           <NeedsSetup what={ready.use === "elevenlabs" ? "elevenlabs" : "claude"} block>
@@ -132,8 +224,20 @@ export function FacelessStudio({ formats: f0, videos: v0, ready, defaultVoice }:
 
       {tab === "videos" ? (
         <>
+          <YouTubeCard yt={yt} onYt={setYt} />
+          <DailyCard
+            view={daily}
+            onView={setDaily}
+            formats={formats}
+            ready={ready}
+            voices={voices}
+            defaultVoice={defaultVoice}
+            posting={Boolean(yt.channel) && !yt.error}
+            onOpen={(id) => void openChecked(id, { fresh: true })}
+            onPost={(id) => void openChecked(id, { fresh: true, post: true })}
+          />
           <NewVideo formats={formats} formatId={formatId} setFormatId={setFormatId} ready={ready} voices={voices} defaultVoice={defaultVoice} onMade={addVideo} onOpen={openVideo} onStudy={() => setTab("formats")} />
-          <VideoList videos={videos} formats={formats} defaultVoice={defaultVoice} onOpen={openVideo} />
+          <VideoList videos={videos} formats={formats} defaultVoice={defaultVoice} posting={Boolean(yt.channel) && !yt.error} makingId={makingId} onOpen={(id) => void openChecked(id)} />
         </>
       ) : (
         <>
@@ -443,7 +547,22 @@ function NewVideo({
   );
 }
 
-function VideoList({ videos, formats, defaultVoice, onOpen }: { videos: FacelessVideo[]; formats: FacelessFormat[]; defaultVoice: string; onOpen: (id: string) => void }) {
+/** `posting`: YouTube is connected, so a finished video is "ready to post" rather than "ready to save". `makingId`: the daily video being made right now. */
+function VideoList({
+  videos,
+  formats,
+  defaultVoice,
+  posting,
+  makingId,
+  onOpen,
+}: {
+  videos: FacelessVideo[];
+  formats: FacelessFormat[];
+  defaultVoice: string;
+  posting: boolean;
+  makingId?: string;
+  onOpen: (id: string) => void;
+}) {
   if (!videos.length) {
     return (
       <Empty compact icon={<Clapperboard size={20} />} title="No videos yet">
@@ -466,10 +585,13 @@ function VideoList({ videos, formats, defaultVoice, onOpen }: { videos: Faceless
               <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
                 <b className="truncate">{v.title}</b>
                 <span className="faint small truncate">
+                  {v.daily ? `Daily, ${dayLabel(v.daily)} · ` : ""}
                   {v.length === "short" ? "Short" : "Long"} · {VISUALS[v.visuals].label} · {v.scenes.length} scenes · {formats.find((f) => f.id === v.formatId)?.name ?? (v.formatId ? "Deleted format" : "Classic explainer")}
                 </span>
               </span>
-              <span className={`badge ${st.ready ? "good" : started ? "warm" : "outline"}`}>{st.ready ? "Ready to save" : started ? "In progress" : "Script"}</span>
+              <span className={`badge ${v.id === makingId ? "warm" : v.posted ? "outline" : st.ready ? "good" : started ? "warm" : "outline"}`}>
+                {v.id === makingId ? "Being made" : v.posted ? "On YouTube" : st.ready ? (posting ? "Ready to post" : "Ready to save") : started ? "In progress" : "Script"}
+              </span>
             </button>
           );
         })}

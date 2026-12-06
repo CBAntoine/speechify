@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, CircleAlert, Film, ImageIcon, LoaderCircle, Mic, Play, Plus, RefreshCw, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, CircleAlert, Film, ImageIcon, LoaderCircle, Mic, Play, Plus, RefreshCw, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { api, CopyButton, useToast } from "@/components/client";
 import { NeedsSetup } from "@/components/NeedsSetup";
 import { Switch } from "@/components/ui";
 import type { FacelessFormat, FacelessScene, FacelessVideo } from "@/lib/types";
 import { clipLength, clipNeed, clipsEstimate, descriptionWithCredits, STYLES, usd, VISUALS } from "@/lib/faceless/plan";
-import { FacelessPlayer } from "./FacelessPlayer";
+import type { YouTubeView } from "@/lib/youtube/plan";
+import { FacelessPlayer, type PlayerHandle, type PlayerStatus } from "./FacelessPlayer";
 import { asset, mediaStatus, voiceOf } from "./render";
 import { writer, type Ready, type Voice } from "./FacelessStudio";
+import { YouTubePost } from "./YouTubePost";
 
-// One faceless video: the preview and the MP4, making its voice and
-// pictures (or animated clips) scene by scene, the script to edit, and what
-// to paste into YouTube.
+// One faceless video: the preview and the MP4, posting it to YouTube,
+// making its voice and pictures (or animated clips) scene by scene, the
+// script to edit, and the title, description and tags YouTube gets.
 
 const msg = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -50,6 +52,9 @@ export function VideoEditor({
   ready,
   voices,
   defaultVoice,
+  youtube,
+  onYouTube,
+  autoPost,
   onChange,
   onDelete,
   onBack,
@@ -59,6 +64,11 @@ export function VideoEditor({
   ready: Ready;
   voices: Voice[] | null;
   defaultVoice: string;
+  /** The YouTube connection, and what to do when its settings change. */
+  youtube: YouTubeView;
+  onYouTube: (v: YouTubeView) => void;
+  /** Opened to be posted straight away (from Today). */
+  autoPost: boolean;
   onChange: (v: FacelessVideo) => void;
   onDelete: () => void;
   onBack: () => void;
@@ -74,6 +84,8 @@ export function VideoEditor({
   const [meta, setMeta] = useState({ title: initial.title, description: initial.description, tags: initial.tags.join(", "), look: initial.look ?? "" });
   const [peek, setPeek] = useState("");
   const [waitNote, setWaitNote] = useState("");
+  const [player, setPlayer] = useState<PlayerStatus>({ ready: false });
+  const playerRef = useRef<PlayerHandle>(null);
   const latest = useRef(video);
   latest.current = video;
 
@@ -102,13 +114,31 @@ export function VideoEditor({
     }
   }
 
-  async function saveMeta(p: Partial<Pick<FacelessVideo, "title" | "description" | "tags" | "music" | "voiceId" | "look">> | { voiceId: string | null }) {
+  async function saveMeta(p: Partial<Pick<FacelessVideo, "title" | "description" | "tags" | "music" | "voiceId" | "look">> | { voiceId: string | null }): Promise<boolean> {
     try {
       const r = await api<{ video: FacelessVideo }>(`/api/faceless/videos/${latest.current.id}`, { method: "PATCH", json: p });
       setVideo((v) => ({ ...r.video, scenes: v.scenes }));
+      return true;
     } catch (err) {
       toast(msg(err), "error");
+      return false;
     }
+  }
+
+  /** Before posting: save anything typed and not yet saved, since YouTube gets the title, description and tags as saved. */
+  async function flush(): Promise<{ ok: boolean; ready: boolean }> {
+    let v = latest.current;
+    if (dirty) {
+      const saved = await saveScript();
+      if (!saved) return { ok: false, ready: false };
+      v = saved;
+    }
+    const p: Partial<Pick<FacelessVideo, "title" | "description" | "tags">> = {};
+    if (meta.title.trim() && meta.title !== v.title) p.title = meta.title;
+    if (meta.description !== v.description) p.description = meta.description;
+    if (meta.tags !== v.tags.join(", ")) p.tags = meta.tags.split(",");
+    if (Object.keys(p).length && !(await saveMeta(p))) return { ok: false, ready: false };
+    return { ok: true, ready: mediaStatus(v, defaultVoice).ready };
   }
 
   const blurScene = () => {
@@ -295,6 +325,32 @@ export function VideoEditor({
   const whole = animated ? clipsEstimate(video.scenes.map(sceneSeconds), ready.clipRate) : undefined;
   const spent = video.clipSpend ?? 0;
   const clipMb = video.scenes.reduce((a, s) => a + (s.clip?.bytes ?? 0), 0) / 1e6;
+  const ytOn = Boolean(youtube.channel) && !youtube.error;
+  // Posting by hand: what to copy, and what to answer when YouTube asks.
+  const byHand = (
+    <>
+      <div className="row wrap" style={{ gap: 6 }}>
+        <CopyButton text={video.title} label="Copy title" />
+        <CopyButton text={description} label="Copy description" />
+        <CopyButton text={video.tags.join(", ")} label="Copy tags" />
+        <a className="btn sm" href="https://studio.youtube.com" target="_blank" rel="noopener">
+          YouTube Studio <ArrowUpRight size={14} />
+        </a>
+      </div>
+      <ol className="setup-steps">
+        <li>Save the video above, then upload it in the YouTube app (tap +, then Upload a video), or in YouTube Studio on a computer.</li>
+        <li>Paste the title, description and tags.</li>
+        {video.visuals === "ai" && <li>When YouTube asks whether the video has altered or synthetic content, answer Yes if the AI pictures look like real photos of real places or events.</li>}
+        {animated && (
+          <li>
+            {video.style === "lifelike"
+              ? "When YouTube asks whether the video has altered or synthetic content, answer Yes: the lifelike clips look like real footage."
+              : "Animation that clearly isn't real footage doesn't need YouTube's altered or synthetic content label; answer No unless a clip could pass for real footage."}
+          </li>
+        )}
+      </ol>
+    </>
+  );
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -309,10 +365,23 @@ export function VideoEditor({
 
       <div className="fedit">
         <div className="fedit-side">
-          <FacelessPlayer video={video} hold={Boolean(making) || saving} />
+          <FacelessPlayer ref={playerRef} onStatus={setPlayer} video={video} hold={Boolean(making) || saving} />
         </div>
 
         <div className="stack" style={{ gap: 16, minWidth: 0 }}>
+          <YouTubePost
+            video={video}
+            yt={youtube}
+            onYt={onYouTube}
+            mediaReady={status.ready}
+            locked={locked}
+            player={player}
+            makeFile={(o) => playerRef.current?.makeFile(o) ?? Promise.reject(new Error("The preview is still loading. Try again in a moment."))}
+            cancelMake={() => playerRef.current?.cancel()}
+            flush={flush}
+            onPosted={(posted) => setVideo((v) => ({ ...v, posted }))}
+            auto={autoPost}
+          />
           <section className="card">
             <div className="card-head">
               <h2>{textOnly ? "Voice" : animated ? "Voice and clips" : "Voice and pictures"}</h2>
@@ -394,6 +463,7 @@ export function VideoEditor({
               )}
               {!making && (
                 <span className="faint small">
+                  {video.daily && video.posted && !started ? `This daily video's voice and ${animated ? "clips" : "pictures"} were cleared a couple of days after it was posted, to save space. Making them again costs the same as the first time. ` : ""}
                   {animated
                     ? status.needsPicture.length
                       ? `${status.needsPicture.length} clip${status.needsPicture.length === 1 ? "" : "s"} to make: about ${usd(toMake)} from your xAI account (the whole video's clips: about ${usd(whole?.dollars ?? 0)}). Voice from your ElevenLabs credits.`
@@ -661,7 +731,7 @@ export function VideoEditor({
                   onChange={(e) => setMeta((m) => ({ ...m, description: e.target.value }))}
                   onBlur={() => meta.description !== video.description && void saveMeta({ description: meta.description })}
                 />
-                {usesStock && <small>The Pexels photographers are added to the end when you copy it.</small>}
+                {usesStock && <small>The Pexels photographers are added to the end when it&apos;s posted or copied.</small>}
               </label>
               <label className="field">
                 <span>Tags</span>
@@ -673,28 +743,28 @@ export function VideoEditor({
                 />
                 <small>Separated by commas.</small>
               </label>
-              <div className="row wrap" style={{ gap: 6 }}>
-                <CopyButton text={video.title} label="Copy title" />
-                <CopyButton text={description} label="Copy description" />
-                <CopyButton text={video.tags.join(", ")} label="Copy tags" />
-                <a className="btn sm" href="https://studio.youtube.com" target="_blank" rel="noopener">
-                  YouTube Studio <ArrowUpRight size={14} />
-                </a>
-              </div>
-              <ol className="setup-steps">
-                <li>Save the video above, then upload it in the YouTube app (tap +, then Upload a video), or in YouTube Studio on a computer.</li>
-                <li>Paste the title, description and tags.</li>
-                {video.visuals === "ai" && <li>When YouTube asks whether the video has altered or synthetic content, answer Yes if the AI pictures look like real photos of real places or events.</li>}
-                {animated && (
-                  <li>
-                    {video.style === "lifelike"
-                      ? "When YouTube asks whether the video has altered or synthetic content, answer Yes: the lifelike clips look like real footage."
-                      : "Animation that clearly isn't real footage doesn't need YouTube's altered or synthetic content label; answer No unless a clip could pass for real footage."}
-                  </li>
-                )}
+              {ytOn ? (
+                <>
+                  <span className="faint small">These go to YouTube with the video when you tap Post to YouTube, under the preview.</span>
+                  <details className="fold">
+                    <summary>
+                      <span>
+                        <b className="small">Post it by hand instead</b>
+                      </span>
+                      <ChevronDown size={16} className="chev faint" aria-hidden />
+                    </summary>
+                    <div className="fold-body stack" style={{ gap: 12 }}>
+                      {byHand}
+                    </div>
+                  </details>
+                </>
+              ) : (
+                byHand
+              )}
+              <ul className="setup-steps">
                 <li>Read the script once before you post: {writer(ready)} is told to stick to facts it&apos;s sure of, but you&apos;re the publisher.</li>
                 <li>Keep every video different: a new subject, a new angle and new facts. YouTube doesn't pay channels whose videos look mass-produced or repetitive.</li>
-              </ol>
+              </ul>
               {usesStock && (
                 <span className="faint small">
                   Photos from{" "}

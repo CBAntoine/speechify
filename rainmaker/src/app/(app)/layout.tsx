@@ -6,6 +6,7 @@ import { AppSync } from "@/components/AppSync";
 import { ClosedWork, TimeZoneSync } from "@/components/Background";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
+import { DailyHeartbeat } from "@/components/DailyHeartbeat";
 import { MailHeartbeat } from "@/components/MailHeartbeat";
 import { brainFactsOf, statusOf } from "@/lib/brain-words";
 import { integrations } from "@/lib/config";
@@ -53,6 +54,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AppSync />
       <TimeZoneSync saved={db.profile.timeZone} />
       {mailOn && <MailHeartbeat />}
+      {/* The daily video is switched on, or one is being made: nudge it along while the app is open. */}
+      {(db.faceless?.daily?.on || db.faceless?.daily?.makingId) && <DailyHeartbeat />}
     </div>
   );
 }

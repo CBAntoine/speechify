@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GOOGLE, NEEDS, OPTIONAL, SCHEDULER, SETUP_IDS, VERCEL, needHref, notConnected, setupItems, setupSummary, type SetupFacts } from "../src/lib/setup.ts";
+import { GOOGLE, NEEDS, OPTIONAL, SCHEDULER, SETUP_IDS, VERCEL, extraItems, needHref, notConnected, setupItems, setupSummary, type SetupFacts, type YouTubeFacts } from "../src/lib/setup.ts";
 
 /** The private address an outside scheduler calls (made by the server from the database's own secret). */
 const ADDRESS = "https://rainmaker.example/api/cron/tick?key=k3y-made-from-the-database";
@@ -84,6 +84,7 @@ test("working while the app is closed: a free scheduler's steps, with the privat
   assert.equal(s.status, "Not set up yet");
   assert.equal(s.optional, true);
   assert.match(s.why, /wait until you open the app/);
+  assert.match(s.why, /the daily video is made, even with the app closed/);
   assert.equal(s.steps[0].link?.href, SCHEDULER.signup);
   assert.ok(s.steps.some((x) => x.copy?.value === ADDRESS && x.copy.label === "Copy address"), "the address, with a Copy button");
   assert.ok(s.steps.every((x) => !x.text.includes("key=")), "the address is copied, never printed: it's private");
@@ -186,6 +187,49 @@ test("Gmail: the Google steps first, then Connect Gmail, then reconnecting if Go
   assert.equal(done.done, true);
   assert.deepEqual(done.steps, []);
   assert.equal(done.action?.href, "/email");
+});
+
+test("YouTube: switch on its Google service, the Google keys Gmail shares, then Connect YouTube", () => {
+  const callback = "https://rainmaker.example/api/mail/google/callback";
+  const none = { places: false, redditOfficial: false, pexels: false, grok: false };
+  assert.ok(!extraItems(none).some((x) => x.id === "youtube"), "left out when a page doesn't pass its facts");
+  const youtube = (y: YouTubeFacts) => extraItems({ ...none, youtube: y }).find((x) => x.id === "youtube")!;
+
+  const fresh = youtube({ keys: false, connected: false, callback });
+  assert.equal(fresh.status, "Posting by hand");
+  assert.equal(fresh.done, false);
+  assert.equal(fresh.optional, true);
+  assert.equal(fresh.steps[0].link?.href, GOOGLE.youtubeApi);
+  assert.match(fresh.steps[0].text, /YouTube Data API v3/);
+  assert.ok(fresh.steps.some((s) => s.link?.href === GOOGLE.personalClient));
+  assert.ok(fresh.steps.some((s) => s.copy?.value === callback && s.text.includes(callback)), "the exact redirect address, copyable");
+  for (const name of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]) assert.ok(fresh.steps.some((s) => s.copy?.value === name), name);
+  assert.ok(fresh.steps.some((s) => s.link?.href === "/faceless" && /Connect YouTube/.test(s.text)));
+  // The same keys and the same return address as Gmail's steps, so the owner does the Google part once.
+  const gmail = byId({ ...LIVE, gmailCallback: callback }).email;
+  for (const s of gmail.steps.filter((x) => x.copy)) assert.ok(fresh.steps.some((y) => y.copy?.value === s.copy!.value), s.copy!.value);
+
+  const keys = youtube({ keys: true, connected: false, callback });
+  assert.equal(keys.status, "Not connected");
+  assert.equal(keys.steps[0].link?.href, GOOGLE.youtubeApi);
+  assert.ok(!keys.steps.some((s) => s.copy), "nothing to add in the hosting once the keys are in");
+  assert.ok(keys.steps.some((s) => s.link?.href === "/faceless" && /Connect YouTube/.test(s.text)));
+
+  const broken = youtube({ keys: true, connected: true, channel: "North Peak", error: "Google took back Rainmaker's access" });
+  assert.equal(broken.status, "Needs reconnecting");
+  assert.equal(broken.done, false);
+  assert.match(broken.steps[0].text, /Google took back Rainmaker's access/);
+
+  const done = youtube({ keys: true, connected: true, channel: "North Peak" });
+  assert.equal(done.done, true);
+  assert.equal(done.status, "Connected");
+  assert.deepEqual(done.steps, []);
+  assert.match(done.why, /North Peak/);
+
+  // A step's link opens a page. Never the sign-in itself: the app loads linked pages ahead of time, which would start it.
+  for (const item of [fresh, keys, broken]) for (const s of item.steps) assert.ok(!s.link?.href.includes("/api/"), s.text);
+  assert.equal(needHref("youtube"), "/settings#advanced");
+  assert.equal(notConnected("youtube"), "YouTube isn't connected yet. Settings → Advanced in Rainmaker shows how.");
 });
 
 test("plain messages for the rest of the app point to where it's fixed", () => {

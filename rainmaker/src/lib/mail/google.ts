@@ -37,16 +37,24 @@ export function callbackUrl(base: string): string {
   return `${base.replace(/\/+$/, "")}/api/mail/google/callback`;
 }
 
-export function authUrl(o: { base: string; state: string; challenge: string; hint?: string }): string {
+/** Which Google connection a sign-in or a key is for. They share the app's Google keys and its return address. */
+export type GoogleService = "gmail" | "youtube";
+
+/**
+ * Where the owner is sent to say yes. `scope` is what's asked for (Gmail by
+ * default). `separate`: ask for exactly that and nothing granted before, so
+ * the key that comes back is good for this one service only.
+ */
+export function authUrl(o: { base: string; state: string; challenge: string; hint?: string; scope?: string; separate?: boolean }): string {
   const u = new URL(AUTH);
   u.searchParams.set("client_id", clientId());
   u.searchParams.set("redirect_uri", callbackUrl(o.base));
   u.searchParams.set("response_type", "code");
-  u.searchParams.set("scope", GMAIL_SCOPE);
+  u.searchParams.set("scope", o.scope ?? GMAIL_SCOPE);
   // A refresh token, every time, so Rainmaker keeps working after today.
   u.searchParams.set("access_type", "offline");
   u.searchParams.set("prompt", "consent");
-  u.searchParams.set("include_granted_scopes", "true");
+  if (!o.separate) u.searchParams.set("include_granted_scopes", "true");
   u.searchParams.set("state", o.state);
   u.searchParams.set("code_challenge", o.challenge);
   u.searchParams.set("code_challenge_method", "S256");
@@ -63,10 +71,12 @@ interface TokenResponse {
   error_description?: string;
 }
 
-function tokenErrorText(d: TokenResponse): string {
+function tokenErrorText(d: TokenResponse, service: GoogleService): string {
   switch (d.error) {
     case "invalid_grant":
-      return "Google says the Gmail connection was removed or has expired. Connect Gmail again in Email.";
+      return service === "youtube"
+        ? "Google says the YouTube connection was removed or has expired. Connect YouTube again in Faceless videos."
+        : "Google says the Gmail connection was removed or has expired. Connect Gmail again in Email.";
     case "invalid_client":
     case "unauthorized_client":
       return "Google didn't accept this app's Google keys. Check the client ID and secret in Setup → Email.";
@@ -77,7 +87,7 @@ function tokenErrorText(d: TokenResponse): string {
   }
 }
 
-async function tokenRequest(body: Record<string, string>): Promise<TokenResponse> {
+async function tokenRequest(body: Record<string, string>, service: GoogleService = "gmail"): Promise<TokenResponse> {
   let res: Response;
   try {
     res = await fetch(TOKEN, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body), signal: AbortSignal.timeout(20_000) });
@@ -85,13 +95,32 @@ async function tokenRequest(body: Record<string, string>): Promise<TokenResponse
     throw new MailError("Couldn't reach Google. Try again in a moment.", "network");
   }
   const data = (await res.json().catch(() => ({}))) as TokenResponse;
-  if (!res.ok || !data.access_token) throw new MailError(tokenErrorText(data), data.error === "invalid_grant" ? "invalid_grant" : "token", res.status);
+  if (!res.ok || !data.access_token) throw new MailError(tokenErrorText(data, service), data.error === "invalid_grant" ? "invalid_grant" : "token", res.status);
   return data;
 }
 
-export async function exchangeCode(code: string, verifier: string, base: string): Promise<{ refreshToken?: string; accessToken: string; expiresIn: number; scope: string }> {
-  const t = await tokenRequest({ grant_type: "authorization_code", code, code_verifier: verifier, client_id: clientId(), client_secret: clientSecret(), redirect_uri: callbackUrl(base) });
+export async function exchangeCode(code: string, verifier: string, base: string, service: GoogleService = "gmail"): Promise<{ refreshToken?: string; accessToken: string; expiresIn: number; scope: string }> {
+  const t = await tokenRequest({ grant_type: "authorization_code", code, code_verifier: verifier, client_id: clientId(), client_secret: clientSecret(), redirect_uri: callbackUrl(base) }, service);
   return { refreshToken: t.refresh_token, accessToken: t.access_token!, expiresIn: t.expires_in ?? 3600, scope: t.scope ?? "" };
+}
+
+/**
+ * A fresh hour-long key from a sealed lasting one. Null when it was sealed
+ * with other Google keys (they were changed since), so it can't be opened.
+ */
+export async function refreshAccess(sealed: string, service: GoogleService): Promise<{ accessToken: string; expiresIn: number } | null> {
+  const refresh = unseal(sealed, clientSecret());
+  if (!refresh) return null;
+  const t = await tokenRequest({ grant_type: "refresh_token", refresh_token: refresh, client_id: clientId(), client_secret: clientSecret() }, service);
+  return { accessToken: t.access_token!, expiresIn: t.expires_in ?? 3600 };
+}
+
+/** Seal a short secret with this app's Google keys, the way the lasting key is sealed, and open it again. */
+export function sealSecret(plain: string): string {
+  return seal(plain, clientSecret());
+}
+export function openSecret(sealed: string): string | null {
+  return unseal(sealed, clientSecret());
 }
 
 // Access tokens last an hour; keep one per server instance.

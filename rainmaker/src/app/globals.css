@@ -4233,6 +4233,42 @@ details[open] > .niche-summary .chev {
   flex: 1 1 220px;
 }
 
+/* What just happened (YouTube connected, or why it wasn't), with a way to dismiss it. */
+.fnote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warm-soft);
+  color: var(--text);
+}
+
+.fnote.ok {
+  background: var(--good-soft);
+}
+
+.fnote.ok > svg {
+  flex: none;
+  color: var(--good);
+}
+
+.fnote .small {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Posting to YouTube, under the preview. */
+.ytpost {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ytpost .badge {
+  max-width: 60%;
+}
+
 .fscenes {
   display: flex;
   flex-direction: column;
@@ -4433,6 +4469,33 @@ details[open] > .niche-summary .chev {
 
 button.list-item.fvideo-row {
   align-items: center;
+}
+
+/* The daily video's waiting list: tapping a row opens the video, Post sends it as it is. */
+.daily-list {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.daily-row {
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.daily-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .fbeats {

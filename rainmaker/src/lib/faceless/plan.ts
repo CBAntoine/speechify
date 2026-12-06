@@ -4,7 +4,7 @@
 // for copied phrases without keeping the original's words, word timings
 // from the narration, caption chunks and scene timing.
 
-import type { AnimationStyle, FacelessLength, FacelessScene, FacelessVisuals } from "../types.ts";
+import type { AnimationStyle, FacelessLength, FacelessScene, FacelessVideo, FacelessVisuals } from "../types.ts";
 
 export const SIZES: Record<FacelessLength, { w: number; h: number; label: string; art: "story" | "landscape"; minutes: number }> = {
   short: { w: 1080, h: 1920, label: "Short: vertical, about a minute", art: "story", minutes: 55 / 60 },
@@ -265,6 +265,26 @@ export function clipBudget(length: FacelessLength, estimate: number, override?: 
 /** US dollars (what xAI bills in), to the cent: "US$1.80". */
 export function usd(n: number): string {
   return `US$${(Math.round(Math.max(0, n) * 100) / 100).toFixed(2)}`;
+}
+
+// ── What's made, what's left ────────────────────────────────────────────
+
+/** The voice that reads a video, as the server picks it. */
+export const voiceOf = (v: Pick<FacelessVideo, "voiceId">, fallback: string) => v.voiceId || fallback;
+
+/** What's still to make for each scene, and whether the video is ready to save. */
+export function mediaStatus(v: Pick<FacelessVideo, "voiceId" | "visuals" | "scenes">, defaultVoice: string) {
+  const voice = voiceOf(v, defaultVoice);
+  const needsVoice = v.scenes.filter((s) => !s.voice || s.voice.voiceId !== voice);
+  // For an animated video, a scene's "picture" is its clip.
+  const needsPicture = v.visuals === "text" ? [] : v.scenes.filter((s) => (v.visuals === "animated" ? !s.clip || s.clip.from !== s.visual : !s.image || s.image.from !== s.visual));
+  return {
+    needsVoice,
+    needsPicture,
+    voiced: v.scenes.length - needsVoice.length,
+    pictured: v.visuals === "text" ? v.scenes.length : v.scenes.length - needsPicture.length,
+    ready: needsVoice.length === 0 && needsPicture.length === 0,
+  };
 }
 
 // ── Publishing ──────────────────────────────────────────────────────────

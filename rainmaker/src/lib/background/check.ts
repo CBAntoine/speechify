@@ -1,6 +1,8 @@
 import "server-only";
 import { morningWork } from "@/lib/autopilot/plan";
 import { AutopilotBusy, runAutopilot } from "@/lib/autopilot/run";
+import { dailyStep } from "@/lib/faceless/daily";
+import { dailyDue } from "@/lib/faceless/daily-plan";
 import { mailTick, type TickResult } from "@/lib/mail/tick";
 import { getRec, patchRec } from "@/lib/records";
 import { siteUrlStatic } from "@/lib/site";
@@ -10,9 +12,10 @@ import { checkStatus, morningDue, noteArrival, type BgState, type CheckStatus } 
 
 // What keeps Rainmaker working while the app is closed. An outside scheduler
 // (cron-job.org) calls /api/cron/tick every half hour; each call sends the
-// emails that are due and reads replies, and the first call of the morning
-// starts Autopilot. Nothing here needs a setting in the hosting: the key in
-// the address is made from the database's own secret (./key.ts).
+// emails that are due and reads replies, the first call of the morning
+// starts Autopilot, and the daily video is made (lib/faceless/daily.ts).
+// Nothing here needs a setting in the hosting: the key in the address is
+// made from the database's own secret (./key.ts).
 //
 // The database is the tight budget. A free one counts the hours it's awake
 // and every byte it sends, so a check with nothing to do reads the brief
@@ -61,6 +64,8 @@ export interface CheckResult {
   mail?: TickResult;
   /** What became of the morning run, when this check started it. */
   autopilot?: string;
+  /** Where the daily video got to, when this check worked on it. */
+  video?: string;
   error?: string;
 }
 
@@ -105,6 +110,18 @@ export async function backgroundCheck(opts: { base?: string; budgetMs?: number }
         if (err instanceof AutopilotBusy) out.autopilot = "already running";
         else say("Autopilot", err);
       }
+    }
+  }
+
+  // 3. The daily video: started with the first check from 5 in the morning, then carried on by the
+  //    checks after it until its voice and clips are all made. Decided from the brief, so a check
+  //    with no video to work on still doesn't load the whole document.
+  if ((brief.videos.making || (brief.videos.daily && dailyDue(Date.now(), brief.timeZone, brief.videos.day))) && left() > 60_000) {
+    try {
+      const r = await dailyStep({ budgetMs: left() - 15_000 });
+      out.video = r.status;
+    } catch (err) {
+      say("Daily video", err);
     }
   }
 

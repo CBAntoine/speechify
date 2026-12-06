@@ -194,11 +194,35 @@ function pgBackend(url: string): Backend {
   // double-encoded into a JSON string).
   const json = (v: unknown) => sql.json(JSON.parse(JSON.stringify(v)) as postgres.JSONValue);
   let ready: Promise<void> | null = null;
+  // The document as this server last read or wrote it. Reading it again asks
+  // the database only whether it has changed since, and fetches it only when
+  // it has: a hosted database counts every byte it sends against a monthly
+  // allowance, and the document is read on every page and before every write.
+  // The stamp is the moment of the last write; with it, a database put back
+  // from a backup can't pass for the copy kept here just because it counted
+  // back up to the same version.
+  let kept: { version: number; stamp: string; text: string } | null = null;
   let host = "database";
   try {
     host = new URL(url).hostname;
   } catch {
     /* keep the generic label */
+  }
+
+  type DocRow = { version: string; stamp: string; data: Partial<Db> | null };
+  /** One line, starting "select version, ": the tests count these in the database's log. */
+  const readDoc = (have: { version: number; stamp: string } | null) =>
+    sql<DocRow[]>`select version, (extract(epoch from updated_at) * 1000000)::bigint::text as stamp, case when version = ${have?.version ?? -1} and (extract(epoch from updated_at) * 1000000)::bigint::text = ${have?.stamp ?? ""} then null else data end as data from rainmaker_store where id = 'main'`;
+  /** Save if nobody else has since `version`; keeps what was written as the copy to compare against. */
+  async function writeDoc(db: Db, version: number): Promise<number | null> {
+    // Runs live in their own table; never store them in the main document.
+    const text = JSON.stringify({ ...db, runs: [] });
+    const rows = await sql<{ version: string; stamp: string }[]>`
+      update rainmaker_store set data = ${sql.json(JSON.parse(text) as postgres.JSONValue)}, brief = ${json(briefOf(db))}, version = version + 1, updated_at = clock_timestamp()
+      where id = 'main' and version = ${version} returning version, (extract(epoch from updated_at) * 1000000)::bigint::text as stamp`;
+    if (!rows.length) return null;
+    kept = { version: Number(rows[0].version), stamp: rows[0].stamp, text };
+    return kept.version;
   }
 
   function init() {
@@ -221,32 +245,29 @@ function pgBackend(url: string): Backend {
     persistent: true,
     async load() {
       await init();
-      let rows = await sql<{ version: string; data: Partial<Db> }[]>`select version, data from rainmaker_store where id = 'main'`;
+      const have = kept;
+      let rows = await readDoc(have);
       if (!rows.length) {
         const seed = seedDb();
         await sql`insert into rainmaker_store (id, version, data, brief) values ('main', 1, ${json({ ...seed, runs: [] })}, ${json(briefOf(seed))}) on conflict (id) do nothing`;
-        rows = await sql<{ version: string; data: Partial<Db> }[]>`select version, data from rainmaker_store where id = 'main'`;
+        rows = await readDoc(null);
       }
-      const raw = parseJson<Partial<Db>>(rows[0].data);
+      const row = rows[0];
+      // Unchanged since this server last had it: the database sent no document, and the copy kept here is it.
+      if (row.data === null && have) return { db: JSON.parse(have.text) as Db, version: have.version };
+      const raw = parseJson<Partial<Db>>(row.data);
       const db = migrate(raw);
       db.runs = [];
-      let version = Number(rows[0].version);
+      const version = Number(row.version);
       if (holdsGoogleExtras(raw)) {
         // Gone from the saved document too, not only from this read. If another writer got in first, the next read does it.
-        const saved = await sql<{ version: string }[]>`
-          update rainmaker_store set data = ${json({ ...db, runs: [] })}, brief = ${json(briefOf(db))}, version = version + 1, updated_at = now()
-          where id = 'main' and version = ${version} returning version`;
-        if (saved.length) version = Number(saved[0].version);
+        const next = await writeDoc(db, version);
+        if (next !== null) return { db, version: next };
       }
+      kept = { version, stamp: row.stamp, text: JSON.stringify(db) };
       return { db, version };
     },
-    async save(db, version) {
-      // Runs live in their own table; never store them in the main document.
-      const rows = await sql<{ version: string }[]>`
-        update rainmaker_store set data = ${json({ ...db, runs: [] })}, brief = ${json(briefOf(db))}, version = version + 1, updated_at = now()
-        where id = 'main' and version = ${version} returning version`;
-      return rows.length ? Number(rows[0].version) : null;
-    },
+    save: writeDoc,
     async brief() {
       await init();
       const rows = await sql<{ brief: unknown }[]>`select brief from rainmaker_store where id = 'main'`;

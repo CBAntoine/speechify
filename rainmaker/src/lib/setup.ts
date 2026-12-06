@@ -13,7 +13,7 @@ import { blockedClause, blockedLabel, blockedLink, CLAUDE_KEYS_URL, type ClaudeB
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl";
+export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -104,9 +104,10 @@ export const SCHEDULER = {
   everyMin: 30,
 } as const;
 
-/** Google Cloud pages for connecting Gmail. */
+/** Google Cloud pages for connecting Gmail and YouTube. */
 export const GOOGLE = {
   gmailApi: "https://console.cloud.google.com/apis/library/gmail.googleapis.com",
+  youtubeApi: "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
   personalClient: "https://console.cloud.google.com/auth/overview/personal",
 } as const;
 
@@ -123,6 +124,23 @@ function addSetting(name: string, value: string): SetupStep[] {
   ];
 }
 
+/**
+ * Making the Google keys: the sign-in client, the address Google sends the
+ * owner back to, and the two settings. One set serves Gmail and YouTube.
+ */
+function googleKeySteps(callback: string): SetupStep[] {
+  return [
+    { text: "Open Google Auth Platform for personal use and tap Get started. Choose Personal use, then create a client of the type Web application, named Rainmaker.", link: { label: "Open Google Auth Platform", href: GOOGLE.personalClient } },
+    { text: `Under Authorized redirect URIs, tap Add URI and paste this address: ${callback}`, copy: { label: "Copy address", value: callback } },
+    { text: "Tap Create. Copy the Client ID and the Client secret it shows (the secret is shown only once)." },
+    ...addSetting("GOOGLE_CLIENT_ID", "For the value, paste the Client ID."),
+    ...addSetting("GOOGLE_CLIENT_SECRET", "For the value, paste the Client secret."),
+    REDEPLOY,
+  ];
+}
+
+const CALLBACK_EXAMPLE = "https://your-app.vercel.app/api/mail/google/callback";
+
 const DEFAULT_AGENCY = "Your Agency";
 
 /** "Keep working while the app is closed": what it says and what's left to do, from whether checks are arriving. */
@@ -136,7 +154,7 @@ function backgroundItem(f: SetupFacts): Pick<SetupItem, "why" | "done" | "status
 
   if (bg.state === "on") {
     return {
-      why: `Emails go out on time, replies come in and the morning jobs run, even with Rainmaker closed on every device.${last}`,
+      why: `Emails go out on time, replies come in, and the morning jobs run and the daily video is made, even with Rainmaker closed on every device.${last}`,
       done: true,
       status: "On",
       steps: [],
@@ -163,10 +181,10 @@ function backgroundItem(f: SetupFacts): Pick<SetupItem, "why" | "done" | "status
     };
   }
   const waiting = f.cron
-    ? "Autopilot already starts each morning, but scheduled emails, follow-ups and newsletters only go out while Rainmaker is open."
-    : "Until then, scheduled emails, follow-ups, newsletters and Autopilot's morning run wait until you open the app.";
+    ? "Autopilot already starts each morning, but scheduled emails, follow-ups and newsletters only go out while Rainmaker is open, and the daily video is only made then too."
+    : "Until then, scheduled emails, follow-ups, newsletters, Autopilot's morning run and the daily video wait until you open the app.";
   return {
-    why: `A free service wakes Rainmaker every half hour, so emails go out on time, replies come in and Autopilot runs each morning, even with the app closed on every device. ${waiting}`,
+    why: `A free service wakes Rainmaker every half hour, so emails go out on time, replies come in, Autopilot runs each morning and the daily video is made, even with the app closed on every device. ${waiting}`,
     done: false,
     status: f.cron ? "Mornings only" : "Not set up yet",
     steps: bg.address
@@ -223,7 +241,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
   const live = (f.stripe && f.stripeMode === "live") || (f.paypal && f.paypalMode === "live");
   const paying = f.stripe || f.paypal;
   const gmailDone = f.gmail.keys && f.gmail.connected && !f.gmail.error;
-  const callback = f.gmailCallback || "https://your-app.vercel.app/api/mail/google/callback";
+  const callback = f.gmailCallback || CALLBACK_EXAMPLE;
   // With the ElevenLabs agent doing the AI work, Claude only adds web research.
   const eleven = f.brain === "elevenlabs";
   const claudeSpare = eleven && !f.claude;
@@ -341,12 +359,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
             ]
           : [
               { text: "Sign in to Google Cloud with the Gmail you'll send from (make a project called Rainmaker if it asks), then tap Enable on the Gmail API.", link: { label: "Open the Gmail API", href: GOOGLE.gmailApi } },
-              { text: "Open Google Auth Platform for personal use and tap Get started. Choose Personal use, then create a client of the type Web application, named Rainmaker.", link: { label: "Open Google Auth Platform", href: GOOGLE.personalClient } },
-              { text: `Under Authorized redirect URIs, tap Add URI and paste this address: ${callback}`, copy: { label: "Copy address", value: callback } },
-              { text: "Tap Create. Copy the Client ID and the Client secret it shows (the secret is shown only once)." },
-              ...addSetting("GOOGLE_CLIENT_ID", "For the value, paste the Client ID."),
-              ...addSetting("GOOGLE_CLIENT_SECRET", "For the value, paste the Client secret."),
-              REDEPLOY,
+              ...googleKeySteps(callback),
               { text: "Then open Email in Rainmaker and tap Connect Gmail.", link: { label: "Open Email", href: "/email" } },
             ],
       action: gmailDone ? { label: "Open Email", href: "/email" } : undefined,
@@ -354,8 +367,53 @@ export function setupItems(f: SetupFacts): SetupItem[] {
   ];
 }
 
+/** YouTube, as Settings → Advanced needs it: whether the Google keys are in, and which channel is connected. */
+export interface YouTubeFacts {
+  keys: boolean;
+  connected: boolean;
+  /** The connected channel's name. */
+  channel?: string;
+  /** Google stopped accepting the connection: why. */
+  error?: string;
+  /** Where Google sends the owner back: it goes in the Google Cloud form. */
+  callback?: string;
+}
+
+function youtubeItem(y: YouTubeFacts): Omit<SetupItem, "optional" | "skipped"> {
+  const done = y.keys && y.connected && !y.error;
+  const enable: SetupStep = { text: "", link: { label: "Open YouTube Data API v3", href: GOOGLE.youtubeApi } };
+  const connect: SetupStep = {
+    text: "Open Faceless videos and tap Connect YouTube. Sign in with the Google account that owns the channel, tick every box Google shows and tap Allow.",
+    link: { label: "Open Faceless videos", href: "/faceless" },
+  };
+  return {
+    id: "youtube",
+    title: "Post videos to YouTube",
+    why: done
+      ? `A finished Faceless video goes to ${y.channel || "your channel"} with one tap, and the daily video waits there for your OK. Free: Google allows about 100 uploads a day.`
+      : "A finished Faceless video goes straight to your YouTube channel with one tap, and the daily video waits for your OK. Free: it uses Google's own YouTube access, which allows about 100 uploads a day. Until then, save each video and upload it by hand.",
+    done,
+    status: done ? "Connected" : y.error ? "Needs reconnecting" : y.keys ? "Not connected" : "Posting by hand",
+    steps: done
+      ? []
+      : y.keys
+        ? [
+            ...(y.error ? [{ text: `YouTube stopped accepting Rainmaker: ${y.error}` }] : []),
+            { ...enable, text: "In Google Cloud, pick the Rainmaker project you made for Gmail (top of the page), then tap Enable on YouTube Data API v3." },
+            connect,
+            { text: "Google only lets the account that made the Google Cloud project sign in, so the channel has to belong to that same Google account. For most people that's also the Gmail they send from." },
+          ]
+        : [
+            { ...enable, text: "Sign in to Google Cloud with the Google account that owns your channel (make a project called Rainmaker if it asks), then tap Enable on YouTube Data API v3." },
+            ...googleKeySteps(y.callback || CALLBACK_EXAMPLE),
+            { ...connect, text: `Then ${connect.text.charAt(0).toLowerCase()}${connect.text.slice(1)}` },
+            { text: "These are the same Google keys Gmail uses. If your channel and your Gmail are one Google account, sending email only needs the Gmail API switched on and Connect Gmail tapped (Setup has the steps)." },
+          ],
+  };
+}
+
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -417,6 +475,7 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
             REDEPLOY,
           ],
     }),
+    ...(f.youtube ? [extra(youtubeItem(f.youtube))] : []),
     extra({
       id: "firecrawl",
       title: "Find more emails (Firecrawl)",
@@ -447,7 +506,7 @@ export function setupSummary(items: SetupItem[]): SetupSummary {
 
 // ── "Needs …" lines for the rest of the app ─────────────────────────────
 
-export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels" | "grok" | "firecrawl";
+export type Need = "claude" | "elevenlabs" | "email" | "payments" | "paypal" | "reddit" | "places" | "pexels" | "grok" | "firecrawl" | "youtube";
 
 export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; plural?: boolean }> = {
   claude: { name: "Claude", anchor: "claude" },
@@ -460,6 +519,7 @@ export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; p
   pexels: { name: "Pexels", anchor: "advanced" },
   grok: { name: "Grok (xAI)", anchor: "advanced" },
   firecrawl: { name: "Firecrawl", anchor: "advanced" },
+  youtube: { name: "YouTube", anchor: "advanced" },
 };
 
 /** Where to fix it: the Setup screen, or Settings → Advanced for the extras. */

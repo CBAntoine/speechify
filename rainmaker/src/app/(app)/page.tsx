@@ -1,20 +1,24 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CircleAlert, CircleDashed, Flame, Inbox, ListTodo, Megaphone, MessageSquare, PenLine, Radar, TrendingUp, UserPlus } from "lucide-react";
+import { ArrowRight, CalendarClock, CircleAlert, CircleDashed, Clapperboard, Flame, Inbox, ListTodo, Megaphone, MessageSquare, PenLine, Radar, TrendingUp, UserPlus } from "lucide-react";
 import { AskBar } from "@/components/today/AskBar";
 import { InstallBanner } from "@/components/today/InstallBanner";
 import { AgentAvatar, Empty, PageHead } from "@/components/ui";
 import { AGENTS } from "@/lib/agents/roster";
 import { dollars } from "@/lib/catalog";
+import { dailyView } from "@/lib/faceless/daily";
+import { todayLines, type TodayLine } from "@/lib/faceless/daily-plan";
 import { dueLabel, greeting, money, timeAgo } from "@/lib/format";
 import { realOrders, salesStats } from "@/lib/payments/encode";
 import { setupSummary } from "@/lib/setup";
 import { currentSetup } from "@/lib/setup-server";
 import { readDb } from "@/lib/store";
 import { STAGES } from "@/lib/types";
+import { PRIVACY } from "@/lib/youtube/plan";
+import { youtubeView } from "@/lib/youtube/post";
 
-// Today: one screen. Ask Rainmaker, what's left to set up, one row of
-// numbers, what needs you, and what just happened. Everything else has its
-// own tab.
+// Today: one screen. Ask Rainmaker, the daily video when one is ready to
+// post, what's left to set up, one row of numbers, what needs you, and what
+// just happened. Everything else has its own tab.
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +46,17 @@ export default async function Today() {
     doNext.push({ href: "/sales", icon: <CircleAlert size={15} />, title: `Finish onboarding ${o.business ?? o.email ?? "a client"}`, sub: "A setup step needs you", tone: "var(--warm)" });
   if (pending.length)
     doNext.push({ href: "/inbox", icon: <Inbox size={15} />, title: `Approve ${pending.length} message${pending.length > 1 ? "s" : ""}`, sub: "Nothing goes out until you say so.", tone: "var(--hot)" });
+  // The daily video. The one waiting for an OK goes at the top of the screen, where one tap posts it
+  // without scrolling; what stopped one being made goes with the rest of what needs the owner.
+  let videoReady: TodayLine | undefined;
+  if (db.faceless?.daily) {
+    const yt = youtubeView(db);
+    const channel = yt.channel && !yt.error ? { channel: yt.channel.title, privacy: PRIVACY[yt.privacy].label } : undefined;
+    for (const l of todayLines(await dailyView(db), channel)) {
+      if (l.tone === "hot" && !videoReady) videoReady = l;
+      else doNext.push({ href: l.href, icon: l.tone === "hot" ? <Clapperboard size={15} /> : <CircleAlert size={15} />, title: l.title, sub: l.sub, tone: l.tone === "hot" ? "var(--hot)" : "var(--warm)" });
+    }
+  }
   const buyers = (db.reddit?.signals ?? []).filter((s) => s.status === "new" && Date.now() - Date.parse(s.createdAt) < 24 * 3_600_000);
   if (buyers.length) {
     const best = [...buyers].sort((a, b) => b.score - a.score)[0];
@@ -79,6 +94,24 @@ export default async function Today() {
 
       <InstallBanner />
       <AskBar />
+
+      {videoReady && (
+        <section className="card" style={{ marginTop: 14 }} aria-label="The daily video">
+          <div className="list">
+            <Link href={videoReady.href} className="list-item">
+              <span className="feed-dot" style={{ color: "var(--hot)", background: "color-mix(in srgb, var(--hot) 12%, transparent)" }}>
+                <Clapperboard size={15} />
+              </span>
+              <span style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 600 }}>{videoReady.title}</div>
+                {/* In full, not cut short: the tap can post it for everyone to see. */}
+                <div className="faint small">{videoReady.sub}</div>
+              </span>
+              <ArrowRight size={15} className="faint" style={{ marginTop: 6 }} />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {setup.left.length > 0 && (
         <section className="card setup-card" style={{ marginTop: 14 }}>
