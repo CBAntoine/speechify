@@ -7,6 +7,8 @@ import postgres from "postgres";
 import type { AgentRun, Db } from "./types";
 import { briefOf, briefUsable, type Brief } from "./brief";
 import { removeDemoData } from "./fresh";
+import { getNiche } from "./niches";
+import { cleanGoogleLead } from "./prospecting/own-site";
 import { seedDb } from "./seed";
 import { upgradeMailState } from "./mail/types";
 import { casUpdate, compactRun, type Backend } from "./store-core";
@@ -24,10 +26,20 @@ export function newId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}${randomBytes(4).toString("hex")}`;
 }
 
+/**
+ * Older versions saved Google's name, phone and rating with a lead. Google's
+ * terms allow its ID only, so a saved document that still holds more is cut
+ * down when it's read, and written straight back (see each backend's load).
+ */
+function holdsGoogleExtras(raw: Partial<Db>): boolean {
+  return (raw.leads ?? []).some((l) => l.source === "google_places" && !l.googleClean);
+}
+
 function migrate(raw: Partial<Db>): Db {
   const db = upgrade(raw);
   // No demo data, ever: drop the sample workspace older versions created.
   removeDemoData(db);
+  if (holdsGoogleExtras(db)) db.leads = db.leads.map((l) => cleanGoogleLead(l, getNiche(l.niche)));
   return db;
 }
 
@@ -114,6 +126,8 @@ function fileBackend(): Backend {
       cache.runs = cache.runs.map((r) =>
         r.status === "running" || r.status === "waiting" ? { ...r, status: "stopped" as const, error: r.error ?? "Server restarted during this run" } : r
       );
+      // Gone from the saved file too, not only from memory.
+      if (holdsGoogleExtras(raw)) await persist(JSON.stringify(cache));
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
         await fs.copyFile(file, `${file}.corrupt-${Date.now()}`).catch(() => {});
@@ -213,9 +227,18 @@ function pgBackend(url: string): Backend {
         await sql`insert into rainmaker_store (id, version, data, brief) values ('main', 1, ${json({ ...seed, runs: [] })}, ${json(briefOf(seed))}) on conflict (id) do nothing`;
         rows = await sql<{ version: string; data: Partial<Db> }[]>`select version, data from rainmaker_store where id = 'main'`;
       }
-      const db = migrate(parseJson<Partial<Db>>(rows[0].data));
+      const raw = parseJson<Partial<Db>>(rows[0].data);
+      const db = migrate(raw);
       db.runs = [];
-      return { db, version: Number(rows[0].version) };
+      let version = Number(rows[0].version);
+      if (holdsGoogleExtras(raw)) {
+        // Gone from the saved document too, not only from this read. If another writer got in first, the next read does it.
+        const saved = await sql<{ version: string }[]>`
+          update rainmaker_store set data = ${json({ ...db, runs: [] })}, brief = ${json(briefOf(db))}, version = version + 1, updated_at = now()
+          where id = 'main' and version = ${version} returning version`;
+        if (saved.length) version = Number(saved[0].version);
+      }
+      return { db, version };
     },
     async save(db, version) {
       // Runs live in their own table; never store them in the main document.

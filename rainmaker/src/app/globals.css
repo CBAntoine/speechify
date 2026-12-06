@@ -1234,6 +1234,24 @@ button.list-item {
   color: var(--text-2);
 }
 
+/* Google's credit beside anything it supplied. Its rules fix the words, the
+   typeface, the size (12 to 16) and the colours (grey on light, white on dark). */
+.gmaps-credit {
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #5e5e5e;
+}
+
+@media (prefers-color-scheme: dark) {
+  .gmaps-credit {
+    color: #ffffff;
+  }
+}
+
 .tip.warn {
   background: var(--warm-soft);
   border-color: color-mix(in srgb, var(--warm) 30%, var(--line));

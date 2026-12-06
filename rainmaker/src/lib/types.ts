@@ -86,6 +86,14 @@ export interface Lead {
   reviewCount?: number;
   source: LeadSource;
   sourceId?: string;
+  /**
+   * Found on Google with no website of its own to read, so it's saved without
+   * a name: Google lets an app keep a place's ID and nothing else. Cleared
+   * when the owner types a name.
+   */
+  unnamed?: boolean;
+  /** A Google lead that holds nothing of Google's but its ID (lib/prospecting/own-site.ts). */
+  googleClean?: boolean;
   stage: Stage;
   /** Estimated monthly retainer if they sign, in dollars. */
   value?: number;
@@ -299,6 +307,16 @@ export interface GuideDemo {
   trial?: { domain: string; startedAt: string; endsAt: string };
 }
 
+/** What a business's own website says about it, as read by Rainmaker's crawler. */
+export interface OwnSite {
+  /** The address the site answered at. */
+  website: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+}
+
 /** A business found by search, before it is saved as a lead. */
 export interface Prospect {
   key: string;
@@ -326,6 +344,13 @@ export interface Prospect {
   signals?: Signal[];
   audit?: AuditResult;
   savedLeadId?: string;
+  /**
+   * For a business found on Google: what its own website says. It's all that
+   * may be saved about it besides Google's ID (lib/prospecting/own-site.ts).
+   */
+  own?: OwnSite;
+  /** Found on Google with no website of its own to read: there's no name to save. */
+  unnamed?: boolean;
 }
 
 export type Channel = "email" | "sms" | "dm" | "call";

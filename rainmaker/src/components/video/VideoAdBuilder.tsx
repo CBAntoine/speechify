@@ -154,9 +154,9 @@ export function VideoAdBuilder({ leads, initialLeadId, agency }: { leads: LeadLi
             </select>
           </label>
           <div className="muted small">
-            A short video for the owner about <b>their</b> business: what&apos;s working, what we found on their website and listing, and how the products you tick would
-            fix it. It uses only real data: their website check{lead?.website ? ", their website (headline, services, logo, photo, brand colour)" : ""}, their Google
-            rating when you have it, facts about their industry{data?.ai.research ? ", and web research about them" : ""}.
+            A short video for the owner about <b>their</b> business: what&apos;s working, what we found on their website, and how the products you tick would
+            fix it. It uses only real data: their website check{lead?.website ? ", their website (headline, services, logo, photo, brand colour)" : ""}, facts
+            about their industry{data?.ai.research ? ", and web research about them" : ""}.
           </div>
           <div className="field">
             <span>Format</span>

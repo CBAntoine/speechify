@@ -360,8 +360,8 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
   return [
     extra({
       id: "places",
-      title: "Google ratings in Find clients",
-      why: "Adds Google's ratings and review counts, and finds tradespeople the free map lists few of. Google asks for billing details and includes about 1,000 free searches a month.",
+      title: "Google Maps in Find clients",
+      why: "Searches Google Maps, which lists tradespeople the free map has few of, and shows Google's ratings and review counts. Google lets an app keep a business's ID and nothing else, so a business you save keeps that ID plus what its own website says (name, phone, email); its Google listing shows again, fresh, when you open the lead. Google asks for billing details, and includes about 1,000 free searches and 1,000 free look-ups of a saved lead's listing a month.",
       done: f.places,
       status: f.places ? "Connected" : "Using the free map",
       steps: f.places
@@ -456,7 +456,7 @@ export const NEEDS: Record<Need, { name: string; anchor: SetupId | "advanced"; p
   payments: { name: "card payments", anchor: "payments", plural: true },
   paypal: { name: "PayPal", anchor: "payments" },
   reddit: { name: "Reddit's official access", anchor: "advanced" },
-  places: { name: "Google Places", anchor: "advanced" },
+  places: { name: "Google Maps", anchor: "advanced" },
   pexels: { name: "Pexels", anchor: "advanced" },
   grok: { name: "Grok (xAI)", anchor: "advanced" },
   firecrawl: { name: "Firecrawl", anchor: "advanced" },

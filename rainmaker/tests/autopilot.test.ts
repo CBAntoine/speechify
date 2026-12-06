@@ -36,6 +36,12 @@ test("pickForOutreach takes the best new leads nobody has written to", () => {
   assert.deepEqual(picked, ["b", "a"]);
 });
 
+test("pickForOutreach leaves out a business saved from Google without a name", () => {
+  // All that's kept of it is an ID: there is no name to write to until the owner types one.
+  const leads = [lead("a", { score: 70 }), lead("g", { score: 95, unnamed: true, name: "Dentist near Toronto, ON (from Google Maps)" })];
+  assert.deepEqual(pickForOutreach(leads, [], { minScore: 60, personalizePerRun: 5 }).map((l) => l.id), ["a"]);
+});
+
 test("follow-ups come due by day offset after the first sent email", () => {
   const sequence = [
     { dayOffset: 3, subject: "re", body: "2" },

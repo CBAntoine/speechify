@@ -1,6 +1,7 @@
 import "server-only";
 import { listRecs } from "@/lib/records";
 import { addActivity, createDraft, getLead, listLeads, updateLead } from "@/lib/repo";
+import { assertNamed } from "@/lib/http";
 import { siteUrlStatic } from "@/lib/site";
 import { agentEmail, cancelEmail, markThread, type AgentEmailInput, type AgentEmailResult } from "@/lib/mail/actions";
 import { broadcastAudience, pace, saveBroadcast, startBroadcast, testBroadcast } from "@/lib/mail/broadcasts";
@@ -587,6 +588,7 @@ export const MAIL_TOOLS: Record<MailToolName, ToolDef> = {
     run: async (input, ctx) => {
       const lead = str(input.lead_id, 80) ? await getLead(String(input.lead_id)) : undefined;
       if (input.lead_id && !lead) return { result: { error: "Lead not found" }, summary: "Lead not found" };
+      if (lead) assertNamed(lead);
       const website = lead?.website ?? str(input.website, 300);
       const name = lead?.name ?? str(input.business_name, 160);
       if (!website && !name) return { result: { error: "Give a lead_id, a website or a business name" }, summary: "Nothing to look up" };

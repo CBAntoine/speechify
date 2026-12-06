@@ -4,9 +4,14 @@ import { expandPlace } from "@/lib/regions";
 import type { Prospect } from "@/lib/types";
 import { notConnected } from "@/lib/setup";
 
-// Google Places API (New), Text Search. Needs GOOGLE_PLACES_API_KEY with the
-// "Places API (New)" enabled. Returns ratings and review counts, which
-// OpenStreetMap doesn't have.
+// Google Places API (New): Text Search to find businesses, Place Details to
+// look one up again by its ID. Needs GOOGLE_PLACES_API_KEY with the
+// "Places API (New)" enabled.
+//
+// What comes back here is Google's, and Google's terms let an app keep only
+// the place ID. So these results are for showing on screen (with the
+// "Google Maps" credit) and for finding the business's own website; what gets
+// saved or handed to an agent goes through ./own-site.ts first.
 
 const FIELDS = [
   "places.id",
@@ -43,6 +48,44 @@ type PlacesResponse = {
 
 export function placesEnabled(): boolean {
   return Boolean(process.env.GOOGLE_PLACES_API_KEY);
+}
+
+/** What Google says about a place right now. For the screen only: never saved. */
+export interface LivePlace {
+  name?: string;
+  address?: string;
+  phone?: string;
+  website?: string;
+  rating?: number;
+  reviews?: number;
+  mapsUrl?: string;
+  closed?: "for now" | "for good";
+}
+
+const DETAIL_FIELDS = ["id", "displayName", "formattedAddress", "nationalPhoneNumber", "websiteUri", "rating", "userRatingCount", "googleMapsUri", "businessStatus"].join(",");
+
+/** Look a place up again by the ID that was kept. Null when Google no longer lists it. */
+export async function placeDetails(placeId: string): Promise<LivePlace | null> {
+  const key = process.env.GOOGLE_PLACES_API_KEY;
+  if (!key) throw new Error(notConnected("places"));
+  const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+    headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": DETAIL_FIELDS },
+    cache: "no-store",
+    signal: AbortSignal.timeout(12_000),
+  });
+  const data = (await res.json().catch(() => ({}))) as NonNullable<PlacesResponse["places"]>[number] & { error?: { message?: string; status?: string } };
+  if (res.status === 404 || data.error?.status === "NOT_FOUND") return null;
+  if (!res.ok) throw new Error(`Google Maps lookup failed: ${data.error?.message ?? `HTTP ${res.status}`}`);
+  return {
+    name: data.displayName?.text,
+    address: data.formattedAddress,
+    phone: data.nationalPhoneNumber,
+    website: data.websiteUri,
+    rating: data.rating,
+    reviews: data.userRatingCount,
+    mapsUrl: data.googleMapsUri,
+    closed: data.businessStatus === "CLOSED_PERMANENTLY" ? "for good" : data.businessStatus === "CLOSED_TEMPORARILY" ? "for now" : undefined,
+  };
 }
 
 export async function searchPlaces(params: {

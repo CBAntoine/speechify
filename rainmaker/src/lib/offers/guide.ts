@@ -16,6 +16,7 @@ import { deleteAgent } from "@/lib/elevenlabs/receptionist";
 import { getNiche } from "@/lib/niches";
 import { domainOf, normalizeUrl } from "@/lib/net";
 import { addActivity, createDraft, createTask, getLead, getProfile } from "@/lib/repo";
+import { assertNamed } from "@/lib/http";
 import { siteUrlStatic } from "@/lib/site";
 import { readDb, update } from "@/lib/store";
 import type { GuideDemo, Lead } from "@/lib/types";
@@ -72,6 +73,7 @@ export async function buildGuide(leadId: string, createdBy = "user", opts: { tex
   const lead = await getLead(leadId);
   if (!lead) throw new Error("Lead not found");
   if (lead.guide) return lead.guide;
+  assertNamed(lead);
   const pasted = opts.text?.trim().slice(0, 60_000);
   if (pasted !== undefined && pasted.length < 40) throw new Error("Paste a bit more: their services, prices, hours, areas and common questions.");
   if (!lead.website && !pasted) throw new Error("Add their website first: the guide learns everything from it. Or paste the details it should know.");

@@ -48,7 +48,8 @@ export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; 
       open_value_per_month: open.reduce((a, l) => a + (l.value ?? 0), 0),
       won_value_per_month: db.leads.filter((l) => l.stage === "won").reduce((a, l) => a + (l.value ?? 0), 0),
       hot_new_leads: db.leads.filter((l) => l.stage === "new" && (l.score ?? 0) >= 70).length,
-      top_open_leads: [...open]
+      top_open_leads: open
+        .filter((l) => !l.unnamed)
         .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
         .slice(0, 8)
         .map((l) => ({ lead_id: l.id, name: l.name, stage: l.stage, score: l.score ?? null, niche: l.niche, city: l.city ?? null, next_step: l.nextStep ?? null })),

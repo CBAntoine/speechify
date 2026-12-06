@@ -141,7 +141,7 @@ export const PLAYBOOKS: Playbook[] = [
     tag: "Easy to see, easy to sell",
     why: "Fewer reviews than nearby competitors costs map rankings and clicks. It's a visible, specific opener.",
     steps: [
-      "Add a Google Places key so search returns ratings and review counts.",
+      "Connect Google Maps (Settings, then Advanced) so search shows ratings and review counts. They show in Find clients and again when you open a saved lead; they aren't stored.",
       "Filter “Few reviews” and compare with the top 3 competitors in the same search.",
       "Offer automated review requests after every visit or job.",
     ],

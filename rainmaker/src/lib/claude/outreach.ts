@@ -8,6 +8,7 @@ import { topSignals } from "@/lib/prospecting/score";
 import type { AgencyProfile, Channel, Lead } from "@/lib/types";
 import { aiJob } from "@/lib/brain";
 import { elevenJson } from "@/lib/elevenlabs/write";
+import { assertNamed } from "@/lib/http";
 
 export const OutreachSchema = z.object({
   subject: z.string(),
@@ -106,12 +107,14 @@ async function claudeOutreach(content: string): Promise<OutreachContent> {
 
 /** Written by Claude, or by the owner's ElevenLabs agent when it's picked or covering for Claude. */
 export async function generateOutreach(lead: Lead, profile: AgencyProfile, focus: Channel = "email", pitch?: OutreachPitch): Promise<OutreachContent> {
+  assertNamed(lead);
   const content = prompt(lead, profile, focus, pitch);
   return aiJob<OutreachContent>({ claude: () => claudeOutreach(content), eleven: () => elevenJson(OutreachSchema, SYSTEM, content, "write this message") });
 }
 
 /** A no-AI message built from the audit, for demo mode. */
 export function templateOutreach(lead: Lead, profile: AgencyProfile, pitch?: OutreachPitch): OutreachContent {
+  assertNamed(lead);
   const niche = getNiche(lead.niche);
   const top = topSignals(lead.signals, 1)[0];
   const hi = lead.contactName ? `Hi ${lead.contactName.split(" ")[0]},` : "Hi there,";

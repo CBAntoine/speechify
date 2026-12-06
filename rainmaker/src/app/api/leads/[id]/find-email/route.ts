@@ -1,4 +1,4 @@
-import { HttpError, route, type IdParams } from "@/lib/http";
+import { assertNamed, HttpError, route, type IdParams } from "@/lib/http";
 import { findContactEmail } from "@/lib/prospecting/find-email";
 import { addActivity, getLead, updateLead } from "@/lib/repo";
 
@@ -12,6 +12,7 @@ export const maxDuration = 120;
 export const POST = route(async (_req: Request, { params }: IdParams) => {
   const lead = await getLead((await params).id);
   if (!lead) throw new HttpError(404, "Lead not found");
+  assertNamed(lead);
   const r = await findContactEmail({ website: lead.website, name: lead.name, city: lead.city, deadline: Date.now() + 100_000 });
   let saved = lead;
   if (!lead.email && r.best) {

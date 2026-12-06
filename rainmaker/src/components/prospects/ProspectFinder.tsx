@@ -9,9 +9,10 @@ import {
 } from "lucide-react";
 import { api, Drawer, useToast } from "@/components/client";
 import { AuditDetails, SignalList } from "@/components/AuditDetails";
+import { GoogleMapsCredit, GoogleTerms } from "@/components/GoogleMaps";
 import { DynIcon, Empty, ScoreRing, SignalChips, TierBadge } from "@/components/ui";
 import { PlacePicker, loadSavedPlace, savePlace } from "@/components/PlacePicker";
-import type { AuditResult, LeadSource, Prospect, Signal } from "@/lib/types";
+import type { AuditResult, LeadSource, OwnSite, Prospect, Signal } from "@/lib/types";
 import type { AiStatus } from "@/lib/brain-words";
 
 export interface NicheLite {
@@ -44,7 +45,7 @@ function has(signals: Signal[] | undefined, id: string) {
   return Boolean(signals?.some((s) => s.id === id));
 }
 
-const SOURCE_LABEL: Record<string, string> = { google_places: "Google Places", openstreetmap: "OpenStreetMap", open_data: "City licences", web: "Claude web research" };
+const SOURCE_LABEL: Record<string, string> = { google_places: "Google Maps", openstreetmap: "OpenStreetMap", open_data: "City licences", web: "Claude web research" };
 
 export function ProspectFinder({
   niches,
@@ -90,11 +91,11 @@ export function ProspectFinder({
       setSelected(new Set());
       const timers: ReturnType<typeof setTimeout>[] = [];
       const later = (ms: number, text: string) => timers.push(setTimeout(() => setPhase(text), ms));
-      // 20 results: one Google Places request per search when a key is set.
+      // 20 results: one Google request per search when a key is set.
       const body = { niche: nicheText, location: near ? "" : location, ...(near ? { lat: near.lat, lon: near.lon } : {}), radiusKm: radius, limit: 20, audit: 10 };
       try {
-        setPhase(places ? "Searching Google Places…" : "Searching OpenStreetMap…");
-        later(7000, "Checking their websites for gaps…");
+        setPhase(places ? "Searching Google Maps…" : "Searching OpenStreetMap…");
+        later(7000, places ? "Reading each business's own website…" : "Checking their websites for gaps…");
         later(16000, "Scoring who needs you most…");
         const res = await api<Result>("/api/prospects/search", { method: "POST", json: body });
         setResult(res);
@@ -188,12 +189,21 @@ export function ProspectFinder({
     if (!list.length) return;
     setBusy("save");
     try {
-      const res = await api<{ saved: { id: string; name: string; sourceId?: string }[]; skipped: { name: string; leadId?: string }[] }>("/api/leads", { method: "POST", json: { prospects: list } });
-      for (const p of list) {
-        const s = res.saved.find((x) => x.name === p.name) ?? res.skipped.find((x) => x.name === p.name);
-        if (s) updateProspect(p.key, { savedLeadId: "id" in s ? s.id : s.leadId });
-      }
-      toast(res.saved.length ? `Added ${res.saved.length} to your pipeline${res.skipped.length ? ` (${res.skipped.length} already there)` : ""}` : "Already in your pipeline");
+      // `what` and `where` are your own search words: they label a business that has no name to keep.
+      const res = await api<{ saved: { id: string; unnamed?: boolean }[]; skipped: { leadId?: string }[]; ids: Record<string, string> }>("/api/leads", {
+        method: "POST",
+        json: { prospects: list, what: result?.niche.label, where: result?.location },
+      });
+      // A saved lead's name can differ from the result's (see the Google note), so they're matched by key.
+      for (const p of list) if (res.ids[p.key]) updateProspect(p.key, { savedLeadId: res.ids[p.key] });
+      const bare = res.saved.filter((l) => l.unnamed).length;
+      toast(
+        res.saved.length
+          ? `Added ${res.saved.length} to your pipeline${res.skipped.length ? ` (${res.skipped.length} already there)` : ""}${
+              bare ? `. ${bare} ${bare === 1 ? "has" : "have"} no website to read, so ${bare === 1 ? "it's" : "they're"} saved without a name: open ${bare === 1 ? "it" : "one"} to see who it is.` : ""
+            }`
+          : "Already in your pipeline"
+      );
       setSelected(new Set());
       router.refresh();
     } catch (e) {
@@ -207,12 +217,14 @@ export function ProspectFinder({
     if (!p.website) return;
     setBusy(p.key);
     try {
-      const res = await api<{ audit: AuditResult; signals: Signal[]; score: number }>("/api/prospects/audit", {
+      const res = await api<{ audit: AuditResult; signals: Signal[]; score: number; own?: OwnSite }>("/api/prospects/audit", {
         method: "POST",
         json: { url: p.website, niche: p.niche, rating: p.rating, reviewCount: p.reviewCount, phone: p.phone },
       });
-      updateProspect(p.key, { audit: res.audit, signals: res.signals, score: res.score });
-      if (detail?.key === p.key) setDetail({ ...p, audit: res.audit, signals: res.signals, score: res.score });
+      // For a business found on Google, what its own site says is what gets saved.
+      const read = { audit: res.audit, signals: res.signals, score: res.score, ...(p.source === "google_places" ? { own: res.own } : {}) };
+      updateProspect(p.key, read);
+      if (detail?.key === p.key) setDetail({ ...p, ...read });
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
     } finally {
@@ -220,8 +232,15 @@ export function ProspectFinder({
     }
   }
 
-  const adsHref = (p: Prospect) =>
-    `/ads?${new URLSearchParams({ business: p.name, niche: p.niche, location: result?.location ?? location, ...(p.website ? { website: p.website } : {}), ...(p.savedLeadId ? { lead: p.savedLeadId } : {}) })}`;
+  // An ad gets saved, and Google's details can't be: for a business found on Google, only what its own website says goes along.
+  const adsHref = (p: Prospect) => {
+    const google = p.source === "google_places";
+    const name = google ? p.own?.name : p.name;
+    const website = google ? p.own?.website : p.website;
+    // One saved without a name has nothing to make an ad from yet, so the ad starts blank.
+    const lead = p.savedLeadId && !(google && !p.own) ? p.savedLeadId : undefined;
+    return `/ads?${new URLSearchParams({ ...(name ? { business: name } : {}), niche: p.niche, location: result?.location ?? location, ...(website ? { website } : {}), ...(lead ? { lead } : {}) })}`;
+  };
 
   const toggle = (key: string) =>
     setSelected((s) => {
@@ -377,6 +396,8 @@ export function ProspectFinder({
                       {src.label.replace(/^City of (\S+) business licences$/, "$1 licences")} · {src.count}
                     </span>
                   ))
+                ) : result.source === "google_places" ? (
+                  <GoogleMapsCredit />
                 ) : (
                   <span className="badge outline">{SOURCE_LABEL[result.source] ?? result.source}</span>
                 )}
@@ -387,6 +408,15 @@ export function ProspectFinder({
                 </button>
               )}
             </div>
+            {result.source === "google_places" && (
+              <div className="tip neutral" data-google-note>
+                <Lightbulb size={15} />
+                <span>
+                  These come from Google Maps. <GoogleTerms /> When you add one to your pipeline, Rainmaker keeps Google&apos;s ID for it and what the business&apos;s own website says (its name, phone and
+                  email). Google&apos;s rating and listing show again, fresh, each time you open the lead.
+                </span>
+              </div>
+            )}
             {result.note && (
               <div className="tip neutral">
                 <Lightbulb size={15} />
@@ -449,6 +479,9 @@ export function ProspectFinder({
                       )}
                     </div>
                     {p.foundIn?.length ? <div className="faint small">Found in {p.foundIn.join(", ")}</div> : null}
+                    {p.source === "google_places" && !p.own && !p.savedLeadId && (!p.website || p.audit) && (
+                      <div className="faint small">No website of its own to read, so adding it keeps a link to it on Google Maps and not its name.</div>
+                    )}
                     <SignalChips signals={p.signals} />
                     <div className="actions">
                       {p.savedLeadId ? (
@@ -558,6 +591,7 @@ export function ProspectFinder({
                 <div className="row" style={{ gap: 8, marginBottom: 6 }}>
                   <TierBadge score={detail.score} />
                   <span className="faint small">{detail.category}</span>
+                  {detail.source === "google_places" && <GoogleMapsCredit />}
                 </div>
                 <h2>{detail.name}</h2>
                 {detail.address && <div className="muted small" style={{ marginTop: 4 }}>{detail.address}</div>}

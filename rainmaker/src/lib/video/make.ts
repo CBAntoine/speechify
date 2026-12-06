@@ -16,6 +16,7 @@ import { auditWebsite } from "@/lib/prospecting/audit";
 import { robotsAllowed } from "@/lib/prospecting/crawler";
 import { deriveSignals, scoreProspect } from "@/lib/prospecting/score";
 import { addActivity, createDraft, getLead, getProfile, updateLead } from "@/lib/repo";
+import { assertNamed } from "@/lib/http";
 import { siteUrlStatic } from "@/lib/site";
 import { readDb, update } from "@/lib/store";
 import type { Draft, Lead, VideoAd } from "@/lib/types";
@@ -120,6 +121,7 @@ export interface MakeOptions {
 export async function createVideoAd(leadId: string, opts: MakeOptions): Promise<{ video: VideoAd; notes: string[] }> {
   let lead = await getLead(leadId);
   if (!lead) throw new Error("Lead not found");
+  assertNamed(lead);
   const picked = [...new Set(opts.products)].map((id) => getOffer(id)).filter((o): o is Offer => Boolean(o && o.kind === "product")).slice(0, 4);
   if (!picked.length) throw new Error("Tick at least one product for the video to sell.");
   const notes: string[] = [];

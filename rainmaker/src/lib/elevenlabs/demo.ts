@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { addActivity, getLead, getProfile } from "@/lib/repo";
+import { assertNamed } from "@/lib/http";
 import { readDb, update } from "@/lib/store";
 import type { DemoAgent, Lead } from "@/lib/types";
 import { createReceptionist, deleteAgent } from "./receptionist";
@@ -15,6 +16,7 @@ export async function buildDemo(leadId: string, createdBy = "user"): Promise<Dem
   const lead = await getLead(leadId);
   if (!lead) throw new Error("Lead not found");
   if (lead.demo) return lead.demo;
+  assertNamed(lead);
   const profile = await getProfile();
   const { agentId, knowledgeBaseId } = await createReceptionist(
     { business: lead.name, niche: lead.niche, city: lead.city, address: lead.address, phone: lead.phone, email: lead.email, website: lead.website, audit: lead.audit, agencyName: profile.agencyName },

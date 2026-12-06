@@ -3,20 +3,17 @@
 
 import type { Niche } from "../niches.ts";
 import type { Prospect } from "../types.ts";
-import { formatPhone } from "./crawl-parse.ts";
+import { formatPhone, isListingHost } from "./crawl-parse.ts";
 import { nameKey } from "./opendata-parse.ts";
 import { distanceKm } from "./osm-parse.ts";
 
 export const WEB_RESEARCH = "Claude web research";
 
-// Listing and social sites: a page there is a source, not the business's website.
-const DIRECTORY = /(^|\.)(yelp|yellowpages|homestars|facebook|instagram|linkedin|twitter|x|tiktok|youtube|google|goo|bbb|houzz|angi|angieslist|homeadvisor|thumbtack|411|canpages|n49|cylex|manta|foursquare|tripadvisor|mapquest|bing|nextdoor|trustedpros|ratemds|opencare|realtor|kijiji|craigslist)\.[a-z.]+$/i;
-
 function website(raw: unknown): string | undefined {
   if (typeof raw !== "string" || !raw.trim()) return undefined;
   try {
     const u = new URL(/^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`);
-    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".") || DIRECTORY.test(u.hostname)) return undefined;
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".") || isListingHost(u.hostname)) return undefined;
     return `${u.protocol}//${u.host}${u.pathname === "/" ? "/" : u.pathname}`;
   } catch {
     return undefined;

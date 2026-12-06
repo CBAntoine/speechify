@@ -48,7 +48,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
             <span className="faint">
               Data:{" "}
               {i.googlePlaces
-                ? "Google Places"
+                ? "Google Maps, and each business's own website"
                 : `OpenStreetMap, city licence lists${ai.research ? ", Claude web research" : ""} and Rainmaker's own crawler`}
               .
             </span>

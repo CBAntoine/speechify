@@ -6,12 +6,13 @@ import { findBusinessesWithClaude } from "@/lib/claude/find-businesses";
 import { describeError as describeClaudeError } from "@/lib/claude/client";
 import { claudeOnly, currentBrain } from "@/lib/brain";
 import { expandPlace, parsePlace } from "@/lib/regions";
-import { auditWebsite, mapLimit } from "./audit";
+import { mapLimit } from "./audit";
 import { crawlSite, findWebsite } from "./crawler";
 import { searchOpenData } from "./opendata";
 import { geocode, searchOsm, type Place } from "./osm";
 import { placesEnabled, searchPlaces } from "./places";
 import { formatPhone } from "./crawl-parse";
+import { keptOfGoogle, ownSiteOf } from "./own-site";
 import { crawlOrder, mergeProspects, WEB_RESEARCH } from "./research-parse";
 import { deriveSignals, scoreProspect } from "./score";
 
@@ -20,11 +21,18 @@ export interface SearchInput {
   location: string;
   limit?: number;
   radiusKm?: number;
-  /** Audit the websites of the first N results. */
+  /** Audit the websites of the first N results. (Google results always have theirs read: it's what gets kept.) */
   audit?: number;
   source?: "auto" | "google" | "osm";
   /** Search around coordinates (e.g. the phone's GPS) instead of geocoding `location`. */
   near?: { lat: number; lon: number };
+  /**
+   * Keep Google's own details (name, phone, rating…) on each Google result.
+   * Only for showing them on screen straight away, with Google's credit:
+   * never for anything that's saved, logged or handed to an agent. Without
+   * it, Google results come back cut down to what may be kept (./own-site.ts).
+   */
+  liveDetails?: boolean;
 }
 
 export interface SearchResult {
@@ -86,13 +94,20 @@ export function scoreAll(prospects: Prospect[], niche: Niche): Prospect[] {
   });
 }
 
-export async function auditProspects(prospects: Prospect[], max: number): Promise<Prospect[]> {
-  const targets = prospects.filter((p) => p.website && !p.audit).slice(0, max);
-  const audited = await mapLimit(targets, 4, async (p) => ({ key: p.key, audit: await auditWebsite(p.website!) }));
-  const byKey = new Map(audited.map((a) => [a.key, a.audit]));
-  return prospects.map((p) => {
-    const audit = byKey.get(p.key) ?? p.audit;
-    return audit ? { ...p, audit, email: p.email ?? audit.emails[0] } : p;
+/**
+ * Read the own website of each business found on Google: the check for gaps,
+ * and its name, phone, email and address as the site itself gives them, which
+ * is all that may be kept about it besides Google's ID. Stops starting new
+ * sites at the deadline.
+ */
+export async function readOwnSites(prospects: Prospect[], deadline: number): Promise<void> {
+  const todo = prospects.filter((p) => p.source === "google_places" && p.website && !p.own);
+  await mapLimit(todo, 6, async (p) => {
+    if (Date.now() > deadline) return;
+    const read = await crawlSite(p.website!);
+    p.audit = read.audit;
+    p.own = ownSiteOf(read);
+    p.email ??= p.own?.email;
   });
 }
 
@@ -135,17 +150,12 @@ async function searchCenter(n: Normalized): Promise<Place> {
   return center;
 }
 
-/** Audit, score, mark ones already saved, best first. */
+/** Score, mark ones already saved, best first. */
 async function finish(
   n: Normalized,
-  found: { source: LeadSource; prospects: Prospect[]; center?: Place; note?: string; sources?: SearchResult["sources"] },
-  audit?: number
+  found: { source: LeadSource; prospects: Prospect[]; center?: Place; note?: string; sources?: SearchResult["sources"] }
 ): Promise<SearchResult> {
-  let prospects = found.prospects;
-  if (audit && audit > 0) {
-    prospects = await auditProspects(prospects, audit);
-  }
-  prospects = scoreAll(prospects, n.niche);
+  let prospects = scoreAll(found.prospects, n.niche);
 
   const leads = await listLeads();
   prospects = prospects.map((p) => {
@@ -202,8 +212,17 @@ const OSM = "OpenStreetMap";
 export async function findBusinesses(input: SearchInput): Promise<SearchResult> {
   const n = normalize(input);
   if (!inHouse(n.wanted)) {
-    const prospects = await searchPlaces({ niche: n.niche, location: n.location, limit: n.limit, near: n.near ? { ...n.near, radiusKm: n.radiusKm } : undefined });
-    return finish(n, { source: "google_places", prospects }, input.audit);
+    const found = await searchPlaces({ niche: n.niche, location: n.location, limit: n.limit, near: n.near ? { ...n.near, radiusKm: n.radiusKm } : undefined });
+    await readOwnSites(found, Date.now() + 40_000);
+    if (input.liveDetails) return finish(n, { source: "google_places", prospects: found });
+    // For anything that saves, logs or passes results on: Google's ID and what each business's own website says.
+    // One with no website to read has nothing left but the ID, so it's left out (the owner sees those in Find clients).
+    const kept = found.map((p) => keptOfGoogle(p, n.niche)).filter((p) => !p.unnamed);
+    const left = found.length - kept.length;
+    const note = left
+      ? `${left} more ${left === 1 ? "business has" : "businesses have"} no website of ${left === 1 ? "its" : "their"} own that could be read. Google's terms let an app keep nothing about those but an ID, so they're left out here. The owner can see them in Find clients.`
+      : undefined;
+    return finish(n, { source: "google_places", prospects: kept, note });
   }
 
   // In-house: the free sources in parallel, Claude's web research when they
@@ -266,5 +285,5 @@ export async function findBusinesses(input: SearchInput): Promise<SearchResult> 
     : brain === "elevenlabs"
       ? "Free sources: OpenStreetMap (© OpenStreetMap contributors) and city licence lists (Toronto, Vancouver, Calgary, Edmonton). Websites, phones and emails come from Rainmaker's crawler. Claude's web research is off while your ElevenLabs agent does the AI work."
       : "Free sources: OpenStreetMap (© OpenStreetMap contributors) and city licence lists (Toronto, Vancouver, Calgary, Edmonton). Websites, phones and emails come from Rainmaker's crawler. Add a Claude API key so it also searches the web, which finds far more tradespeople.";
-  return finish(n, { source: primary, prospects: pool, center, note, sources }, 0);
+  return finish(n, { source: primary, prospects: pool, center, note, sources });
 }

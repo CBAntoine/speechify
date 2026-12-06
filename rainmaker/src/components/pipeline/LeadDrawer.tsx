@@ -8,6 +8,8 @@ import { api, CopyButton, Drawer, useToast } from "@/components/client";
 import { shareOrCopy, useCanShare } from "@/components/pwa";
 import { topSignals } from "@/lib/prospecting/score";
 import { AuditDetails, SignalList } from "@/components/AuditDetails";
+import { GoogleListing } from "@/components/GoogleMaps";
+import { directionsLink, mapsLink } from "@/lib/prospecting/own-site";
 import { GuidePanel } from "./GuidePanel";
 import { SellPanel } from "./SellPanel";
 import { DynIcon, ScoreRing, TierBadge } from "@/components/ui";
@@ -63,7 +65,7 @@ export function LeadDrawer({
 
   useEffect(() => {
     if (!lead) return;
-    setForm({ contactName: lead.contactName, email: lead.email, phone: lead.phone, website: lead.website, value: lead.value, nextStep: lead.nextStep });
+    setForm({ name: lead.name, contactName: lead.contactName, email: lead.email, phone: lead.phone, website: lead.website, value: lead.value, nextStep: lead.nextStep });
     setNotes(lead.notes ?? "");
     setOutreach(null);
     setSubject("");
@@ -122,7 +124,10 @@ export function LeadDrawer({
     try {
       const res = await api<{ lead: Lead }>(`/api/leads/${lead!.id}/audit`, { method: "POST", json: { url: form.website } });
       onChange(res.lead);
-      toast("Audit updated");
+      const named = res.lead.name !== lead!.name;
+      // Saved without a name, and its own website has now been read: the site says what it's called.
+      if (named) setForm((f) => ({ ...f, name: res.lead.name, phone: f.phone || res.lead.phone, website: res.lead.website, email: f.email || res.lead.email }));
+      toast(named ? `Its own website calls it ${res.lead.name}. Saved under that name.` : "Audit updated");
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), "error");
     } finally {
@@ -215,7 +220,18 @@ export function LeadDrawer({
         {tab === "overview" && (
           <>
             <QuickActions lead={lead} />
+            <GoogleListing lead={lead} />
             <section className="stack" style={{ gap: 10 }}>
+              <label className="field">
+                <span>Business name</span>
+                <input className="input" value={form.name ?? ""} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                {lead.unnamed && (
+                  <small>
+                    It was saved without a name: Google lets an app keep a business&apos;s ID and nothing else, and this one has no website to read a name from. Who it is shows above, straight
+                    from Google. Type your own name for it here if you like.
+                  </small>
+                )}
+              </label>
               <div className="grid-2">
                 <label className="field">
                   <span>Contact name</span>
@@ -243,10 +259,10 @@ export function LeadDrawer({
                 </label>
               </div>
               <div className="row wrap">
-                <button className="btn primary sm" onClick={() => void patch(form, "Saved")} disabled={busy === "patch"}>
+                <button className="btn primary sm" onClick={() => void patch({ ...form, name: form.name?.trim() || lead.name }, "Saved")} disabled={busy === "patch"}>
                   <Save size={14} /> Save details
                 </button>
-                {!lead.email && (lead.website || lead.name) && (
+                {!lead.email && !lead.unnamed && (lead.website || lead.name) && (
                   <button className="btn sm" onClick={() => void findEmail()} disabled={busy === "find-email"}>
                     {busy === "find-email" ? <LoaderCircle size={14} className="spin" /> : <AtSign size={14} />} {busy === "find-email" ? "Looking…" : "Find their email"}
                   </button>
@@ -279,8 +295,12 @@ export function LeadDrawer({
               </div>
               <SignalList signals={lead.signals} />
             </section>
-            <SellPanel lead={lead} onChange={(l) => onChange(l)} />
-            <GuidePanel lead={lead} onChange={(l) => onChange(l)} />
+            {!lead.unnamed && (
+              <>
+                <SellPanel lead={lead} onChange={(l) => onChange(l)} />
+                <GuidePanel lead={lead} onChange={(l) => onChange(l)} />
+              </>
+            )}
             {lead.audit && (
               <section>
                 <div className="section-title">Website check</div>
@@ -293,12 +313,22 @@ export function LeadDrawer({
             <section>
               <div className="section-title">Look closer</div>
               <div className="row wrap">
-                <a className="btn sm" href={`https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=keyword_unordered&q=${encodeURIComponent(lead.name)}`} target="_blank" rel="noreferrer">
-                  Meta Ad Library <ExternalLink size={12} />
-                </a>
-                <a className="btn sm" href={`https://www.google.com/search?q=${encodeURIComponent(`${lead.name} ${lead.city ?? ""} reviews`)}`} target="_blank" rel="noreferrer">
-                  Google reviews <ExternalLink size={12} />
-                </a>
+                {!lead.unnamed && (
+                  <a className="btn sm" href={`https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=keyword_unordered&q=${encodeURIComponent(lead.name)}`} target="_blank" rel="noreferrer">
+                    Meta Ad Library <ExternalLink size={12} />
+                  </a>
+                )}
+                {lead.source === "google_places" && lead.sourceId ? (
+                  <a className="btn sm" href={mapsLink(lead.sourceId, lead.unnamed ? undefined : lead.name)} target="_blank" rel="noreferrer">
+                    Google reviews <ExternalLink size={12} />
+                  </a>
+                ) : (
+                  !lead.unnamed && (
+                    <a className="btn sm" href={`https://www.google.com/search?q=${encodeURIComponent(`${lead.name} ${lead.city ?? ""} reviews`)}`} target="_blank" rel="noreferrer">
+                      Google reviews <ExternalLink size={12} />
+                    </a>
+                  )
+                )}
                 {lead.mapsUrl && (
                   <a className="btn sm" href={lead.mapsUrl} target="_blank" rel="noreferrer">
                     Map listing <ExternalLink size={12} />
@@ -309,7 +339,9 @@ export function LeadDrawer({
           </>
         )}
 
-        {tab === "outreach" && (
+        {(tab === "outreach" || tab === "ads") && lead.unnamed && <NameFirst onOverview={() => setTab("overview")} />}
+
+        {tab === "outreach" && !lead.unnamed && (
           <>
             <div className="tabs">
               {(
@@ -421,7 +453,7 @@ export function LeadDrawer({
           </>
         )}
 
-        {tab === "ads" && (
+        {tab === "ads" && !lead.unnamed && (
           <>
             <div className="card card-pad stack" style={{ gap: 10, alignItems: "flex-start" }}>
               <div style={{ fontWeight: 600 }}>Win them with a free sample</div>
@@ -475,7 +507,7 @@ export function LeadDrawer({
                 {timeAgo(lead.createdAt)} by {lead.createdBy?.startsWith("agent:") ? "an agent" : "you"}
               </dd>
               <dt>Source</dt>
-              <dd>{lead.source.replace("_", " ")}</dd>
+              <dd>{lead.source === "google_places" ? "Google Maps" : lead.source.replace("_", " ")}</dd>
               <dt>Deal value</dt>
               <dd>{money(lead.value)}/mo</dd>
             </dl>
@@ -491,11 +523,34 @@ export function LeadDrawer({
   );
 }
 
+/** In place of the writing tools for a business saved without a name: there's nothing to write to yet. */
+function NameFirst({ onOverview }: { onOverview: () => void }) {
+  return (
+    <div className="card card-pad stack" style={{ gap: 10, alignItems: "flex-start" }} data-name-first>
+      <div style={{ fontWeight: 600 }}>Give this lead a name first</div>
+      <div className="muted small">
+        It was saved from Google Maps without a name, so there&apos;s nothing to write to yet. On Overview, see who it is under On Google Maps, type a name for it and tap Save
+        details. Messages, ads and videos for it open up after that.
+      </div>
+      <button className="btn primary sm" onClick={onOverview}>
+        Go to Overview
+      </button>
+    </div>
+  );
+}
+
 /** Big tap targets for what you do from a phone: call, text, email, drive there. */
 function QuickActions({ lead }: { lead: Lead }) {
   const toast = useToast();
   const phone = lead.phone?.replace(/[^\d+]/g, "");
   const dest = lead.lat !== undefined && lead.lon !== undefined ? `${lead.lat},${lead.lon}` : [lead.name, lead.address ?? lead.city].filter(Boolean).join(" ");
+  // A business found on Google is found again by the ID that was kept.
+  const directions =
+    lead.source === "google_places" && lead.sourceId
+      ? directionsLink(lead.sourceId, lead.unnamed ? undefined : lead.name)
+      : dest
+        ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`
+        : undefined;
   const summary = [
     lead.name,
     lead.address ?? lead.city,
@@ -527,8 +582,8 @@ function QuickActions({ lead }: { lead: Lead }) {
           <Globe size={20} /> Website
         </a>
       )}
-      {dest && (
-        <a className="quick-action" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`} target="_blank" rel="noreferrer">
+      {directions && (
+        <a className="quick-action" href={directions} target="_blank" rel="noreferrer">
           <MapPinned size={20} /> Directions
         </a>
       )}

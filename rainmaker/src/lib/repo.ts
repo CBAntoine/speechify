@@ -3,6 +3,7 @@ import { newId, readDb, update } from "./store";
 import { deleteAssets } from "./assets";
 import { getNiche } from "./niches";
 import { domainOf } from "./net";
+import { keptOfGoogle, placeholderName } from "./prospecting/own-site";
 import { STAGES } from "./types";
 import type { Activity, AdCampaign, AgencyProfile, Db, Draft, Lead, Prospect, Stage, Task } from "./types";
 
@@ -43,31 +44,50 @@ function norm(s: string | undefined) {
   return (s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-/** Find an existing lead that is the same business as this prospect. */
-export function findDuplicate(leads: Lead[], p: { name: string; sourceId?: string; website?: string; address?: string; city?: string }): Lead | undefined {
+/** Find an existing lead that is the same business as this prospect. A business saved without a name never matches on its name. */
+export function findDuplicate(leads: Lead[], p: { name: string; sourceId?: string; website?: string; address?: string; city?: string; unnamed?: boolean }): Lead | undefined {
   const dom = domainOf(p.website);
   return leads.find(
     (l) =>
       (p.sourceId && l.sourceId === p.sourceId) ||
       (dom && domainOf(l.website) === dom) ||
-      (norm(l.name) === norm(p.name) && (norm(l.address) === norm(p.address) || norm(l.city) === norm(p.city)))
+      (!p.unnamed && !l.unnamed && norm(l.name) === norm(p.name) && (norm(l.address) === norm(p.address) || norm(l.city) === norm(p.city)))
   );
 }
 
+/** "Roofer near Halifax, NS (from Google Maps)", then "… 2", "… 3": so several saved without a name can be told apart. */
+function numbered(base: string, leads: Lead[]): string {
+  const taken = new Set(leads.map((l) => l.name));
+  if (!taken.has(base)) return base;
+  for (let i = 2; ; i++) if (!taken.has(`${base} ${i}`)) return `${base} ${i}`;
+}
+
+/**
+ * Save search results as leads. A business found on Google is saved as
+ * Google's ID plus what its own website says, and nothing else Google gave
+ * (lib/prospecting/own-site.ts): that happens here, whatever the caller sent.
+ * `what` and `where` are the owner's own search words, used to label a
+ * business that has no name to keep. `ids` says which lead each result became.
+ */
 export async function saveProspects(
   prospects: Prospect[],
-  opts: { createdBy: string; stage?: Stage; note?: string }
-): Promise<{ saved: Lead[]; skipped: { name: string; reason: string; leadId?: string }[] }> {
+  opts: { createdBy: string; stage?: Stage; note?: string; what?: string; where?: string }
+): Promise<{ saved: Lead[]; skipped: { name: string; reason: string; leadId?: string }[]; ids: Record<string, string> }> {
   return update((db) => {
     const saved: Lead[] = [];
     const skipped: { name: string; reason: string; leadId?: string }[] = [];
-    for (const p of prospects) {
+    const ids: Record<string, string> = {};
+    for (const raw of prospects) {
+      const niche = getNiche(raw.niche);
+      const google = raw.source === "google_places";
+      const p = google ? keptOfGoogle(raw, niche, placeholderName(opts.what ?? niche?.label, opts.where)) : raw;
       const dup = findDuplicate(db.leads, p);
       if (dup) {
         skipped.push({ name: p.name, reason: "Already in your pipeline", leadId: dup.id });
+        ids[raw.key] = dup.id;
         continue;
       }
-      const niche = getNiche(p.niche);
+      if (p.unnamed) p.name = numbered(p.name, db.leads);
       const lead: Lead = {
         id: newId("lead"),
         name: p.name,
@@ -85,6 +105,8 @@ export async function saveProspects(
         reviewCount: p.reviewCount,
         source: p.source,
         sourceId: p.sourceId,
+        ...(p.unnamed ? { unnamed: true } : {}),
+        ...(google ? { googleClean: true } : {}),
         stage: opts.stage ?? "new",
         value: niche?.retainerMid,
         score: p.score,
@@ -97,6 +119,7 @@ export async function saveProspects(
       };
       db.leads.unshift(lead);
       saved.push(lead);
+      ids[raw.key] = lead.id;
     }
     if (saved.length) {
       const who = opts.createdBy.startsWith("agent:") ? "An agent" : "You";
@@ -110,7 +133,7 @@ export async function saveProspects(
         agentId: opts.createdBy.startsWith("agent:") ? opts.createdBy.slice(6) : undefined,
       });
     }
-    return structuredClone({ saved, skipped });
+    return structuredClone({ saved, skipped, ids });
   });
 }
 
@@ -150,9 +173,12 @@ export async function updateLead(id: string, patch: Partial<Lead>, actor = "user
     const lead = db.leads.find((l) => l.id === id);
     if (!lead) throw new Error("Lead not found");
     const prevStage = lead.stage;
+    const prevName = lead.name;
     for (const key of EDITABLE) {
       if (key in patch) (lead as unknown as Record<string, unknown>)[key] = patch[key];
     }
+    // The owner gave it a name of their own.
+    if (lead.unnamed && lead.name !== prevName) delete lead.unnamed;
     if (patch.stage && !STAGES.some((s) => s.id === patch.stage)) lead.stage = prevStage;
     lead.updatedAt = now();
     if (lead.stage !== prevStage) {

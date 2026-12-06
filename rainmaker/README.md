@@ -33,7 +33,7 @@ Add `ANTHROPIC_API_KEY` to switch on Claude. Claude then writes the ads and outr
 | `ANTHROPIC_API_KEY` | Claude: AI ad campaigns, AI outreach sequences, web research (including finding clients in any town), and agents that reason for themselves. Model: `claude-opus-5-5` (`CLAUDE_MODEL` to change). |
 | `AGENT_RUNTIME` | `managed` (default) or `messages`. See "How the agents run". |
 | `AGENT_RUN_BUDGET_USD` | Hard spending cap per agent run (default $3). |
-| `GOOGLE_PLACES_API_KEY` | Google Places API (New): better coverage plus ratings and review counts, which unlock the review-gap signals. |
+| `GOOGLE_PLACES_API_KEY` | Google Maps search (Places API (New)): finds more businesses and shows Google's ratings and review counts. Only Google's ID is kept for a business you save ([below](#whats-built-for-the-phone)). |
 | `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` | Email from your own Gmail: send, schedule, follow-ups, newsletters, replies and bounces ([below](#email-from-your-gmail)). Without them, "Open in my email" fills in your own mail app. |
 | `FIRECRAWL_API_KEY` | Optional. Finds more email addresses for leads (contact pages and the web) and does web research when Claude isn't connected. |
 | `APP_PASSWORD` | Puts the whole app behind a sign-in page. **Set it before you deploy anywhere public.** |
@@ -68,7 +68,7 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 | **Money → Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
 | **Money → Store & pricing** | The store's link, open or closed, and how it takes payments, at the top. Folded away until you open them: its wording, currency and billing options, and **Prices** (every price and setup fee, with the margin at full usage beside each, and a switch to hide a product). Plus the AI sales assistant. |
 | **Playbooks** (Advanced) | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
-| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, **Who does the AI work** (Claude or your ElevenLabs agent, [below](#your-elevenlabs-agent-instead-of-claude)), and **Advanced**: the copilot, how agents run, where new clients come from, two optional extras (Google ratings, Reddit's official access), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
+| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, **Who does the AI work** (Claude or your ElevenLabs agent, [below](#your-elevenlabs-agent-instead-of-claude)), and **Advanced**: the copilot, how agents run, where new clients come from, two optional extras (Google Maps in Find clients, Reddit's official access), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
 
 ### Setup
 
@@ -250,7 +250,7 @@ Rainmaker reads only public posts and **never tries to identify anonymous poster
 **Ads → Video ad** (or **Make a video ad** in a lead's Ads tab) makes a short video for a business owner about **their** business: what's working, what we found, and how the products you tick would fix it. It's made only from real data, and you email it to them with one tap.
 
 1. **Pick the business** from your pipeline and **tick the products** to sell, up to 4. The store's products are listed with the ones their findings point to first and already ticked, each with the reason (no online booking → AI receptionist; no chat → website assistant).
-2. **Create video ad.** Rainmaker gathers what's true about them, each with its source: the website check (re-run if it's over two weeks old: speed, booking, chat, ad tracking), their website's headline, services, logo, photo and brand colour, their Google rating when you have it, facts about their industry, and (with Claude) web research on their reviews, specials and news. Claude writes the scenes, narration and email from those facts only. Every script is then checked: numbers that aren't in the facts, unknown facts and unpicked products are removed. ElevenLabs narrates it, and the scenes cut on the narrator's words. Without Claude a template script is used; without ElevenLabs it plays silently with captions.
+2. **Create video ad.** Rainmaker gathers what's true about them, each with its source: the website check (re-run if it's over two weeks old: speed, booking, chat, ad tracking), their website's headline, services, logo, photo and brand colour, facts about their industry, and (with Claude) web research on their reviews, specials and news. Claude writes the scenes, narration and email from those facts only. Every script is then checked: numbers that aren't in the facts, unknown facts and unpicked products are removed. ElevenLabs narrates it, and the scenes cut on the narrator's words. Without Claude a template script is used; without ElevenLabs it plays silently with captions.
 3. **Watch it**: drawn in their brand colours with their logo or photo, their rating counting up, each gap stamped on a mock of their website, a card per product with its features ticking in, captions throughout, and a call to action. **Download video** records an MP4 (WebM in some browsers) in your browser. **Facts used** and **Script** show exactly what it says and where each fact came from.
 4. **Email it to them** drafts the email in your Inbox: a real finding, the link to their private page `/video/<token>` (with the products, store links tied to the lead, and your booking link), and the footer with your postal address and opt-out line. Nothing is sent until you approve it. You see when they open it.
 
@@ -352,7 +352,7 @@ Rainmaker installs on Android as an app: Chrome adds it to your home screen and 
 - Add these environment variables:
   - `APP_PASSWORD`: pick a password. Required, because anyone could open the site without it.
   - `ANTHROPIC_API_KEY`: switches on Claude for ads, emails and agents. Optional.
-  - `GOOGLE_PLACES_API_KEY`: adds ratings and review counts to search. Optional.
+  - `GOOGLE_PLACES_API_KEY`: searches Google Maps and shows its ratings and review counts. Optional.
   - `ELEVENLABS_API_KEY`: the store's AI sales assistant, demo receptionists, voiceovers and ad art. Optional.
   - `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`: take payments in the store. Optional, and for Stripe you don't add it by hand: see "Connect payments" above.
   - `CRON_SECRET`: any long random string, so Vercel's own schedule can start Autopilot once a day. Optional, and not needed once Setup → Keep working while the app is closed is done.
@@ -383,7 +383,12 @@ Without a database, Vercel forgets your data whenever its servers restart. The a
   - **City business-licence lists**, published as open data by Toronto, Vancouver, Calgary and Edmonton. They include the contractors OpenStreetMap lacks: Edmonton alone lists 122 licensed roofing businesses. Toronto's list also covers GTA contractors licensed to work in Toronto, so Oakville or Vaughan searches use it too.
   - **Claude web research**, with an `ANTHROPIC_API_KEY`. When the free sources find fewer than 20 businesses (a small town, say), Claude searches the web for the niche in that town. Roughly 10–30 cents a search.
   - **Rainmaker's crawler**, which visits each business's own website: it finds sites no listing had (by trying the domains the name suggests and checking the page), reads the phone, email and address from the homepage and contact page, and audits the gaps you sell against. It identifies itself and follows each site's robots.txt.
-- Google Places stays available as an option (`GOOGLE_PLACES_API_KEY`) if you ever want Google's ratings and review counts.
+- **Google Maps as an option** (`GOOGLE_PLACES_API_KEY`). The search then runs on Google Maps and shows its ratings and review counts, under the "Google Maps" credit Google asks for. Google's terms let an app keep a place's **ID and nothing else** Google says about it, so:
+  - A business you save keeps Google's ID plus what Rainmaker's crawler reads on the business's **own website**: its name, phone, email and address, and the website check. Google's name, address, phone, link, position, rating and review count are not saved, and neither is anything worked out from them (the saved score leaves the rating out).
+  - Its Google listing (name, phone, rating, reviews) shows again, fresh, under **On Google Maps** when you open the lead. It is looked up by the ID each time and never stored.
+  - A business with no website of its own to read (none listed, a Facebook page, a site that's down or asks not to be read) is saved **without a name**, labelled with your own search words ("Roofer near Halifax, NS (from Google Maps)"). Opening it shows who it is, and you can type your own name for it.
+  - Agents, the copilot and Autopilot only ever get the cut-down form, so nothing of Google's but the ID reaches a run log or an AI provider. They skip the businesses with no website to read.
+  - Leads saved from Google by older versions are cut down the same way the first time the data loads.
 - **Pipeline:** one stage at a time, with swipeable stage tabs and a **Move to** menu on each card. Drag-and-drop doesn't work with touch, so this replaces it.
 - **Lead screen:** big **Call, Text, Email, Website, Directions and Share** buttons. They open your phone's dialer, Messages, Gmail and Google Maps.
 - **Inbox:** tap a message to read it full screen, then send it from your own email or Messages app, or **Share** it to WhatsApp or any other app.
@@ -444,7 +449,7 @@ src/lib/payments/        Stripe and PayPal (REST, no SDKs), orders, webhooks, on
 src/lib/elevenlabs/      agents (sales assistant, receptionists, demos), text to speech, image art
 src/lib/autopilot/       the daily run: plan.ts decides (pure, tested), run.ts does
 src/lib/background/      working while the app is closed: the private address's key, when the morning jobs are due, and the check itself
-src/lib/prospecting/     OpenStreetMap + Google Places search, website audit, scoring
+src/lib/prospecting/     OpenStreetMap + Google Maps search, website audit, scoring; own-site.ts is what's kept of a business found on Google
 src/lib/claude/          Claude client, ad campaigns, outreach, web research
 src/lib/agents/          agent roster, CRM tools, runtimes (Managed Agents, Messages API, demo)
 src/lib/niches.ts        18 niches: map tags, offers, angles, pain points, sourced values

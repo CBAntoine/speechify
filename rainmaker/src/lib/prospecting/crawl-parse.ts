@@ -162,6 +162,127 @@ export function extractContacts(html: string, pageUrl: string): Contacts {
   return { phones: [...phones].slice(0, 5), emails: [...emails].slice(0, 5), contactUrl, address };
 }
 
+// Listing and social sites: a page there is a source, not the business's own website.
+const LISTING_HOST =
+  /(^|\.)(yelp|yellowpages|homestars|facebook|fb|instagram|linkedin|twitter|x|tiktok|youtube|google|goo|bbb|houzz|angi|angieslist|homeadvisor|thumbtack|411|canpages|n49|cylex|manta|foursquare|tripadvisor|mapquest|bing|nextdoor|trustedpros|ratemds|opencare|realtor|kijiji|craigslist|linktr)\.[a-z.]+$/i;
+
+/** Is this host a listing or social site (Yelp, Facebook, a Google page) and not a business's own? */
+export function isListingHost(host: string): boolean {
+  return LISTING_HOST.test(host) || /(^|\.)business\.site$/i.test(host);
+}
+
+// ── The name a site gives itself ──────────────────────────────
+
+// What a page says when it has no name to give.
+const NOT_A_NAME = /^(home|home ?page|welcome|index|untitled|main|start|accueil|contact( us)?|about( us)?|services|my ?site|site|website|blog|coming soon|just another wordpress site|page not found|404\b.*)$/i;
+
+function tidyName(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const t = decode(raw.replace(/<[^>]+>/g, " "))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&[lg]t;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (t.length < 2 || t.length > 80 || NOT_A_NAME.test(t) || /^https?:\/\//i.test(t)) return undefined;
+  return t;
+}
+
+function metaContent(html: string, attr: "property" | "name", key: string): string | undefined {
+  const k = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const value = `(?:"([^"]*)"|'([^']*)')`;
+  const m =
+    new RegExp(`<meta[^>]+${attr}=["']${k}["'][^>]*?content=${value}`, "i").exec(html) ??
+    new RegExp(`<meta[^>]+content=${value}[^>]*?${attr}=["']${k}["']`, "i").exec(html);
+  return m ? (m[1] ?? m[2]) : undefined;
+}
+
+/**
+ * A business's name from its page title: "Home | Acme Roofing" and
+ * "Edmonton Roofers - Acme Roofing Ltd." both give the part that matches the
+ * site's own address (acmeroofing.ca), else the first part that says anything.
+ */
+export function nameFromTitle(title: string | undefined, host: string): string | undefined {
+  if (!title) return undefined;
+  const parts = title
+    .split(/\s+[-–—·•»]\s+|\s*\|\s*|\s*:\s+/)
+    .map(tidyName)
+    .filter((s): s is string => Boolean(s));
+  if (!parts.length) return undefined;
+  const label = host.replace(/^www\./, "").split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+  const match = (s: string) =>
+    nameKey(s)
+      .split(" ")
+      .filter((w) => w.length >= 3 && label.includes(w))
+      .reduce((n, w) => n + w.length, 0);
+  let best = parts[0];
+  let bestScore = match(best);
+  for (const p of parts.slice(1)) {
+    const s = match(p);
+    if (s > bestScore) {
+      best = p;
+      bestScore = s;
+    }
+  }
+  // A long sentence that doesn't match the address is a slogan, not a name.
+  return bestScore === 0 && best.length > 60 ? undefined : best;
+}
+
+// Things with a name on a page that aren't the business itself.
+const NOT_THE_BUSINESS =
+  /^(Place|Event|Person|Review|Product|Offer|Article|NewsArticle|BlogPosting|BreadcrumbList|ListItem|ImageObject|VideoObject|WebPage|FAQPage|Question|Answer|PostalAddress|Service|Brand|Rating|AggregateRating|SearchAction|ContactPoint|GeoCoordinates|OpeningHoursSpecification|City|State|Country|AdministrativeArea|SiteNavigationElement)$/i;
+
+/**
+ * What a website calls the business it belongs to: its structured data
+ * (schema.org) first, then the site name it gives for sharing, then its page
+ * title, then its address. Nothing here comes from a listing elsewhere.
+ */
+export function siteName(html: string, pageUrl: string): string | undefined {
+  let host: string;
+  try {
+    host = new URL(pageUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+  // rank 3: a business with a phone or address; 2: a business; 1: the website itself.
+  let found: { name: string; rank: number } | undefined;
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let data: unknown;
+    try {
+      data = JSON.parse(m[1].trim());
+    } catch {
+      continue;
+    }
+    const stack: unknown[] = [data];
+    while (stack.length) {
+      const node = stack.shift();
+      if (!node || typeof node !== "object") continue;
+      if (Array.isArray(node)) {
+        stack.push(...node);
+        continue;
+      }
+      const o = node as Record<string, unknown>;
+      for (const v of Object.values(o)) if (v && typeof v === "object") stack.push(v);
+      const types = (Array.isArray(o["@type"]) ? o["@type"] : [o["@type"]]).filter((t): t is string => typeof t === "string");
+      const name = tidyName(o.name);
+      if (!name || !types.length) continue;
+      let rank = 0;
+      if (types.some((t) => /^WebSite$/i.test(t))) rank = 1;
+      else if (types.some((t) => !NOT_THE_BUSINESS.test(t))) rank = typeof o.telephone === "string" || (o.address && typeof o.address === "object") ? 3 : 2;
+      if (rank > (found?.rank ?? 0)) found = { name, rank };
+    }
+  }
+  if (found && found.rank >= 2) return found.name;
+  const shared = tidyName(metaContent(html, "property", "og:site_name"));
+  if (shared) return shared;
+  if (found) return found.name;
+  const app = tidyName(metaContent(html, "name", "application-name"));
+  if (app) return app;
+  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
+  return nameFromTitle(title, host) ?? host;
+}
+
 // Words that say what a business does or where; a match needs the rest.
 const GENERIC = new Set(
   (

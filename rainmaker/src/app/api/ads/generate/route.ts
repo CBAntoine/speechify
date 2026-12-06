@@ -3,7 +3,7 @@ import { describeError } from "@/lib/claude/client";
 import { generateCampaign, templateCampaign, toCampaign, type AdBrief } from "@/lib/claude/ads";
 import { auditWebsite } from "@/lib/prospecting/audit";
 import { getLead, getProfile, saveCampaign } from "@/lib/repo";
-import { HttpError, readBody, route } from "@/lib/http";
+import { assertNamed, HttpError, readBody, route } from "@/lib/http";
 
 export const maxDuration = 300;
 
@@ -12,6 +12,7 @@ export const maxDuration = 300;
 export const POST = route(async (req: Request) => {
   const b = await readBody<Partial<AdBrief>>(req);
   const lead = b.leadId ? await getLead(b.leadId) : undefined;
+  if (lead) assertNamed(lead);
   const businessName = (b.businessName ?? lead?.name ?? "").trim();
   if (!businessName) throw new HttpError(400, "Name the business");
   const brief: AdBrief = {

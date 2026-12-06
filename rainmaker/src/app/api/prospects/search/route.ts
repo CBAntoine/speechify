@@ -18,6 +18,9 @@ export const POST = route(async (req: Request) => {
       radiusKm: b.radiusKm,
       audit: b.audit ?? 8,
       source: b.source,
+      // This goes straight to the owner's screen (with Google's credit), and nowhere else:
+      // what gets saved is cut down in saveProspects.
+      liveDetails: true,
     });
     return Response.json(result);
   } catch (err) {

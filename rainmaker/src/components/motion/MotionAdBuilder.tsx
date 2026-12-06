@@ -434,7 +434,7 @@ export function MotionAdBuilder({ leads, initialLeadId }: { leads: LeadLite[]; i
       )}
       {!leads.length && !data?.ads.length && (
         <div className="faint small">
-          Tip: businesses in your <Link href="/pipeline">pipeline</Link> fill in their website, phone and Google rating automatically.
+          Tip: businesses in your <Link href="/pipeline">pipeline</Link> fill in their website and phone automatically.
         </div>
       )}
     </div>

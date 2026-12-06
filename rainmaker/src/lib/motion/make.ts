@@ -14,6 +14,7 @@ import { extractBrand, pageLinks, pagePhotos, serviceNames, type Brand } from "@
 import { robotsAllowed } from "@/lib/prospecting/crawler";
 import { motionAssetIds } from "@/lib/fresh";
 import { addActivity, getLead } from "@/lib/repo";
+import { assertNamed } from "@/lib/http";
 import { readDb, update } from "@/lib/store";
 import type { Lead, MotionAd, MotionImage, MotionShot } from "@/lib/types";
 import { imageSize, logoSharpness, sharpness, SHARP_4K } from "./image-size";
@@ -136,6 +137,7 @@ export async function createMotionAd(input: MotionCreate): Promise<{ ad: MotionA
   const notes: string[] = [];
   const lead = input.leadId ? await getLead(input.leadId) : undefined;
   if (input.leadId && !lead) throw new Error("Lead not found");
+  if (lead) assertNamed(lead);
   const business = lead?.name ?? clip(input.business, 100);
   if (!business) throw new Error("Pick a business from your pipeline or type its name.");
   const website = normalizeUrl(lead?.website ?? input.website);

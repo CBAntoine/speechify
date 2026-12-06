@@ -2,7 +2,7 @@ import "server-only";
 import { normalizeUrl, safeFetchText } from "@/lib/net";
 import type { AuditResult } from "@/lib/types";
 import { analyzeHtml } from "./analyze";
-import { domainCandidates, extractContacts, pageIsBusiness, robotsAllows, type Contacts } from "./crawl-parse";
+import { domainCandidates, extractContacts, pageIsBusiness, robotsAllows, siteName, type Contacts } from "./crawl-parse";
 
 // Rainmaker's own crawler. It visits only businesses' own websites: the
 // homepage, and the contact page when the homepage has no phone or email.
@@ -42,6 +42,8 @@ export async function robotsAllowed(url: string): Promise<boolean> {
 export interface CrawlResult {
   audit: AuditResult;
   contacts: Contacts;
+  /** What the site calls the business it belongs to. */
+  name?: string;
 }
 
 function notRead(url: string, error: string, extra: Partial<AuditResult> = {}): AuditResult {
@@ -109,7 +111,7 @@ export async function crawlSite(rawUrl: string): Promise<CrawlResult> {
         }
       }
       audit.emails = [...new Set([...audit.emails, ...contacts.emails])].slice(0, 5);
-      result = { audit, contacts };
+      result = { audit, contacts, name: audit.reachable ? siteName(page.body, page.finalUrl) : undefined };
     }
   }
   crawlCache.set(url, { at: Date.now(), value: result });

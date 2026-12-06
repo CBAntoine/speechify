@@ -74,7 +74,7 @@ function draftsFor(drafts: Draft[], leadId: string) {
 /** New, good-fit leads nobody has written to yet, best first. */
 export function pickForOutreach(leads: Lead[], drafts: Draft[], config: Pick<AutopilotConfig, "minScore" | "personalizePerRun">): Lead[] {
   return leads
-    .filter((l) => !l.sample && l.stage === "new" && (l.score ?? 0) >= config.minScore && !draftsFor(drafts, l.id).length)
+    .filter((l) => !l.sample && !l.unnamed && l.stage === "new" && (l.score ?? 0) >= config.minScore && !draftsFor(drafts, l.id).length)
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, config.personalizePerRun);
 }

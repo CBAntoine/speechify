@@ -28,6 +28,7 @@ import {
 } from "@/lib/repo";
 import type { AgentId, ToolName } from "./roster";
 import { notConnected } from "@/lib/setup";
+import { assertNamed } from "@/lib/http";
 import { fcResearch, firecrawlEnabled } from "@/lib/firecrawl";
 import { MAIL_TOOLS } from "./mail-tools";
 
@@ -273,7 +274,7 @@ const GUIDE_TOOLS: Record<
   create_video_ad: {
     name: "create_video_ad",
     description:
-      "Make a video ad for a lead: a short video for the owner about their own business, made only from real data (their website check, their website's headline, services, logo, photo and colour, their Google rating, facts about their industry, and web research when Claude is connected), showing how the chosen store products would fix what we found. ElevenLabs narrates it when connected. Takes up to two minutes. Give product_ids from the store, up to 4, or leave them out to use the ones that fit their findings. Returns its private link.",
+      "Make a video ad for a lead: a short video for the owner about their own business, made only from real data (their website check, their website's headline, services, logo, photo and colour, facts about their industry, and web research when Claude is connected), showing how the chosen store products would fix what we found. ElevenLabs narrates it when connected. Takes up to two minutes. Give product_ids from the store, up to 4, or leave them out to use the ones that fit their findings. Returns its private link.",
     input_schema: {
       type: "object",
       properties: {
@@ -394,7 +395,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
   find_businesses: {
     name: "find_businesses",
     description:
-      "Search for local businesses in a niche around a city (Google Places if configured, otherwise OpenStreetMap). Optionally audits the websites of the first results. Returns businesses with an opportunity score (0-100, higher = more need and ability to pay) and their biggest gaps. Results are NOT saved; call save_leads with their keys.",
+      "Search for local businesses in a niche around a city (Google Maps if connected, otherwise OpenStreetMap and city licence lists). Audits their websites. Returns businesses with an opportunity score (0-100, higher = more need and ability to pay) and their biggest gaps. When the search runs on Google, each business comes back as its own website describes it (name, phone, email), with no rating or review count: Google's terms let the app keep nothing of Google's but an ID. Results are NOT saved; call save_leads with their keys.",
     input_schema: {
       type: "object",
       properties: {
@@ -419,7 +420,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       const audited = res.prospects.filter((p) => p.audit).length;
       return {
         result: {
-          source: res.source,
+          source: res.source === "google_places" ? "google_maps" : res.source,
           note: res.note ?? null,
           businesses: res.prospects.map((p) => ({
             key: p.key,
@@ -556,7 +557,8 @@ export const TOOLS: Record<ToolName, ToolDef> = {
 
   list_leads: {
     name: "list_leads",
-    description: "List leads in the pipeline, highest score first, with their stage, gaps, next step and pending drafts.",
+    description:
+      "List leads in the pipeline, highest score first, with their stage, gaps, next step and pending drafts. Leads the owner saved from Google Maps without a name aren't listed: there is nothing to write to until the owner names them.",
     input_schema: {
       type: "object",
       properties: {
@@ -575,15 +577,19 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       const stage = str(input.stage, 20) as Stage | undefined;
       const niche = str(input.niche, 40);
       const minScore = typeof input.min_score === "number" ? input.min_score : undefined;
+      // Saved from Google with nothing but an ID: not workable until the owner names it.
+      const nameless = leads.filter((l) => l.unnamed).length;
       let rows = leads.filter(
         (l) =>
+          !l.unnamed &&
           (!stage || l.stage === stage) &&
           (!niche || l.niche === niche || resolveNiche(niche).id === l.niche) &&
           (minScore === undefined || (l.score ?? 0) >= minScore) &&
           (!input.without_pending_draft || !pending.get(l.id))
       );
       rows = rows.sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, int(input.limit, 1, 50, 15));
-      return { result: { count: rows.length, leads: rows.map((l) => compactLead(l, pending.get(l.id) ?? 0)) }, summary: `${rows.length} leads` };
+      const note = nameless ? `${nameless} more ${nameless === 1 ? "lead was" : "leads were"} saved from Google Maps without a name and ${nameless === 1 ? "isn't" : "aren't"} listed: the owner names ${nameless === 1 ? "it" : "them"} first.` : undefined;
+      return { result: { count: rows.length, leads: rows.map((l) => compactLead(l, pending.get(l.id) ?? 0)), ...(note ? { note } : {}) }, summary: `${rows.length} leads` };
     },
   },
 
@@ -665,6 +671,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     run: async (input, ctx) => {
       const lead = await getLead(String(input.lead_id ?? ""));
       if (!lead) return { result: { error: "No lead with that id" }, summary: "Lead not found" };
+      assertNamed(lead);
       const channel = (["email", "sms", "dm", "call"].includes(String(input.channel)) ? input.channel : "email") as "email" | "sms" | "dm" | "call";
       const body = str(input.body, 4000);
       if (!body) return { result: { error: "body is required" }, summary: "Empty draft" };
@@ -702,6 +709,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     describe: (i) => `Building an ad campaign for ${String(i.business_name ?? "a business")}`,
     run: async (input, ctx) => {
       const lead = str(input.lead_id, 80) ? await getLead(String(input.lead_id)) : undefined;
+      if (lead) assertNamed(lead);
       const brief = {
         leadId: lead?.id,
         businessName: str(input.business_name, 160) ?? lead?.name ?? "Business",

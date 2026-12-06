@@ -16,6 +16,8 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const db = await readDb();
+  // A business saved from Google without a name has nothing to make an ad from until it's named.
+  const named = db.leads.filter((l) => l.stage !== "lost" && !l.unnamed);
   const mode = one(sp.mode) === "video" ? "video" : one(sp.mode) === "motion" ? "motion" : "campaign";
   const lead = one(sp.lead);
   const q = (extra: string) => {
@@ -42,20 +44,20 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
       {mode === "motion" ? (
         <MotionAdBuilder
           key={lead ?? "motion"}
-          leads={db.leads.filter((l) => l.stage !== "lost").map((l) => ({ id: l.id, name: l.name, niche: l.niche, city: l.city, website: l.website, phone: l.phone }))}
+          leads={named.map((l) => ({ id: l.id, name: l.name, niche: l.niche, city: l.city, website: l.website, phone: l.phone }))}
           initialLeadId={lead}
         />
       ) : mode === "video" ? (
         <VideoAdBuilder
           key={lead ?? "video"}
-          leads={db.leads.filter((l) => l.stage !== "lost").map((l) => ({ id: l.id, name: l.name, niche: l.niche, city: l.city, website: l.website, email: l.email }))}
+          leads={named.map((l) => ({ id: l.id, name: l.name, niche: l.niche, city: l.city, website: l.website, email: l.email }))}
           initialLeadId={lead}
           agency={db.profile.agencyName}
         />
       ) : (
       <AdStudio
         key={[one(sp.campaign), one(sp.lead), one(sp.business)].join("|")}
-        leads={db.leads.filter((l) => l.stage !== "lost").map((l) => ({ id: l.id, name: l.name, niche: l.niche, city: l.city, website: l.website }))}
+        leads={named.map((l) => ({ id: l.id, name: l.name, niche: l.niche, city: l.city, website: l.website }))}
         niches={NICHES.map((n) => ({ id: n.id, label: n.label, offers: n.offers, booking: n.booking }))}
         campaigns={db.campaigns}
         initial={{
