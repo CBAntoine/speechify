@@ -8,7 +8,7 @@ import { SetupSteps } from "@/components/setup/SetupList";
 import type { SetupItem } from "@/lib/setup";
 import type { BotView, RunReport } from "@/lib/trading/bot";
 import { clockWords, EVENING_FROM_MIN, MISSED_FROM_MIN, MORNING_FROM_MIN } from "@/lib/trading/clock";
-import { dayWords, ideaWords, pct, price, signedPct, usd } from "@/lib/trading/words";
+import { dayWords, ideaWords, listWords, pct, price, signedPct, usd } from "@/lib/trading/words";
 import { LineChart, Tile } from "./charts";
 import { Check, Fold, When } from "./parts";
 
@@ -19,8 +19,9 @@ import { Check, Fold, When } from "./parts";
 // anything about trading.
 
 type DryReport = RunReport & { holds: string[]; equity: number };
-type Answer = { bot: BotView; report?: RunReport | DryReport | null };
-type Act = (action: string, opts?: { extra?: Record<string, unknown>; done?: string | ((bot: BotView) => string) }) => Promise<Answer | undefined>;
+/** said: what Stop, Pause or Sell everything did, in the server's words. */
+type Answer = { bot: BotView; report?: RunReport | DryReport | null; said?: string };
+type Act = (action: string, opts?: { extra?: Record<string, unknown>; done?: string | ((bot: BotView, said?: string) => string) }) => Promise<Answer | undefined>;
 type Ctx = { bot: BotView; busy: string | null; act: Act };
 
 const message = (err: unknown) => (err instanceof Error ? err.message : "That didn't work. Try again.");
@@ -38,7 +39,7 @@ export function Harness({ initial, alerts }: { initial: BotView; alerts: SetupIt
       try {
         const r = await api<Answer>("/api/trading", { method: "POST", json: { action, ...(opts.extra ?? {}) } });
         setBot(r.bot);
-        if (opts.done) toast(typeof opts.done === "string" ? opts.done : opts.done(r.bot));
+        if (opts.done) toast(typeof opts.done === "string" ? opts.done : opts.done(r.bot, r.said));
         return r;
       } catch (err) {
         toast(message(err), "error");
@@ -181,6 +182,9 @@ function BotCard({ bot, busy, act }: Ctx) {
   const eq = bot.equity;
   // From the same figure as the Worth tile beside it, so the two can't disagree.
   const since = bot.startEquity && acct ? acct.equity / bot.startEquity - 1 : undefined;
+  // With the bot off nothing is due, so the cards for its last runs mustn't name a time for the next one.
+  const noRuns = bot.soldAll ? "None since everything was sold. Nothing runs while the bot is off." : "None yet. Nothing runs while the bot is off.";
+  const unsold = !bot.on && bot.unsold?.length ? bot.unsold : undefined;
 
   function start() {
     if (!confirm("Start the paper bot? From its next evening run it places orders on your Alpaca paper account by itself. It's pretend money.")) return;
@@ -189,8 +193,9 @@ function BotCard({ bot, busy, act }: Ctx) {
   }
 
   function stop() {
-    if (!confirm("Stop the bot? It stops deciding and ordering. What it holds, and the stop orders under it, stay at the broker.")) return;
-    void act("bot-stop", { done: "The bot is off." });
+    if (!confirm("Stop the bot? It stops deciding and ordering, and cancels the orders it has queued for the next open. What it holds, and the stop orders under it, stay at the broker.")) return;
+    // In the server's words: what it cancelled, and anything it couldn't.
+    void act("bot-stop", { done: (_b, said) => said ?? "The bot is off." });
   }
 
   async function runNow(kind: "evening" | "morning") {
@@ -307,13 +312,22 @@ function BotCard({ bot, busy, act }: Ctx) {
                 bot.blocked
               ) : bot.stoppedAt ? (
                 <>
-                  Stopped <When at={bot.stoppedAt} end /> {bot.soldAll ? "Everything was sold, or will be at the next open if the market was closed." : "What it holds is still in the paper account."}
+                  Stopped <When at={bot.stoppedAt} end /> {bot.soldAll ? (unsold ? "Everything else was sold, or will be at the next open if the market was closed." : "Everything was sold, or will be at the next open if the market was closed.") : "What it holds is still in the paper account."}
                 </>
               ) : (
                 "Everything it needs has passed. Starting it places no order until the next evening run."
               )}
             </span>
           </div>
+
+          {unsold && (
+            <div className="tl-check bad" role="status">
+              <TriangleAlert size={16} />
+              <span>
+                The broker wouldn&apos;t sell {listWords(unsold.map((u) => u.symbol))}. {unsold.map((u) => `${unsold.length > 1 ? `${u.symbol}: ` : ""}${u.why.replace(/\.$/, "")}.`).join(" ")} Press Sell everything again, or sell {unsold.length === 1 ? "it" : "them"} in Alpaca&apos;s paper dashboard.
+              </span>
+            </div>
+          )}
 
           <div className="tl-result">
             <div className="row wrap" style={{ gap: 10, justifyContent: "space-between" }}>
@@ -381,7 +395,7 @@ function BotCard({ bot, busy, act }: Ctx) {
                             </td>
                             <td data-label="Bought on">{dayWords(h.entryDay)}</td>
                             <td className="tl-r" data-label="Stop order">
-                              {h.stop === undefined ? "None" : h.stopOn ? price(h.stop) : `${price(h.stop)}, not placed yet`}
+                              {h.stop === undefined ? "None" : h.stopOn ? price(h.stop) : `${price(h.stop)}, ${h.stopTried ? "not in place" : "not placed yet"}`}
                             </td>
                           </tr>
                         ))}
@@ -389,7 +403,7 @@ function BotCard({ bot, busy, act }: Ctx) {
                     </table>
                   </div>
                 ) : (
-                  <p className="small muted">{bot.soldAll ? "Nothing: everything was sold, or will be at the next open." : "Nothing: the account is in cash."}</p>
+                  <p className="small muted">{unsold ? `Nothing on the bot's books. The paper account still holds ${listWords(unsold.map((u) => u.symbol))}, which the broker wouldn't sell.` : bot.soldAll ? "Nothing: everything was sold, or will be at the next open." : "Nothing: the account is in cash."}</p>
                 )}
               </>
             )}
@@ -406,8 +420,8 @@ function BotCard({ bot, busy, act }: Ctx) {
 
             {bot.startedAt && (
               <>
-                <RunNote title="Last evening run" note={bot.lastEvening} none={`None yet. The first is ${bot.schedule.nextEveningWords}.`} />
-                <RunNote title="Last morning check" note={bot.lastMorning} none={`None yet. It runs after ${clockWords(MORNING_FROM_MIN)} New York time on market days.`} />
+                <RunNote title="Last evening run" note={bot.lastEvening} none={bot.on ? `None yet. The first is ${bot.schedule.nextEveningWords}.` : noRuns} />
+                <RunNote title="Last morning check" note={bot.lastMorning} none={bot.on ? `None yet. It runs after ${clockWords(MORNING_FROM_MIN)} New York time on market days.` : noRuns} />
                 {bot.on && (
                   <div className="row wrap" style={{ gap: 8 }}>
                     <ActBtn id="bot-evening" busy={busy} className="btn sm" onClick={() => void runNow("evening")} icon={<Play size={13} />}>
@@ -648,7 +662,8 @@ function LimitsCard({ bot, busy, act }: Ctx) {
 
   function sellAll() {
     if (!confirm("Sell everything? Every open order is cancelled, everything the paper account holds is sold (at the next open if the market is closed), and the bot is turned off.")) return;
-    void act("bot-liquidate", { done: "Every order was cancelled and everything is being sold. The bot is off." });
+    // In the server's words, which name anything the broker wouldn't sell.
+    void act("bot-liquidate", { done: (_b, said) => said ?? "Every order was cancelled and everything is being sold. The bot is off." });
   }
 
   return (
@@ -718,7 +733,7 @@ function LimitsCard({ bot, busy, act }: Ctx) {
                 Resume
               </ActBtn>
             ) : (
-              <ActBtn id="bot-pause" busy={busy} onClick={() => void act("bot-pause", { done: "Paused. No new short-term trades until you resume." })} icon={<Pause size={15} />}>
+              <ActBtn id="bot-pause" busy={busy} onClick={() => void act("bot-pause", { done: (_b, said) => said ?? "Paused. No new short-term trades until you resume." })} icon={<Pause size={15} />}>
                 Pause
               </ActBtn>
             )}
@@ -726,7 +741,7 @@ function LimitsCard({ bot, busy, act }: Ctx) {
               Sell everything
             </ActBtn>
             <span className="small muted" style={{ flex: 1, minWidth: 180 }}>
-              Pause holds back new short-term trades and new borrowing. Sell everything cancels every order, sells what the paper account holds and turns the bot off.
+              Pause holds back new short-term trades and new borrowing, and cancels the buys for them already queued for the next open. Sell everything cancels every order, sells what the paper account holds and turns the bot off.
             </span>
           </div>
 

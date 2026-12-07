@@ -128,15 +128,18 @@ export async function sendTelegram(text: string): Promise<void> {
   }
 }
 
-/** For the bot's own alerts: sent when Telegram is set up, and a failure is remembered, never thrown. */
-export async function sendAlert(text: string): Promise<boolean> {
-  if (!token()) return false;
+/**
+ * For the bot's own alerts: sent when Telegram is set up, and a failure is remembered, never thrown. "off": Telegram
+ * isn't set up. "failed": it is, and the message didn't go, so the bot can say it again later.
+ */
+export async function sendAlert(text: string): Promise<"sent" | "off" | "failed"> {
+  if (!token()) return "off";
   try {
-    if (!(await chatId())) return false;
+    if (!(await chatId())) return "off";
     await sendTelegram(text);
-    return true;
+    return "sent";
   } catch {
-    return false;
+    return "failed";
   }
 }
 

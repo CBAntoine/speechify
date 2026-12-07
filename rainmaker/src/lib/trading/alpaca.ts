@@ -288,8 +288,6 @@ function order(o: Record<string, unknown>): Order {
   };
 }
 
-/** Still working at the broker. */
-export const ORDER_OPEN = new Set(["new", "accepted", "pending_new", "accepted_for_bidding", "partially_filled", "held", "pending_replace", "pending_cancel", "calculated", "stopped", "suspended"]);
 /** Over without filling. */
 export const ORDER_DEAD = new Set(["canceled", "expired", "rejected", "done_for_day", "replaced"]);
 
@@ -354,9 +352,30 @@ export async function cancelOrder(id: string): Promise<"cancelled" | "gone" | "o
   }
 }
 
-/** Cancels every open order and sells everything: back to cash. */
-export async function closeEverything(): Promise<void> {
-  await call(PAPER, "/v2/positions", { method: "DELETE", query: { cancel_orders: "true" } });
+export interface Closed {
+  symbol: string;
+  /** The broker took the sale. */
+  ok: boolean;
+  /** What it said when it didn't. */
+  why?: string;
+}
+
+/**
+ * Sells everything the account holds, cancelling any order still open. The broker answers fund by fund: a sale it
+ * wouldn't take (shares still held for another order, say) comes back with its words, never as a sale.
+ */
+export async function closeEverything(): Promise<Closed[]> {
+  const out = await call<unknown>(PAPER, "/v2/positions", { method: "DELETE", query: { cancel_orders: "true" } });
+  if (out === undefined) return [];
+  const k = keys();
+  return listOf(out).map((r) => {
+    const body = r.body && typeof r.body === "object" ? (r.body as Record<string, unknown>) : {};
+    const status = Number(r.status);
+    const said = typeof body.message === "string" ? hideKeys(body.message, k).slice(0, 200) : "";
+    const turnedAway = typeof body.status === "string" && ORDER_DEAD.has(body.status);
+    const ok = status >= 200 && status < 300 && !turnedAway;
+    return { symbol: String(r.symbol ?? body.symbol ?? "?"), ok, ...(ok ? {} : { why: said ? `Alpaca said: ${said}` : `Alpaca refused the sale (${status || "no answer"}).` }) };
+  });
 }
 
 export interface MarketDay {
@@ -369,27 +388,4 @@ export interface MarketDay {
 export async function getCalendar(from: string, to: string): Promise<MarketDay[]> {
   const list = listOf(await call<unknown>(PAPER, "/v2/calendar", { query: { start: from, end: to } }));
   return list.map((d) => ({ date: String(d.date), open: String(d.open), close: String(d.close) }));
-}
-
-export interface BrokerFill {
-  id: string;
-  orderId: string;
-  symbol: string;
-  side: "buy" | "sell";
-  qty: number;
-  price: number;
-  at: string;
-}
-
-/** Every fill since a moment, oldest first. */
-export async function getFills(after: string): Promise<BrokerFill[]> {
-  const out: BrokerFill[] = [];
-  let token: string | undefined;
-  for (let page = 0; page < 30; page++) {
-    const list = listOf(await call<unknown>(PAPER, "/v2/account/activities/FILL", { query: { after, direction: "asc", page_size: 100, page_token: token } }));
-    for (const f of list) out.push({ id: String(f.id), orderId: String(f.order_id ?? ""), symbol: String(f.symbol), side: f.side === "sell" ? "sell" : "buy", qty: n(f.qty), price: n(f.price), at: String(f.transaction_time ?? "") });
-    if (list.length < 100) break;
-    token = String(list[list.length - 1].id);
-  }
-  return out;
 }

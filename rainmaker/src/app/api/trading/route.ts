@@ -21,7 +21,7 @@ export const GET = route(async (req: Request) => {
 
 type Body = { action?: string; step?: unknown; settings?: Record<string, unknown>; date?: unknown; whatIf?: unknown };
 
-/** The paper bot's actions that change something and then show the bot again. */
+/** The paper bot's actions that change something and then show the bot again, with what they did when they say it. */
 const BOT: Record<string, () => Promise<unknown>> = {
   "bot-refresh": refreshAccount,
   "bot-checks": runBotChecks,
@@ -66,8 +66,8 @@ async function act(req: Request): Promise<Response> {
   if (b.action === "bot-dry") return Response.json({ report: await dryRun({ asOf: b.date, whatIf: b.whatIf }), bot: await botView() });
   const run = typeof b.action === "string" && Object.hasOwn(BOT, b.action) ? BOT[b.action] : undefined;
   if (run) {
-    await run();
-    return Response.json({ bot: await botView() });
+    const said = await run();
+    return Response.json({ bot: await botView(), ...(typeof said === "string" ? { said } : {}) });
   }
   throw new HttpError(400, "Unknown action");
 }
