@@ -53,6 +53,8 @@ export interface BgState {
   lastErrorAt?: string;
   /** The owner's day Autopilot's morning run last started by itself. */
   autopilotDay?: string;
+  /** The Trading lab's paper bot is on: each check runs whatever of its evening run and morning check is due. */
+  trading?: boolean;
 }
 
 const KEEP_RECENT = 8;

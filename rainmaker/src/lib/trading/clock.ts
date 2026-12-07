@@ -17,6 +17,17 @@ export interface NyClock {
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+/**
+ * The time now. The paper bot asks here, never the system clock, so its
+ * tests can walk it through an evening and the morning after. Nothing
+ * outside a test ever sets the stand-in.
+ */
+export function nowMs(): number {
+  const standIn = (globalThis as { __rmTradingNow?: () => number }).__rmTradingNow;
+  const t = typeof standIn === "function" ? standIn() : Number.NaN;
+  return Number.isFinite(t) ? t : Date.now();
+}
+
 export function nyClock(now: number): NyClock {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: MARKET_ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date(now));
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
@@ -38,6 +49,29 @@ export const MORNING_FROM_MIN = 9 * 60 + 35;
 export const MORNING_UNTIL_MIN = 16 * 60;
 /** If the evening run hasn't finished by 11:30 PM, say so while there's still time to run it by hand. */
 export const MISSED_FROM_MIN = 23 * 60 + 30;
+
+/**
+ * The next moment, on a weekday, when New York's clocks show a given time
+ * of day (in minutes since midnight). Right through a clock change.
+ */
+export function nextNyTime(now: number, minutes: number): number {
+  let t = now;
+  for (let step = 0; step < 12; step++) {
+    const c = nyClock(t);
+    const weekday = c.weekday >= 1 && c.weekday <= 5;
+    if (weekday && c.minutes <= minutes) {
+      const at = t + (minutes - c.minutes) * 60_000;
+      const there = nyClock(at);
+      // An hour was added or dropped on the way: correct for it.
+      const fixed = at + (minutes - there.minutes) * 60_000;
+      const sec = Math.floor(fixed / 60_000) * 60_000;
+      if (sec >= now && nyClock(sec).day === c.day) return sec;
+    }
+    // Midnight tonight, New York time, and try the day after.
+    t += (24 * 60 - c.minutes) * 60_000 + 1000;
+  }
+  return now;
+}
 
 /** "7:05 PM" from minutes since midnight. */
 export function clockWords(minutes: number): string {

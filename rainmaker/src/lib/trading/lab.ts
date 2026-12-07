@@ -3,7 +3,7 @@ import { HttpError } from "@/lib/http";
 import { deleteRec, getRec, listRecs, patchRec, putRec } from "@/lib/records";
 import { alpacaLiveKey, alpacaReady, AlpacaError, bitcoinBars, stockBars, type Feed } from "./alpaca";
 import { lookAheadGuard, syntheticChecks, type GuardResult, type SyntheticCheck } from "./checks";
-import { nyClock } from "./clock";
+import { nowMs, nyClock } from "./clock";
 import { simulate, thin, type CoreSpec, type SimResult, type SleeveSpec, type Stats } from "./engine";
 import { fingerprint } from "./fingerprint";
 import { seeded } from "./indicators";
@@ -26,6 +26,8 @@ import { addDays, BITCOIN, CASH, cleanSettings, daysBetween, defaultSettings, fi
 
 const KIND = "trade";
 const PX = "tradePx";
+/** The full answer to each repick asked for as of a date that reaches into the locked days. */
+const ASK = "tradeAsk";
 
 // ── Settings ──────────────────────────────────────────────────
 
@@ -37,7 +39,7 @@ export async function getSettings(): Promise<Settings> {
 export async function saveSettings(input: Record<string, unknown>): Promise<Settings> {
   let next: Settings;
   try {
-    next = input.reset === true ? defaultSettings() : cleanSettings(input, await getSettings());
+    next = input.reset === true ? defaultSettings() : cleanSettings(input, await getSettings(), nyClock(nowMs()).day);
   } catch (err) {
     throw new HttpError(400, err instanceof Error ? err.message : "Those settings don't make sense.");
   }
@@ -61,6 +63,8 @@ export interface DataMeta {
   symbols: { symbol: string; first: string; last: string; days: number }[];
   /** Asked for, and nothing came back. */
   missing: string[];
+  /** Prices came back but stop well before the newest day, so the fund is left out like a missing one. */
+  stopped?: { symbol: string; last: string }[];
   notes: string[];
   /** Fingerprint of every price. */
   fp: string;
@@ -96,6 +100,22 @@ function brokerError(err: unknown): unknown {
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
+/** One download at a time: two at once would each save over, and tidy away, the other's prices. */
+async function soleDownload<T>(fn: () => Promise<T>): Promise<T> {
+  const me = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
+  let mine = false;
+  await patchRec<{ by: string; until: number }>(KIND, "downloading", (cur) => {
+    mine = !cur || cur.until < Date.now();
+    return mine ? { by: me, until: Date.now() + 5 * 60_000 } : undefined;
+  });
+  if (!mine) throw new HttpError(409, "Prices are already being downloaded. Give it a minute, then look again.");
+  try {
+    return await fn();
+  } finally {
+    await patchRec<{ by: string; until: number }>(KIND, "downloading", (cur) => (cur?.by === me ? { by: "", until: 0 } : undefined)).catch(() => undefined);
+  }
+}
+
 async function runDownload(s: Settings): Promise<DataMeta> {
   if (!alpacaReady()) throw new HttpError(409, "Connect your Alpaca paper account first: the steps are at the top of this screen.");
   const stocks = s.tickers.filter((t) => t !== BITCOIN);
@@ -109,7 +129,7 @@ async function runDownload(s: Settings): Promise<DataMeta> {
   const book = got.book;
 
   // Today's bar isn't finished until the market has closed and its last trades are in.
-  const now = nyClock(Date.now());
+  const now = nyClock(nowMs());
   if (now.minutes < 16 * 60 + 20) {
     for (const b of Object.values(book)) {
       if (b.d[b.d.length - 1] !== now.day) continue;
@@ -124,6 +144,18 @@ async function runDownload(s: Settings): Promise<DataMeta> {
   const days = [...marketDays].sort();
   const to = days[days.length - 1];
 
+  // A fund whose prices stop well before the newest day (it closed, or its prices came back cut short)
+  // is left out, like one that sent nothing. Research on a history that just ends would be wrong without saying so.
+  const stopped: { symbol: string; last: string }[] = [];
+  const recent = days[Math.max(0, days.length - 6)];
+  for (const sym of Object.keys(book)) {
+    const lastDay = book[sym].d[book[sym].d.length - 1];
+    if (lastDay >= recent) continue;
+    stopped.push({ symbol: sym, last: lastDay });
+    delete book[sym];
+  }
+  if (Object.keys(book).length < 2) throw new HttpError(502, "Alpaca's prices came back cut short for nearly every ticker. Try the download again in a minute.");
+
   // Bitcoin trades every day; it's lined up with the funds by keeping the days the stock market was open.
   if (btc) {
     const keep: Bars = { d: [], o: [], h: [], l: [], c: [], v: [] };
@@ -136,11 +168,15 @@ async function runDownload(s: Settings): Promise<DataMeta> {
       keep.c.push(btc!.c[i]);
       keep.v.push(btc!.v[i]);
     });
-    if (keep.d.length) book[BITCOIN] = keep;
+    // The same rule as the funds: a history that just ends isn't studied as if it were whole.
+    const lastDay = keep.d[keep.d.length - 1];
+    if (lastDay !== undefined && lastDay < recent) stopped.push({ symbol: BITCOIN, last: lastDay });
+    else if (keep.d.length) book[BITCOIN] = keep;
   }
 
-  const missing = s.tickers.filter((t) => !book[t]);
+  const missing = s.tickers.filter((t) => !book[t] && !stopped.some((x) => x.symbol === t));
   const notes: string[] = [];
+  for (const x of stopped) notes.push(`${x.symbol}'s prices stop on ${x.last}, well before the newest day, so it's left out of every step. Download again; if it's still the same, take it off your list.`);
   if (got.feed === "iex") notes.push("These prices come from one exchange (IEX), which is what this Alpaca account is allowed. Opens and closes can be a few cents away from the official ones.");
   if (missing.length) notes.push(`No prices came back for ${list(missing)}. ${missing.length === 1 ? "It's" : "They're"} left out of every step. Check the spelling against Alpaca's list.`);
   for (const [sym, b] of Object.entries(book)) {
@@ -167,15 +203,16 @@ async function runDownload(s: Settings): Promise<DataMeta> {
     to,
     symbols: symbols.map((sym) => ({ symbol: sym, first: book[sym].d[0], last: book[sym].d[book[sym].d.length - 1], days: book[sym].d.length })),
     missing,
+    stopped,
     notes,
     fp: fingerprint(book),
-    pass: missing.length === 0,
+    pass: missing.length === 0 && stopped.length === 0,
   };
   await putRec(KIND, "data", meta);
   warm = { batch, book };
-  // Prices of tickers that are no longer on the list.
+  // Prices of tickers that are no longer on the list. Only those: never a record this download has just written.
   const old = await listRecs<PxRec>(PX, { limit: 200 });
-  await Promise.all(old.filter((r) => r.batch !== batch).map((r) => deleteRec(PX, pxId(r.symbol))));
+  await Promise.all(old.filter((r) => !book[r.symbol]).map((r) => deleteRec(PX, pxId(r.symbol))));
   return meta;
 }
 
@@ -211,6 +248,13 @@ export interface ChecksStep extends StepBase {
   replay: { pass: boolean; cuts: number; symbol: string; detail?: string };
 }
 
+/** The money settings a run used. A saved run is never repeated, so it says what it ran with. */
+export interface Money {
+  capital: number;
+  costPct: number;
+  marginRatePct: number;
+}
+
 /** A strategy's one run on the locked test days, as the ledger has it. */
 export interface Locked {
   key: string;
@@ -222,6 +266,10 @@ export interface Locked {
   /** It was already in the ledger: this is the saved result, not a new run. */
   reused: boolean;
   curve?: Curve;
+  /** The money it ran with. */
+  money: Money;
+  /** What the settings say now that this run didn't use: other money, or another first locked day. */
+  changed?: { money?: boolean; from?: boolean };
 }
 
 export interface CoreStep extends StepBase {
@@ -248,6 +296,8 @@ export interface IdeaRow {
 export interface FunnelStep extends StepBase {
   counts: { gate: Gate | "start"; left: number }[];
   ideas: IdeaRow[];
+  /** Every idea's training figures, worked out again with each price after the training days cut off. */
+  sealed: { checked: number; same: boolean; first?: string };
 }
 
 export interface LineupSleeve {
@@ -299,6 +349,9 @@ export interface RepickStep extends StepBase {
   key: string;
   ranAt: string;
   reused: boolean;
+  /** The money the saved replay ran with, and whether the settings have moved on since. */
+  money: Money;
+  moneyChanged: boolean;
   quarters: { quarter: string; decided: string; picks: string[] }[];
   from: string;
   to: string;
@@ -311,7 +364,7 @@ export interface RepickStep extends StepBase {
   better: boolean;
 }
 
-type Walk = Omit<RepickStep, keyof StepBase | "key" | "ranAt" | "reused">;
+type Walk = Omit<RepickStep, keyof StepBase | "key" | "ranAt" | "reused" | "money" | "moneyChanged">;
 
 // ── The locked-test ledger ────────────────────────────────────
 
@@ -325,28 +378,56 @@ export interface LedgerEntry {
   to: string;
   /** Fingerprint of the prices it ran on. */
   data: string;
+  /** The money settings it ran with. */
+  money?: Money;
   stats: Stats;
   pass: boolean;
   curve?: Curve;
   walk?: Walk;
 }
 
+/**
+ * A repick asked for as of a date. Its most recent year is read by design,
+ * and from the first locked day on that year is made of locked days, so
+ * each one is written down the first time it's asked for.
+ */
+export interface AskEntry {
+  key: string;
+  at: string;
+  /** The day it was asked as of. */
+  date: string;
+  /** The recent year it read. */
+  from: string;
+  to: string;
+  data: string;
+  money: Money;
+  picks: string[];
+}
+
 interface Ledger {
   entries: Record<string, LedgerEntry>;
+  asks?: Record<string, AskEntry>;
 }
 
 type Wanted = { key: string; what: LedgerEntry["what"]; name: string; run: () => Pick<LedgerEntry, "from" | "to" | "stats" | "pass" | "curve" | "walk"> };
 
+const moneyOf = (s: Settings): Money => ({ capital: s.capital, costPct: s.costPct, marginRatePct: s.marginRatePct });
+const sameMoney = (a: Money, b: Money) => a.capital === b.capital && a.costPct === b.costPct && a.marginRatePct === b.marginRatePct;
+/** Which funds a strategy could have chosen from. Part of what makes a quarterly replay, or a repick, the strategy it is. */
+const universe = (s: Settings) => fingerprint([...s.tickers].sort());
+
 /**
  * The one door to the locked test days. Anything already in the ledger is
  * handed back as it was saved; only what's missing is run, and it's written
- * down before anyone sees it.
+ * down before anyone sees it. A strategy is named by its rules and its
+ * funds and by nothing else: not by the first locked day or by the money
+ * settings, so changing either can't buy it a second run.
  */
-async function lockedOnce(meta: DataMeta, wanted: Wanted[]): Promise<Map<string, { entry: LedgerEntry; reused: boolean }>> {
+async function lockedOnce(s: Settings, meta: DataMeta, wanted: Wanted[]): Promise<Map<string, { entry: LedgerEntry; reused: boolean }>> {
   const before = (await getRec<Ledger>(KIND, "ledger"))?.entries ?? {};
   const fresh: Record<string, LedgerEntry> = {};
   const at = new Date().toISOString();
-  for (const w of wanted) if (!before[w.key] && !fresh[w.key]) fresh[w.key] = { key: w.key, what: w.what, name: w.name, at, data: meta.fp, ...w.run() };
+  for (const w of wanted) if (!before[w.key] && !fresh[w.key]) fresh[w.key] = { key: w.key, what: w.what, name: w.name, at, data: meta.fp, money: moneyOf(s), ...w.run() };
   let after = before;
   if (Object.keys(fresh).length) {
     const saved = await patchRec<Ledger>(KIND, "ledger", (cur) => {
@@ -357,14 +438,20 @@ async function lockedOnce(meta: DataMeta, wanted: Wanted[]): Promise<Map<string,
         entries[k] = e;
         added = true;
       }
-      return added ? { entries } : undefined;
+      return added ? { ...(cur ?? {}), entries } : undefined;
     });
     after = saved?.entries ?? before;
   }
-  return new Map(wanted.map((w) => [w.key, { entry: after[w.key] ?? fresh[w.key], reused: Boolean(before[w.key]) }]));
+  // Someone else's run of the same thing may have been written first: theirs stands, and this one is a reuse of it.
+  return new Map(wanted.map((w) => [w.key, { entry: after[w.key] ?? fresh[w.key], reused: Boolean(before[w.key]) || (after[w.key] !== undefined && after[w.key].at !== at) }]));
 }
 
-const lockedOf = (x: { entry: LedgerEntry; reused: boolean }): Locked => ({ key: x.entry.key, at: x.entry.at, from: x.entry.from, to: x.entry.to, stats: x.entry.stats, pass: x.entry.pass, reused: x.reused, curve: x.entry.curve });
+function lockedOf(x: { entry: LedgerEntry; reused: boolean }, s: Settings): Locked {
+  const e = x.entry;
+  const money = e.money ?? moneyOf(s);
+  const changed = { ...(sameMoney(money, moneyOf(s)) ? {} : { money: true }), ...(e.from === s.testFrom ? {} : { from: true }) };
+  return { key: e.key, at: e.at, from: e.from, to: e.to, stats: e.stats, pass: e.pass, reused: x.reused, curve: e.curve, money, ...(Object.keys(changed).length ? { changed } : {}) };
+}
 
 // ── Helpers ───────────────────────────────────────────────────
 
@@ -508,8 +595,8 @@ async function runCoreStep(s: Settings, meta: DataMeta, book: PriceBook, study: 
   let locked: Locked | undefined;
   if (pick.trainPass) {
     const to = lockedWindow(s, meta, book, pick.spec.engine);
-    const key = `${pick.key}@${s.testFrom}`;
-    const got = await lockedOnce(meta, [
+    const key = pick.key;
+    const got = await lockedOnce(s, meta, [
       {
         key,
         what: "core",
@@ -520,7 +607,7 @@ async function runCoreStep(s: Settings, meta: DataMeta, book: PriceBook, study: 
         },
       },
     ]);
-    locked = lockedOf(got.get(key)!);
+    locked = lockedOf(got.get(key)!, s);
   }
   return finish(basis, pick.trainPass && Boolean(locked?.pass), { pick, name: coreName(pick.spec), train, locked });
 }
@@ -533,9 +620,10 @@ async function runFunnelStep(s: Settings, meta: DataMeta, book: PriceBook, study
   const through = ideas.filter((i) => !i.failed);
   const to = through.length ? lockedWindow(s, meta, book, through[0].symbol) : meta.to;
   const got = await lockedOnce(
+    s,
     meta,
     through.map((i) => ({
-      key: `${i.key}@${s.testFrom}`,
+      key: i.key,
       what: "idea" as const,
       name: ideaName(i.symbol, i.rule),
       run: () => {
@@ -546,9 +634,9 @@ async function runFunnelStep(s: Settings, meta: DataMeta, book: PriceBook, study
   );
   const rows: IdeaRow[] = ideas.map((i) => {
     const row: IdeaRow = { key: i.key, symbol: i.symbol, kind: i.kind, rule: i.rule, name: ideaName(i.symbol, i.rule), failed: i.failed, train: i.train, neighbors: i.neighbors };
-    const l = got.get(`${i.key}@${s.testFrom}`);
+    const l = got.get(i.key);
     if (!i.failed && l) {
-      row.locked = lockedOf(l);
+      row.locked = lockedOf(l, s);
       i.locked = l.entry.stats;
       if (!l.entry.pass) row.failed = i.failed = "locked";
       const sim = ideaRun(book, s, i.symbol, i.rule, s.trainFrom, s.trainTo).sim;
@@ -556,10 +644,17 @@ async function runFunnelStep(s: Settings, meta: DataMeta, book: PriceBook, study
     }
     return row;
   });
-  // The check: every gate lets through no more than the one before it, and each idea was stopped by the first gate it failed.
+  // The check, in two parts. The counts: every gate lets through no more than the one before it.
+  // And no peeking: each idea's training figures are worked out again with every price after the
+  // training days cut off, and have to come out exactly the same.
   const counts = funnelCounts(ideas);
   const ordered = counts.every((c, k) => k === 0 || c.left <= counts[k - 1].left);
-  return finish(basis, ordered, { counts, ideas: rows });
+  const cut: PriceBook = {};
+  for (const sym of symbols) cut[sym] = upTo(book[sym], s.trainTo);
+  const tested = ideas.filter((i) => i.train);
+  const leak = tested.find((i) => fingerprint(ideaRun(cut, s, i.symbol, i.rule, s.trainFrom, s.trainTo).stats) !== fingerprint(i.train));
+  const sealed = { checked: tested.length, same: !leak, ...(leak ? { first: ideaName(leak.symbol, leak.rule) } : {}) };
+  return finish(basis, ordered && sealed.same, { counts, ideas: rows, sealed });
 }
 
 // ── Step 6: the portfolio ─────────────────────────────────────
@@ -586,8 +681,8 @@ async function runPortfolioStep(s: Settings, meta: DataMeta, book: PriceBook, co
   let locked: Locked;
   if (chosen.length) {
     const to = lockedWindow(s, meta, book, spec.engine);
-    const key = `lineup:${core.pick.key}+${[...assembly.chosen].sort().join("+")}${assembly.volHalf ? "+half" : ""}@${s.testFrom}`;
-    const got = await lockedOnce(meta, [
+    const key = `lineup:${core.pick.key}+${[...assembly.chosen].sort().join("+")}${assembly.volHalf ? "+half" : ""}`;
+    const got = await lockedOnce(s, meta, [
       {
         key,
         what: "lineup",
@@ -599,7 +694,7 @@ async function runPortfolioStep(s: Settings, meta: DataMeta, book: PriceBook, co
         },
       },
     ]);
-    locked = lockedOf(got.get(key)!);
+    locked = lockedOf(got.get(key)!, s);
   } else {
     // The Core alone has already had its one run.
     locked = { ...coreLocked, reused: true };
@@ -632,12 +727,14 @@ const repickSettings = (s: Settings) => ({ tickers: s.tickers, capital: s.capita
 async function runRepickStep(s: Settings, meta: DataMeta, book: PriceBook, core: CoreStep, basis: string): Promise<RepickStep> {
   const spec = core.pick.spec;
   const quarter = quarterEnds(meta.to, 1)[0];
-  const key = `walk:${core.pick.key}@${quarter}`;
-  const got = await lockedOnce(meta, [
+  // One replay for each quarter-end, Core and list of funds: a replay on other funds is another strategy, and says so.
+  const key = `walk:${core.pick.key}@${quarter}#${universe(s)}`;
+  const funds = s.tickers.filter((t) => t !== BITCOIN && book[t]).length;
+  const got = await lockedOnce(s, meta, [
     {
       key,
       what: "walk",
-      name: `Quarterly repicks up to ${quarter}, against the Core alone`,
+      name: `Quarterly repicks up to ${quarter} across ${funds} funds, against the Core alone`,
       run: () => {
         let wf;
         try {
@@ -661,20 +758,61 @@ async function runRepickStep(s: Settings, meta: DataMeta, book: PriceBook, core:
     },
   ]);
   const x = got.get(key)!;
-  return finish(basis, x.entry.pass, { key, ranAt: x.entry.at, reused: x.reused, ...x.entry.walk! });
+  const ran = x.entry.money ?? moneyOf(s);
+  return finish(basis, x.entry.pass, { key, ranAt: x.entry.at, reused: x.reused, money: ran, moneyChanged: !sameMoney(ran, moneyOf(s)), ...x.entry.walk! });
 }
 
-/** The repick as of any date: which ideas would get the places, from prices up to that day and nothing after. */
-export async function repickAt(date: unknown): Promise<Repick> {
+/** A repick as of a date, and whether it had to be written in the ledger. */
+export interface Asked {
+  repick: Repick;
+  /** Its recent year reaches into the locked days, so it's on the record. reused: it was asked for before, and this is that saved answer. */
+  recorded?: { at: string; reused: boolean; moneyChanged: boolean };
+}
+
+const askId = (key: string) => fingerprint(["ask", key]);
+
+/**
+ * The repick as of any date: which ideas would get the places, from prices
+ * up to that day and nothing after. A repick reads its most recent year by
+ * design. When that year reaches into the locked days the ask goes in the
+ * ledger before anyone sees the answer, and asking again for the same day
+ * and the same funds hands back what was saved.
+ */
+export async function repickAt(date: unknown): Promise<Asked> {
   const saved = await loadSaved();
   if (!saved.data) throw new HttpError(409, "Download prices first.");
   if (!validDay(date)) throw new HttpError(400, "Dates look like 2024-03-08.");
+  const s = saved.settings;
   const book = await loadBook(saved.data);
-  const ref = book[saved.settings.engines.find((e) => book[e]) ?? ""] ?? Object.values(book)[0];
+  const ref = book[s.engines.find((e) => book[e]) ?? ""] ?? Object.values(book)[0];
   const ix = lastIndexTo(ref, date);
   const earliest = addDays(shiftYears(ref.d[0], 3), 300);
   if (ix < 0 || ref.d[ix] < earliest) throw new HttpError(400, `A repick looks back three years and needs ten more months for the long averages, so the earliest date these prices allow is ${earliest}.`);
-  return repick(book, repickSettings(saved.settings), ref.d[ix]);
+  const day = ref.d[ix];
+  if (day < s.testFrom) return { repick: repick(book, repickSettings(s), day) };
+
+  const key = `ask:${day}#${universe(s)}`;
+  const answer = async (entry: AskEntry): Promise<Asked | undefined> => {
+    const rec = await getRec<{ repick: Repick }>(ASK, askId(key));
+    return rec ? { repick: rec.repick, recorded: { at: entry.at, reused: true, moneyChanged: !sameMoney(entry.money, moneyOf(s)) } } : undefined;
+  };
+  const had = saved.ledger.asks?.[key];
+  if (had) {
+    const kept = await answer(had);
+    if (kept) return kept;
+  }
+  const r = repick(book, repickSettings(s), day);
+  const at = new Date().toISOString();
+  const mine: AskEntry = { key, at, date: day, from: r.checkFrom, to: r.checkTo, data: saved.data.fp, money: moneyOf(s), picks: r.picks };
+  const led = await patchRec<Ledger>(KIND, "ledger", (cur) => (cur?.asks?.[key] ? undefined : { entries: cur?.entries ?? {}, asks: { ...(cur?.asks ?? {}), [key]: mine } }));
+  const stands = led?.asks?.[key] ?? mine;
+  if (stands.at !== at) {
+    // Asked for at the same moment from somewhere else, or written earlier without its answer: the entry that's there stands.
+    const kept = await answer(stands);
+    if (kept) return kept;
+  }
+  await putRec(ASK, askId(key), { key, at: stands.at, repick: r });
+  return { repick: r, recorded: { at: stands.at, reused: stands.at !== at, moneyChanged: false } };
 }
 
 // ── What's saved, and what state each step is in ──────────────
@@ -739,8 +877,11 @@ function runFirst(parts: { name: string; plural?: boolean; ran: boolean; current
 function plan(v: Saved): Record<StepId, Plan> {
   const s = v.settings;
   const data = v.data;
-  const dataOk = Boolean(data);
-  const none: Plan = { why: "Download prices first." };
+  // The prices have to cover what the settings ask for: every ticker on the list was asked for
+  // (it has prices, or is known to have none), and the first day is no earlier than what was downloaded.
+  const known = new Set<string>([...(data?.symbols.map((x) => x.symbol) ?? []), ...(data?.missing ?? []), ...(data?.stopped ?? []).map((x) => x.symbol)]);
+  const dataOk = Boolean(data) && s.tickers.every((t) => known.has(t)) && s.dataFrom >= data!.from;
+  const none: Plan = { why: data ? "Your settings ask for prices that haven't been downloaded yet. Download prices again first." : "Download prices first." };
   const study: Plan = dataOk ? { basis: fingerprint(["study", data!.fp, s.tickers, s.trainFrom, s.trainTo]) } : none;
   const checks: Plan = dataOk ? { basis: fingerprint(["checks", data!.fp, s.costPct, s.engines, money(s), s.trainFrom, s.trainTo]) } : none;
   const studyNow = v.study && v.study.basis === study.basis ? v.study : undefined;
@@ -811,19 +952,22 @@ export interface LabView {
   repick?: RepickStep;
   /** Every use of the locked test days, newest first. */
   ledger: Omit<LedgerEntry, "curve" | "walk">[];
+  /** Every repick asked for as of a day on or after the first locked one, newest first. */
+  asks: AskEntry[];
   lineup?: Lineup;
 }
 
 function viewOf(v: Saved): LabView {
   const ledger = Object.values(v.ledger.entries)
-    .map((e) => ({ key: e.key, what: e.what, name: e.name, at: e.at, from: e.from, to: e.to, data: e.data, stats: e.stats, pass: e.pass }))
+    .map((e) => ({ key: e.key, what: e.what, name: e.name, at: e.at, from: e.from, to: e.to, data: e.data, money: e.money, stats: e.stats, pass: e.pass }))
     .sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
+  const asks = Object.values(v.ledger.asks ?? {}).sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
   return {
     keys: { ready: alpacaReady(), live: alpacaLiveKey() },
     settings: v.settings,
     settingsFp: fingerprint(v.settings),
     isDefault: fingerprint(v.settings) === fingerprint(defaultSettings()),
-    data: v.data ? { ...v.data, ageDays: Math.max(0, daysBetween(v.data.to, nyClock(Date.now()).day)) } : undefined,
+    data: v.data ? { ...v.data, ageDays: Math.max(0, daysBetween(v.data.to, nyClock(nowMs()).day)) } : undefined,
     steps: states(v),
     study: v.study,
     checks: v.checks,
@@ -832,6 +976,7 @@ function viewOf(v: Saved): LabView {
     portfolio: v.portfolio,
     repick: v.repick,
     ledger,
+    asks,
     lineup: v.lineup,
   };
 }
@@ -849,7 +994,7 @@ export async function runStep(id: unknown): Promise<LabView> {
   if (basis === undefined) throw new HttpError(409, why ?? "That step can't run yet.");
   const s = v.settings;
   if (step === "download") {
-    v.data = await runDownload(s);
+    v.data = await soleDownload(() => runDownload(s));
     return viewOf(v);
   }
   const meta = v.data!;

@@ -25,6 +25,12 @@ export function usd(x: number | null | undefined): string {
   return `${x < 0 ? "−" : ""}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
 }
 
+/** A share price, to the cent: 233.1 → "$233.10". */
+export function price(x: number | null | undefined): string {
+  if (x === null || x === undefined || !Number.isFinite(x)) return "–";
+  return `${x < 0 ? "−" : ""}$${Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 /** 123456 → "$123K", 1250000 → "$1.25M": for chart axes and line ends. */
 export function compactUsd(x: number): string {
   const a = Math.abs(x);

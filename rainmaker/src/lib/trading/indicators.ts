@@ -11,11 +11,13 @@ function blank(n: number): number[] {
 /** Simple moving average of the last `n` values. */
 export function sma(x: number[], n: number): number[] {
   const out = blank(x.length);
-  let sum = 0;
-  for (let i = 0; i < x.length; i++) {
-    sum += x[i];
-    if (i >= n) sum -= x[i - n];
-    if (i >= n - 1) out[i] = sum / n;
+  // Each day's window is added up afresh. A running total carries rounding from every earlier day,
+  // so a price exactly on its average could fall either side depending on where the history starts:
+  // the backtest and the bot would then disagree about the same evening.
+  for (let i = n - 1; i < x.length; i++) {
+    let sum = 0;
+    for (let j = i - n + 1; j <= i; j++) sum += x[j];
+    out[i] = sum / n;
   }
   return out;
 }

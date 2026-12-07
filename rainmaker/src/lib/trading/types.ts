@@ -74,34 +74,64 @@ export function validDay(s: unknown): s is string {
 }
 
 function tickerList(raw: unknown, max: number): string[] | undefined {
+  const tooMany = `That's more than ${max} tickers.`;
+  if (typeof raw === "string" && raw.length > 4000) throw new Error(tooMany);
   const parts = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/[\s,;]+/) : undefined;
   if (!parts) return undefined;
   const out: string[] = [];
   for (const p of parts) {
-    const s = String(p).trim().toUpperCase();
-    if (!s) continue;
+    const typed = String(p).slice(0, 24).trim();
+    const s = typed.toUpperCase();
+    // Cash is always one of the Core's safe choices. As a word in a list it means that, never a fund to download.
+    if (!s || s === CASH) continue;
     const t = s === "BTC" || s === "BTCUSD" || s === "BTC-USD" ? BITCOIN : s;
-    if (!validTicker(t)) throw new Error(`"${String(p).trim().slice(0, 12)}" isn't a ticker this can use. Use letters, like SPY.`);
-    if (!out.includes(t)) out.push(t);
+    if (!validTicker(t)) throw new Error(`"${typed.slice(0, 12)}" isn't a ticker this can use. Use letters, like SPY.`);
+    if (out.includes(t)) continue;
+    // Checked as it goes, so a list of any length is turned away at once.
+    if (out.length >= max) throw new Error(tooMany);
+    out.push(t);
   }
-  if (out.length > max) throw new Error(`That's more than ${max} tickers.`);
   return out;
 }
 
+/**
+ * A typed number. "250,000" and "1,250,000.50" use commas for thousands and
+ * "0,1" uses one for the decimal point; anything that could be read two
+ * ways, or isn't a number at all, is NaN rather than a guess.
+ */
+export function readNumber(typed: string): number {
+  const t = typed.replace(/[$%\s]/g, "");
+  // Thousands never start with a zero: "0,100" is a tenth written with a decimal comma.
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(t)) return Number(t.replace(/,/g, ""));
+  if (/^\d+,\d+$/.test(t)) return Number(t.replace(",", "."));
+  return /^(\d+(\.\d*)?|\.\d+)$/.test(t) ? Number(t) : Number.NaN;
+}
+
 function num(raw: unknown, lo: number, hi: number, what: string): number | undefined {
-  if (raw === undefined || raw === null || raw === "") return undefined;
-  const n = typeof raw === "number" ? raw : Number(String(raw).replace(/[$,%\s]/g, ""));
+  if (raw === undefined || raw === null) return undefined;
+  let n: number;
+  if (typeof raw === "number") n = raw;
+  else {
+    const typed = String(raw).trim();
+    // A field left blank keeps what was saved.
+    if (!typed.replace(/[$%\s]/g, "")) return undefined;
+    n = readNumber(typed);
+    if (Number.isNaN(n)) throw new Error(`${what}: "${typed.slice(0, 16)}" isn't a number this can read. Use digits and a point, like 0.05.`);
+  }
   if (!Number.isFinite(n) || n < lo || n > hi) throw new Error(`${what} must be between ${lo.toLocaleString("en-US")} and ${hi.toLocaleString("en-US")}.`);
   return n;
 }
 
 /**
  * The owner's changes applied to the settings they had. Throws a sentence
- * the screen can show when something doesn't make sense.
+ * the screen can show when something doesn't make sense. `today` is the
+ * day in New York, when the caller knows it: the locked test can't start
+ * later than that.
  */
-export function cleanSettings(input: Record<string, unknown>, base: Settings): Settings {
+export function cleanSettings(input: Record<string, unknown>, base: Settings, today?: string): Settings {
   const s: Settings = { ...base, tickers: [...base.tickers], engines: [...base.engines], safes: [...base.safes] };
   const tickers = tickerList(input.tickers, 40);
+  if (tickers && !tickers.length) throw new Error("List at least one ticker to study.");
   if (tickers) s.tickers = tickers;
   const engines = tickerList(input.engines, 8);
   if (engines) s.engines = engines;
@@ -122,6 +152,7 @@ export function cleanSettings(input: Record<string, unknown>, base: Settings): S
   if ([...s.engines, ...s.safes].includes(BITCOIN)) throw new Error("Bitcoin can be studied, but the paper bot can't trade it: its market has no opening auction.");
   if (s.engines.some((e) => s.safes.includes(e))) throw new Error("A fund can be on the growth list or the safe list, not both.");
   if (!(s.dataFrom < s.trainFrom && s.trainFrom < s.trainTo && s.trainTo < s.testFrom)) throw new Error("The dates must run in order: prices from, training from, training to, then the locked test.");
+  if (today && s.testFrom > today) throw new Error("The locked test can't start in the future. Its first day has to be today or earlier.");
   if (daysBetween(s.dataFrom, s.trainFrom) < 420) throw new Error("Prices need to start at least 14 months before training does, so the 250-day averages are ready.");
   if (daysBetween(s.trainFrom, s.trainTo) < 365) throw new Error("Training needs at least a year of days.");
   return s;

@@ -1,5 +1,5 @@
 import "server-only";
-import { nyDay } from "./clock";
+import { nowMs, nyDay } from "./clock";
 import { BITCOIN, type Bars, type PriceBook } from "./types";
 
 // Alpaca: where the Trading lab gets its prices and where the paper bot
@@ -53,6 +53,25 @@ interface CallOpts {
   timeoutMs?: number;
 }
 
+/** Whatever the broker says back, a key never rides along in it. */
+function hideKeys(text: string, k: { id: string; secret: string } | undefined): string {
+  if (!k) return text;
+  return text.split(k.secret).join("(hidden)").split(k.id).join("(hidden)");
+}
+
+const UNREADABLE = "Alpaca's answer couldn't be read. Try again in a minute.";
+
+/** A list from the broker, or an error: never an empty list made up from an answer that wasn't one. */
+function listOf(v: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(v)) throw new AlpacaError("down", UNREADABLE);
+  return v as Record<string, unknown>[];
+}
+
+function objectOf(v: unknown): Record<string, unknown> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw new AlpacaError("down", UNREADABLE);
+  return v as Record<string, unknown>;
+}
+
 async function call<T>(base: string, path: string, opts: CallOpts = {}): Promise<T> {
   const k = keys();
   if (!k && !opts.open) throw new AlpacaError("no_keys", NEEDS_KEYS);
@@ -70,22 +89,31 @@ async function call<T>(base: string, path: string, opts: CallOpts = {}): Promise
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 1200 * attempt));
     let res: Response;
+    let text: string;
     try {
-      res = await fetch(url, { method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000), cache: "no-store" });
+      // A redirect is refused: following one would hand both keys to wherever it points.
+      res = await fetch(url, { method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000), cache: "no-store", redirect: "error" });
+      text = res.status === 204 ? "" : await res.text();
     } catch {
       lastErr = new AlpacaError("down", "Alpaca didn't answer. Try again in a minute.");
       continue;
     }
     if (res.status === 204) return undefined as T;
-    const text = await res.text();
     let json: unknown;
+    let readable = true;
     try {
       json = text ? JSON.parse(text) : undefined;
     } catch {
       json = undefined;
+      readable = false;
     }
-    if (res.ok) return json as T;
-    const said = typeof (json as { message?: unknown })?.message === "string" ? String((json as { message: string }).message).slice(0, 240) : "";
+    if (res.ok) {
+      // An answer that can't be read is never taken for "nothing there": prices, holdings and orders all depend on it.
+      if (readable && (json !== undefined || opts.method === "DELETE")) return json as T;
+      lastErr = new AlpacaError("down", "Alpaca's answer couldn't be read. Try again in a minute.", res.status);
+      continue;
+    }
+    const said = typeof (json as { message?: unknown })?.message === "string" ? hideKeys(String((json as { message: string }).message), k).slice(0, 240) : "";
     if (res.status === 401) throw new AlpacaError("refused", "Alpaca turned the keys away. Check both were copied whole from a paper account, then update them in Setup.", 401);
     if (res.status === 429 || res.status >= 500) {
       lastErr = new AlpacaError(res.status === 429 ? "busy" : "down", res.status === 429 ? "Alpaca is asking for fewer requests. Try again in a minute." : "Alpaca is having trouble. Try again in a few minutes.", res.status);
@@ -118,9 +146,11 @@ const round4 = (x: number) => Math.round(x * 10000) / 10000;
 async function pages(base: string, path: string, query: Record<string, string | number | undefined>, each: (symbol: string, b: RawBar) => void, open = false) {
   let token: string | undefined;
   for (let page = 0; page < 60; page++) {
-    const r = await call<{ bars?: Record<string, RawBar[]>; next_page_token?: string | null }>(base, path, { query: { ...query, page_token: token }, open, timeoutMs: 30_000 });
-    for (const [symbol, list] of Object.entries(r?.bars ?? {})) for (const b of list ?? []) each(symbol, b);
-    token = r?.next_page_token ?? undefined;
+    const r = await call<{ bars?: Record<string, RawBar[]> | null; next_page_token?: string | null }>(base, path, { query: { ...query, page_token: token }, open, timeoutMs: 30_000 });
+    // A page of prices always says "bars", even when it holds none. Anything else isn't a page.
+    if (!r || typeof r !== "object" || !("bars" in r) || (r.bars !== null && typeof r.bars !== "object")) throw new AlpacaError("down", UNREADABLE);
+    for (const [symbol, list] of Object.entries(r.bars ?? {})) for (const b of Array.isArray(list) ? list : []) each(symbol, b);
+    token = r.next_page_token ?? undefined;
     if (!token) return;
   }
   throw new AlpacaError("down", "Alpaca kept sending more pages of prices than there should be. Try again.");
@@ -137,7 +167,7 @@ export type Feed = "sip" | "iex";
  */
 export async function stockBars(symbols: string[], from: string, to?: string): Promise<{ book: PriceBook; feed: Feed }> {
   if (!symbols.length) return { book: {}, feed: "sip" };
-  const end = to ?? new Date(Date.now() - 20 * 60_000).toISOString();
+  const end = to ?? new Date(nowMs() - 20 * 60_000).toISOString();
   const fetchFeed = async (feed: Feed) => {
     const book: PriceBook = {};
     await pages(DATA, "/v2/stocks/bars", { symbols: symbols.join(","), timeframe: "1Day", start: from, end, limit: 10000, adjustment: "all", feed, sort: "asc" }, (symbol, b) => addBar(book, symbol, nyDay(b.t), b));
@@ -147,14 +177,20 @@ export async function stockBars(symbols: string[], from: string, to?: string): P
     return { book: await fetchFeed("sip"), feed: "sip" };
   } catch (err) {
     if (!(err instanceof AlpacaError) || err.code !== "not_allowed") throw err;
+  }
+  try {
     return { book: await fetchFeed("iex"), feed: "iex" };
+  } catch (err) {
+    // Every account is allowed this feed. Turned away here too, it's the keys and not the feed.
+    if (err instanceof AlpacaError && err.code === "not_allowed") throw new AlpacaError("refused", "Alpaca wouldn't give prices to these keys. Check both were copied whole from a paper account, then update them in Setup.", err.status);
+    throw err;
   }
 }
 
 /** Bitcoin's daily prices at Alpaca (its days are counted in UTC, and it trades at weekends). Works without keys. */
 export async function bitcoinBars(from: string): Promise<Bars | undefined> {
   const book: PriceBook = {};
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(nowMs()).toISOString().slice(0, 10);
   await pages(
     DATA,
     "/v1beta3/crypto/us/bars",
@@ -176,6 +212,7 @@ export interface Account {
   /** What it was worth at the last close. */
   lastEquity: number;
   cash: number;
+  /** What it may buy right now, and what of that it may still hold overnight (the smaller of the broker's two figures). */
   buyingPower: number;
   /** 1: no borrowing. 2 or more: a margin account. */
   multiplier: number;
@@ -189,12 +226,14 @@ const n = (v: unknown) => {
 };
 
 export async function getAccount(): Promise<Account> {
-  const a = await call<Record<string, unknown>>(PAPER, "/v2/account");
+  const a = objectOf(await call<unknown>(PAPER, "/v2/account"));
+  // A larger account gets extra buying power for trades closed the same day. The bot holds overnight, so it counts the overnight figure.
+  const overnight = a.regt_buying_power == null ? Number.NaN : Number(a.regt_buying_power);
   return {
     equity: n(a.equity),
     lastEquity: n(a.last_equity),
     cash: n(a.cash),
-    buyingPower: n(a.buying_power),
+    buyingPower: Number.isFinite(overnight) ? Math.min(n(a.buying_power), overnight) : n(a.buying_power),
     multiplier: n(a.multiplier) || 1,
     status: String(a.status ?? ""),
     blocked: Boolean(a.trading_blocked || a.account_blocked || a.trade_suspended_by_user),
@@ -210,8 +249,8 @@ export interface Position {
 }
 
 export async function getPositions(): Promise<Position[]> {
-  const list = await call<Record<string, unknown>[]>(PAPER, "/v2/positions");
-  return (list ?? []).map((p) => ({ symbol: String(p.symbol), qty: n(p.qty), avgEntry: n(p.avg_entry_price), price: n(p.current_price), value: n(p.market_value) }));
+  const list = listOf(await call<unknown>(PAPER, "/v2/positions"));
+  return list.map((p) => ({ symbol: String(p.symbol), qty: n(p.qty), avgEntry: n(p.avg_entry_price), price: n(p.current_price), value: n(p.market_value) }));
 }
 
 export interface Order {
@@ -255,13 +294,13 @@ export const ORDER_OPEN = new Set(["new", "accepted", "pending_new", "accepted_f
 export const ORDER_DEAD = new Set(["canceled", "expired", "rejected", "done_for_day", "replaced"]);
 
 export async function getOpenOrders(): Promise<Order[]> {
-  const list = await call<Record<string, unknown>[]>(PAPER, "/v2/orders", { query: { status: "open", limit: 500 } });
-  return (list ?? []).map(order);
+  const list = listOf(await call<unknown>(PAPER, "/v2/orders", { query: { status: "open", limit: 500 } }));
+  return list.map(order);
 }
 
 export async function getOrderByClientId(clientId: string): Promise<Order | undefined> {
   try {
-    return order(await call<Record<string, unknown>>(PAPER, "/v2/orders:by_client_order_id", { query: { client_order_id: clientId } }));
+    return order(objectOf(await call<unknown>(PAPER, "/v2/orders:by_client_order_id", { query: { client_order_id: clientId } })));
   } catch (err) {
     if (err instanceof AlpacaError && err.status === 404) return undefined;
     throw err;
@@ -288,7 +327,7 @@ export async function placeOrder(o: NewOrder): Promise<Order> {
   const body: Record<string, unknown> = { symbol: o.symbol, qty: String(o.qty), side: o.side, type: o.stopPrice ? "stop" : "market", time_in_force: o.tif, client_order_id: o.clientId };
   if (o.stopPrice) body.stop_price = (Math.round(o.stopPrice * 100) / 100).toFixed(2);
   try {
-    return order(await call<Record<string, unknown>>(PAPER, "/v2/orders", { method: "POST", body }));
+    return order(objectOf(await call<unknown>(PAPER, "/v2/orders", { method: "POST", body })));
   } catch (err) {
     // Two runs at the same moment: the other one's order stands.
     if (err instanceof AlpacaError && /client_order_id/i.test(err.message)) {
@@ -299,13 +338,18 @@ export async function placeOrder(o: NewOrder): Promise<Order> {
   }
 }
 
-/** Cancels an order. True when it's cancelled or was already gone. */
-export async function cancelOrder(id: string): Promise<boolean> {
+/**
+ * Cancels an order. cancelled: it's off. gone: the broker doesn't know it.
+ * over: it could no longer be cancelled, which is what a filled order
+ * answers too, so whoever asked has to look at the order before acting.
+ */
+export async function cancelOrder(id: string): Promise<"cancelled" | "gone" | "over"> {
   try {
     await call(PAPER, `/v2/orders/${encodeURIComponent(id)}`, { method: "DELETE" });
-    return true;
+    return "cancelled";
   } catch (err) {
-    if (err instanceof AlpacaError && (err.status === 404 || err.status === 422)) return true;
+    if (err instanceof AlpacaError && err.status === 404) return "gone";
+    if (err instanceof AlpacaError && err.status === 422) return "over";
     throw err;
   }
 }
@@ -323,8 +367,8 @@ export interface MarketDay {
 
 /** The days the market is open between two dates, inclusive. */
 export async function getCalendar(from: string, to: string): Promise<MarketDay[]> {
-  const list = await call<Record<string, unknown>[]>(PAPER, "/v2/calendar", { query: { start: from, end: to } });
-  return (list ?? []).map((d) => ({ date: String(d.date), open: String(d.open), close: String(d.close) }));
+  const list = listOf(await call<unknown>(PAPER, "/v2/calendar", { query: { start: from, end: to } }));
+  return list.map((d) => ({ date: String(d.date), open: String(d.open), close: String(d.close) }));
 }
 
 export interface BrokerFill {
@@ -342,9 +386,9 @@ export async function getFills(after: string): Promise<BrokerFill[]> {
   const out: BrokerFill[] = [];
   let token: string | undefined;
   for (let page = 0; page < 30; page++) {
-    const list = await call<Record<string, unknown>[]>(PAPER, "/v2/account/activities/FILL", { query: { after, direction: "asc", page_size: 100, page_token: token } });
-    for (const f of list ?? []) out.push({ id: String(f.id), orderId: String(f.order_id ?? ""), symbol: String(f.symbol), side: f.side === "sell" ? "sell" : "buy", qty: n(f.qty), price: n(f.price), at: String(f.transaction_time ?? "") });
-    if (!list || list.length < 100) break;
+    const list = listOf(await call<unknown>(PAPER, "/v2/account/activities/FILL", { query: { after, direction: "asc", page_size: 100, page_token: token } }));
+    for (const f of list) out.push({ id: String(f.id), orderId: String(f.order_id ?? ""), symbol: String(f.symbol), side: f.side === "sell" ? "sell" : "buy", qty: n(f.qty), price: n(f.price), at: String(f.transaction_time ?? "") });
+    if (list.length < 100) break;
     token = String(list[list.length - 1].id);
   }
   return out;

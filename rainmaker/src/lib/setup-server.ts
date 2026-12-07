@@ -26,6 +26,11 @@ export async function worksWhileClosed(): Promise<boolean> {
   return state === "on" || state === "often";
 }
 
+/** The Trading lab's paper bot is on, so the open app nudges it along too. */
+export async function paperBotOn(): Promise<boolean> {
+  return Boolean((await arrivals())?.trading);
+}
+
 /** The setup list for this deployment, from its settings and the database. `base`: this app's address. */
 export async function currentSetup(db?: Db, base?: string): Promise<SetupItem[]> {
   const [d, storage, background] = await Promise.all([db ?? readDb(), storageInfo(), backgroundFacts(base)]);

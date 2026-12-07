@@ -8,13 +8,14 @@ import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/copilot/Copilot";
 import { DailyHeartbeat } from "@/components/DailyHeartbeat";
 import { MailHeartbeat } from "@/components/MailHeartbeat";
+import { TradingHeartbeat } from "@/components/TradingHeartbeat";
 import { brainFactsOf, statusOf } from "@/lib/brain-words";
 import { integrations } from "@/lib/config";
 import { K } from "@/lib/mail/store";
 import { ensureStripeWebhook } from "@/lib/payments/auto-webhook";
 import { shouldAutoConnectWebhook } from "@/lib/payments/encode";
 import { setupSummary } from "@/lib/setup";
-import { currentSetup, worksWhileClosed } from "@/lib/setup-server";
+import { currentSetup, paperBotOn, worksWhileClosed } from "@/lib/setup-server";
 import { stripeKeyMark } from "@/lib/payments/stripe";
 import { countRecs } from "@/lib/records";
 import { siteUrlFrom } from "@/lib/site";
@@ -28,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const base = siteUrlFrom(h);
   // Gmail connected: the app checks for mail while it's open, and the menu counts replies waiting.
   const mailOn = Boolean(db.mail?.account && !db.mail.account.error);
-  const [setup, replies, closedWork] = await Promise.all([currentSetup(db, base), mailOn ? countRecs(K.thread, { match: { status: "new" } }).catch(() => 0) : 0, worksWhileClosed()]);
+  const [setup, replies, closedWork, botOn] = await Promise.all([currentSetup(db, base), mailOn ? countRecs(K.thread, { match: { status: "new" } }).catch(() => 0) : 0, worksWhileClosed(), paperBotOn()]);
   const setupLeft = setupSummary(setup).left.length;
   // A Stripe key that has no webhook yet (new, or the test account swapped for the live one): register it
   // once the page is on its way, so the owner never has to. See lib/payments/auto-webhook.ts.
@@ -56,6 +57,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {mailOn && <MailHeartbeat />}
       {/* The daily video is switched on, or one is being made: nudge it along while the app is open. */}
       {(db.faceless?.daily?.on || db.faceless?.daily?.makingId) && <DailyHeartbeat />}
+      {/* The Trading lab's paper bot is on: its evening run and morning check also run from the open app. */}
+      {botOn && <TradingHeartbeat />}
     </div>
   );
 }

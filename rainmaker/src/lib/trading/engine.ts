@@ -83,6 +83,8 @@ export interface SimResult {
   fills: Fill[];
   /** The most that was borrowed at any close. */
   borrowedMax: number;
+  /** What each evening's orders were sized on: the account's value at that close, less the night's interest on borrowed money. */
+  sizedOn: number[];
 }
 
 interface Leg {
@@ -133,7 +135,7 @@ export function simulate(input: SimInput): SimResult {
     }
   }
   const dates = [...days].sort();
-  const out: SimResult = { dates, equity: [], coreHolds: [], trades: [], fills: [], borrowedMax: 0 };
+  const out: SimResult = { dates, equity: [], coreHolds: [], trades: [], fills: [], borrowedMax: 0, sizedOn: [] };
   if (!dates.length) return out;
 
   let cash = capital;
@@ -287,6 +289,7 @@ export function simulate(input: SimInput): SimResult {
       // Interest on what's borrowed overnight, for every night until the next trading day.
       if (rate > 0) cash -= -cash * (rate / 360) * (g + 1 < dates.length ? daysBetween(date, dates[g + 1]) : 1);
     }
+    out.sizedOn.push(value());
 
     // 4. The evening: tomorrow's orders.
     if (g + 1 < dates.length) decide(date);

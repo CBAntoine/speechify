@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, LockKeyhole } from "lucide-react";
 import { api, useToast } from "@/components/client";
 import type { Stats } from "@/lib/trading/engine";
-import type { ChecksStep, CoreStep, Curve, FunnelStep, LabView, PortfolioStep, RepickStep, StudyStep } from "@/lib/trading/lab";
+import type { Asked, ChecksStep, CoreStep, Curve, FunnelStep, LabView, PortfolioStep, RepickStep, StudyStep } from "@/lib/trading/lab";
 import type { Repick } from "@/lib/trading/repick";
 import { BREAKOUT, DIP_BUY, ruleParts } from "@/lib/trading/signals";
 import { KEEPS_DAYS, KEEPS_MIN, SNAPS_DAYS, SNAPS_MIN } from "@/lib/trading/study";
 import { BITCOIN, CASH, type Settings } from "@/lib/trading/types";
-import { dayWords, GATE_WORDS, ideaWords, listWords, pct, quarterWords, ratio, signedPct } from "@/lib/trading/words";
+import { dayWords, GATE_WORDS, ideaWords, listWords, pct, quarterWords, ratio, signedPct, usd } from "@/lib/trading/words";
 import { FunnelBars, Heatmap, LineChart, Spark, Tile, type LineSeries } from "./charts";
 import { Check, Fold, LockedNote, StatTiles, When } from "./parts";
 
@@ -58,7 +58,11 @@ export function PricesBody({ data }: { data: NonNullable<LabView["data"]> }) {
         <Tile label="Newest day" value={dayWords(data.to)} sub={data.ageDays <= 1 ? "up to date" : `${data.ageDays} days ago`} />
         <Tile label="Source" value={data.feed === "sip" ? "Every US exchange" : "One exchange (IEX)"} sub="daily prices, adjusted for splits and dividends" />
       </div>
-      <Check pass={data.pass}>{data.pass ? "Every ticker on your list came back with prices." : `No prices came back for ${listWords(data.missing)}.`}</Check>
+      <Check pass={data.pass}>
+        {data.pass
+          ? "Every ticker on your list came back with prices up to the newest day."
+          : [data.missing.length ? `No prices came back for ${listWords(data.missing)}.` : "", data.stopped?.length ? `The prices for ${listWords(data.stopped.map((x) => x.symbol))} stop early.` : ""].filter(Boolean).join(" ")}
+      </Check>
       {data.notes.length > 0 && (
         <ul className="tl-notes">
           {data.notes.map((n) => (
@@ -366,7 +370,11 @@ export function FunnelBody({ step, settings }: { step: FunnelStep; settings: Set
         {through.length ? `${through.length} of ${start} ideas got through all six gates.` : `None of the ${start} ideas got through all six gates. That's a real answer: the portfolio will be the Core alone.`}
       </p>
       <Check pass={step.pass}>
-        {step.pass ? "The funnel adds up: each gate let through no more than the one before it, and every idea stopped at the first gate it failed." : "The funnel's counts don't add up, so its result can't be trusted."}
+        {step.pass
+          ? `The funnel adds up, and nothing peeked: each gate let through no more than the one before it, and all ${step.sealed?.checked ?? 0} ideas that were tested gave exactly the same training figures with every price after the training days cut off.`
+          : step.sealed && !step.sealed.same
+            ? `${step.sealed.first ?? "An idea"} gave different training figures once every price after the training days was cut off, so the funnel is using days it shouldn't.`
+            : "The funnel's counts don't add up, so its result can't be trusted."}
       </Check>
 
       {through.length > 0 && (
@@ -385,13 +393,15 @@ export function FunnelBody({ step, settings }: { step: FunnelStep; settings: Set
           <div className="tl-tiles wide">
             {through.map((i) => {
               const end = i.curve?.v[i.curve.v.length - 1] ?? settings.capital;
+              // The locked run started from the money it was run with, which may not be today's setting.
+              const began = i.locked?.money?.capital ?? settings.capital;
               return (
                 <Tile key={i.key} label={i.name} value={signedPct(i.train?.ret)} sub={`training · locked test ${signedPct(i.locked?.stats.ret)}`}>
                   {i.curve && (
                     <Spark
                       parts={[
                         { values: i.curve.v, tone: "ref" },
-                        { values: (i.locked?.curve?.v ?? []).map((v) => (v * end) / settings.capital), tone: "main" },
+                        { values: (i.locked?.curve?.v ?? []).map((v) => (v * end) / began), tone: "main" },
                       ]}
                     />
                   )}
@@ -544,6 +554,9 @@ export function PortfolioBody({ step, live }: { step: PortfolioStep; live?: LabV
           <h3 className="tl-h">On the locked test days</h3>
           <StatTiles stats={step.locked.stats} trades="Idea trades" />
           {step.locked.curve && <LineChart dates={step.locked.curve.d} series={lines(step.locked.curve, "The portfolio", "The Core alone")} label="The portfolio's value over the locked test days" />}
+          <p className="small muted">
+            Read this one with care: it isn&apos;t a first look. Each part has already had its own run on these days (the Core in step 4, each idea at the funnel&apos;s sixth gate) and only parts that passed are here. What this adds is how they did together, with each idea on a fifth of the account.
+          </p>
           <LockedNote locked={step.locked} />
         </>
       )}
@@ -592,7 +605,7 @@ export function PortfolioBody({ step, live }: { step: PortfolioStep; live?: LabV
 
 // ── Step 7: the quarterly repick ──────────────────────────────
 
-export function RepickBody({ step }: { step: RepickStep }) {
+export function RepickBody({ step, onView }: { step: RepickStep; onView: (v: LabView) => void }) {
   return (
     <>
       <Compare
@@ -639,24 +652,30 @@ export function RepickBody({ step }: { step: RepickStep }) {
         </p>
       )}
       <p className="small muted">
-        This replay covers days the locked test also covers, so it&apos;s kept in the ledger and run once for each new quarter-end{step.reused ? ": this is the result saved on " : ". Run on "}
+        This replay covers days the locked test also covers, so it&apos;s kept in the ledger and run once for each new quarter-end and each list of funds{step.reused ? ": this is the result saved on " : ". Run on "}
         <When at={step.ranAt} />.
+        {step.moneyChanged && step.money && ` It ran with ${usd(step.money.capital)} and a cost of ${step.money.costPct}% on each buy and each sell, your settings at the time.`}
       </p>
-      <RepickTry latest={step.to} />
+      <RepickTry latest={step.to} onView={onView} />
     </>
   );
 }
 
 /** The repick as of any date the owner picks. */
-function RepickTry({ latest }: { latest: string }) {
+function RepickTry({ latest, onView }: { latest: string; onView: (v: LabView) => void }) {
   const toast = useToast();
   const [date, setDate] = useState(latest);
   const [busy, setBusy] = useState(false);
   const [r, setR] = useState<Repick | null>(null);
+  const [rec, setRec] = useState<Asked["recorded"]>();
   const go = async () => {
     setBusy(true);
     try {
-      setR((await api<{ repick: Repick }>("/api/trading", { method: "POST", json: { action: "repick-at", date } })).repick);
+      const out = await api<Asked & { view: LabView }>("/api/trading", { method: "POST", json: { action: "repick-at", date } });
+      setR(out.repick);
+      setRec(out.recorded);
+      // The ledger at the bottom of the screen may have a new line.
+      onView(out.view);
     } catch (err) {
       toast(err instanceof Error ? err.message : "That didn't work.", "error");
     } finally {
@@ -684,6 +703,21 @@ function RepickTry({ latest }: { latest: string }) {
           <p className="small muted">
             Found on {dayWords(r.pickFrom)} to {dayWords(r.pickTo)}, then checked on {dayWords(r.checkFrom)} to {dayWords(r.checkTo)}.
           </p>
+          {rec && (
+            <p className="small muted tl-locked">
+              <LockKeyhole size={13} />
+              <span>
+                {rec.reused ? (
+                  <>
+                    This day was asked for before, on <When at={rec.at} />: this is that saved answer, not a new one.
+                  </>
+                ) : (
+                  "Its recent year falls on the locked test days, so it's in the ledger now. Asking again for this day shows this same answer."
+                )}
+                {rec.moneyChanged && " It was worked out with your money settings at the time."}
+              </span>
+            </p>
+          )}
           {through.length > 0 && (
             <div className="table-scroll">
               <table className="table tl-table">
@@ -718,7 +752,7 @@ function RepickTry({ latest }: { latest: string }) {
 
 // ── The ledger ────────────────────────────────────────────────
 
-export function LedgerCard({ ledger }: { ledger: LabView["ledger"] }) {
+export function LedgerCard({ ledger, asks }: { ledger: LabView["ledger"]; asks: LabView["asks"] }) {
   return (
     <section className="card tl-step">
       <div className="tl-step-head">
@@ -762,6 +796,40 @@ export function LedgerCard({ ledger }: { ledger: LabView["ledger"] }) {
             </tbody>
           </table>
         </div>
+      )}
+      {asks.length > 0 && (
+        <>
+          <h3 className="tl-h">Repicks asked for</h3>
+          <p className="small muted">
+            A repick reads its most recent year by design, and from the first locked day on that year is made of locked days. So each one is written here the first time it&apos;s asked for, and asking again for the same day shows the saved answer.
+          </p>
+          <div className="table-scroll">
+            <table className="table tl-table">
+              <thead>
+                <tr>
+                  <th>As of</th>
+                  <th>Asked on</th>
+                  <th>Recent year it read</th>
+                  <th>Ideas that got a place</th>
+                </tr>
+              </thead>
+              <tbody>
+                {asks.map((a) => (
+                  <tr key={a.key}>
+                    <td>{dayWords(a.date)}</td>
+                    <td>
+                      <When at={a.at} />
+                    </td>
+                    <td>
+                      {dayWords(a.from)} to {dayWords(a.to)}
+                    </td>
+                    <td>{a.picks.length ? listWords(a.picks.map(ideaWords)) : <span className="faint">none: the Core alone</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );

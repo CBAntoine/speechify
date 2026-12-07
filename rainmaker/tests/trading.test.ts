@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lookAheadGuard, syntheticChecks } from "../src/lib/trading/checks.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { costsCheck, lookAheadGuard, syntheticChecks } from "../src/lib/trading/checks.ts";
 import { clockWords, nyClock, nyDay } from "../src/lib/trading/clock.ts";
 import { simulate, stats, thin, type SleeveSpec } from "../src/lib/trading/engine.ts";
 import { fingerprint } from "../src/lib/trading/fingerprint.ts";
@@ -9,7 +10,7 @@ import { quarterEnds, repick, repickProof, shiftYears, walkForward } from "../sr
 import { assemble, funnel, funnelCounts, GATES, ideaRun, MIN_PROFIT_FACTOR, MIN_TRADES, pickCore, SAFE_MAX_CORR } from "../src/lib/trading/research.ts";
 import { BREAKOUT, coreKey, DIP_BUY, exitNow, highVol, ruleParts, sleeveKey, sleeveSignals, TREND_200, trendSeries, type BreakoutRule } from "../src/lib/trading/signals.ts";
 import { runStudy } from "../src/lib/trading/study.ts";
-import { addDays, BITCOIN, bookUpTo, CASH, cleanSettings, daysBetween, defaultSettings, firstIndexFrom, lastIndexTo, upTo, validDay, type Bars } from "../src/lib/trading/types.ts";
+import { addDays, BITCOIN, bookUpTo, CASH, cleanSettings, daysBetween, defaultSettings, firstIndexFrom, lastIndexTo, readNumber, upTo, validDay, type Bars } from "../src/lib/trading/types.ts";
 import { compactUsd, dayWords, GATE_WORDS, ideaWords, listWords, monthWords, pct, quarterWords, ratio, signedPct, togetherWords, usd } from "../src/lib/trading/words.ts";
 import { makeMarket, weekdays } from "./fixtures/market.ts";
 
@@ -36,6 +37,25 @@ test("averages: simple and weighted", () => {
   const e = ema([1, 2, 3, 4, 5], 3);
   assert.ok(Number.isNaN(e[1]));
   assert.deepEqual(e.slice(2), [2, 3, 4]);
+});
+
+test("a moving average doesn't depend on where the price history starts", () => {
+  // Prices to four decimals, like the broker's. A running total would carry rounding from every
+  // earlier day, so the same window could come out a hair apart on a longer and a shorter history,
+  // and a price exactly on its average would fall on different sides in the backtest and the bot.
+  const rand = seeded(9);
+  const x = Array.from({ length: 1500 }, () => Math.round((300 + 400 * rand()) * 10000) / 10000);
+  for (const n of [5, 50, 200]) {
+    const whole = sma(x, n);
+    for (const start of [1, 7, 333, 1000]) {
+      const part = sma(x.slice(start), n);
+      for (let i = n - 1; i < part.length; i++) assert.equal(part[i], whole[i + start], `the ${n}-day average on day ${i + start}`);
+    }
+  }
+  // A gap in the prices only blanks the windows it's in.
+  const gap = sma([1, NaN, 3, 4, 5], 2);
+  assert.ok(Number.isNaN(gap[1]) && Number.isNaN(gap[2]));
+  assert.deepEqual(gap.slice(3), [3.5, 4.5]);
 });
 
 test("RSI: all gains is 100, all losses is 0, and a worked example", () => {
@@ -96,6 +116,55 @@ test("settings: the guide's block, and what gets refused", () => {
   assert.throws(() => cleanSettings({ capital: 5 }, s), /Starting money/);
   assert.throws(() => cleanSettings({ trainFrom: "2022-13-01" }, s), /Dates/);
   assert.equal(cleanSettings({ capital: "$250,000", costPct: "0.1" }, s).capital, 250_000);
+});
+
+test("settings: what a typed number means, and what isn't one", () => {
+  const s = defaultSettings();
+  assert.equal(readNumber("250,000"), 250_000);
+  assert.equal(readNumber("$1,250,000.50"), 1_250_000.5);
+  assert.equal(readNumber("0.05 %"), 0.05);
+  assert.equal(readNumber(".5"), 0.5);
+  // One comma that isn't a thousands comma is a decimal point.
+  assert.equal(readNumber("0,1"), 0.1);
+  assert.equal(readNumber("1,5"), 1.5);
+  assert.equal(readNumber("0,100"), 0.1);
+  assert.equal(readNumber("0,05"), 0.05);
+  for (const bad of ["0x1", "1e3", "-5", "1.2.3", "1,2,3", "ten", "1 000,5,2"]) assert.ok(Number.isNaN(readNumber(bad)), bad);
+  // Typed with a decimal comma, a cost is what was meant, not ten times it.
+  assert.equal(cleanSettings({ costPct: "0,1" }, s).costPct, 0.1);
+  assert.equal(cleanSettings({ marginRatePct: "1,5" }, s).marginRatePct, 1.5);
+  assert.throws(() => cleanSettings({ capital: "250,5" }, s), /Starting money must be between/);
+  // A field left blank keeps what was saved; it doesn't become zero.
+  assert.equal(cleanSettings({ costPct: " " }, s).costPct, 0.05);
+  assert.equal(cleanSettings({ costPct: "%" }, s).costPct, 0.05);
+  assert.equal(cleanSettings({ costPct: 0 }, s).costPct, 0);
+  assert.throws(() => cleanSettings({ costPct: "0x1" }, s), /isn't a number this can read/);
+  assert.throws(() => cleanSettings({ capital: "lots" }, s), /Starting money: "lots" isn't a number/);
+});
+
+test("settings: cash is never a ticker, lists stop at their limit, and the locked test can't start in the future", () => {
+  const s = defaultSettings();
+  // "cash, SHY, ..." is how people write the safe choices. Cash is always one of them, so the word is dropped.
+  const safe = cleanSettings({ safes: "cash, SHY, IEF, TLT, GLD" }, s);
+  assert.deepEqual(safe.safes, ["SHY", "IEF", "TLT", "GLD"]);
+  assert.ok(!safe.tickers.includes(CASH));
+  assert.ok(!cleanSettings({ tickers: "SPY, QQQ, Cash, GLD" }, { ...s, engines: ["SPY"], safes: ["GLD"] }).tickers.includes(CASH));
+  assert.deepEqual(cleanSettings({ safes: "cash" }, s).safes, []);
+  assert.throws(() => cleanSettings({ engines: "cash" }, s), /at least one fund the Core can grow with/);
+  // The list emptied isn't quietly swapped for something else.
+  assert.throws(() => cleanSettings({ tickers: "" }, s), /at least one ticker/);
+  assert.throws(() => cleanSettings({ tickers: " , ;" }, s), /at least one ticker/);
+  // Too long a list is turned away as soon as it's too long, however long it is.
+  const many = Array.from({ length: 200_000 }, (_, i) => `T${i.toString(36).toUpperCase()}`);
+  const t0 = Date.now();
+  assert.throws(() => cleanSettings({ tickers: many }, s), /more than 40 tickers/);
+  assert.throws(() => cleanSettings({ tickers: many.join(",") }, s), /more than 40 tickers/);
+  assert.ok(Date.now() - t0 < 1500, "refused at once");
+  assert.equal(cleanSettings({ tickers: Array.from({ length: 5000 }, () => "spy").concat("QQQ") }, { ...s, engines: ["SPY"], safes: [] }).tickers.length, 2);
+  // The first locked day: today or earlier, when today is known.
+  assert.throws(() => cleanSettings({ testFrom: "2031-01-01" }, s, "2026-12-07"), /can't start in the future/);
+  assert.equal(cleanSettings({ testFrom: "2026-12-07" }, s, "2026-12-07").testFrom, "2026-12-07");
+  assert.equal(cleanSettings({ testFrom: "2031-01-01" }, s).testFrom, "2031-01-01");
 });
 
 test("dates and cutting prices off at a day", () => {
@@ -388,15 +457,38 @@ test("the figures: return, worst fall, and winners against losers", () => {
   assert.deepEqual(t, { d: ["a", "d", "g"], v: [1, 4, 7] });
 });
 
-test("the engine's three honesty checks", () => {
+test("the engine's honesty checks: the guide's three, and that costs are charged", () => {
   const checks = syntheticChecks(0.05);
-  assert.deepEqual(checks.map((c) => c.id), ["planted", "noise", "cheat"]);
+  assert.deepEqual(checks.map((c) => c.id), ["planted", "noise", "cheat", "costs"]);
   for (const c of checks) assert.ok(c.pass, `${c.name}: ${c.measured}`);
+  // At the guide's cost the planted edge has the guide's band.
+  assert.equal(checks[0].expected, "+0.60% to +1.20% a trade");
   // The checks are real: a different cost moves what pure noise has to show.
   assert.match(syntheticChecks(0.5)[1].expected, /-1\.00%/);
-  assert.ok(syntheticChecks(0.5)[1].pass);
-  // And an edge too small for the band isn't waved through.
-  assert.equal(syntheticChecks(0.5)[0].pass, false);
+  // And they hold for any cost the settings allow: the band moves with it, so a dearer trade doesn't lock the lab.
+  for (const cost of [0, 0.2, 0.5, 2]) for (const c of syntheticChecks(cost)) assert.ok(c.pass, `${c.name} at a cost of ${cost}%: ${c.measured}, wanted ${c.expected}`);
+  assert.equal(syntheticChecks(0.2)[0].expected, "+0.30% to +0.90% a trade");
+});
+
+test("the costs check catches a backtest that charges nothing, too little or too much", () => {
+  // 600 trades that each made 1% before costs, through engines that charge different things.
+  const engine = (charges: (costPct: number) => number) => (costPct: number) => {
+    const c = charges(costPct) / 100;
+    return { trades: 600, avgTrade: (1.01 * (1 - c)) / (1 + c) - 1 };
+  };
+  assert.equal(costsCheck(0.05, engine((c) => c)).pass, true);
+  assert.equal(costsCheck(0.05, engine((c) => c)).measured, "0.101% off each trade over 600 trades");
+  assert.equal(costsCheck(0.05, engine(() => 0)).pass, false, "no cost at all");
+  assert.equal(costsCheck(0.05, engine((c) => c / 2)).pass, false, "one side only");
+  assert.equal(costsCheck(0.05, engine((c) => -0.02 + c * 0)).pass, false, "a rebate");
+  assert.equal(costsCheck(0.05, engine((c) => c * 1.1)).pass, false, "a tenth too much");
+  // Too few trades to say, or a different set of trades once costs are on.
+  assert.equal(costsCheck(0.05, () => ({ trades: 20, avgTrade: 0 })).pass, false);
+  assert.equal(costsCheck(0.05, (c) => ({ trades: c ? 599 : 600, avgTrade: 0 })).pass, false);
+  // The real engine, on the real check's trades, at the dearest setting.
+  const real = syntheticChecks(2)[3];
+  assert.equal(real.id, "costs");
+  assert.match(real.expected, /^3\.9\d\d% off each trade$/);
 });
 
 // ── The study ─────────────────────────────────────────────────
@@ -574,6 +666,15 @@ test("the walk-forward: eleven quarters of repicks against the Core alone", () =
   assert.equal(wf.equity.length, wf.coreEquity.length);
   assert.equal(wf.dates[0], "2024-04-01");
   for (const q of wf.quarters) assert.deepEqual(q.picks, repick(market, settings, q.decided).picks);
+  // No quarter's picks can see past its own day: the same replay on prices that stop a year earlier
+  // decides the quarters the two share in exactly the same way.
+  const cut = "2025-12-05";
+  const earlier = walkForward(bookUpTo(market, cut), settings, core.spec);
+  const shared = earlier.quarters.filter((q) => wf.quarters.some((w) => w.quarter === q.quarter));
+  assert.ok(shared.length >= 7, `${shared.length} quarters in both`);
+  for (const q of shared) assert.deepEqual(q, wf.quarters.find((w) => w.quarter === q.quarter), q.quarter);
+  // The shorter replay starts earlier (it has eleven quarters of its own), so it does decide quarters the longer one doesn't.
+  assert.ok(earlier.quarters[0].quarter < wf.quarters[0].quarter);
   // Prices that start too late leave the early quarters out, and say so.
   const late = Object.fromEntries(Object.entries(market).map(([k, b]) => [k, { d: b.d.slice(400), o: b.o.slice(400), h: b.h.slice(400), l: b.l.slice(400), c: b.c.slice(400), v: b.v.slice(400) }]));
   const short = walkForward(late, settings, core.spec);
@@ -629,4 +730,27 @@ test("the lab's own vocabulary", () => {
     assert.ok(GATE_WORDS[g].name.length > 5, g);
     assert.ok(GATE_WORDS[g].failed.length > 5, g);
   }
+});
+
+test("house rules in the code: two broker addresses, and a key never follows a redirect", () => {
+  const dir = new URL("../src/lib/trading/", import.meta.url).pathname;
+  const sources = readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => ({ f, text: readFileSync(dir + f, "utf8") }));
+  // Pretend money only: the broker client knows the market-data address and the paper-trading one, and no other.
+  const alpaca = sources.find((s) => s.f === "alpaca.ts")!.text;
+  assert.deepEqual([...new Set(alpaca.match(/https:\/\/[a-z0-9.-]+/g) ?? [])].sort(), ["https://data.alpaca.markets", "https://paper-api.alpaca.markets"]);
+  // Nothing else in the lab reaches the broker by address: it all goes through that one file.
+  for (const s of sources) if (s.f !== "alpaca.ts") assert.ok(!/alpaca\.markets/.test(s.text), s.f);
+  // Every call that leaves carries a key (in a header, or in its address), so none may follow a
+  // redirect: that would hand the key to wherever it points.
+  let calls = 0;
+  for (const s of sources) {
+    for (const line of s.text.split("\n")) {
+      if (!/\bfetch\(/.test(line)) continue;
+      calls++;
+      assert.match(line, /redirect: "error"/, `${s.f}: ${line.trim().slice(0, 80)}`);
+    }
+  }
+  assert.ok(calls >= 2, "the broker client and the alerts both make outside calls");
 });

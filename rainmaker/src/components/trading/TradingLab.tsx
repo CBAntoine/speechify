@@ -202,9 +202,9 @@ export function TradingLab({ initial, connect }: { initial: LabView; connect: Se
             guide="prompt 6"
             what="Replays the recent quarter-ends as if you had been there. At each one the ideas are picked again using only the prices up to that day, traded for the next quarter, and compared with holding the Core alone. It also proves a repick can't see the future."
           >
-            {view.repick && <RepickBody step={view.repick} />}
+            {view.repick && <RepickBody step={view.repick} onView={setView} />}
           </StepCard>
-          <LedgerCard ledger={view.ledger} />
+          <LedgerCard ledger={view.ledger} asks={view.asks} />
         </>
       )}
     </div>
@@ -262,7 +262,7 @@ function Connect({ item }: { item: SetupItem }) {
         </span>
       </div>
       <p className="muted tl-step-what">{item.why}</p>
-      {item.done ? <Check pass>Both keys are saved, and they belong to a paper account. Checked without showing them.</Check> : <SetupSteps steps={item.steps} />}
+      {item.done ? <Check pass>Both keys are saved, and neither is a real-money key. Checked without showing them. Alpaca itself confirms them the first time prices are downloaded.</Check> : <SetupSteps steps={item.steps} />}
     </section>
   );
 }
@@ -309,9 +309,10 @@ function SettingsCard({ view, disabled, onSaved }: { view: LabView; disabled: bo
 
   function save(e: FormEvent) {
     e.preventDefault();
-    // The locked days are used once per strategy. Moving their first day would hand out a second look.
-    if (used && form.testFrom !== saved.testFrom && !confirm(`Strategies have already had their one run on the locked test days from ${dayWords(saved.testFrom)}. Moving the first day gives each of them another look at days they've been tested on, which is what the house rule is there to stop. The ledger keeps every earlier result on show.\n\nMove it anyway?`)) return;
-    void send(form, "Saved. Steps that used the old settings are marked out of date.");
+    // The locked days are used once per strategy, and moving their first day doesn't change that:
+    // the ledger hands back the run a strategy has already had, on the days it had it.
+    const moved = used && form.testFrom !== saved.testFrom;
+    void send(form, moved ? "Saved. Strategies that have had their locked run keep that result: only ones that haven't been tested yet use the new day." : "Saved. Steps that used the old settings are marked out of date.");
   }
 
   function reset() {
@@ -363,7 +364,7 @@ function SettingsCard({ view, disabled, onSaved }: { view: LabView; disabled: bo
         <label className="field">
           <span>Starting money (US dollars)</span>
           <input className="input" inputMode="decimal" value={form.capital} onChange={set("capital")} />
-          <small>Pretend money for the tests.</small>
+          <small>Pretend money for the tests. The paper bot buys whole shares, so with a small amount a fifth of the account may not buy one share of some funds.</small>
         </label>
         <label className="field">
           <span>Prices downloaded from</span>
@@ -381,7 +382,7 @@ function SettingsCard({ view, disabled, onSaved }: { view: LabView; disabled: bo
         <label className="field">
           <span>Locked test days from</span>
           <input className="input" type="date" value={form.testFrom} onChange={set("testFrom")} />
-          <small>From here to the newest day. Each strategy sees these days once.</small>
+          <small>From here to the newest day. Each strategy sees these days once: moving this day later on doesn&apos;t give one that has had its run another.</small>
         </label>
         <label className="field">
           <span>Cost of each buy and each sell (%)</span>

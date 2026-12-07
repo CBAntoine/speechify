@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CircleCheck, CircleX, Fingerprint, LoaderCircle, LockKeyhole, Play, RotateCw } from "lucide-react";
 import type { Stats } from "@/lib/trading/engine";
 import type { Locked, StepState } from "@/lib/trading/lab";
-import { dayWords, pct, ratio, signedPct } from "@/lib/trading/words";
+import { dayWords, pct, ratio, signedPct, usd } from "@/lib/trading/words";
 import { Tile } from "./charts";
 
 // The pieces every step of the Trading lab is built from: the card with
@@ -134,6 +134,18 @@ export function LockedNote({ locked }: { locked: Locked }) {
         ) : (
           <>
             Its one run on the locked days ({dayWords(locked.from)} to {dayWords(locked.to)}) was on <When at={locked.at} />. It&apos;s in the ledger now, and running this step again shows this same result.
+          </>
+        )}
+        {locked.changed?.from && (
+          <>
+            {" "}
+            It covered {dayWords(locked.from)} to {dayWords(locked.to)}, the locked days as they were set when it ran. Moving their first day doesn&apos;t give a strategy a second run.
+          </>
+        )}
+        {locked.changed?.money && (
+          <>
+            {" "}
+            It ran with {usd(locked.money.capital)} and a cost of {locked.money.costPct}% on each buy and each sell, your settings at the time. A locked run isn&apos;t repeated when those change.
           </>
         )}
       </span>

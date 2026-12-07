@@ -6,6 +6,7 @@ import { dailyDue } from "@/lib/faceless/daily-plan";
 import { mailTick, type TickResult } from "@/lib/mail/tick";
 import { getRec, patchRec } from "@/lib/records";
 import { siteUrlStatic } from "@/lib/site";
+import { tradingTick } from "@/lib/trading/bot";
 import { databaseUrl, readBrief, readDb } from "@/lib/store";
 import { backgroundKey, backgroundPath, givenKey, keyAccepted } from "./key";
 import { checkStatus, morningDue, noteArrival, type BgState, type CheckStatus } from "./plan";
@@ -66,6 +67,8 @@ export interface CheckResult {
   autopilot?: string;
   /** Where the daily video got to, when this check worked on it. */
   video?: string;
+  /** What the Trading lab's paper bot did, when it's on. */
+  trading?: string;
   error?: string;
 }
 
@@ -90,6 +93,16 @@ export async function backgroundCheck(opts: { base?: string; budgetMs?: number }
     if (out.mail.error) errors.push(`Email: ${out.mail.error}`);
   } catch (err) {
     say("Email", err);
+  }
+
+  // The Trading lab's paper bot, when it's on: its evening run and morning check, on New York time.
+  // Before the long jobs, because the broker only takes orders for the next open until midnight there.
+  if (state?.trading && left() > 45_000) {
+    try {
+      out.trading = (await tradingTick({ deadline: Date.now() + Math.min(100_000, left() - 20_000) })).did.join("; ") || "nothing due";
+    } catch (err) {
+      say("Paper bot", err);
+    }
   }
 
   // 2. Autopilot, with the first check of the morning. Claimed before it starts, so a second check
