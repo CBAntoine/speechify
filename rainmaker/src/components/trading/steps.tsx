@@ -653,7 +653,7 @@ export function RepickBody({ step, onView }: { step: RepickStep; onView: (v: Lab
       )}
       <p className="small muted">
         This replay covers days the locked test also covers, so it&apos;s kept in the ledger and run once for each new quarter-end and each list of funds{step.reused ? ": this is the result saved on " : ". Run on "}
-        <When at={step.ranAt} />.
+        <When at={step.ranAt} end />
         {step.moneyChanged && step.money && ` It ran with ${usd(step.money.capital)} and a cost of ${step.money.costPct}% on each buy and each sell, your settings at the time.`}
       </p>
       <RepickTry latest={step.to} onView={onView} />
@@ -769,7 +769,7 @@ export function LedgerCard({ ledger, asks }: { ledger: LabView["ledger"]; asks: 
         <p className="small muted">Nothing has used the locked days yet.</p>
       ) : (
         <div className="table-scroll">
-          <table className="table tl-table">
+          <table className="table tl-table tl-cards">
             <thead>
               <tr>
                 <th>Strategy</th>
@@ -783,14 +783,16 @@ export function LedgerCard({ ledger, asks }: { ledger: LabView["ledger"]; asks: 
               {ledger.map((e) => (
                 <tr key={e.key}>
                   <td>{e.name}</td>
-                  <td>
+                  <td data-label="Used on">
                     <When at={e.at} />
                   </td>
-                  <td>
+                  <td data-label="Days covered">
                     {dayWords(e.from)} to {dayWords(e.to)}
                   </td>
-                  <td className="tl-r">{signedPct(e.stats.ret)}</td>
-                  <td>{e.what === "walk" ? (e.pass ? "No peeking" : "Peeked") : e.pass ? "Made money" : "Lost money"}</td>
+                  <td className="tl-r" data-label="Return">
+                    {signedPct(e.stats.ret)}
+                  </td>
+                  <td data-label="Result">{e.what === "walk" ? (e.pass ? "No peeking" : "Peeked") : e.pass ? "Made money" : "Lost money"}</td>
                 </tr>
               ))}
             </tbody>
@@ -804,7 +806,7 @@ export function LedgerCard({ ledger, asks }: { ledger: LabView["ledger"]; asks: 
             A repick reads its most recent year by design, and from the first locked day on that year is made of locked days. So each one is written here the first time it&apos;s asked for, and asking again for the same day shows the saved answer.
           </p>
           <div className="table-scroll">
-            <table className="table tl-table">
+            <table className="table tl-table tl-cards">
               <thead>
                 <tr>
                   <th>As of</th>
@@ -816,14 +818,14 @@ export function LedgerCard({ ledger, asks }: { ledger: LabView["ledger"]; asks: 
               <tbody>
                 {asks.map((a) => (
                   <tr key={a.key}>
-                    <td>{dayWords(a.date)}</td>
-                    <td>
+                    <td data-label="As of">{dayWords(a.date)}</td>
+                    <td data-label="Asked on">
                       <When at={a.at} />
                     </td>
-                    <td>
+                    <td data-label="Recent year it read">
                       {dayWords(a.from)} to {dayWords(a.to)}
                     </td>
-                    <td>{a.picks.length ? listWords(a.picks.map(ideaWords)) : <span className="faint">none: the Core alone</span>}</td>
+                    <td data-label="Ideas that got a place">{a.picks.length ? listWords(a.picks.map(ideaWords)) : <span className="faint">none: the Core alone</span>}</td>
                   </tr>
                 ))}
               </tbody>

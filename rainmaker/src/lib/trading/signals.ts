@@ -175,6 +175,20 @@ export function trendWords(rule: TrendRule): string {
   return `close above its ${rule.n}-day ${rule.kind === "ema" ? "weighted average" : "average"}`;
 }
 
+const lineWords = (rule: { kind: "sma" | "ema"; n: number }) => `its ${rule.n}-day ${rule.kind === "ema" ? "weighted average" : "average"}`;
+
+/** Where a fund ended the day against its trend line, as the start of a sentence: "SPY closed above its 200-day average". */
+export function trendSentence(symbol: string, rule: TrendRule, above: boolean): string {
+  if (rule.kind === "cross") return `${symbol}'s ${rule.fast}-day average ${above ? "is" : "isn't"} above its ${rule.slow}-day average`;
+  return above ? `${symbol} closed above ${lineWords(rule)}` : `${symbol} didn't close above ${lineWords(rule)}`;
+}
+
+/** The long-term holding in one line: "SPY while it closes above its 200-day average, GLD while it doesn't". */
+export function coreWords(engine: string, safe: string, rule: TrendRule): string {
+  if (rule.kind === "cross") return `${engine} while its ${rule.fast}-day average is above its ${rule.slow}-day average, ${safe} while it isn't`;
+  return `${engine} while it closes above ${lineWords(rule)}, ${safe} while it doesn't`;
+}
+
 /** A rule in the guide's seven parts, in plain words. */
 export function ruleParts(symbol: string, rule: DipRule | BreakoutRule): { part: string; text: string }[] {
   const dip = rule.type === "dip";

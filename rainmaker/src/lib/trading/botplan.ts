@@ -10,7 +10,7 @@ import type { NyClock } from "./clock.ts";
 import { EVENING_FROM_MIN, MISSED_FROM_MIN, MORNING_FROM_MIN, MORNING_UNTIL_MIN } from "./clock.ts";
 import type { CoreSpec, Fill, SimResult, SleeveSpec } from "./engine.ts";
 import { fingerprint } from "./fingerprint.ts";
-import { exitNow, highVol, ruleName, sleeveSignals, SLOT_HALF_PCT, SLOT_PCT, trendSeries, trendWords } from "./signals.ts";
+import { exitNow, highVol, ruleName, sleeveSignals, SLOT_HALF_PCT, SLOT_PCT, trendSeries, trendSentence } from "./signals.ts";
 import { BITCOIN, bookUpTo, CASH, firstIndexFrom, lastIndexTo, type Bars, type PriceBook } from "./types.ts";
 
 // ── What the bot holds ────────────────────────────────────────
@@ -335,13 +335,14 @@ export function eveningPlan(inp: EveningInput): EveningPlan {
   const sells: PlannedOrder[] = [];
   const buys: PlannedOrder[] = [];
   const have = held.core?.symbol ?? CASH;
-  const lineWords = trendWords(core.rule);
+  const up = trendSentence(core.engine, core.rule, true);
+  const notUp = trendSentence(core.engine, core.rule, false);
   if (plan.above === null && ei >= 0) plan.notes.push(`${core.engine} doesn't have enough history for its trend line yet, so the Core stays on its safe side.`);
   if (plan.coreWant !== have) {
     plan.notes.push(
       plan.above === true
-        ? `${core.engine} closed with its ${lineWords}, so the Core moves from ${fundWords(have)} to ${core.engine} at the next open.`
-        : `${core.engine} didn't close with its ${lineWords}, so the Core moves from ${fundWords(have)} to ${fundWords(core.safe)} at the next open.`
+        ? `${up}, so the Core moves from ${fundWords(have)} to ${core.engine} at the next open.`
+        : `${notUp}, so the Core moves from ${fundWords(have)} to ${fundWords(core.safe)} at the next open.`
     );
     if (held.core) sells.push({ clientId: orderName(tag, nextDay, "core", held.core.symbol, "sell"), leg: "core", symbol: held.core.symbol, side: "sell", qty: held.core.shares, when: "open", reason: "switch", ref: close(held.core.symbol) ?? held.core.entryPrice, words: `Core: sell all ${sharesWords(held.core.shares)} of ${held.core.symbol}` });
     if (plan.coreWant !== CASH) {
@@ -353,7 +354,7 @@ export function eveningPlan(inp: EveningInput): EveningPlan {
     }
     plan.coreTrimmed = plan.coreWant !== CASH && weight < full;
   } else if (held.core) {
-    plan.notes.push(plan.above === true ? `${core.engine} closed with its ${lineWords}, so the Core stays in ${core.engine}.` : `${core.engine} didn't close with its ${lineWords}, so the Core stays in ${fundWords(core.safe)}.`);
+    plan.notes.push(plan.above === true ? `${up}, so the Core stays in ${core.engine}.` : `${notUp}, so the Core stays in ${fundWords(core.safe)}.`);
     const px = need(held.core.symbol);
     const target = px > 0 ? wholeShares((equity * (weight / 100)) / px) : held.core.shares;
     const diff = target - held.core.shares;
@@ -367,7 +368,7 @@ export function eveningPlan(inp: EveningInput): EveningPlan {
       plan.coreTrimmed = weight < full;
     } else if (!inp.noBorrow && !inp.noNewBorrow && inp.coreTrimmed && !big) plan.coreTrimmed = false;
   } else {
-    plan.notes.push(`${core.engine} didn't close with its ${lineWords}, so the Core stays in cash.`);
+    plan.notes.push(`${notUp}, so the Core stays in cash.`);
     plan.coreTrimmed = false;
   }
 

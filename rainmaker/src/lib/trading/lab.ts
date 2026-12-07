@@ -12,6 +12,7 @@ import { assemble, coreRun, funnel, funnelCounts, ideaRun, pickCore, portfolioRu
 import { BREAKOUT, DIP_BUY, ruleName, sleeveSignals, SLOT_PCT, TREND_200, trendSeries } from "./signals";
 import { runStudy, type Study } from "./study";
 import { addDays, BITCOIN, CASH, cleanSettings, daysBetween, defaultSettings, firstIndexFrom, lastIndexTo, upTo, validDay, type Bars, type PriceBook, type Settings } from "./types";
+import { dayWords } from "./words";
 
 // The research half of the Trading lab, as the server runs it: the owner's
 // settings, the downloaded prices, and the seven steps of the guide that
@@ -176,7 +177,7 @@ async function runDownload(s: Settings): Promise<DataMeta> {
 
   const missing = s.tickers.filter((t) => !book[t] && !stopped.some((x) => x.symbol === t));
   const notes: string[] = [];
-  for (const x of stopped) notes.push(`${x.symbol}'s prices stop on ${x.last}, well before the newest day, so it's left out of every step. Download again; if it's still the same, take it off your list.`);
+  for (const x of stopped) notes.push(`${x.symbol}'s prices stop on ${dayWords(x.last)}, well before the newest day, so it's left out of every step. Download again; if it's still the same, take it off your list.`);
   if (got.feed === "iex") notes.push("These prices come from one exchange (IEX), which is what this Alpaca account is allowed. Opens and closes can be a few cents away from the official ones.");
   if (missing.length) notes.push(`No prices came back for ${list(missing)}. ${missing.length === 1 ? "It's" : "They're"} left out of every step. Check the spelling against Alpaca's list.`);
   for (const [sym, b] of Object.entries(book)) {
@@ -734,7 +735,7 @@ async function runRepickStep(s: Settings, meta: DataMeta, book: PriceBook, core:
     {
       key,
       what: "walk",
-      name: `Quarterly repicks up to ${quarter} across ${funds} funds, against the Core alone`,
+      name: `Quarterly repicks up to ${dayWords(quarter)} across ${funds} funds, against the Core alone`,
       run: () => {
         let wf;
         try {

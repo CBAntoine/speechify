@@ -73,6 +73,24 @@ export function nextNyTime(now: number, minutes: number): number {
   return now;
 }
 
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * When the evening run next happens, in words that finish "Its next evening
+ * run is …". Once it's past 7:00 PM on a weekday that's tonight, at the next
+ * check, unless tonight's run has already been done.
+ */
+export function nextEveningWords(now: number, doneToday = false): string {
+  const c = nyClock(now);
+  const weekday = c.weekday >= 1 && c.weekday <= 5;
+  if (weekday && c.minutes >= EVENING_FROM_MIN && !doneToday) return `tonight, at its next check (it's already past ${clockWords(EVENING_FROM_MIN)} in New York)`;
+  // Tonight's is done: the one after it, even on the stroke of seven.
+  const at = nyClock(nextNyTime(doneToday && weekday && c.minutes >= EVENING_FROM_MIN ? now + 60_000 : now, EVENING_FROM_MIN));
+  const [, month, day] = at.day.split("-").map(Number);
+  return `on ${DAY_NAMES[at.weekday]}, ${MONTH_NAMES[month - 1]} ${day}, at ${clockWords(EVENING_FROM_MIN)} New York time`;
+}
+
 /** "7:05 PM" from minutes since midnight. */
 export function clockWords(minutes: number): string {
   const h = Math.floor(minutes / 60);

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { GUIDE, searchGuide } from "../src/lib/copilot/guide.ts";
 import { AGENTS } from "../src/lib/agents/roster.ts";
 import { COPILOT_CRM_TOOLS, SCREENS, matchScreen, screenById, screenForPath } from "../src/lib/copilot/screens.ts";
@@ -114,4 +115,21 @@ test("typing then switching to voice shares one briefing window", () => {
   assert.equal(later.since, "2026-11-23T10:00:00Z", "hours later: since that visit");
   const firstEver = briefingWindow(briefingWindow(undefined, new Date("2026-11-23T14:55:00Z")).next, now);
   assert.equal(firstEver.since, undefined, "right after the very first session: still the last day");
+});
+
+test("the Trading lab: the copilot explains the bot, and reaches nothing there but the tabs", () => {
+  assert.equal(searchGuide("how do I pause the trading bot")[0]?.id, "trading_bot");
+  // A question in everyday words can put the overview first: the bot's topic still comes back with it.
+  assert.ok(searchGuide("what does the evening run do").some((t) => t.id === "trading_bot"));
+  assert.equal(searchGuide("sell everything")[0]?.id, "trading_bot");
+  assert.equal(searchGuide("trading_bot")[0]?.id, "trading_bot");
+  assert.equal(searchGuide("what is the locked test")[0]?.id, "trading_lab");
+  // An AI helper never runs a step, starts the bot or sends an order: everything the lab draws under its tab strip is marked so the copilot's screen reader skips it.
+  const lab = readFileSync(new URL("../src/components/trading/TradingLab.tsx", import.meta.url), "utf8");
+  const panels = lab.match(/className="tl-panel"[^>]*>/g) ?? [];
+  assert.equal(panels.length, 4, "one panel for each tab");
+  assert.ok(panels.every((p) => p.includes("data-copilot-ignore")), "every panel is out of the copilot's reach");
+  assert.match(lab, /className="card card-pad tl-top" data-copilot-ignore/);
+  const reader = readFileSync(new URL("../src/components/copilot/dom.ts", import.meta.url), "utf8");
+  assert.match(reader, /if \(el\.closest\("\[data-copilot-ignore\]"\)\) return false;/);
 });

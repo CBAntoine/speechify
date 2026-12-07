@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AtSign, Bot, ChartCandlestick, Check, ChevronDown, CircleX, Database, Film, ImageIcon, LoaderCircle, MapPin, MessageSquare, MonitorPlay, Radar, Save, Trash2 } from "lucide-react";
+import { AtSign, Bot, ChartCandlestick, Check, ChevronDown, CircleX, Database, Film, ImageIcon, LoaderCircle, MapPin, MessageSquare, MonitorPlay, Radar, Save, Send, Trash2 } from "lucide-react";
 import { api, useToast } from "@/components/client";
 import { SetupSteps } from "@/components/setup/SetupList";
 import { CopilotConnection } from "./CopilotConnection";
@@ -279,7 +279,7 @@ export function SettingsForm({
             {extras.map((x) => (
               <div key={x.id} className="list-item">
                 <span className="icon-tile" style={{ background: "var(--teal-soft)", color: "var(--teal)" }}>
-                  {x.id === "places" ? <MapPin size={15} /> : x.id === "pexels" ? <ImageIcon size={15} /> : x.id === "grok" ? <Film size={15} /> : x.id === "youtube" ? <MonitorPlay size={15} /> : x.id === "firecrawl" ? <AtSign size={15} /> : x.id === "alpaca" ? <ChartCandlestick size={15} /> : <MessageSquare size={15} />}
+                  {x.id === "places" ? <MapPin size={15} /> : x.id === "pexels" ? <ImageIcon size={15} /> : x.id === "grok" ? <Film size={15} /> : x.id === "youtube" ? <MonitorPlay size={15} /> : x.id === "firecrawl" ? <AtSign size={15} /> : x.id === "alpaca" ? <ChartCandlestick size={15} /> : x.id === "telegram" ? <Send size={15} /> : <MessageSquare size={15} />}
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <div className="row between" style={{ gap: 8 }}>

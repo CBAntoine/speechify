@@ -19,6 +19,17 @@ These hold for anyone, person or AI, who works on `src/lib/trading/`, `src/compo
 5. **Every step ends with a check and a fingerprint.** A step that produces a result also verifies something about it (a table, a chart or a test run) and saves a fingerprint of the result. Don't add a step without both.
 6. **The locked test days are used once per strategy.** Results on them go through the ledger in `src/lib/trading/lab.ts` (`lockedOnce`), which hands back what was saved instead of testing again. A strategy is named by its rules and its funds and by nothing else: never put the first locked day or a money setting (starting money, cost, interest) into a ledger key, because changing that setting would then buy a second run. Each entry records the days and the money it ran with, and the screen says so when the settings have moved on. Rules, labels and picks are found on the training days only, and the look-ahead guards prove it. Two things read recent days by design, and neither may score or choose a strategy off the record. The quarterly repick checks its picks on the most recent year: the replay of it is a ledger entry, and a repick asked for by hand as of a day on or after the first locked day is written to the ledger (`repickAt`) before its answer is shown, with the same answer handed back if it's asked for again. The paper bot compares its own orders with the backtest's (its order check, and a practice run on a past date): that lines up orders and nothing more, and its result never feeds a choice of rules. Don't add a path that reads the locked days any other way.
 
+### The paper bot
+
+`src/lib/trading/bot.ts` runs it, `botplan.ts` holds its sums, and `src/components/trading/Harness.tsx` is its screen. What keeps it safe, and what its tests rely on:
+
+- **It can't order twice.** An order's name comes from `orderName` (the bot's tag, the day it's for, the holding, the fund, the side), never from a random value. `placeOrder` looks the name up before sending. The evening's plan is saved before anything is sent, and one run happens at a time (`locked`).
+- **It stops rather than guess.** The evening run settles what filled, then compares its books with the account (`reconcile`). If they differ it places nothing, says what differs and waits for the owner. Nothing in `settle` may send a sale or a stop order for more shares of a fund than the account holds: a paper account that can borrow would take that as selling short.
+- **The limits come before the orders.** The daily-fall lines, the pause and the borrowing stop are worked out in `botplan.ts` before the plan is made, and they never stop a Core switch, an exit or a stop order.
+- **An AI helper stays out.** The copilot reads the lab and switches its tabs. Every panel carries `data-copilot-ignore`, so it can't run a step, start the bot, pause it or send an order. Pause, Resume and Sell everything are the owner's buttons.
+- **Alerts.** The Telegram chat is learned with a code and kept in a saved record. Neither it nor the token is shown, printed or logged.
+- **Time.** Anything about market time asks `nowMs()` in `clock.ts` and works in New York time. The run lock and the Telegram code's freshness use the real clock.
+
 ### My Settings
 
 The defaults in `src/lib/trading/types.ts` (the owner can change them on the Trading lab's Architecture tab):

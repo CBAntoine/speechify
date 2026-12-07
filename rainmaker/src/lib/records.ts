@@ -85,16 +85,26 @@ function fileBackend(): RecBackend {
     })());
   }
 
+  // One save waits at a time, and it copies the records when its turn comes, not when it was asked for.
+  // A copy for every change would pile up in memory whenever changes come faster than the disk takes them.
+  let waiting = false;
   function persist() {
-    const snapshot = JSON.stringify(cache);
+    if (waiting) return;
+    waiting = true;
     writes = writes
       .then(async () => {
         const f = await resolveFile();
+        // From here a change needs a save of its own: this one is about to copy what's there now.
+        waiting = false;
+        const snapshot = JSON.stringify(cache);
         const tmp = `${f}.${process.pid}.${Date.now()}.tmp`;
         await fs.writeFile(tmp, snapshot);
         await fs.rename(tmp, f);
       })
-      .catch((err) => console.error("[rainmaker] could not save records", err));
+      .catch((err) => {
+        waiting = false;
+        console.error("[rainmaker] could not save records", err);
+      });
   }
 
   const table = (kind: string) => (cache![kind] ??= {});

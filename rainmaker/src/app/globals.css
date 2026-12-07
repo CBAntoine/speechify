@@ -5248,9 +5248,264 @@ button.list-item.fvideo-row {
   display: block;
 }
 
+/* The paper bot (the Harness tab) */
+
+.tl-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tl-panel[hidden] {
+  display: none;
+}
+
+.tl-anchor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin-top: 72px;
+}
+
+.tl-h svg {
+  display: inline;
+  vertical-align: -2px;
+  margin-right: 3px;
+  color: var(--text-2);
+}
+
+.tl-dim {
+  opacity: 0.5;
+}
+
+.tl-alert {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--hot);
+  border-radius: var(--r);
+  background: var(--hot-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.tl-alert > b {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.tl-alert > b svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--hot);
+}
+
+.tl-alert p {
+  margin: 0;
+}
+
+.tl-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tl-lines li.sub {
+  padding-left: 12px;
+  color: var(--text-2);
+}
+
+.tl-orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.tl-orders li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.tl-orders li + li {
+  border-top: 1px solid var(--line);
+}
+
+.tl-orders li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tl-orders small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.tl-orders .badge {
+  flex: none;
+  margin-top: 1px;
+}
+
+.tl-run {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel-2);
+}
+
+.tl-run-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13.5px;
+}
+
+.tl-run .tl-orders {
+  background: var(--panel);
+}
+
+.tl-code {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: fit-content;
+  padding: 12px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.tl-code b {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  user-select: all;
+}
+
+.tl-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.tl-log li {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.tl-log li + li {
+  border-top: 1px solid var(--line);
+}
+
+.tl-log svg {
+  display: inline;
+  vertical-align: -2px;
+  color: var(--warm);
+}
+
+.tl-log summary {
+  cursor: pointer;
+}
+
+.tl-log details[open] > summary {
+  margin-bottom: 6px;
+}
+
+.tl-log .tl-lines {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
 @media (max-width: 700px) {
   .tl-step {
     padding: 16px;
+  }
+
+  .tl-log li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .tl-orders li {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* A table whose first column is a long name: on a phone each row becomes a short block, every figure with its label. */
+  .tl-table.tl-cards,
+  .tl-table.tl-cards tbody,
+  .tl-table.tl-cards tr,
+  .tl-table.tl-cards td {
+    display: block;
+  }
+
+  .tl-table.tl-cards thead {
+    display: none;
+  }
+
+  .tl-table.tl-cards tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tl-table.tl-cards tr:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .tl-table.tl-cards td,
+  .tl-table.tl-cards td.tl-r {
+    padding: 1px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .tl-table.tl-cards td:first-child {
+    padding-bottom: 3px;
+    font-weight: 600;
+  }
+
+  .tl-table.tl-cards td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--text-3);
   }
 
   .tl-form {

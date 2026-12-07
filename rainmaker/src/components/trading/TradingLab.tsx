@@ -5,22 +5,26 @@ import { CircleCheck, CircleX, Fingerprint, LoaderCircle, Play, Save, ShieldChec
 import { api, useToast } from "@/components/client";
 import { SetupSteps } from "@/components/setup/SetupList";
 import type { SetupItem } from "@/lib/setup";
+import type { BotView } from "@/lib/trading/bot";
 import type { LabView, StepId, StepState } from "@/lib/trading/lab";
 import type { Settings } from "@/lib/trading/types";
 import { dayWords } from "@/lib/trading/words";
+import { Harness } from "./Harness";
 import { Check, StepCard } from "./parts";
 import { ChecksBody, CoreBody, FunnelBody, LedgerCard, PortfolioBody, PricesBody, RepickBody, StudyBody } from "./steps";
 
 // The Trading lab: the guide's phases as tabs, each of its steps as a card
 // that runs, shows its check and its fingerprint, and waits for the step
-// before it. Nothing here places an order: this half is research.
+// before it. The first three tabs are research and place no orders; the
+// fourth is the paper bot (Harness.tsx).
 
-type Tab = "architecture" | "logic" | "proof";
+type Tab = "architecture" | "logic" | "proof" | "harness";
 
 const TABS: { id: Tab; label: string; sub: string }[] = [
   { id: "architecture", label: "Architecture", sub: "The house rules, your paper account and the settings every step uses." },
   { id: "logic", label: "Logic", sub: "Prices, and how each fund on your list actually behaves." },
   { id: "proof", label: "Proof", sub: "Nothing is traded until it has been tested here, on days it has never seen." },
+  { id: "harness", label: "Harness", sub: "The paper bot: it trades the tested portfolio with pretend money, inside limits it can't cross, and tells you what it did." },
 ];
 
 /** The order steps run in, the tab each one is on, and how it's numbered in the guide. */
@@ -36,11 +40,15 @@ const STEPS: { id: StepId; n: string; tab: Tab; doing: string }[] = [
 
 const message = (err: unknown) => (err instanceof Error ? err.message : "That didn't work. Try again.");
 
-export function TradingLab({ initial, connect }: { initial: LabView; connect: SetupItem }) {
+export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { initial: LabView; connect: SetupItem; bot: BotView; alerts: SetupItem; tab?: string }) {
   const toast = useToast();
   const [view, setView] = useState(initial);
   const [tab, setTab] = useState<Tab>(() => {
+    const want = TABS.find((t) => t.id === asked);
+    if (want) return want.id;
     if (!initial.keys.ready || initial.keys.live) return "architecture";
+    // Once the bot has been started, it's what the owner comes here to see.
+    if (bot.startedAt) return "harness";
     const early = initial.steps.filter((s) => s.id === "download" || s.id === "study");
     return early.every((s) => s.state === "done") ? "proof" : "logic";
   });
@@ -99,7 +107,8 @@ export function TradingLab({ initial, connect }: { initial: LabView; connect: Se
 
   return (
     <div className="stack tl" style={{ gap: 16 }}>
-      <section className="card card-pad tl-top">
+      {/* The copilot reads this screen and can switch its tabs. Everything else here is out of its reach: an AI helper never runs a step, starts the bot or sends an order. */}
+      <section className="card card-pad tl-top" data-copilot-ignore>
         <div className="tl-top-text">
           <b>{working ? `Working on step ${working.n}: ${working.doing}…` : !connected ? "Start by connecting your paper account" : done === total ? "Every research step is up to date" : `${done} of ${total} research steps done`}</b>
           <span className="muted small">
@@ -133,15 +142,15 @@ export function TradingLab({ initial, connect }: { initial: LabView; connect: Se
       </div>
 
       {tab === "architecture" && (
-        <>
+        <div className="tl-panel" data-copilot-ignore>
           <HouseRules settings={s} />
           <Connect item={connect} />
           <SettingsCard view={view} disabled={locked} onSaved={setView} />
-        </>
+        </div>
       )}
 
       {tab === "logic" && (
-        <>
+        <div className="tl-panel" data-copilot-ignore>
           <StepCard
             {...card("download")}
             title="Prices"
@@ -159,11 +168,11 @@ export function TradingLab({ initial, connect }: { initial: LabView; connect: Se
           >
             {view.study && <StudyBody step={view.study} settings={s} />}
           </StepCard>
-        </>
+        </div>
       )}
 
       {tab === "proof" && (
-        <>
+        <div className="tl-panel" data-copilot-ignore>
           <StepCard
             {...card("checks")}
             title="Honesty checks on the backtest"
@@ -205,8 +214,13 @@ export function TradingLab({ initial, connect }: { initial: LabView; connect: Se
             {view.repick && <RepickBody step={view.repick} onView={setView} />}
           </StepCard>
           <LedgerCard ledger={view.ledger} asks={view.asks} />
-        </>
+        </div>
       )}
+
+      {/* Kept mounted, so a dry run's result or a code on screen survives a look at another tab. */}
+      <div className="tl-panel" data-copilot-ignore hidden={tab !== "harness"}>
+        <Harness initial={bot} alerts={alerts} />
+      </div>
     </div>
   );
 }

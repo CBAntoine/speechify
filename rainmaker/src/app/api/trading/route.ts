@@ -1,4 +1,5 @@
 import { HttpError, readBody, route } from "@/lib/http";
+import { AlpacaError } from "@/lib/trading/alpaca";
 import { adoptAccount, botView, dryRun, eveningRun, liquidate, morningCheck, pauseBot, refreshAccount, resetBot, resumeBot, runBotChecks, runDrill, startBot, stopBot, tradingTick } from "@/lib/trading/bot";
 import { labView, repickAt, runStep, saveSettings } from "@/lib/trading/lab";
 import { sendTelegram, telegramCode, telegramConnect, telegramForget } from "@/lib/trading/telegram";
@@ -13,15 +14,8 @@ import { sendTelegram, telegramCode, telegramConnect, telegramForget } from "@/l
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-/**
- * The paper bot isn't open yet. Its server code is in the tree, but nothing
- * here answers for it until its screen and its end-to-end tests are in: an
- * order-placing path nobody has watched run stays shut, pretend money or not.
- */
-const BOT_OPEN: boolean = false;
-
 export const GET = route(async (req: Request) => {
-  if (BOT_OPEN && new URL(req.url).searchParams.get("part") === "bot") return Response.json(await botView());
+  if (new URL(req.url).searchParams.get("part") === "bot") return Response.json(await botView());
   return Response.json(await labView());
 });
 
@@ -46,6 +40,16 @@ const BOT: Record<string, () => Promise<unknown>> = {
 };
 
 export const POST = route(async (req: Request) => {
+  try {
+    return await act(req);
+  } catch (err) {
+    // The broker's own trouble reaches the screen in its plain words, not as a fault of the app.
+    if (err instanceof AlpacaError) throw new HttpError(err.code === "no_keys" ? 409 : 502, err.message);
+    throw err;
+  }
+});
+
+async function act(req: Request): Promise<Response> {
   const b = (await readBody<Body | null>(req)) ?? {};
   if (b.action === "settings") {
     await saveSettings(b.settings && typeof b.settings === "object" ? b.settings : {});
@@ -55,16 +59,15 @@ export const POST = route(async (req: Request) => {
   // The answer, whether it went in the ledger, and the screen again: the ledger's list may have grown.
   if (b.action === "repick-at") return Response.json({ ...(await repickAt(b.date)), view: await labView() });
 
-  if (!BOT_OPEN) throw new HttpError(400, "Unknown action");
   // The open app's heartbeat: whatever is due right now, the same as the background check does.
   if (b.action === "tick") return Response.json(await tradingTick({ deadline: Date.now() + 200_000 }));
   if (b.action === "bot-evening") return Response.json({ report: await eveningRun(true), bot: await botView() });
   if (b.action === "bot-morning") return Response.json({ report: await morningCheck(true), bot: await botView() });
   if (b.action === "bot-dry") return Response.json({ report: await dryRun({ asOf: b.date, whatIf: b.whatIf }), bot: await botView() });
-  const act = b.action ? BOT[b.action] : undefined;
-  if (act) {
-    await act();
+  const run = typeof b.action === "string" && Object.hasOwn(BOT, b.action) ? BOT[b.action] : undefined;
+  if (run) {
+    await run();
     return Response.json({ bot: await botView() });
   }
   throw new HttpError(400, "Unknown action");
-});
+}

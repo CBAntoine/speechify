@@ -31,13 +31,26 @@ export function price(x: number | null | undefined): string {
   return `${x < 0 ? "−" : ""}$${Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** 123456 → "$123K", 1250000 → "$1.25M": for chart axes and line ends. */
-export function compactUsd(x: number): string {
+/** 123456 → "$123K", 1250000 → "$1.25M": for chart axes and line ends. `more` adds decimals. */
+export function compactUsd(x: number, more = 0): string {
   const a = Math.abs(x);
   const sign = x < 0 ? "−" : "";
-  if (a >= 1_000_000) return `${sign}$${trim(a / 1_000_000, a >= 10_000_000 ? 1 : 2)}M`;
-  if (a >= 10_000) return `${sign}$${trim(a / 1000, a >= 100_000 ? 0 : 1)}K`;
+  if (a >= 1_000_000) return `${sign}$${trim(a / 1_000_000, (a >= 10_000_000 ? 1 : 2) + more)}M`;
+  if (a >= 10_000) return `${sign}$${trim(a / 1000, (a >= 100_000 ? 0 : 1) + more)}K`;
   return `${sign}$${Math.round(a).toLocaleString("en-US")}`;
+}
+
+/**
+ * The short form with as many decimals as it takes to tell these values
+ * apart: an axis whose lines are $100 apart reads $100K, $100.1K, $100.2K,
+ * not $100K three times. Whole dollars when even that isn't enough.
+ */
+export function compactUsdFor(values: number[]): (x: number) => string {
+  const different = new Set(values).size;
+  for (const more of [0, 1, 2]) {
+    if (new Set(values.map((v) => compactUsd(v, more))).size === different) return (x) => compactUsd(x, more);
+  }
+  return usd;
 }
 
 const trim = (x: number, digits: number) => String(Number(x.toFixed(digits)));

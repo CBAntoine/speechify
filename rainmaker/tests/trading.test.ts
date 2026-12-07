@@ -11,7 +11,7 @@ import { assemble, funnel, funnelCounts, GATES, ideaRun, MIN_PROFIT_FACTOR, MIN_
 import { BREAKOUT, coreKey, DIP_BUY, exitNow, highVol, ruleParts, sleeveKey, sleeveSignals, TREND_200, trendSeries, type BreakoutRule } from "../src/lib/trading/signals.ts";
 import { runStudy } from "../src/lib/trading/study.ts";
 import { addDays, BITCOIN, bookUpTo, CASH, cleanSettings, daysBetween, defaultSettings, firstIndexFrom, lastIndexTo, readNumber, upTo, validDay, type Bars } from "../src/lib/trading/types.ts";
-import { compactUsd, dayWords, GATE_WORDS, ideaWords, listWords, monthWords, pct, quarterWords, ratio, signedPct, togetherWords, usd } from "../src/lib/trading/words.ts";
+import { compactUsd, compactUsdFor, dayWords, GATE_WORDS, ideaWords, listWords, monthWords, pct, price, quarterWords, ratio, signedPct, togetherWords, usd } from "../src/lib/trading/words.ts";
 import { makeMarket, weekdays } from "./fixtures/market.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not within ${tol} of ${b}`);
@@ -699,11 +699,24 @@ test("numbers and dates are written one way everywhere", () => {
   assert.equal(usd(123456.7), "$123,457");
   assert.equal(usd(-1500), "−$1,500");
   assert.equal(usd(null), "–");
+  assert.equal(price(233.1), "$233.10", "a share price, to the cent");
+  assert.equal(price(1513.3363), "$1,513.34");
+  assert.equal(price(0.5), "$0.50");
+  assert.equal(price(-5), "−$5.00");
+  assert.equal(price(undefined), "–");
+  assert.equal(price(Number.NaN), "–");
   assert.equal(compactUsd(123456), "$123K");
   assert.equal(compactUsd(12345), "$12.3K");
   assert.equal(compactUsd(1_250_000), "$1.25M");
   assert.equal(compactUsd(950), "$950");
   assert.equal(compactUsd(-250_000), "−$250K");
+  // An axis whose lines are close together still reads differently at each line.
+  assert.deepEqual([100_000, 100_100, 100_200].map(compactUsdFor([100_000, 100_100, 100_200])), ["$100K", "$100.1K", "$100.2K"]);
+  assert.deepEqual([100_000, 100_050].map(compactUsdFor([100_000, 100_050])), ["$100K", "$100.05K"]);
+  assert.deepEqual([100_000, 100_002].map(compactUsdFor([100_000, 100_002])), ["$100,000", "$100,002"]);
+  assert.deepEqual([80_000, 100_000, 120_000].map(compactUsdFor([80_000, 100_000, 120_000])), ["$80K", "$100K", "$120K"]);
+  assert.equal(compactUsdFor([100_000, 100_100])(100_169), "$100.2K");
+  assert.equal(compactUsdFor([])(123_456), "$123K");
   assert.equal(ratio(1.836), "1.84");
   assert.equal(ratio(-0.5), "−0.50");
   assert.equal(ratio(null), "–");

@@ -26,9 +26,9 @@ import {
   type EveningPlan,
 } from "../src/lib/trading/botplan.ts";
 import { randomWalk } from "../src/lib/trading/checks.ts";
-import { nyClock } from "../src/lib/trading/clock.ts";
+import { EVENING_FROM_MIN, MISSED_FROM_MIN, MORNING_FROM_MIN, nextEveningWords, nextNyTime, nyClock } from "../src/lib/trading/clock.ts";
 import { simulate, type CoreSpec, type SleeveSpec } from "../src/lib/trading/engine.ts";
-import { BREAKOUT, DIP_BUY, sleeveKey, SLOT_PCT, TREND_200, trendSeries } from "../src/lib/trading/signals.ts";
+import { BREAKOUT, coreWords, DIP_BUY, sleeveKey, SLOT_PCT, TREND_200, trendSentence, trendSeries } from "../src/lib/trading/signals.ts";
 import { bookUpTo, CASH, type PriceBook } from "../src/lib/trading/types.ts";
 import { makeMarket } from "./fixtures/market.ts";
 
@@ -294,6 +294,49 @@ test("a buy the broker's buying power doesn't cover waits for the morning", () =
   assert.deepEqual(none.orders.map((o) => o.clientId), eveningPlan(inp).orders.map((o) => o.clientId));
 });
 
+test("paused: the Core switches, but not further into borrowed money", () => {
+  const { inp, px, want, coreNow, equity, book, n } = evening();
+  // The Core's fund has fallen to four fifths of the account, and one idea is held and staying.
+  const stay = { key: "buy-me", symbol: "CCC", shares: Math.floor((equity * 0.2) / px("CCC")), entryDay: book.CCC.d[n - 2], entryPrice: px("CCC"), stopPct: 8 };
+  const held: BotBook = { core: { key: "core", symbol: coreNow, shares: Math.floor((equity * 0.8) / px(coreNow)), entryDay: book.AAA.d[n - 40], entryPrice: px(coreNow) }, sleeves: { "buy-me": stay } };
+  const why = "The bot is paused, so no new short-term trades.";
+
+  const free = eveningPlan({ ...inp, held });
+  assert.equal(find(free, "core", "buy")?.qty, Math.floor(equity / px(want)), "not paused: the whole account's worth, on top of the idea");
+  assert.equal(free.coreTrimmed, false);
+
+  const paused = eveningPlan({ ...inp, held, noEntries: why, noNewBorrow: true });
+  assert.deepEqual(paused.problems, []);
+  assert.equal(find(paused, "core", "sell")?.qty, held.core!.shares, "the Core still leaves its old fund, all of it");
+  const buy = find(paused, "core", "buy")!;
+  const room = equity - stay.shares * px("CCC");
+  assert.ok(buy.qty < find(free, "core", "buy")!.qty, "a smaller buy than it would otherwise make");
+  assert.ok(buy.qty * px(want) <= room + 1e-6, "the Core and the idea together don't go past the account's own money");
+  assert.ok(Math.abs(buy.qty - Math.floor(room / px(want))) <= 1, "and it uses the room there is, in whole shares");
+  assert.match(buy.words, /of the account\)/);
+  assert.ok(paused.notes.includes("The bot is paused, so the Core doesn't take the account further into borrowed money."));
+  assert.equal(paused.coreTrimmed, true);
+  assert.equal(find(paused, "buy-me", "sell"), undefined, "the idea it holds stays where it is");
+
+  // Nothing else held: the Core may use all of the account's own money, paused or not.
+  const alone = eveningPlan({ ...inp, held: { core: held.core, sleeves: {} }, noEntries: why, noNewBorrow: true });
+  assert.equal(find(alone, "core", "buy")?.qty, Math.floor(equity / px(want)));
+});
+
+test("the Core's side of its line, said as a sentence", () => {
+  assert.equal(trendSentence("SPY", TREND_200, true), "SPY closed above its 200-day average");
+  assert.equal(trendSentence("SPY", TREND_200, false), "SPY didn't close above its 200-day average");
+  assert.equal(trendSentence("QQQ", { kind: "ema", n: 150 }, true), "QQQ closed above its 150-day weighted average");
+  assert.equal(trendSentence("QQQ", { kind: "cross", fast: 50, slow: 200 }, false), "QQQ's 50-day average isn't above its 200-day average");
+  assert.equal(coreWords("SPY", "GLD", TREND_200), "SPY while it closes above its 200-day average, GLD while it doesn't");
+  assert.equal(coreWords("IWM", "cash", { kind: "cross", fast: 50, slow: 200 }), "IWM while its 50-day average is above its 200-day average, cash while it isn't");
+  // The evening's notes use it, so they read as sentences.
+  const stays = eveningPlan(evening({ coreStays: true }).inp);
+  assert.ok(stays.notes.some((x) => /^AAA (closed above|didn't close above) its 5-day average, so the Core stays in (AAA|BBB)\.$/.test(x)), stays.notes.join(" | "));
+  const moves = eveningPlan(evening().inp);
+  assert.ok(moves.notes.some((x) => /^AAA (closed above|didn't close above) its 5-day average, so the Core moves from (AAA|BBB) to (AAA|BBB) at the next open\.$/.test(x)), moves.notes.join(" | "));
+});
+
 test("never more in the market than the lineup allows", () => {
   const { inp, px } = evening();
   const big = eveningPlan({ ...inp, lineup: { ...inp.lineup, slotPct: 80 } });
@@ -429,4 +472,57 @@ test("what's due, on New York time", () => {
   assert.deepEqual(dueNow(at("2026-12-06T10:00:00-05:00"), {}), none);
   assert.deepEqual(dueNow(at("2026-07-06T19:05:00-04:00"), {}), { ...none, evening: true });
   assert.deepEqual(dueNow(at("2026-07-06T18:05:00-04:00"), {}), none);
+});
+
+test("when the next evening run is, in words: tonight once it's past seven in New York, else the day by name", () => {
+  const words = (iso: string, doneToday = false) => nextEveningWords(Date.parse(iso), doneToday);
+  // Started on a Saturday morning: Monday's.
+  assert.equal(words("2026-10-03T10:40:00-04:00"), "on Monday, Oct 5, at 7:00 PM New York time");
+  // A weekday before seven: today's, named by its day, so it reads the same on a clock that isn't New York's.
+  assert.equal(words("2026-10-05T10:00:00-04:00"), "on Monday, Oct 5, at 7:00 PM New York time");
+  assert.equal(words("2026-10-05T18:59:00-04:00"), "on Monday, Oct 5, at 7:00 PM New York time");
+  // From seven on a weekday the run is due now: it isn't put off to tomorrow.
+  assert.equal(words("2026-10-05T19:00:00-04:00"), "tonight, at its next check (it's already past 7:00 PM in New York)");
+  assert.equal(words("2026-10-05T23:59:00-04:00"), "tonight, at its next check (it's already past 7:00 PM in New York)");
+  // Unless tonight's has been done: then it's the next weekday's.
+  assert.equal(words("2026-10-05T19:00:00-04:00", true), "on Tuesday, Oct 6, at 7:00 PM New York time");
+  assert.equal(words("2026-10-05T21:30:00-04:00", true), "on Tuesday, Oct 6, at 7:00 PM New York time");
+  assert.equal(words("2026-10-09T21:30:00-04:00", true), "on Monday, Oct 12, at 7:00 PM New York time");
+  // "Done today" before seven can't be tonight's run: nothing changes.
+  assert.equal(words("2026-10-05T10:00:00-04:00", true), "on Monday, Oct 5, at 7:00 PM New York time");
+  // Friday night after seven with nothing done: tonight. Past midnight it's Saturday: Monday's.
+  assert.equal(words("2026-10-09T20:00:00-04:00"), "tonight, at its next check (it's already past 7:00 PM in New York)");
+  assert.equal(words("2026-10-10T00:30:00-04:00"), "on Monday, Oct 12, at 7:00 PM New York time");
+  // Across a year's end and a clock change.
+  assert.equal(words("2026-12-31T20:00:00-05:00", true), "on Friday, Jan 1, at 7:00 PM New York time");
+  assert.equal(words("2026-10-31T12:00:00-04:00"), "on Monday, Nov 2, at 7:00 PM New York time");
+});
+
+test("when the next run is, on New York's clock, through weekends and clock changes", () => {
+  const next = (iso: string, minutes: number) => new Date(nextNyTime(Date.parse(iso), minutes)).toISOString();
+  // A Monday in winter: New York is five hours behind UTC.
+  assert.equal(next("2026-12-07T18:00:00-05:00", EVENING_FROM_MIN), "2026-12-08T00:00:00.000Z");
+  assert.equal(next("2026-12-07T19:00:00-05:00", EVENING_FROM_MIN), "2026-12-08T00:00:00.000Z", "on the minute still counts");
+  assert.equal(next("2026-12-07T19:00:30-05:00", EVENING_FROM_MIN), "2026-12-09T00:00:00.000Z", "past it: tomorrow's");
+  assert.equal(next("2026-12-07T08:00:00-05:00", MORNING_FROM_MIN), "2026-12-07T14:35:00.000Z");
+  assert.equal(next("2026-12-07T12:00:00-05:00", MORNING_FROM_MIN), "2026-12-08T14:35:00.000Z");
+  assert.equal(next("2026-12-07T12:00:00-05:00", MISSED_FROM_MIN), "2026-12-08T04:30:00.000Z");
+  // Friday night and the weekend: Monday's.
+  assert.equal(next("2026-12-04T20:00:00-05:00", EVENING_FROM_MIN), "2026-12-08T00:00:00.000Z");
+  assert.equal(next("2026-12-05T10:00:00-05:00", EVENING_FROM_MIN), "2026-12-08T00:00:00.000Z");
+  assert.equal(next("2026-12-06T23:59:00-05:00", MORNING_FROM_MIN), "2026-12-07T14:35:00.000Z");
+  // The clocks go forward on Sunday 8 March 2026 and back on Sunday 1 November: still seven in the evening, New York's.
+  assert.equal(next("2026-03-06T20:00:00-05:00", EVENING_FROM_MIN), "2026-03-09T23:00:00.000Z");
+  assert.equal(next("2026-10-30T20:00:00-04:00", EVENING_FROM_MIN), "2026-11-03T00:00:00.000Z");
+  assert.equal(next("2026-07-06T10:00:00-04:00", EVENING_FROM_MIN), "2026-07-06T23:00:00.000Z");
+  // Whatever it answers is a weekday at exactly that time.
+  for (const iso of ["2026-01-01T03:00:00Z", "2026-03-07T12:00:00Z", "2026-03-08T06:59:00Z", "2026-11-01T05:30:00Z", "2026-11-01T06:30:00Z", "2026-06-20T23:59:59Z"]) {
+    for (const minutes of [MORNING_FROM_MIN, EVENING_FROM_MIN, MISSED_FROM_MIN]) {
+      const t = nextNyTime(Date.parse(iso), minutes);
+      const c = nyClock(t);
+      assert.ok(t >= Date.parse(iso) && t - Date.parse(iso) < 4 * 86_400_000, `${iso} ${minutes}`);
+      assert.equal(c.minutes, minutes, `${iso} ${minutes}`);
+      assert.ok(c.weekday >= 1 && c.weekday <= 5, `${iso} ${minutes}`);
+    }
+  }
 });

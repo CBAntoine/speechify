@@ -8,6 +8,7 @@
 import { simulate, stats, type SleeveSpec } from "./engine.ts";
 import { gaussian, seeded } from "./indicators.ts";
 import { firstBars, type Bars } from "./types.ts";
+import { dayWords } from "./words.ts";
 
 export type Series = (number | boolean | null)[];
 
@@ -186,7 +187,7 @@ export function syntheticChecks(costPct: number, seed = 11): SyntheticCheck[] {
       name: "Cheating signal",
       what: "A signal that peeks at tomorrow's price. The look-ahead check has to catch it and stop.",
       pass: !cheat.pass,
-      measured: cheat.pass ? "Not caught" : `Caught at ${cheat.failedAt ?? "the first date tried"}`,
+      measured: cheat.pass ? "Not caught" : `Caught at ${cheat.failedAt ? dayWords(cheat.failedAt) : "the first date tried"}`,
       expected: "Caught",
     },
     costsCheck(costPct, (c) => flagTrades(quiet, flags, c)),

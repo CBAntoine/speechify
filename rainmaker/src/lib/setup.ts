@@ -13,7 +13,7 @@ import { blockedClause, blockedLabel, blockedLink, CLAUDE_KEYS_URL, type ClaudeB
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube" | "alpaca";
+export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube" | "alpaca" | "telegram";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -448,8 +448,49 @@ export function alpacaItem(a: AlpacaFacts): Omit<SetupItem, "optional" | "skippe
   };
 }
 
+export interface TelegramFacts {
+  /** The bot's token is in the hosting's settings. */
+  token: boolean;
+  /** A chat is connected, so alerts have somewhere to go. */
+  chat: boolean;
+}
+
+export const TELEGRAM = {
+  botfather: "https://t.me/BotFather",
+  /** Where the chat is connected, once the token is saved. */
+  connect: "/trading?tab=harness#step-alerts",
+} as const;
+
+/** Alerts from the Trading lab's paper bot, on the owner's Telegram. The lab's own screen shows these steps too. */
+export function telegramItem(t: TelegramFacts): Omit<SetupItem, "optional" | "skipped"> {
+  const connect: SetupStep = {
+    text: "Open the Trading lab's Harness tab and find Alerts on Telegram. Tap Get a code, send that code to your bot in Telegram, then tap Connect. That's how Rainmaker learns which chat is yours.",
+    link: { label: "Open the Trading lab", href: TELEGRAM.connect },
+  };
+  return {
+    id: "telegram",
+    title: "Trading lab: alerts on Telegram",
+    why: "The paper bot can message you on Telegram: what its evening run ordered, what filled in the morning, and straight away when something stops it or a run is missed. You can skip this: everything it would send is on the Trading lab's screen too. The bot's token goes straight from Telegram into your hosting's settings: don't type it into a chat, and Rainmaker never shows, prints or logs it.",
+    done: t.token && t.chat,
+    status: t.token && t.chat ? "Connected" : t.token ? "Token saved, chat not connected" : "Not connected",
+    steps:
+      t.token && t.chat
+        ? []
+        : t.token
+          ? [connect]
+          : [
+              { text: "In Telegram, open a chat with BotFather (the one with the blue tick) and send it /newbot. It asks for a name, such as Rainmaker alerts, and then a username that ends in bot.", link: { label: "Open BotFather", href: TELEGRAM.botfather }, copy: { label: "Copy /newbot", value: "/newbot" } },
+              { text: "BotFather answers with a token: one long line of numbers and letters with a colon in it. Copy it. Anyone who has it can send messages as your bot, so treat it like a password." },
+              ...addSetting("TELEGRAM_BOT_TOKEN", "For the value, paste the token. If Vercel shows a Sensitive switch, turn it on."),
+              REDEPLOY,
+              { ...connect, text: `Then ${connect.text.charAt(0).toLowerCase()}${connect.text.slice(1)}` },
+            ],
+    action: t.token && t.chat ? { label: "Open the Trading lab", href: "/trading?tab=harness" } : undefined,
+  };
+}
+
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts; alpaca?: AlpacaFacts }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts; alpaca?: AlpacaFacts; telegram?: TelegramFacts }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -527,6 +568,7 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
           ],
     }),
     ...(f.alpaca ? [extra(alpacaItem(f.alpaca))] : []),
+    ...(f.telegram ? [extra(telegramItem(f.telegram))] : []),
   ];
 }
 

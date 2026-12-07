@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { compactUsd, dayWords, monthWords, ratio, togetherWords, usd } from "@/lib/trading/words";
+import { compactUsdFor, dayWords, monthWords, ratio, togetherWords, usd } from "@/lib/trading/words";
 
 // The Trading lab's charts. One accent colour for the thing being tested,
 // grey for what it's compared with, hairline grids, and every number also
@@ -52,9 +52,6 @@ export function LineChart({ dates, series, label, height = 220 }: { dates: strin
   const [box, width] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
   const n = dates.length;
-  const m = { top: 12, right: 60, bottom: 24, left: 48 };
-  const w = Math.max(0, width - m.left - m.right);
-  const h = height - m.top - m.bottom;
 
   const scale = useMemo(() => {
     let lo = Infinity;
@@ -68,6 +65,12 @@ export function LineChart({ dates, series, label, height = 220 }: { dates: strin
     const pad = (hi - lo || Math.abs(hi) || 1) * 0.06;
     return { lo: lo - pad, hi: hi + pad, ticks: niceTicks(lo - pad, hi + pad, 3) };
   }, [series]);
+  // An account that has hardly moved yet still gets axis labels that differ from each other, and room for them.
+  const money = useMemo(() => compactUsdFor(scale.ticks), [scale]);
+  const longest = scale.ticks.reduce((len, t) => Math.max(len, money(t).length), 0);
+  const m = { top: 12, right: 60 + Math.max(0, longest - 6) * 7, bottom: 24, left: 48 + Math.max(0, longest - 6) * 7 };
+  const w = Math.max(0, width - m.left - m.right);
+  const h = height - m.top - m.bottom;
 
   const xTicks = useMemo(() => {
     const out: { i: number; text: string }[] = [];
@@ -130,7 +133,7 @@ export function LineChart({ dates, series, label, height = 220 }: { dates: strin
               <g key={t}>
                 <line x1={m.left} x2={m.left + w} y1={y(t)} y2={y(t)} className="tl-grid" />
                 <text x={m.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="tl-tick">
-                  {compactUsd(t)}
+                  {money(t)}
                 </text>
               </g>
             ))}
@@ -159,7 +162,7 @@ export function LineChart({ dates, series, label, height = 220 }: { dates: strin
                   <circle cx={x(n - 1)} cy={ends[k]} r={4} className={`tl-dot t-${s.tone}`} />
                   {(!crowded || s.tone === "main") && (
                     <text x={x(n - 1) + 9} y={ends[k]} dy="0.32em" className="tl-end">
-                      {compactUsd(s.values[n - 1])}
+                      {money(s.values[n - 1])}
                     </text>
                   )}
                 </g>

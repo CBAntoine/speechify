@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GOOGLE, NEEDS, OPTIONAL, SCHEDULER, SETUP_IDS, VERCEL, extraItems, needHref, notConnected, setupItems, setupSummary, type SetupFacts, type YouTubeFacts } from "../src/lib/setup.ts";
+import { GOOGLE, NEEDS, OPTIONAL, SCHEDULER, SETUP_IDS, TELEGRAM, VERCEL, extraItems, needHref, notConnected, setupItems, setupSummary, telegramItem, type SetupFacts, type YouTubeFacts } from "../src/lib/setup.ts";
 
 /** The private address an outside scheduler calls (made by the server from the database's own secret). */
 const ADDRESS = "https://rainmaker.example/api/cron/tick?key=k3y-made-from-the-database";
@@ -187,6 +187,44 @@ test("Gmail: the Google steps first, then Connect Gmail, then reconnecting if Go
   assert.equal(done.done, true);
   assert.deepEqual(done.steps, []);
   assert.equal(done.action?.href, "/email");
+});
+
+test("Telegram alerts: make a bot, save its token, then connect the chat with a code", () => {
+  const none = { places: false, redditOfficial: false, pexels: false, grok: false };
+  assert.ok(!extraItems(none).some((x) => x.id === "telegram"), "left out when a page doesn't pass its facts");
+  const item = extraItems({ ...none, telegram: { token: false, chat: false } }).find((x) => x.id === "telegram")!;
+  assert.equal(item.optional, true);
+
+  const fresh = telegramItem({ token: false, chat: false });
+  assert.equal(fresh.done, false);
+  assert.equal(fresh.status, "Not connected");
+  assert.equal(fresh.steps[0].link?.href, TELEGRAM.botfather);
+  assert.equal(fresh.steps[0].copy?.value, "/newbot");
+  assert.ok(fresh.steps.some((s) => s.copy?.value === "TELEGRAM_BOT_TOKEN" && s.text.includes("TELEGRAM_BOT_TOKEN")), "the setting's name, copyable");
+  assert.ok(fresh.steps.some((s) => s.link?.href === VERCEL.settings));
+  assert.ok(fresh.steps.some((s) => s.link?.href === VERCEL.deployments), "and the app is told to pick it up");
+  const last = fresh.steps[fresh.steps.length - 1];
+  assert.equal(last.link?.href, TELEGRAM.connect);
+  assert.match(last.text, /^Then open the Trading lab's Harness tab/);
+  assert.match(last.text, /Get a code/);
+  assert.ok(!fresh.steps.some((s) => s.copy?.value === "TELEGRAM_CHAT_ID"), "the chat is found with a code, not typed in");
+  assert.match(fresh.why, /don't type it into a chat/);
+  assert.match(fresh.why, /never shows, prints or logs it/);
+
+  const half = telegramItem({ token: true, chat: false });
+  assert.equal(half.done, false);
+  assert.equal(half.status, "Token saved, chat not connected");
+  assert.equal(half.steps.length, 1);
+  assert.equal(half.steps[0].link?.href, TELEGRAM.connect);
+  assert.ok(!half.steps.some((s) => s.copy), "nothing left to add in the hosting");
+
+  const done = telegramItem({ token: true, chat: true });
+  assert.equal(done.done, true);
+  assert.equal(done.status, "Connected");
+  assert.deepEqual(done.steps, []);
+  assert.equal(done.action?.href, "/trading?tab=harness");
+  // A chat without a token can't send anything: it isn't "connected".
+  assert.equal(telegramItem({ token: false, chat: true }).done, false);
 });
 
 test("YouTube: switch on its Google service, the Google keys Gmail shares, then Connect YouTube", () => {

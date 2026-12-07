@@ -2,6 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { HttpError } from "@/lib/http";
 import { getRec, patchRec } from "@/lib/records";
+import { nowMs } from "./clock";
 
 // Telegram: where the paper bot's alerts go. The owner makes a bot of their
 // own with Telegram's BotFather and puts its token in the hosting's
@@ -102,7 +103,7 @@ async function call<T>(method: string, body?: Record<string, unknown>): Promise<
 
 const note = (ok: boolean, error?: string) =>
   patchRec<Saved>(KIND, ID, (cur) => {
-    const at = new Date().toISOString();
+    const at = new Date(nowMs()).toISOString();
     return ok ? { ...(cur ?? {}), lastOkAt: at, lastError: undefined, lastErrorAt: undefined } : { ...(cur ?? {}), lastError: error, lastErrorAt: at };
   }).catch(() => undefined);
 

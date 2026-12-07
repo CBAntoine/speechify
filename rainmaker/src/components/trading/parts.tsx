@@ -11,13 +11,21 @@ import { Tile } from "./charts";
 // its Run button, the pass/fail line of its check, its fingerprint, and the
 // four figures a tested strategy is judged on.
 
-/** A saved time, in the owner's own time zone (filled in once the page is on their device). */
-export function When({ at }: { at?: string }) {
+/**
+ * A saved time, in the owner's own time zone (filled in once the page is on their device).
+ * `end` closes the sentence after it, without a second full stop when the time already ends in one ("7:40 a.m.").
+ */
+export function When({ at, end }: { at?: string; end?: boolean }) {
   const [text, setText] = useState("");
   useEffect(() => {
     setText(at ? new Date(at).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "");
   }, [at]);
-  return <>{text}</>;
+  return (
+    <>
+      {text}
+      {end && !text.endsWith(".") ? "." : ""}
+    </>
+  );
 }
 
 export function StatePill({ st }: { st: StepState }) {
@@ -133,7 +141,7 @@ export function LockedNote({ locked }: { locked: Locked }) {
           </>
         ) : (
           <>
-            Its one run on the locked days ({dayWords(locked.from)} to {dayWords(locked.to)}) was on <When at={locked.at} />. It&apos;s in the ledger now, and running this step again shows this same result.
+            Its one run on the locked days ({dayWords(locked.from)} to {dayWords(locked.to)}) was on <When at={locked.at} end /> It&apos;s in the ledger now, and running this step again shows this same result.
           </>
         )}
         {locked.changed?.from && (
