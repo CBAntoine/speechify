@@ -13,6 +13,7 @@ import { firecrawlEnabled } from "@/lib/firecrawl";
 import { currentSetup } from "@/lib/setup-server";
 import { siteUrlFrom } from "@/lib/site";
 import { callbackUrl, googleConfigured } from "@/lib/mail/google";
+import { alpacaLiveKey, alpacaReady } from "@/lib/trading/alpaca";
 import { readDb, storageInfo } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ export default async function SettingsPage() {
           grok: xaiEnabled(),
           firecrawl: firecrawlEnabled(),
           youtube: { keys: googleConfigured(), connected: Boolean(yt), channel: yt?.channelTitle, error: yt?.error, callback: callbackUrl(base) },
+          alpaca: { ready: alpacaReady(), live: alpacaLiveKey() },
         })}
       />
     </div>

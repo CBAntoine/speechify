@@ -7,3 +7,26 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Trading lab: house rules
+
+These hold for anyone, person or AI, who works on `src/lib/trading/`, `src/components/trading/` or `src/app/api/trading/`. They are the permanent rules of the guide the lab follows, and the lab is built so that it can't break them. Don't weaken one to make a change easier.
+
+1. **Never open, print or log a key.** That means `.env`, `.env.local` and any value of `ALPACA_API_KEY`, `ALPACA_SECRET_KEY`, `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID`. `.env.example` is the template. Code may check that a key exists and what kind it is (`alpacaReady()`, `alpacaLiveKey()`); it never returns one to the browser, puts one in an error message, or writes one to a record. The owner types keys into the hosting settings; never ask for one in a chat.
+2. **Pretend money only.** `src/lib/trading/alpaca.ts` holds two addresses: Alpaca's market data and its paper-trading API. Never add the real-money address, an option that selects it, or a way around the check that refuses a real-money account's keys. Real-money trading would be a separate decision by the owner, made outside the code.
+3. **Never change a live rule because of recent results.** A rule that is trading changes in three ways only, each decided before it started and each written to the log: its kill line, a quarterly repick the owner approves, or a rotation that passes its checks. Fixing a bug and re-running the tests is fine; altering a strategy rule without the owner's approval is not.
+4. **One set of signals.** The backtest and the paper bot both read `src/lib/trading/signals.ts`. Don't copy a rule into the bot, and don't give either side its own version.
+5. **Every step ends with a check and a fingerprint.** A step that produces a result also verifies something about it (a table, a chart or a test run) and saves a fingerprint of the result. Don't add a step without both.
+6. **The locked test days are used once per strategy.** Results on them go through the ledger in `src/lib/trading/lab.ts`, which hands back what was saved instead of testing again. Rules, labels and picks are found on the training days only, and the look-ahead guards prove it. Don't add a path that reads the locked days any other way.
+
+### My Settings
+
+The defaults in `src/lib/trading/types.ts` (the owner can change them on the Trading lab's Architecture tab):
+
+- Bars: daily, adjusted for splits and dividends, from Alpaca's market data.
+- Study tickers: 23 widely traded funds and Bitcoin (Bitcoin is studied, never traded).
+- Growth-fund candidates for the Core: SPY, QQQ, IWM, DIA.
+- Safe-fund candidates for the Core: cash, SHY, IEF, TLT, GLD.
+- Starting money: $100,000 (pretend).
+- Windows: training 2022 to 2024; locked test from 2025 to the newest day.
+- Costs: 0.05% on each buy and each sell (0.10% for a round trip), plus 6.5% a year on borrowed money.

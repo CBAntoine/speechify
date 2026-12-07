@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Bot, Building2, ChevronRight, CircleDollarSign, Clapperboard, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Mail, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
+import { BookOpen, Bot, Building2, ChartCandlestick, ChevronRight, CircleDollarSign, Clapperboard, Ellipsis, Inbox, Kanban, LayoutDashboard, ListChecks, LogOut, Mail, Megaphone, Radar, Settings, X, Zap } from "lucide-react";
 import { openCopilot } from "./copilot/Copilot";
 import { useOverlay } from "./client";
 import { InstallButton, useInstall } from "./pwa";
@@ -29,6 +29,7 @@ const NAV: Entry[] = [
   { href: "/autopilot", label: "Autopilot", sub: "Finds, pitches and onboards clients daily", icon: Zap },
   { href: "/sales", label: "Money", sub: "Sales, your store and prices", icon: CircleDollarSign, also: ["/sell"] },
   { href: "/hq", label: "HQ in 3D", sub: "Your sales, visitors and onboarding, live in 3D", icon: Building2, plain: true },
+  { href: "/trading", label: "Trading lab", sub: "Test trading rules, then run them with pretend money", icon: ChartCandlestick },
 ];
 
 const ADVANCED: Entry[] = [
@@ -52,6 +53,7 @@ const TITLES: [string, string][] = [
   ["/autopilot", "Autopilot"],
   ["/sales", "Money"],
   ["/sell", "Money"],
+  ["/trading", "Trading lab"],
   ["/settings", "Settings"],
   ["/setup", "Setup"],
   ["/share", "Shared to Rainmaker"],

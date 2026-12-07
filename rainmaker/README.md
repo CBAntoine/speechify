@@ -9,6 +9,8 @@ A simpler, AI-first alternative to GoHighLevel for agencies that sell to local b
 5. **Run itself.** Autopilot runs every day: it finds businesses, builds each one a demo AI receptionist from their own website, writes the pitch and a follow-up sequence, makes sample ads with custom art, follows up, and onboards new paying clients.
 6. **Do what you say.** The copilot (Ctrl+K, or Cmd+K on a Mac) is an ElevenLabs voice and chat agent that runs the app for you: tell it what to do and it opens screens, reads them, clicks, fills things in, finds clients, works your pipeline and writes ads. It knows every feature and what's happening in your account right now.
 
+It also has a **Trading lab**, which has nothing to do with the agency work: it tests stock-market trading rules on past prices and runs them with pretend money ([below](#trading-lab)).
+
 It's built around what agencies complain about in GoHighLevel and around how agencies actually land clients. The research, with sources, is in [docs/research.md](docs/research.md). How the store is priced, with costs, margins and ElevenLabs' terms, is in [docs/pricing.md](docs/pricing.md).
 
 ## Run it
@@ -50,7 +52,7 @@ All of them, with defaults and optional overrides, are in [.env.example](.env.ex
 
 ## The screens
 
-On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Email**, **Ads**, **Faceless videos**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
+On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More holds **Email**, **Ads**, **Faceless videos**, **Autopilot**, **Money** (Sales, Store & pricing and HQ in 3D, as tabs), **HQ in 3D**, **Trading lab** and **Settings**, plus **Finish setting up** while something isn't connected. **Agents** and **Playbooks** sit under **Advanced**. A computer's sidebar has the same entries.
 
 | Screen | What it does |
 |---|---|
@@ -65,10 +67,11 @@ On a phone the tabs are **Today, Find, Pipeline, Inbox** and **More**. More hold
 | **Agents** (Advanced) | Pick an agent, give it a goal, and watch each step live. Send follow-ups in the same session. Stop a run at any time. Each run shows its cost and links to the session in the Claude Console. |
 | **Autopilot** | Turn it on, pick cities and niches, choose what it does (demo receptionists, outreach, sample ads, art, follow-ups, onboarding, auto-send), and see every run's log. "Run now" runs it on the spot. |
 | **HQ in 3D** | The business as a live 3D scene: revenue, orders and store visitors today, a station for each service, the onboarding bay and vans, all clickable for their own numbers ([below](#hq-in-3d)). |
+| **Trading lab** | Separate from the agency work: test stock-market trading rules on past prices, step by step, then run them with pretend money ([below](#trading-lab)). |
 | **Money → Sales** | Orders from the store: monthly recurring revenue, money collected this month, lifetime revenue, cancellations and unfinished checkouts. Each order shows its payment status and onboarding steps. Run or retry onboarding, open Stripe's billing portal for the client, cancel a subscription, or record a sale made outside the store. |
 | **Money → Store & pricing** | The store's link, open or closed, and how it takes payments, at the top. Folded away until you open them: its wording, currency and billing options, and **Prices** (every price and setup fee, with the margin at full usage beside each, and a switch to hide a product). Plus the AI sales assistant. |
 | **Playbooks** (Advanced) | 14 client-finding plays: 13 from agency surveys and practitioner reports, and the AI website guide offer from your own playbook. Plus niche cheat sheets and a table of common GoHighLevel complaints next to what Rainmaker does instead. Research claims link to their source. |
-| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, **Who does the AI work** (Claude or your ElevenLabs agent, [below](#your-elevenlabs-agent-instead-of-claude)), and **Advanced**: the copilot, how agents run, where new clients come from, two optional extras (Google Maps in Find clients, Reddit's official access), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
+| **Settings** | Your agency's basics (the rest folded under **More about your agency**), how much of Setup is done, **Who does the AI work** (Claude or your ElevenLabs agent, [below](#your-elevenlabs-agent-instead-of-claude)), and **Advanced**: the copilot, how agents run, where new clients come from, optional extras (Google Maps in Find clients, Reddit's official access, a paper trading account for the Trading lab), your data and **Start fresh**, which deletes every lead with its drafts, tasks, ad campaigns and activity, and the demo receptionists and AI guides built for them in ElevenLabs, after you type DELETE. Paying clients, orders and all settings stay. |
 
 ### Setup
 
@@ -362,6 +365,57 @@ Open it from **Copilot** at the top of the sidebar, the orb in the phone's top b
 - Its prompt and tools are in `src/lib/copilot/spec.ts`. It syncs itself: when you open it after a deploy that changed them, the app pushes them to ElevenLabs first (or creates the copilot if your key belongs to another workspace). **Settings → Connections → Copilot → Sync copilot** does the same by hand.
 - Without `ELEVENLABS_API_KEY` it still opens screens, answers how-to questions from the guide and points at things on the screen.
 
+## Trading lab
+
+**More → Trading lab.** A separate part of the app, nothing to do with the agency work: it tests stock-market trading rules on past prices and then runs them with pretend money. It follows the ALPHA framework (Architecture, Logic, Proof, Harness, Adapt) one layer at a time. Each step runs, checks its own work and saves a fingerprint of its result, and a later step can only be built on steps that passed.
+
+**Pretend money only.** The broker is [Alpaca](https://alpaca.markets)'s paper account: real prices, pretend dollars. `src/lib/trading/alpaca.ts` holds two addresses, Alpaca's market data and its paper-trading API. The real-money address isn't in the code, and a real-money account's keys (they start with `AK`; a paper account's start with `PK`) are refused before any request is made. This is a tool for seeing how a rule behaved in the past. It isn't investment advice, and a rule that tested well can still lose money.
+
+**Built so far: the research half**, the guide's steps 1 to 7. The paper bot (Harness) and its weekly review (Adapt) come next.
+
+| Tab | Step | What it does | The check it ends with |
+|---|---|---|---|
+| Architecture | 1. Settings and house rules | The tickers, the growth and safe funds the Core may use, the starting money, the training days and the locked test days, and the cost of a trade. The six house rules are shown, and the paper account is connected here. | Both keys are there and belong to a paper account (checked without showing them). |
+| Logic | 2a. Prices | Daily prices for every ticker, adjusted for splits and dividends, from Alpaca's market data. | Every ticker came back with prices. |
+| Logic | 2b. Asset study | On the training days only, for each fund: does it **keep going** after a new 50-day high, does it **snap back** after a sharp drop, how much better are its days above the 200-day average than below (the trend gap), and how big are its moves on calm and jumpy days. Plus a map of how closely each pair of funds moves together. | The same study with every later price cut off comes out identical. |
+| Proof | 3. Honesty checks | The backtest is tested before it's believed. A planted edge must be found at its true size, pure noise must show nothing, and a signal that peeks at tomorrow must be caught. Every real signal is recomputed with the future cut off at 30 random dates, and the whole backtest is replayed the same way. | All of them pass. |
+| Proof | 4. The Core | The growth fund with the biggest trend gap, held while it closes above its 200-day average. Below it: the safe fund that did best on those days and doesn't move with it, or cash if none did. | Still made money with five relatives of the rule and at double the cost, then on its one run on the locked days. |
+| Proof | 5. Short-term ideas | Two rules, **Dip Buy** and **Breakout**, tried on every fund and put through six gates: it fits the fund's label, made money, traded often enough, its winners outweigh its losers 1.3 to 1, its relatives made money too, and then one run on the locked days. | The funnel adds up: each gate lets through no more than the one before it. |
+| Proof | 6. The portfolio | The Core plus up to three ideas at a fifth of the account each, added one at a time while each makes return for drawdown better: one idea per fund, and none that move together. Half size on jumpy days is tested too. The ideas left over wait on the bench. | The whole lineup's one run on the locked days. |
+| Proof | 7. Quarterly repick | Chooses the ideas again at each of the last 11 quarter-ends, from prices up to that day only, and compares the result with the Core alone. **Repick as of any date** does one by hand. | A repick with later prices cut off chooses exactly the same ideas. |
+
+- **Run the remaining steps**, at the top, runs whatever isn't up to date, in order, and stops at the first step that can't run, saying why.
+- **Out of date.** Each result remembers the fingerprints of the prices, the settings and the earlier steps it was built on. Change one and everything built on it is marked **Out of date** until it's run again; nothing else is touched.
+- **The locked test days are used once per strategy.** The first run of a Core, an idea or a lineup on them is written to a ledger (the card at the bottom of Proof). Running the step again shows the saved result, not a new test. Moving the locked days' first date makes them a different test, so the app asks before it does that.
+- **What's traded** (the lineup) is what step 6 proposes, until the paper bot has started. After that it changes only through the bot's own logged rules.
+- **Prices.** Alpaca's daily prices from every US exchange where the account is allowed them (free for anything older than 15 minutes), otherwise from the one exchange (IEX) a paper account always gets; the Prices card says which. Bitcoin is studied beside the funds but never traded, because its market has no opening auction.
+
+**Where the guide leaves a definition open, the app's own is used**, and each is on screen under **How these are measured**. A new high is a close above every close of the 50 days before. A sharp drop is a 2-day RSI under 10. A jumpy day is one where a fund's last 20 days of moves are bigger than their usual size over the past year. "Made money" means a return above zero after costs. Return for drawdown is the return per year divided by the worst fall. A Breakout gets a 10% stop (the guide gives the Dip Buy's 8%), and borrowed money costs 6.5% a year (a setting).
+
+**Where the guide's folders went.** The guide builds a folder of Python on a computer that has to stay on. Here it's part of the app, so it runs on the hosting and works from a phone.
+
+| The guide's | Here |
+|---|---|
+| `data/` | one saved record per ticker |
+| `src/` | `src/lib/trading/`: the rules are in `signals.ts`, which the backtest and the bot both read |
+| `results/`, `reports/` | each step's saved result, with its check and fingerprint |
+| `config/` | the settings, and the lineup once step 6 has run |
+| `logs/` | the ledger of locked-day runs |
+| `dashboards/` | the Trading lab screen |
+| `tests/` | `tests/trading.test.ts`, and the checks every step runs on itself |
+| `CLAUDE.md`, `AGENTS.md` | the same two files in this folder, with the house rules and My Settings |
+| `.env` | the hosting's settings (`.env.example` is the template) |
+| `ai_calls/` | not built: it belongs to the optional AI layer |
+
+**Set it up** (Trading lab → Architecture shows these steps with buttons; about 5 minutes):
+1. Make a free [Alpaca](https://app.alpaca.markets/signup) account. There's no need to open or fund a real-money account.
+2. In Alpaca's dashboard, switch to **Paper Trading** (top-left corner), and on Home press **Generate New Keys**.
+3. Add the Key and the Secret to Vercel as `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`, and redeploy. Don't paste either into a chat. The app checks they're there without ever showing them.
+
+**Not built:** the guide's optional steps, which are AI-invented rules (4B), the daily stock screener (4C), the macro filter (5B), the Fed-statement AI layer (7) and its scheduled check (10).
+
+Code: `src/lib/trading/` (unit-tested modules with no server code in them, plus `lab.ts`, which runs the steps, and `alpaca.ts`, which talks to the broker), `src/components/trading/` and `src/app/api/trading/`.
+
 ## Use it on your Android phone
 
 Rainmaker installs on Android as an app: Chrome adds it to your home screen and app drawer, and it opens full screen like a normal app. Your phone needs to reach it over the internet, so you host it once (free tiers work). You can do every step below from your phone's browser.
@@ -451,7 +505,7 @@ Reporting is basic. Data lives in a single JSON file. Pair Rainmaker with the to
 
 ```bash
 npm run typecheck
-npm test          # 288 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live, the Setup list, Faceless video pacing, captions, timing, the copy check and animated clip lengths, prices and budgets, who does the AI work and the switch to the ElevenLabs agent, email from Gmail (building messages, tracking, unsubscribes, sequences, sending limits), the background check (its private address, the owner's clock, the small summary it reads), what's kept of a Google Places result, posting to YouTube (what's sent, the 4 MB pieces, what its answers mean), daily videos (when one is due, what stops it, the clean-up, what Today says), and that no screen shows a technical setting name
+npm test          # 322 unit tests: website audit, scoring, ad limits/CSV, OpenStreetMap search (Nominatim and Overpass), city licence data, the crawler (robots.txt, contacts, website finding), Claude research parsing, provinces/states and place parsing, niches, seed data, playbook sources, concurrent storage writes, the store catalog and margins, yearly pricing and price overrides, Stripe form encoding and webhook signatures, sales stats, onboarding plans, Autopilot's targeting, follow-up timing and auto-send rules, the copilot's screen matching, guide and live snapshot, which pages are public, video and motion ad storyboards, Reddit buyers, the HQ in 3D feed and its hosted page, and what an open app does when a new version is live, the Setup list, Faceless video pacing, captions, timing, the copy check and animated clip lengths, prices and budgets, who does the AI work and the switch to the ElevenLabs agent, email from Gmail (building messages, tracking, unsubscribes, sequences, sending limits), the background check (its private address, the owner's clock, the small summary it reads), what's kept of a Google Places result, posting to YouTube (what's sent, the 4 MB pieces, what its answers mean), daily videos (when one is due, what stops it, the clean-up, what Today says), the Trading lab (averages and RSI, each rule's signals, that no rule looks ahead, the backtest's order of a day, its costs, stops and interest, its three honesty checks, the asset study, picking the Core, the funnel's gates, building the portfolio, the quarterly repick, the settings it refuses and how it writes numbers), and that no screen shows a technical setting name
 npm run build
 ```
 
@@ -479,6 +533,8 @@ src/lib/store.ts         storage: Postgres (DATABASE_URL) or a JSON file; repo.t
 src/lib/brief.ts         the few facts frequent checks need, saved beside the main document so they read a kilobyte, not everything
 src/app/manifest.ts      installable app (PWA): icons, shortcuts, share target; public/sw.js is the service worker
 src/components/AppSync.tsx  what the app does when it comes back on screen: fresh data, or the new version (src/lib/build.ts)
+src/lib/trading/         the Trading lab: signals.ts (the rules), engine.ts (the backtest), checks.ts, study.ts, research.ts, repick.ts; lab.ts runs the steps, alpaca.ts is the broker (paper only)
+src/components/trading/  its screen: the steps, their charts and tables
 src/lib/setup.ts         Setup: what's connected and plain steps for the rest (the only place that names a setting)
 world/hq.html            HQ in 3D, one self-contained page; src/lib/world/ builds its live feed and hosts it at /hq
 public/vendor/           third-party files the app serves itself (Three.js r128, two fonts), with their licences

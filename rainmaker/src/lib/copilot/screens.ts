@@ -23,6 +23,7 @@ export const SCREENS: Screen[] = [
   { id: "agents", label: "Agents", path: "/agents", aliases: ["agents", "agent", "team"] },
   { id: "autopilot", label: "Autopilot", path: "/autopilot", aliases: ["autopilot", "automation"] },
   { id: "sales", label: "Sales", path: "/sales", aliases: ["sales", "orders", "revenue", "money"] },
+  { id: "trading_lab", label: "Trading lab", path: "/trading", aliases: ["trading", "trading lab", "trading bot", "paper trading", "backtest", "backtesting", "stocks", "alpaca"] },
   { id: "hq_3d", label: "HQ in 3D", path: "/hq", aliases: ["hq", "hq in 3d", "3d", "3d dashboard", "3d view", "headquarters", "the world"] },
   { id: "store_and_pricing", label: "Store & pricing", path: "/sell", aliases: ["store and pricing", "store & pricing", "store settings", "pricing", "prices", "payments", "sell"] },
   { id: "playbooks", label: "Playbooks", path: "/playbooks", aliases: ["playbooks", "playbook"] },

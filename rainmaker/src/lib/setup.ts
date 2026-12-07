@@ -13,7 +13,7 @@ import { blockedClause, blockedLabel, blockedLink, CLAUDE_KEYS_URL, type ClaudeB
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube";
+export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube" | "alpaca";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -412,8 +412,44 @@ function youtubeItem(y: YouTubeFacts): Omit<SetupItem, "optional" | "skipped"> {
   };
 }
 
+export interface AlpacaFacts {
+  /** Both keys are in the hosting's settings. */
+  ready: boolean;
+  /** The key belongs to a real-money account, which the Trading lab refuses. */
+  live: boolean;
+}
+
+export const ALPACA = {
+  signup: "https://app.alpaca.markets/signup",
+  dashboard: "https://app.alpaca.markets/dashboard/overview",
+} as const;
+
+/** Connecting the Trading lab's paper account. The lab's own screen shows these steps too. */
+export function alpacaItem(a: AlpacaFacts): Omit<SetupItem, "optional" | "skipped"> {
+  const keySteps: SetupStep[] = [
+    { text: "In Alpaca's dashboard, use the account switcher in the top-left corner to choose Paper Trading.", link: { label: "Open Alpaca's dashboard", href: ALPACA.dashboard } },
+    { text: "On the Home page, find API Keys on the right and tap Generate New Keys. It shows a Key and a Secret. The Secret is shown only once, so keep that window open for the next steps." },
+    ...addSetting("ALPACA_API_KEY", "For the value, paste the Key (a paper account's Key starts with PK). If Vercel shows a Sensitive switch, turn it on: the value can't be read back afterwards."),
+    ...addSetting("ALPACA_SECRET_KEY", "For the value, paste the Secret, with Sensitive on again."),
+    REDEPLOY,
+  ];
+  return {
+    id: "alpaca",
+    title: "Trading lab: a paper trading account (Alpaca)",
+    why: "The Trading lab gets its prices from Alpaca and runs its bot on an Alpaca paper account: pretend money, real prices, no card and nothing to fund. Only a paper account's keys are accepted, so nothing here can place a real-money order. The keys go straight from Alpaca into your hosting's settings: don't type them into a chat, and Rainmaker never shows, prints or logs them.",
+    done: a.ready && !a.live,
+    status: a.live ? "Real-money keys: not accepted" : a.ready ? "Connected" : "Not connected",
+    steps: a.live
+      ? [{ text: "The keys saved here are for a real-money account. The Trading lab won't use them. Make paper keys instead and put them in place of both values:" }, ...keySteps]
+      : a.ready
+        ? []
+        : [{ text: "Make a free Alpaca account. It asks for an email and a password; you don't need to open or fund a real-money account.", link: { label: "Open Alpaca sign-up", href: ALPACA.signup } }, ...keySteps],
+    action: a.ready && !a.live ? { label: "Open the Trading lab", href: "/trading" } : undefined,
+  };
+}
+
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts; alpaca?: AlpacaFacts }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -490,6 +526,7 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
             REDEPLOY,
           ],
     }),
+    ...(f.alpaca ? [extra(alpacaItem(f.alpaca))] : []),
   ];
 }
 
