@@ -187,7 +187,8 @@ function BotCard({ bot, busy, act }: Ctx) {
   const unsold = !bot.on && bot.unsold?.length ? bot.unsold : undefined;
 
   function start() {
-    if (!confirm("Start the paper bot? It places orders on your Alpaca paper account by itself: new trades from its next evening run, and straight away a stop order under any short-term trade that's missing one (or a sale, if the price is already under its stop). It's pretend money.")) return;
+    const carry = bot.pending && !bot.pending.settled ? ` The orders it queued for the open on ${dayWords(bot.pending.forDay)} aren't all over yet: it carries on with them.` : "";
+    if (!confirm(`Start the paper bot? It places orders on your Alpaca paper account by itself: new trades from its next evening run, and straight away a stop order under any short-term trade that's missing one (or a sale, if the price is already under its stop).${carry} It's pretend money.`)) return;
     // Said from the server's answer: after 7:00 PM New York time on a weekday, the first run is tonight.
     void act("bot-start", { done: (b) => `The bot is on. Its next evening run is ${b.schedule.nextEveningWords}.` });
   }

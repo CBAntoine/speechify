@@ -86,6 +86,8 @@ export interface PendingOrder extends PlannedOrder {
   taken?: boolean;
   /** The bot asked the broker to cancel it, and why. Once the broker says it's off, that's its note, however late. */
   cancelWhy?: string;
+  /** The broker said yes to that cancel. Without its yes, the mark comes off at the first look that finds the order still open. */
+  cancelSure?: boolean;
 }
 
 interface Pending {
@@ -229,7 +231,7 @@ async function log(kind: LogLine["kind"], text: string, lines: string[] = []): P
  * Says it in the log and on Telegram. The same words go out once a day.
  * `todo` says where to go to deal with it. Telegram gets it; the log, which is read inside the Trading lab, doesn't.
  */
-async function alert(text: string, lines: string[] = [], todo = ""): Promise<void> {
+async function alert(text: string, lines: string[] = [], todo = ""): Promise<"failed" | undefined> {
   const day = nyClock(nowMs()).day;
   const code = fingerprint([text, lines]);
   let isNew = false;
@@ -240,11 +242,33 @@ async function alert(text: string, lines: string[] = [], todo = ""): Promise<voi
     logIt = isNew && !(was.logged ?? []).includes(code);
     return isNew ? { day, sent: [...was.sent, code].slice(-60), logged: logIt ? [...(was.logged ?? []), code].slice(-60) : was.logged } : undefined;
   }).catch(() => undefined);
-  if (!isNew) return;
+  if (!isNew) return undefined;
   if (logIt) await log("alert", text.charAt(0).toUpperCase() + text.slice(1), lines);
   // A message Telegram didn't take is tried again the next time the same thing is said. The log has it once.
   if ((await sendAlert([`Rainmaker paper bot: ${text}${todo}`, ...lines].join("\n"))) === "failed") {
     await patchRec<{ day: string; sent: string[]; logged?: string[] }>(KIND, "alerts", (cur) => (cur?.day === day ? { ...cur, sent: cur.sent.filter((c) => c !== code) } : undefined)).catch(() => undefined);
+    return "failed";
+  }
+  return undefined;
+}
+
+/**
+ * What needs a look, told once a day a line under whichever heading finds it first: the morning check doesn't say again
+ * what Pause or Start said that morning, nor the evening what the morning said. A line Telegram didn't take is said again.
+ */
+async function alertTrouble(text: string, lines: string[]): Promise<void> {
+  const day = nyClock(nowMs()).day;
+  const code = (line: string) => fingerprint(["trouble", line]);
+  let fresh = lines;
+  await patchRec<{ day: string; told: string[] }>(KIND, "told", (cur) => {
+    const was = cur?.day === day ? cur.told : [];
+    fresh = lines.filter((l) => !was.includes(code(l)));
+    return fresh.length ? { day, told: [...was, ...fresh.map(code)].slice(-200) } : undefined;
+  }).catch(() => undefined);
+  if (!fresh.length) return;
+  if ((await alert(text, fresh)) === "failed") {
+    const gone = new Set(fresh.map(code));
+    await patchRec<{ day: string; told: string[] }>(KIND, "told", (cur) => (cur?.day === day ? { day, told: cur.told.filter((c) => !gone.has(c)) } : undefined)).catch(() => undefined);
   }
 }
 
@@ -383,6 +407,8 @@ interface Settled {
   lines: string[];
   /** What went wrong. */
   trouble: string[];
+  /** What the open left undone that's left for the morning check to try again, a line each. */
+  later: string[];
   /** Something is still waiting to fill. */
   unsettled: boolean;
   /** A short-term holding has no stop order, and couldn't be given one. */
@@ -456,6 +482,8 @@ async function syncOrder(st: BotState, p: Pending, o: PendingOrder, lineup: BotL
       retire(st, o.clientId);
     } else o.note = b.filledQty > 0 ? `Only ${b.filledQty} of ${o.qty} shares filled.` : b.status === "rejected" ? "The broker turned it away." : o.second ? "The second try didn't fill either." : "It didn't fill at the open.";
   }
+  // The bot asked for a cancel the broker never said yes to, and the broker still has the order open: it didn't take.
+  else if (o.cancelWhy && !o.cancelSure && b.status !== "pending_cancel") o.cancelWhy = undefined;
   return b;
 }
 
@@ -467,7 +495,7 @@ async function syncOrder(st: BotState, p: Pending, o: PendingOrder, lineup: BotL
  * and stopped before writing down is never sent twice.
  */
 async function settle(st: BotState, lineup: BotLineup | undefined, now: { day: string; open: boolean; closed: boolean }, opts: SettleOpts = {}): Promise<Settled> {
-  const out: Settled = { lines: [], trouble: [], unsettled: false, noStop: false };
+  const out: Settled = { lines: [], trouble: [], later: [], unsettled: false, noStop: false };
   const p = st.pending;
   // What the account itself holds of each fund. Asked for only when a sale or a stop order is about to be sent:
   // the bot never orders the sale of shares the account hasn't got, which a paper account that can borrow would take as selling short.
@@ -634,6 +662,7 @@ async function settle(st: BotState, lineup: BotLineup | undefined, now: { day: s
     }
     // An order that was tried a second time is told by its second try, and one taken back on purpose isn't trouble.
     for (const o of p.orders) if (o.status === "dead" && o.note && !o.taken && (!o.retried || o.second) && !tryLater(o)) out.trouble.push(`${o.words}. ${o.note}`);
+    out.later = p.orders.filter(tryLater).map((o) => `${o.words}. ${o.note ?? "It didn't go through at the open."}`);
     if (p.orders.every((o) => o.status === "filled" || o.status === "dead") && !p.orders.some(tryLater)) p.settledAt = stamp();
     else out.unsettled = true;
   }
@@ -766,8 +795,11 @@ async function takeBack(st: BotState, lineup: BotLineup | undefined, pick: (o: P
     // Its cancel was asked for before, and the broker has confirmed it only now.
     else if (o.status === "dead" && o.cancelWhy) out.cancelled.push(o);
     if (o.status !== "queued" || !o.orderId) continue;
+    // Marked before it's asked: an answer lost on the way may have cancelled it all the same. Only the broker's yes makes the
+    // mark sure. A refusal (the broker takes no cancels in the last two minutes before the open) or an ask that got no answer
+    // leaves an order the broker still has open, and the look after it takes the mark off: the order goes ahead.
     o.cancelWhy = why.sent;
-    await cancelOrder(o.orderId);
+    if ((await cancelOrder(o.orderId)) === "cancelled") o.cancelSure = true;
     await syncOrder(st, p, o, lineup, out.lines);
     if (o.status === "queued") out.left.push(o);
     else if (o.filledQty > 0) out.went.push(o);
@@ -807,7 +839,8 @@ async function holdBack(): Promise<{ said: string; lines: string[]; trouble: str
   try {
     const now = await settleNow();
     const t = await takeBack(st, bl, heldBack, { sent: "Cancelled: the bot was paused.", unsent: "The bot was paused, so it wasn't sent." });
-    const back = await settle(st, bl, now);
+    // With the bot off no morning check comes: what the open left undone is told now, and its stop order goes back, as Stop does.
+    const back = await settle(st, bl, now, { off: !st.on });
     const taken = takenWords(t, p.forDay, "buy");
     const rest = taken && p.orders.some(live) ? " The other orders queued for that open still go ahead." : "";
     return { said: `${taken}${rest}`, lines: [...orderLines(t.cancelled), ...t.lines, ...back.lines], trouble: back.trouble };
@@ -1030,7 +1063,12 @@ async function eveningBody(manual: boolean): Promise<RunReport> {
     await cancelOrder(b.id);
     // Once the broker says it's off with nothing filled, a later try that wants it again sends it under a new name.
     const c = await getOrderByClientId(o.clientId);
-    if (c && ORDER_DEAD.has(c.status) && c.filledQty === 0) retire(st, o.clientId);
+    if (c && ORDER_DEAD.has(c.status) && c.filledQty === 0) {
+      retire(st, o.clientId);
+      // Saved at once: a try that stops later on would forget it, and the next try would find the cancelled order under
+      // its old name and take it for one the broker turned away.
+      await save(st);
+    }
   }
 
   // Stops come off first where they'd be in the way: under a holding that's being sold, and under one whose fund is also
@@ -1080,7 +1118,7 @@ async function eveningBody(manual: boolean): Promise<RunReport> {
   await sendAlert([`Rainmaker paper bot: evening run, ${dayWords(ny.day)}`, ...lines].join("\n"));
   const dead = orders.filter((o) => o.status === "dead" && !o.taken);
   if (dead.length) await alert("some of tonight's orders weren't accepted.", orderLines(dead));
-  if (done.trouble.length) await alert("something from today needs a look.", done.trouble);
+  if (done.trouble.length) await alertTrouble("something from today needs a look.", done.trouble);
   await pruneRecs(LOG, 400).catch(() => undefined);
   return { ok: true, lines, day: ny.day, forDay: cal.next, orders: orders.map(({ words, status, note }) => ({ words, status, note })) };
 }
@@ -1159,7 +1197,7 @@ async function morningBody(manual: boolean): Promise<RunReport> {
     await log("morning", `Morning check for ${dayWords(ny.day)}: ${did.length ? "the open's orders are in" : "nothing to do"}.`, lines);
     await sendAlert([`Rainmaker paper bot: morning check, ${dayWords(ny.day)}`, ...lines].join("\n"));
   }
-  if (done.trouble.length) await alert("something from this morning needs a look.", done.trouble);
+  if (done.trouble.length) await alertTrouble("something from this morning needs a look.", done.trouble);
   const notYet = done.noStop ? "A short-term trade has no stop order yet. The bot will try again at its next check." : "Some orders haven't filled yet. The bot will look again at its next check.";
   return { ok: true, why: done.unsettled ? notYet : undefined, lines, day: ny.day, orders: st.pending?.forDay === ny.day ? st.pending.orders.map(({ words, status, note }) => ({ words, status, note })) : [] };
 }
@@ -1226,7 +1264,7 @@ export async function tradingTick(opts: { deadline?: number } = {}): Promise<{ d
         await log("pause", `The bot is paused: ${r.said.charAt(0).toLowerCase()}${r.said.slice(1)}`, r.lines);
         await sendAlert([`Rainmaker paper bot: the bot is paused. ${r.said}`, ...r.lines].join("\n"));
       } else if (r?.lines.length) await log("note", "Booked while the bot was paused:", r.lines);
-      if (r?.trouble.length) await alert("something needs a look.", r.trouble);
+      if (r?.trouble.length) await alertTrouble("something needs a look.", r.trouble);
     } catch (err) {
       did.push(`paused: ${brokerWords(err)}`);
     }
@@ -1428,7 +1466,10 @@ export async function startBot(): Promise<void> {
     const caught = await settle(st, bl, now, { booksOnly: true });
     keepFound(st, caught.lines);
     await save(st);
-    if (caught.lines.length || caught.trouble.length) await log("note", "While the bot was off:", [...caught.lines, ...caught.trouble]);
+    // With what the open left undone, which the morning check tries again once the bot is on: if Start stops short of
+    // that, this is where it's said.
+    const offLines = [...caught.lines, ...caught.trouble, ...caught.later];
+    if (offLines.length) await log("note", "While the bot was off:", offLines);
     const positions = await getPositions();
     const diff = reconcile(st.held, positions);
     if (diff.length) {
@@ -1473,7 +1514,7 @@ export async function startBot(): Promise<void> {
     const words = `the bot is on${first ? "" : " again"}. Its next evening run is ${nextEveningWords(at, doneToday)}.`;
     await log("start", `Started${first ? "" : " again"} with ${usd(account.equity)} of pretend money${account.multiplier < 2 ? ", in an account that can't borrow" : ""}.`, back?.lines ?? []);
     await sendAlert(`Rainmaker paper bot: ${words}`);
-    if (back?.trouble.length) await alert("something needs a look.", back.trouble);
+    if (back?.trouble.length) await alertTrouble("something needs a look.", back.trouble);
   });
 }
 
@@ -1531,7 +1572,8 @@ export async function pauseBot(): Promise<string> {
   try {
     // A run that's going finishes first: an evening run reads the pause again just before it sends anything.
     const r = await lockedSoon(holdBack, 25_000);
-    if (!r) more = " A run is going right now: a new trade it queues is taken back at the bot's next check.";
+    // Paused already: a run going now began under the pause and reads it, so it queues nothing the pause holds back.
+    if (!r) more = cur ? "" : " A run is going right now: a new trade it queues is taken back at the bot's next check.";
     else if (r.value) {
       if (r.value.said) more = ` ${r.value.said}`;
       lines = r.value.lines;
@@ -1548,7 +1590,7 @@ export async function pauseBot(): Promise<string> {
     await log("pause", `The bot is paused.${more}`, lines);
     await sendAlert([`Rainmaker paper bot: the bot is paused.${more}`, ...lines].join("\n"));
   }
-  if (trouble.length) await alert("something needs a look.", trouble);
+  if (trouble.length) await alertTrouble("something needs a look.", trouble);
   return `Paused. No new short-term trades until you resume.${more}`;
 }
 
@@ -1639,22 +1681,24 @@ export async function adoptAccount(): Promise<void> {
     const st = await load();
     const lineup = await getLineup();
     // What the bot's own orders and stops did goes on the books first, so only what they don't explain is taken from the account.
-    let caught: string[];
+    let caught: Settled;
     let positions: Position[];
     try {
-      caught = (await settle(st, lineup ? botLineup(lineup) : undefined, await settleNow(), { booksOnly: true })).lines;
+      // With the bot off no morning check comes, so what the open left undone is told now.
+      caught = await settle(st, lineup ? botLineup(lineup) : undefined, await settleNow(), { booksOnly: true, off: !st.on });
       positions = await getPositions();
     } catch (err) {
       throw new HttpError(502, brokerWords(err));
     }
-    // Kept whatever happens next, and told in the log and that evening's summary.
-    keepFound(st, caught);
+    // Kept whatever happens next, and told in the log and that evening's summary. What went wrong is told at once.
+    keepFound(st, caught.lines);
     await save(st);
+    if (caught.trouble.length) await alertTrouble("something needs a look.", caught.trouble);
     const diff = reconcile(st.held, positions);
     if (!diff.length) {
       st.halted = undefined;
       await save(st);
-      if (caught.length) await log("note", "The bot's books were brought up to date, and they match the account.", caught);
+      if (caught.lines.length) await log("note", "The bot's books were brought up to date, and they match the account.", caught.lines);
       return;
     }
     // Every difference is checked before anything is changed.
@@ -1687,7 +1731,7 @@ export async function adoptAccount(): Promise<void> {
     }
     st.halted = undefined;
     await save(st);
-    await log("note", "The bot's books were changed to match the account.", [...caught, ...lines]);
+    await log("note", "The bot's books were changed to match the account.", [...caught.lines, ...lines]);
   });
 }
 
