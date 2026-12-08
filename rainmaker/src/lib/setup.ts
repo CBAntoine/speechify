@@ -13,7 +13,7 @@ import { blockedClause, blockedLabel, blockedLink, CLAUDE_KEYS_URL, type ClaudeB
 export const SETUP_IDS = ["agency", "password", "storage", "claude", "voice", "payments", "schedule", "email"] as const;
 export type SetupId = (typeof SETUP_IDS)[number];
 /** Extras listed in Settings → Advanced rather than on the Setup screen. */
-export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube" | "alpaca" | "telegram";
+export type ExtraId = "places" | "reddit" | "pexels" | "grok" | "firecrawl" | "youtube" | "tiingo" | "alpaca" | "telegram";
 
 /** Items the owner may skip: the app works without them. */
 export const OPTIONAL: readonly SetupId[] = ["schedule", "email"];
@@ -412,6 +412,36 @@ function youtubeItem(y: YouTubeFacts): Omit<SetupItem, "optional" | "skipped"> {
   };
 }
 
+export interface TiingoFacts {
+  /** Its key is in the hosting's settings. */
+  ready: boolean;
+}
+
+export const TIINGO = {
+  home: "https://www.tiingo.com/",
+  token: "https://www.tiingo.com/account/api/token",
+} as const;
+
+/** Connecting the Trading lab's prices, which its built-in practice account needs too. The lab's own screen shows these steps as well. */
+export function tiingoItem(t: TiingoFacts): Omit<SetupItem, "optional" | "skipped"> {
+  return {
+    id: "tiingo",
+    title: "Trading lab: prices and the practice account (Tiingo)",
+    why: "Tiingo gives the Trading lab its prices: each fund's daily prices for the research, and the minute-by-minute prices the practice account built into Rainmaker fills its pretend orders at. It's free, needs no card, and takes sign-ups from any country, Canada included. The free plan allows 50 requests an hour and 1,000 a day, and a price download uses one for each fund on your list. Its prices are for your own use, so the lab never shows them to anyone else. The token goes straight from Tiingo into your hosting's settings: don't type it into a chat, and Rainmaker never shows, prints or logs it.",
+    done: t.ready,
+    status: t.ready ? "Connected" : "Not connected",
+    steps: t.ready
+      ? []
+      : [
+          { text: "Make a free Tiingo account: open Tiingo, tap Sign-up and fill in the short form. No card is needed. If Tiingo emails you a link to confirm your address, tap it.", link: { label: "Open Tiingo", href: TIINGO.home } },
+          { text: "Signed in, open your API token page and copy the token: one long line of letters and numbers. Anyone who has it can use up your Tiingo allowance, so treat it like a password.", link: { label: "Open your Tiingo token", href: TIINGO.token } },
+          ...addSetting("TIINGO_API_KEY", "For the value, paste the token. If Vercel shows a Sensitive switch, turn it on: the value can't be read back afterwards."),
+          REDEPLOY,
+        ],
+    action: t.ready ? { label: "Open the Trading lab", href: "/trading" } : undefined,
+  };
+}
+
 export interface AlpacaFacts {
   /** Both keys are in the hosting's settings. */
   ready: boolean;
@@ -435,15 +465,15 @@ export function alpacaItem(a: AlpacaFacts): Omit<SetupItem, "optional" | "skippe
   ];
   return {
     id: "alpaca",
-    title: "Trading lab: a paper trading account (Alpaca)",
-    why: "The Trading lab gets its prices from Alpaca and runs its bot on an Alpaca paper account: pretend money, real prices, no card and nothing to fund. Only a paper account's keys are accepted, so nothing here can place a real-money order. The keys go straight from Alpaca into your hosting's settings: don't type them into a chat, and Rainmaker never shows, prints or logs them.",
+    title: "Trading lab: an Alpaca paper account",
+    why: "Instead of the practice account built into Rainmaker, the paper bot can trade on an Alpaca paper account: pretend money, real prices, no card and nothing to fund. Alpaca doesn't open accounts in every country (it doesn't in Canada), so skip this if it won't take yours: Tiingo and the practice account do the same job from anywhere. When Tiingo isn't connected, Alpaca gives the lab its prices too. Only a paper account's keys are accepted, so nothing here can place a real-money order. The keys go straight from Alpaca into your hosting's settings: don't type them into a chat, and Rainmaker never shows, prints or logs them.",
     done: a.ready && !a.live,
     status: a.live ? "Real-money keys: not accepted" : a.ready ? "Connected" : "Not connected",
     steps: a.live
-      ? [{ text: "The keys saved here are for a real-money account. The Trading lab won't use them. Make paper keys instead and put them in place of both values:" }, ...keySteps]
+      ? [{ text: "The keys saved here are for a real-money account. The Trading lab won't use them. Delete both to use the practice account instead, or make paper keys and put them in place of both values:" }, ...keySteps]
       : a.ready
         ? []
-        : [{ text: "Make a free Alpaca account. It asks for an email and a password; you don't need to open or fund a real-money account.", link: { label: "Open Alpaca sign-up", href: ALPACA.signup } }, ...keySteps],
+        : [{ text: "Make a free Alpaca account, if Alpaca takes sign-ups from your country. It asks for an email and a password; you don't need to open or fund a real-money account.", link: { label: "Open Alpaca sign-up", href: ALPACA.signup } }, ...keySteps],
     action: a.ready && !a.live ? { label: "Open the Trading lab", href: "/trading" } : undefined,
   };
 }
@@ -490,7 +520,7 @@ export function telegramItem(t: TelegramFacts): Omit<SetupItem, "optional" | "sk
 }
 
 /** Extras that aren't part of setting up: Settings → Advanced shows them. */
-export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts; alpaca?: AlpacaFacts; telegram?: TelegramFacts }): SetupItem[] {
+export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels: boolean; grok: boolean; firecrawl?: boolean; youtube?: YouTubeFacts; tiingo?: TiingoFacts; alpaca?: AlpacaFacts; telegram?: TelegramFacts }): SetupItem[] {
   const extra = (x: Omit<SetupItem, "optional" | "skipped">): SetupItem => ({ ...x, optional: true, skipped: false });
   return [
     extra({
@@ -567,6 +597,7 @@ export function extraItems(f: { places: boolean; redditOfficial: boolean; pexels
             REDEPLOY,
           ],
     }),
+    ...(f.tiingo ? [extra(tiingoItem(f.tiingo))] : []),
     ...(f.alpaca ? [extra(alpacaItem(f.alpaca))] : []),
     ...(f.telegram ? [extra(telegramItem(f.telegram))] : []),
   ];

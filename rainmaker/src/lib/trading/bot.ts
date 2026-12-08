@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { checkStatus, type BgState, type CheckStatus } from "@/lib/background/plan";
 import { HttpError } from "@/lib/http";
 import { deleteRec, getRec, listRecs, patchRec, pruneRecs, putRec } from "@/lib/records";
-import { alpacaLiveKey, alpacaReady, AlpacaError, cancelOrder, closeEverything, getAccount, getCalendar, getOpenOrders, getOrderByClientId, getPositions, ORDER_DEAD, placeOrder, stockBars, type Account, type Closed, type Feed, type Order, type Position } from "./alpaca";
+import { accountKind, accountName, accountProblem, accountReady, BrokerError, cancelOrder, closeEverything, getAccount, getCalendar, getOpenOrders, getOrderByClientId, getPositions, ORDER_DEAD, placeOrder, type Account, type AccountKind, type Closed, type Order, type Position } from "./broker";
 import {
   applyFill,
   bookFromFills,
@@ -38,13 +38,17 @@ import { clockWords, EVENING_FROM_MIN, MISSED_FROM_MIN, MORNING_FROM_MIN, nextEv
 import { simulate } from "./engine";
 import { fingerprint } from "./fingerprint";
 import { getLineup, getSettings, labView, researchBook, type Lineup } from "./lab";
+import { practiceReset, practiceView, type PracticeView } from "./practice";
+import { stockBars, type Feed } from "./prices";
 import { coreWords } from "./signals";
 import { sendAlert, telegramStatus, type TelegramStatus } from "./telegram";
 import { addDays, BITCOIN, bookUpTo, CASH, lastIndexTo, validDay, type Bars, type PriceBook } from "./types";
 import { dayWords, listWords, pct, price, signedPct, usd } from "./words";
 
-// The paper bot: the lineup from the Proof steps, traded with pretend money
-// at Alpaca. It works in two visits a day, both on New York time:
+// The paper bot: the lineup from the Proof steps, traded with pretend money,
+// on Alpaca's paper account or on the practice account the app keeps itself
+// (broker.ts picks, practice.ts keeps it). It works in two visits a day,
+// both on New York time:
 //  - The evening run (7:00 PM to midnight): check the account against the
 //    books, download fresh prices, decide tomorrow's orders from the same
 //    signals the backtest reads (botplan.ts), run the safety limits, and
@@ -117,6 +121,8 @@ export interface BotState {
   unsold?: { symbol: string; why: string }[];
   /** Goes into every order's name; new with each fresh start. */
   tag: string;
+  /** The account it was started on. Another one connected since, it does nothing until it's stopped and started again. */
+  broker?: AccountKind;
   lineupFp?: string;
   held: BotBook;
   pending?: Pending;
@@ -327,10 +333,21 @@ function symbolsOf(l: BotLineup, held: BotBook): string[] {
   return [...all].sort();
 }
 
-const brokerWords = (err: unknown): string => (err instanceof AlpacaError || err instanceof HttpError ? err.message : "Something went wrong on our side.");
+const brokerWords = (err: unknown): string => (err instanceof BrokerError || err instanceof HttpError ? err.message : "Something went wrong on our side.");
 
 /** After a run stops: the next check tries again by itself, unless it's the keys, which only the owner can change. */
-const tryAgain = (err: unknown): string => (err instanceof AlpacaError && ["no_keys", "live_key"].includes(err.code) ? "" : " The bot will try again at its next check.");
+const tryAgain = (err: unknown): string => (err instanceof BrokerError && ["no_keys", "live_key", "refused"].includes(err.code) ? "" : " The bot will try again at its next check.");
+
+/** "Alpaca" or "The practice account", to start a sentence. */
+const Who = (): string => accountName().charAt(0).toUpperCase() + accountName().slice(1);
+
+/** The bot was started on one account and another is connected now: it does nothing until it's stopped and started again. */
+function switched(st: BotState): string | undefined {
+  if (!st.on || !st.broker || st.broker === accountKind()) return undefined;
+  return st.broker === "alpaca"
+    ? "The bot was started on Alpaca's paper account, and its keys are no longer saved, so it's doing nothing. Put them back in Setup, or stop the bot and start it again on the practice account."
+    : "The bot was started on the practice account, and Alpaca's paper account has been connected since, so it's doing nothing. Take Alpaca's keys out of Setup, or stop the bot and start it again on Alpaca's account.";
+}
 
 async function needLineup(): Promise<Lineup> {
   const lineup = await getLineup();
@@ -583,7 +600,7 @@ async function settle(st: BotState, lineup: BotLineup | undefined, now: { day: s
           out.lines.push({ unsent: `${name}: its sale wasn't sent last night, so it was sent this morning.`, refused: `${name}: the broker turned its sale away last night, so it was sent again this morning.`, part: `${name}: only ${o.filledQty} of its ${o.qty} shares sold at the open, so the rest was sent again.`, open: `${name}: its sale didn't go through at the open, so it was sent again.` }[how]);
         } catch (err) {
           // The broker not answering isn't the second try: the next look sends it.
-          if (err instanceof AlpacaError && ["down", "busy"].includes(err.code)) throw err;
+          if (err instanceof BrokerError && ["down", "busy"].includes(err.code)) throw err;
           out.trouble.push(`${name}: its sale ${missed}, and sending it ${resend} failed. ${brokerWords(err)}`);
         }
       }
@@ -637,7 +654,7 @@ async function settle(st: BotState, lineup: BotLineup | undefined, now: { day: s
           const first = o.second ? p.orders.find((x) => `${x.clientId}-r` === o.clientId) : undefined;
           if (first) out.lines.push(`${legName(lineup, o.leg, o.symbol)}: only ${first.filledQty} of its ${first.qty} shares were bought at the open, so the rest was sent again.`);
         } catch (err) {
-          if (err instanceof AlpacaError && ["down", "busy"].includes(err.code)) throw err;
+          if (err instanceof BrokerError && ["down", "busy"].includes(err.code)) throw err;
           o.status = "dead";
           o.note = brokerWords(err);
         }
@@ -714,12 +731,12 @@ async function settle(st: BotState, lineup: BotLineup | undefined, now: { day: s
     const clientId = orderName(st.tag, leg.entryDay, key, leg.symbol, "stop", n);
     try {
       const b = await placeOrder({ symbol: leg.symbol, qty: leg.shares, side: "sell", tif: "gtc", stopPrice: at, clientId });
-      if (ORDER_DEAD.has(b.status)) throw new AlpacaError("invalid", "The broker turned the stop order away.");
+      if (ORDER_DEAD.has(b.status)) throw new BrokerError("invalid", "The broker turned the stop order away.");
       leg.stop = { price: at, clientId, n, orderId: b.id };
       stopFor.set(leg.symbol, got - leg.shares);
       out.lines.push(`${legName(lineup, key, leg.symbol)}: stop placed at ${price(at)}, ${stopPct}% under the ${price(leg.entryPrice)} it was bought at.`);
     } catch (err) {
-      if (err instanceof AlpacaError && ["down", "busy"].includes(err.code)) throw err;
+      if (err instanceof BrokerError && ["down", "busy"].includes(err.code)) throw err;
       leg.stop = { price: at, clientId, n };
       // The price is already under the stop: sell now, which is what the stop would have done.
       const now2 = (await getPositions().catch(() => [])).find((x) => x.symbol === leg.symbol)?.price;
@@ -954,6 +971,11 @@ async function eveningBody(manual: boolean): Promise<RunReport> {
     if (manual) throw new HttpError(409, "The bot is off. Start it first.");
     return { ok: false, why: "The bot is off.", lines: [] };
   }
+  const moved = switched(st);
+  if (moved) {
+    if (manual) throw new HttpError(409, moved);
+    return { ok: false, why: moved, lines: [] };
+  }
   if (ny.minutes < EVENING_FROM_MIN) {
     const words = `The evening run works between ${clockWords(EVENING_FROM_MIN)} and midnight, New York time: from ${clockWords(EVENING_FROM_MIN)} the broker takes orders for the next open. To see what it would do right now, use the dry run.`;
     if (manual) throw new HttpError(409, words);
@@ -1101,7 +1123,7 @@ async function eveningBody(manual: boolean): Promise<RunReport> {
       }
     } catch (err) {
       // The broker being unreachable ends the run; it will be tried again, and orders already in are found by name.
-      if (!(err instanceof AlpacaError) || !["invalid", "not_allowed"].includes(err.code)) throw err;
+      if (!(err instanceof BrokerError) || !["invalid", "not_allowed"].includes(err.code)) throw err;
       if (p.side === "buy" && /buying power|wash trade/i.test(err.message)) {
         p.status = "waiting";
         p.when = "after";
@@ -1139,7 +1161,7 @@ export async function eveningRun(manual = false): Promise<RunReport | undefined>
       const ny = nyClock(nowMs());
       await patchRec<BotState>(KIND, "bot", (cur) => (cur ? { ...cur, lastEvening: { day: ny.day, at: stamp(), ok: false, why } } : undefined)).catch(() => undefined);
       await alert(`tonight's run stopped. ${why}${tryAgain(err)}`);
-      if (manual) throw err instanceof AlpacaError ? new HttpError(502, why) : err;
+      if (manual) throw err instanceof BrokerError ? new HttpError(502, why) : err;
       return { ok: false, why, lines: [], day: ny.day };
     }
   };
@@ -1154,6 +1176,11 @@ async function morningBody(manual: boolean): Promise<RunReport> {
   if (!st.on) {
     if (manual) throw new HttpError(409, "The bot is off. Start it first.");
     return { ok: false, why: "The bot is off.", lines: [] };
+  }
+  const moved = switched(st);
+  if (moved) {
+    if (manual) throw new HttpError(409, moved);
+    return { ok: false, why: moved, lines: [] };
   }
   const cal = await marketDay(ny.day);
   const isOpen = cal.open && ny.minutes >= cal.openMin + 5 && ny.minutes < cal.closeMin;
@@ -1215,7 +1242,7 @@ export async function morningCheck(manual = false): Promise<RunReport | undefine
       if (err instanceof HttpError && manual) throw err;
       const why = brokerWords(err);
       await alert(`this morning's check stopped. ${why}${tryAgain(err)}`);
-      if (manual) throw err instanceof AlpacaError ? new HttpError(502, why) : err;
+      if (manual) throw err instanceof BrokerError ? new HttpError(502, why) : err;
       return { ok: false, why, lines: [] };
     }
   };
@@ -1237,9 +1264,11 @@ export async function tradingTick(opts: { deadline?: number } = {}): Promise<{ d
   const did: string[] = [];
   const st = await load();
   if (!st.on) return { did };
-  // Keys that have gone, or been swapped for a real-money account's: the bot does nothing, and says so once a day.
-  if (!alpacaReady() || alpacaLiveKey()) {
-    await alert(alpacaReady() ? "the saved keys are for a real-money Alpaca account, so the bot is doing nothing. It only works with a paper account's keys: replace them in Setup." : "the paper account's keys are no longer saved, so the bot can't run. Put them back in Setup.");
+  // Keys that have gone, or been swapped for a real-money account's, or another account connected since it started: the bot
+  // does nothing, and says so once a day.
+  const problem = switched(st) ?? accountProblem();
+  if (problem) {
+    await alert(`${problem.charAt(0).toLowerCase()}${problem.slice(1)}`);
     return { did };
   }
   const ny = nyClock(nowMs());
@@ -1326,7 +1355,7 @@ export async function dryRun(input: { asOf?: unknown; whatIf?: unknown }): Promi
   const account = await getAccount();
   const positions = await getPositions();
   const { book, day } = await freshPrices(symbolsOf(bl, st.held), settings.dataFrom);
-  if (!day) throw new HttpError(502, "Alpaca sent no prices. Try again in a minute.");
+  if (!day) throw new HttpError(502, "No prices came back. Try again in a minute.");
   const next = (await marketDay(day)).next ?? addDays(day, 1);
   const whatIf = typeof input.whatIf === "string" ? input.whatIf : undefined;
   const paused = await getRec<Pause>(KIND, "pause");
@@ -1364,8 +1393,8 @@ export async function runBotChecks(): Promise<BotChecks> {
   const eng = rb?.book[lineup.core.engine];
   if (!rb || !eng || eng.d.length < PARITY_DAYS + 80) throw new HttpError(409, "Download prices first.");
   const s = await getSettings();
-  // The paper account itself: that the keys work there, what it's worth and whether it may borrow.
-  const paper = alpacaReady() && !alpacaLiveKey();
+  // The paper account itself: that it answers, what it's worth and whether it may borrow.
+  const paper = accountReady();
   let account: BotChecks["account"];
   if (paper) {
     try {
@@ -1440,8 +1469,8 @@ export async function runDrill(): Promise<Drill> {
 const setBackground = (on: boolean) => patchRec<BgState & { trading?: boolean }>("bg", "main", (cur) => (Boolean(cur?.trading) === on ? undefined : { ...(cur ?? {}), trading: on })).catch(() => undefined);
 
 async function whyNotStart(st: BotState, lineup: Lineup | undefined): Promise<string | undefined> {
-  if (!alpacaReady()) return "Connect your Alpaca paper account first.";
-  if (alpacaLiveKey()) return "These are keys for a real-money Alpaca account. The paper bot only works with a paper account's keys.";
+  const problem = accountProblem();
+  if (problem) return problem;
   if (!lineup) return "Run the Proof steps through to the portfolio first: that's what the bot trades.";
   if (!st.startedAt) {
     const view = await labView();
@@ -1491,11 +1520,11 @@ export async function startBot(): Promise<void> {
         await save(st);
         throw new HttpError(409, `The paper account no longer matches what the bot held when it was stopped (${names}). Use "Use the account's numbers" above, or sell everything and start fresh.`);
       }
-      throw new HttpError(409, `The paper account already holds something the bot didn't buy (${names}). Sell everything first, or reset the paper account in Alpaca's dashboard.`);
+      throw new HttpError(409, `The paper account already holds something the bot didn't buy (${names}). Sell everything first, or ${accountKind() === "alpaca" ? "reset the paper account in Alpaca's dashboard" : "start the practice account over"}.`);
     }
     const mine = `rm${st.tag}-`;
     const foreign = (await getOpenOrders()).filter((o) => !st.tag || !o.clientId.startsWith(mine));
-    if (foreign.length) throw new HttpError(409, `The paper account has ${foreign.length} open order${foreign.length === 1 ? "" : "s"} the bot didn't place. Cancel ${foreign.length === 1 ? "it" : "them"} in Alpaca's dashboard first.`);
+    if (foreign.length) throw new HttpError(409, `The paper account has ${foreign.length} open order${foreign.length === 1 ? "" : "s"} the bot didn't place. ${accountKind() === "alpaca" ? `Cancel ${foreign.length === 1 ? "it" : "them"} in Alpaca's dashboard first.` : "Press Sell everything (it cancels every order) or start the practice account over first."}`);
     const first = !st.startedAt;
     if (first) {
       st.startedAt = stamp();
@@ -1508,6 +1537,7 @@ export async function startBot(): Promise<void> {
     st.soldAll = undefined;
     st.unsold = undefined;
     st.lineupFp = lineup.fp;
+    st.broker = accountKind();
     st.halted = undefined;
     st.account = { at: stamp(), equity: account.equity, cash: account.cash, buyingPower: account.buyingPower, multiplier: account.multiplier, positions: positions.length };
     // A stop order missing under a short-term trade goes back on now, while the books and the account agree.
@@ -1556,7 +1586,8 @@ export async function stopBot(): Promise<string> {
     if (forDay && t) parts.push(takenWords(t, forDay, "order"));
     else if (forDay && still.length) {
       const one = still.length === 1;
-      parts.push(`Alpaca couldn't be reached to cancel ${one ? "the order" : `the ${still.length} orders`} queued for the open on ${dayWords(forDay)}, so ${one ? "it" : "they"} may still go through. Cancel ${one ? "it" : "them"} in Alpaca's paper dashboard if you don't want ${one ? "it" : "them"}: the bot books whatever filled when it's started again.`);
+      const how = accountKind() === "alpaca" ? `Cancel ${one ? "it" : "them"} in Alpaca's paper dashboard if you don't want ${one ? "it" : "them"}` : `Press Stop again to try once more`;
+      parts.push(`${Who()} couldn't be reached to cancel ${one ? "the order" : `the ${still.length} orders`} queued for the open on ${dayWords(forDay)}, so ${one ? "it" : "they"} may still go through. ${how}: the bot books whatever filled when it's started again.`);
     }
     if (st.held.core || Object.keys(st.held.sleeves).length) parts.push(bare.length ? `What it holds is still at the broker, with stop orders under the short-term trades except ${listWords(bare)}, which ${bare.length === 1 ? "has" : "have"} none right now.` : "What it holds, and the stop orders under it, are still at the broker.");
     const said = parts.filter(Boolean).join(" ");
@@ -1585,7 +1616,7 @@ export async function pauseBot(): Promise<string> {
       trouble = r.value.trouble;
     }
   } catch {
-    more = " Alpaca couldn't be reached to cancel the buys already queued for the open: the bot tries again at its next check.";
+    more = ` ${Who()} couldn't be reached to cancel the buys already queued for the open: the bot tries again at its next check.`;
   }
   if (!cur) {
     await log("pause", `Paused by hand: no new short-term trades. The Core, open trades and stops carry on.${more}`, lines);
@@ -1610,7 +1641,8 @@ export async function resumeBot(): Promise<void> {
 /** Cancels every order, sells everything, and turns the bot off. Says what it did, and names any fund the broker wouldn't sell. */
 export async function liquidate(): Promise<string> {
   return lockedOrBusy(async () => {
-    if (!alpacaReady()) throw new HttpError(409, "Connect your Alpaca paper account first.");
+    const problem = accountProblem();
+    if (problem) throw new HttpError(409, problem);
     const st = await load();
     const lineup = await getLineup();
     // The record of fills stays whole: what the bot's orders and stops did since its last look is booked first.
@@ -1632,7 +1664,7 @@ export async function liquidate(): Promise<string> {
       .filter((c) => c.ok)
       .map((c) => c.symbol)
       .sort();
-    const unsold = closed.filter((c) => !c.ok).map((c) => ({ symbol: c.symbol, why: c.why ?? "Alpaca refused the sale." }));
+    const unsold = closed.filter((c) => !c.ok).map((c) => ({ symbol: c.symbol, why: c.why ?? `${Who()} refused the sale.` }));
     st.on = false;
     st.stoppedAt = stamp();
     st.soldAll = st.stoppedAt;
@@ -1652,7 +1684,7 @@ export async function liquidate(): Promise<string> {
     await save(st);
     await setBackground(false);
     const words = unsold.length
-      ? `Every order was cancelled${sold.length ? ` and ${listWords(sold)} ${sold.length === 1 ? "is" : "are"} being sold (at the next open if the market is closed)` : ""}, but the broker wouldn't sell ${listWords(unsold.map((u) => u.symbol))}. ${unsold.map((u) => `${unsold.length > 1 ? `${u.symbol}: ` : ""}${u.why.replace(/\.$/, "")}.`).join(" ")} Press Sell everything again, or sell ${unsold.length === 1 ? "it" : "them"} in Alpaca's paper dashboard. The bot is off.`
+      ? `Every order was cancelled${sold.length ? ` and ${listWords(sold)} ${sold.length === 1 ? "is" : "are"} being sold (at the next open if the market is closed)` : ""}, but the broker wouldn't sell ${listWords(unsold.map((u) => u.symbol))}. ${unsold.map((u) => `${unsold.length > 1 ? `${u.symbol}: ` : ""}${u.why.replace(/\.$/, "")}.`).join(" ")} Press Sell everything again${accountKind() === "alpaca" ? `, or sell ${unsold.length === 1 ? "it" : "them"} in Alpaca's paper dashboard` : ""}. The bot is off.`
       : sold.length
         ? `Every order was cancelled and everything is being sold (${sold.join(", ")}). Outside market hours the sales go through at the next open. The bot is off.`
         : "Every order was cancelled. The paper account held nothing to sell. The bot is off.";
@@ -1667,9 +1699,9 @@ export async function resetBot(): Promise<void> {
   await lockedOrBusy(async () => {
     const st = await load();
     if (st.on) throw new HttpError(409, "Stop the bot first.");
-    if (alpacaReady() && !alpacaLiveKey()) {
+    if (accountReady()) {
       const positions = await getPositions().catch(() => undefined);
-      if (positions === undefined) throw new HttpError(502, "Alpaca couldn't be reached to check the account is empty. Try again in a minute.");
+      if (positions === undefined) throw new HttpError(502, `${Who()} couldn't be reached to check the account is empty. Try again in a minute.`);
       if (positions.length) throw new HttpError(409, `The paper account still holds ${positions.map((p) => p.symbol).join(", ")}. Sell everything first. Sales made outside market hours go through at the next open.`);
     }
     await save(fresh());
@@ -1677,6 +1709,27 @@ export async function resetBot(): Promise<void> {
     const view = await labView();
     if (view.portfolio?.lineup) await putRec(KIND, "lineup", view.portfolio.lineup);
     await log("note", "Started fresh: the bot's books are empty, and it will trade what the Proof steps say now.");
+  });
+}
+
+/**
+ * The practice account starts over with the starting money in the settings, and the bot's books start over with it:
+ * nothing held, nothing queued. Only while the bot is off, and only on the practice account.
+ */
+export async function restartPractice(): Promise<string> {
+  return lockedOrBusy(async () => {
+    const st = await load();
+    if (st.on) throw new HttpError(409, "Stop the bot first.");
+    if (accountKind() !== "practice") throw new HttpError(409, "The bot trades on Alpaca's paper account, not the practice account. Its balance is reset in Alpaca's dashboard.");
+    await practiceReset();
+    await save(fresh());
+    await deleteRec(KIND, "pause").catch(() => undefined);
+    const view = await labView();
+    if (view.portfolio?.lineup) await putRec(KIND, "lineup", view.portfolio.lineup);
+    const { startCash } = await practiceView();
+    const words = `The practice account started over with ${usd(startCash)} of pretend money, and the bot's books are empty.`;
+    await log("note", words);
+    return words;
   });
 }
 
@@ -1709,7 +1762,7 @@ export async function adoptAccount(): Promise<void> {
     // Every difference is checked before anything is changed.
     const fixes = diff.map((m) => {
       const legs = [...(st.held.core?.symbol === m.symbol ? [st.held.core] : []), ...Object.values(st.held.sleeves).filter((l) => l.symbol === m.symbol)];
-      if (!legs.length) throw new HttpError(409, `The account holds ${m.broker} ${m.symbol}, which isn't something the bot bought. Sell it in Alpaca's paper dashboard, then try again.`);
+      if (!legs.length) throw new HttpError(409, `The account holds ${m.broker} ${m.symbol}, which isn't something the bot bought. ${accountKind() === "alpaca" ? "Sell it in Alpaca's paper dashboard, then try again." : "Sell everything, or start the practice account over, then try again."}`);
       if (legs.length > 1) throw new HttpError(409, `The Core and a short-term idea both hold ${m.symbol}, so the bot can't tell whose shares changed. Sell everything and start fresh.`);
       return { m, leg: legs[0], at: positions.find((x) => x.symbol === m.symbol) };
     });
@@ -1748,7 +1801,7 @@ export async function refreshAccount(): Promise<void> {
     account = await getAccount();
     positions = await getPositions();
   } catch (err) {
-    throw new HttpError(err instanceof AlpacaError && err.code === "no_keys" ? 409 : 502, brokerWords(err));
+    throw new HttpError(err instanceof BrokerError && err.code === "no_keys" ? 409 : 502, brokerWords(err));
   }
   await noteAccount(account, positions);
 }
@@ -1766,6 +1819,9 @@ async function noteAccount(account: Account, positions: Position[]): Promise<voi
 // ── What the screen shows ─────────────────────────────────────
 
 export interface BotView {
+  /** The account the bot trades on: Alpaca's paper account or the practice account, whether it can work, and why not. */
+  /** switched: the bot was started on the other account, so it's doing nothing until the owner sorts it out. */
+  broker: { kind: AccountKind; ready: boolean; problem?: string; switched?: string; practice?: PracticeView };
   keys: { ready: boolean; live: boolean };
   on: boolean;
   startedAt?: string;
@@ -1832,7 +1888,14 @@ export async function botView(): Promise<BotView> {
   const safe = lineup ? (lineup.core.safe === CASH ? "cash" : lineup.core.safe) : "";
   const arriving = checkStatus(bg, Date.now());
   return {
-    keys: { ready: alpacaReady(), live: alpacaLiveKey() },
+    broker: {
+      kind: accountKind(),
+      ready: accountReady(),
+      ...(accountProblem() ? { problem: accountProblem() } : {}),
+      ...(switched(st) ? { switched: switched(st) } : {}),
+      ...(accountKind() === "practice" ? { practice: await practiceView() } : {}),
+    },
+    keys: { ready: accountReady(), live: Boolean(accountKind() === "alpaca" && accountProblem()) },
     on: st.on,
     startedAt: st.startedAt,
     stoppedAt: st.stoppedAt,

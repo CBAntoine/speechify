@@ -23,11 +23,14 @@ function freshSteps(): StepState[] {
 }
 
 function emptyLab(): LabView {
-  return { keys: { ready: false, live: false }, settings: defaultSettings(), settingsFp: "set-fp", isDefault: true, steps: freshSteps(), ledger: [], asks: [] };
+  return { keys: { ready: false, live: false, account: "practice", tiingo: false, alpaca: false }, settings: defaultSettings(), settingsFp: "set-fp", isDefault: true, steps: freshSteps(), ledger: [], asks: [] };
 }
+
+const NO_PRICES = "The practice account needs prices from Tiingo, which is free and open to any country: connect it in Setup.";
 
 function idleBot(): BotView {
   return {
+    broker: { kind: "practice", ready: false, problem: NO_PRICES, practice: { started: false, startCash: 100_000, notes: [] } },
     keys: { ready: false, live: false },
     on: false,
     blocked: "the paper account isn't connected yet.",
@@ -64,6 +67,7 @@ function busyBot(): BotView {
   const idle = idleBot();
   return {
     ...idle,
+    broker: { kind: "alpaca", ready: true },
     keys: { ready: true, live: false },
     on: true,
     startedAt: "2026-11-02T15:00:00.000Z",
@@ -121,7 +125,7 @@ const FILLS: FillRec[] = [
 function busy(): LabFacts {
   const lab: LabView = {
     ...emptyLab(),
-    keys: { ready: true, live: false },
+    keys: { ready: true, live: false, source: "alpaca", account: "alpaca", tiingo: false, alpaca: true },
     lineup: LINEUP,
     ledger: [{ key: "core:SPY:GLD:sma200", what: "core", name: "The Core: SPY or GLD", at: "2026-12-01T19:00:00.000Z", from: "2025-01-02", to: "2026-11-30", data: "px-fp", money: { capital: 100_000, costPct: 0.05, marginRatePct: 6.5 }, stats: STATS, pass: true }],
   };
@@ -132,7 +136,8 @@ test("an empty lab reads as not started, with nothing to look at", () => {
   const r = labReport({ lab: emptyLab(), bot: idleBot(), fills: [] }, "overview");
   assert.equal(r.part, "overview");
   assert.match(String(r.read_only), /^Read-only\. .*can't run a step/);
-  assert.match(String(r.paper_account), /^Not connected yet\. Architecture tab/);
+  assert.match(String(r.paper_account), /^Not connected yet\. The practice account built into the app works from any country, Canada included, and needs a free Tiingo key/);
+  assert.match(String(r.paper_account), /Architecture tab → Prices and your paper account has the steps\.$/);
   const research = r.research as Record<string, unknown>;
   assert.equal(research.progress, "0 of 7 research steps done and up to date.");
   assert.equal((research.steps as string[])[0], "Step 2a, Prices (Logic tab): not run yet, and ready to run.");
@@ -164,12 +169,64 @@ test("what needs a look comes first: a stop, a pause, a missing stop order, a tu
   assert.ok(look.some((x) => x.startsWith("The last alert didn't reach Telegram (Dec 7, 2026, 7:06 PM)")));
   assert.ok(!look.some((x) => x.startsWith("Alerts aren't set up")), "alerts are set up");
   // A real-money key comes before everything else.
-  const live = needsALook({ ...f.lab, keys: { ready: false, live: true } }, { ...f.bot, keys: { ready: false, live: true } });
-  assert.match(live[0], /real-money Alpaca account, so the lab refuses them/);
+  const live = needsALook({ ...f.lab, keys: { ready: false, live: true, account: "alpaca", tiingo: false, alpaca: true } }, { ...f.bot, keys: { ready: false, live: true }, broker: { kind: "alpaca", ready: false, problem: "These are keys for a real-money Alpaca account." } });
+  assert.match(live[0], /^The saved Alpaca keys are for a real-money account, so the lab refuses them and the bot won't run\. Delete both to use the practice account/);
+  assert.equal(live.filter((x) => /real-money/.test(x)).length, 1, "said once");
   // Keys gone while the bot runs, and alerts with nowhere to go.
-  const gone = needsALook({ ...f.lab, keys: { ready: false, live: false } }, { ...idleBot(), on: true, startedAt: "2026-11-02T15:00:00.000Z" });
-  assert.match(gone[0], /^The paper account's keys are no longer saved/);
+  const gone = needsALook({ ...f.lab, keys: { ready: false, live: false, account: "practice", tiingo: false, alpaca: false } }, { ...idleBot(), on: true, startedAt: "2026-11-02T15:00:00.000Z" });
+  assert.equal(gone[0], "The bot can't run: the practice account needs prices from Tiingo, which is free and open to any country: connect it in Setup.");
   assert.ok(gone.some((x) => x.startsWith("Alerts aren't set up, so nothing reaches your phone")));
+});
+
+test("the practice account: where the orders go, what it noted, and trouble reaching Tiingo", () => {
+  const f = busy();
+  const lab: LabView = { ...f.lab, keys: { ready: true, live: false, source: "tiingo", account: "practice", tiingo: true, alpaca: false } };
+  const bot: BotView = {
+    ...f.bot,
+    broker: {
+      kind: "practice",
+      ready: true,
+      practice: {
+        started: true,
+        startedAt: "2026-11-02T15:00:00.000Z",
+        startCash: 100_000,
+        notes: [{ at: "2026-12-05T22:00:00.000Z", text: "SPY paid a dividend of $1.50 a share: $210.00 on 140 shares." }],
+        problem: { at: "2026-12-08T15:00:00.000Z", text: "Tiingo didn't answer." },
+      },
+    },
+  };
+  const r = labReport({ lab, bot, fills: [] }, "overview");
+  assert.equal(r.paper_account, "Connected. Prices come from Tiingo, and the bot's pretend orders go to the practice account built into the app, which fills them at Tiingo's prices. The keys are saved in the hosting's settings; the app never shows them.");
+  assert.match(String(r.what_it_is), /practice account built into the app, which works from any country, Canada included/);
+  const glance = r.paper_bot as Record<string, unknown>;
+  assert.equal(glance.trades_on, "The practice account built into the app, with Tiingo's prices.");
+  const p = glance.practice_account as Record<string, unknown>;
+  assert.match(String(p.what_it_is), /for anyone Alpaca won't take \(Canada, for one\)/);
+  assert.equal(p.started, "Nov 2, 2026, 10:00 AM, with $100,000 of pretend money.");
+  assert.deepEqual(p.what_it_noted, ["Dec 5, 2026, 5:00 PM: SPY paid a dividend of $1.50 a share: $210.00 on 140 shares."]);
+  assert.equal(p.trouble, "The last look didn't get Tiingo's prices (Dec 8, 2026, 10:00 AM): Tiingo didn't answer. It catches up at its next look, so no fill is missed.");
+  assert.ok((r.needs_a_look as string[]).includes("The practice account's last look didn't get Tiingo's prices (Dec 8, 2026, 10:00 AM): Tiingo didn't answer. It catches up at its next look, so no fill is missed."));
+  assert.equal(tradingGlance(lab, bot).trades_on, "the practice account built into the app");
+
+  // Not started yet: it opens with the settings' money at the bot's first order.
+  const fresh = labReport({ lab, bot: { ...bot, broker: { kind: "practice", ready: true, practice: { started: false, startCash: 50_000, notes: [] } } }, fills: [] }, "bot");
+  assert.equal((fresh.practice_account as Record<string, unknown>).started, "Not yet: it opens with $50,000 of pretend money the first time the bot sends an order.");
+  assert.equal((fresh.practice_account as Record<string, unknown>).what_it_noted, "Nothing yet: no dividends, splits or missing prices.");
+
+  // Started on one account while the other is connected now: the bot does nothing and says why.
+  const moved = "The bot was started on Alpaca's paper account, and its keys are no longer saved, so it's doing nothing. Put them back in Setup, or stop the bot and start it again on the practice account.";
+  const sw = labReport({ lab, bot: { ...bot, broker: { ...bot.broker, switched: moved } }, fills: [] }, "overview");
+  assert.ok((sw.needs_a_look as string[]).includes(moved));
+  assert.equal((sw.paper_bot as Record<string, unknown>).account_changed, moved);
+
+  // Alpaca's account: no practice section, and Sell everything's leftovers can be sold in Alpaca's dashboard.
+  const a = labReport(f, "overview");
+  assert.equal(a.paper_account, "Connected. Prices come from Alpaca, and the bot's pretend orders go to an Alpaca paper account. The keys are saved in the hosting's settings; the app never shows them.");
+  assert.equal((a.paper_bot as Record<string, unknown>).trades_on, "An Alpaca paper account.");
+  assert.equal((a.paper_bot as Record<string, unknown>).practice_account, undefined);
+  const leftover = { ...f.bot, on: false, unsold: [{ symbol: "QQQ", why: "The broker turned the sale down." }] } as BotView;
+  assert.ok(needsALook(f.lab, leftover).includes("Sell everything couldn't sell QQQ: The broker turned the sale down. Press Sell everything again, or sell it in Alpaca's paper dashboard."));
+  assert.ok(needsALook(lab, { ...leftover, broker: bot.broker }).includes("Sell everything couldn't sell QQQ: The broker turned the sale down. Press Sell everything again."));
 });
 
 test("the bot part says what the Harness tab shows", () => {
@@ -366,9 +423,10 @@ test("the copilot's trading_lab tool only reads, and no team agent gets it", () 
     "{ labView } from ./lab",
     "{ labReport, tradingGlance, tradingNews, type LabFacts, type ReportPart } from ./report",
     "{ hideTelegram } from ./telegram",
+    "{ hideTiingoKey } from ./tiingo",
   ]);
   assert.match(reader, /^import "server-only";$/m);
-  assert.match(reader, /hideTelegram\(hideAlpacaKeys\(JSON\.stringify\(x\)\)\)/);
+  assert.match(reader, /hideTelegram\(hideTiingoKey\(hideAlpacaKeys\(JSON\.stringify\(x\)\)\)\)/);
   // The words come from pure modules: the bot and the lab only lend their types.
   const report = readFileSync(new URL("../src/lib/trading/report.ts", import.meta.url), "utf8");
   for (const m of report.matchAll(/^import (?!type )[^;]+ from "(.+)";$/gm)) assert.ok(["./clock.ts", "./research.ts", "./signals.ts", "./study.ts", "./types.ts", "./words.ts"].includes(m[1]), m[1]);

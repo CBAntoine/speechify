@@ -170,10 +170,15 @@ function lineupWords(l: Lineup) {
 
 // ── The overview ──────────────────────────────────────────────
 
-function keysWords(k: LabView["keys"]): string {
-  if (k.live) return "The saved keys are for a real-money Alpaca account, so the lab refuses them: it only works with a paper account's. Architecture tab → Your paper trading account has the steps to replace them.";
-  return k.ready ? "Connected: a paper account's keys are saved in the hosting's settings. The app never shows them." : "Not connected yet. Architecture tab → Your paper trading account has the steps.";
+/** Where prices come from and where the bot's pretend orders go. */
+function connectWords(k: LabView["keys"]): string {
+  if (k.live) return "The saved Alpaca keys are for a real-money account, so the lab refuses them and the bot won't run. Delete both to use the practice account built into the app, or replace them with a paper account's keys. Architecture tab → Prices and your paper account has the steps.";
+  if (!k.ready) return "Not connected yet. The practice account built into the app works from any country, Canada included, and needs a free Tiingo key for its prices; an Alpaca paper account works too where Alpaca takes accounts (it doesn't in Canada). Architecture tab → Prices and your paper account has the steps.";
+  const orders = k.account === "practice" ? "the bot's pretend orders go to the practice account built into the app, which fills them at Tiingo's prices" : "the bot's pretend orders go to an Alpaca paper account";
+  return `Connected. Prices come from ${k.source === "alpaca" ? "Alpaca" : "Tiingo"}, and ${orders}. The keys are saved in the hosting's settings; the app never shows them.`;
 }
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 function researchGlance(lab: LabView) {
   const s = lab.steps;
@@ -193,9 +198,9 @@ function overview(f: LabFacts) {
   const { lab, bot } = f;
   return {
     what_it_is:
-      "The Trading lab follows the ALPHA guide: it finds trading rules on past prices (the training days), tests each one once on days it has never seen (the locked test), then trades the tested portfolio as a paper bot on an Alpaca paper account. Pretend money only.",
+      "The Trading lab follows the ALPHA guide: it finds trading rules on past prices (the training days), tests each one once on days it has never seen (the locked test), then trades the tested portfolio as a paper bot. Pretend money only: on the practice account built into the app, which works from any country, Canada included, or on an Alpaca paper account where Alpaca takes accounts.",
     new_york_now: `${bot.schedule.nyTime}, ${dayWords(bot.schedule.nyDay)}`,
-    paper_account: keysWords(lab.keys),
+    paper_account: connectWords(lab.keys),
     research: researchGlance(lab),
     lineup: lab.lineup ? lineupWords(lab.lineup) : "No lineup yet: the Proof steps run through to the portfolio (step 6) make one.",
     paper_bot: botGlance(f),
@@ -207,15 +212,18 @@ function overview(f: LabFacts) {
 /** Whatever the owner should hear about first: what's broken, waiting on them, or not set up while the bot is on. */
 export function needsALook(lab: LabView, bot: BotView): string[] {
   const out: string[] = [];
-  if (lab.keys.live || bot.keys.live) out.push(keysWords(bot.keys));
-  else if (!lab.keys.ready && (bot.on || bot.startedAt)) out.push("The paper account's keys are no longer saved, so the bot can't run. Architecture tab → Your paper trading account has the steps to put them back.");
+  if (lab.keys.live || bot.keys.live) out.push(connectWords(lab.keys));
+  else if (bot.broker.problem && (bot.on || bot.startedAt)) out.push(`The bot can't run: ${lowerFirst(bot.broker.problem)}`);
+  if (bot.broker.switched) out.push(bot.broker.switched);
+  const pp = bot.broker.practice?.problem;
+  if (pp) out.push(`The practice account's last look didn't get Tiingo's prices (${whenWords(pp.at)}): ${pp.text} It catches up at its next look, so no fill is missed.`);
   if (bot.halted) {
     const diff = bot.halted.mismatches.map((m) => `${m.symbol}: the bot's books say ${plural(m.bot, "share")}, the account holds ${m.broker}`);
     out.push(`${bot.on ? "The bot stopped itself" : "The bot can't start"} (${whenWords(bot.halted.at)}): ${bot.halted.why}${diff.length ? ` ${diff.join("; ")}.` : ""} Nothing is ordered until the two agree. On the Harness tab: "Use the account's numbers" if you changed the account yourself, or Sell everything to start fresh.`);
   }
   const p = bot.limits.paused;
   if (p?.by === "limit") out.push(`A safety limit paused the bot (${whenWords(p.at)}): ${p.why} It stays paused until you press Resume on the Harness tab.`);
-  if (!bot.on) for (const u of bot.unsold ?? []) out.push(`Sell everything couldn't sell ${u.symbol}: ${u.why} Press Sell everything again, or sell it in Alpaca's paper dashboard.`);
+  if (!bot.on) for (const u of bot.unsold ?? []) out.push(`Sell everything couldn't sell ${u.symbol}: ${u.why} Press Sell everything again${bot.broker.kind === "alpaca" ? ", or sell it in Alpaca's paper dashboard" : ""}.`);
   for (const h of bot.holds) if (h.stop !== undefined && !h.stopOn && h.stopTried) out.push(`${h.name} has no stop order at the broker right now (its stop is ${price(h.stop)}). The bot tries again at its next check.`);
   if (bot.pending?.settled) for (const o of bot.pending.orders) if (o.status === "dead" && o.note && !/^Cancelled/.test(o.note)) out.push(`${o.words}: ${o.note}`);
   if (bot.lastEvening && !bot.lastEvening.ok) out.push(`The evening run of ${dayWords(bot.lastEvening.day)} stopped before it finished${bot.lastEvening.why ? `: ${bot.lastEvening.why}` : "."}`);
@@ -309,10 +317,26 @@ function alertsWords(b: BotView): string {
   return `Telegram alerts are on${t.fromSettings ? " (the chat is set in the hosting's settings)" : ""}.${t.lastOkAt ? ` The last one went ${whenWords(t.lastOkAt)}.` : ""}${err}`;
 }
 
+/** The practice account, when it's the one the bot uses: what it is, when it started, and what it did that the owner should hear about. */
+function practiceWords(b: BotView) {
+  const p = b.broker.practice;
+  if (b.broker.kind !== "practice" || !p) return undefined;
+  return {
+    what_it_is: "A paper account built into the app, for anyone Alpaca won't take (Canada, for one). Pretend money, filled at Tiingo's real prices minute by minute: an order for the open fills at the first minute's price, a stop order at the first minute that reaches it, each buy and sell pays the cost in the settings, and borrowed money pays the settings' interest each night. Dividends are paid in and splits change the share count.",
+    started: p.started ? `${whenWords(p.startedAt)}, with ${usd(p.startCash)} of pretend money.` : `Not yet: it opens with ${usd(p.startCash)} of pretend money the first time the bot sends an order.`,
+    what_it_noted: p.notes.length ? p.notes.map((n) => `${whenWords(n.at)}: ${n.text}`) : "Nothing yet: no dividends, splits or missing prices.",
+    ...(p.problem ? { trouble: `The last look didn't get Tiingo's prices (${whenWords(p.problem.at)}): ${p.problem.text} It catches up at its next look, so no fill is missed.` } : {}),
+  };
+}
+
 function botGlance(f: LabFacts) {
   const b = f.bot;
+  const practice = practiceWords(b);
   return {
     status: botStatus(b),
+    trades_on: b.broker.kind === "practice" ? "The practice account built into the app, with Tiingo's prices." : "An Alpaca paper account.",
+    ...(b.broker.switched ? { account_changed: b.broker.switched } : {}),
+    ...(practice ? { practice_account: practice } : {}),
     ...(!b.on && b.blocked ? { can_it_start: `Not yet: ${b.blocked}` } : {}),
     paused: pausedWords(b),
     account: accountWords(b),
@@ -348,7 +372,7 @@ function checksWords(b: BotView) {
   const a = c.account;
   return {
     result: `${passed(c.pass)}, ${whenWords(c.at)}${c.current ? "." : ", but out of date: the lineup, the prices or the money settings have changed since. Run the checks again."}`,
-    account: !c.paper ? "The saved keys aren't a paper account's." : !a ? "The paper account didn't answer." : a.blocked ? "Alpaca has blocked trading on this paper account." : `The paper account answered, holding ${usd(a.equity)} of pretend money${a.canBorrow ? ", and it may borrow, as the backtest assumes" : ", and it can't borrow"}.`,
+    account: !c.paper ? "The account wasn't ready when the checks ran: no prices connected, or a real-money account's keys." : !a ? "The paper account didn't answer." : a.blocked ? "Alpaca has blocked trading on this paper account." : `The paper account answered, holding ${usd(a.equity)} of pretend money${a.canBorrow ? ", and it may borrow, as the backtest assumes" : ", and it can't borrow"}.`,
     same_as_the_backtest: `${c.same} of the last ${plural(c.days, "evening")} (${dayWords(c.from)} to ${dayWords(c.to)}, ${plural(c.orders, "order")}, sized on ${usd(c.sizedOn)}): the bot would have ordered exactly what the backtest filled the next morning.${c.days < 60 ? " The check needs 60 evenings." : ""}${c.off ? ` First difference, ${dayWords(c.off.day)}: the bot would order ${c.off.bot.map(orderWords).join("; ") || "nothing"}, the backtest filled ${c.off.backtest.map(orderWords).join("; ") || "nothing"}.${c.off.why ? ` ${c.off.why}` : ""}` : ""}`,
     no_double_orders: c.names.unique && c.names.repeat ? `Asked twice about the same evening it gives the same orders under the same names, and none of the ${c.names.count} names is used twice.` : !c.names.repeat ? "Asked twice about the same evening, it gave different orders." : "Two orders came out with the same name.",
     whole_shares: c.whole ? "Every order is for a whole number of shares." : "An order came out for part of a share.",
@@ -413,8 +437,8 @@ function settingsPart(lab: LabView) {
       fingerprint: lab.settingsFp,
     },
     house_rules: [
-      "Pretend money only: orders can only go to an Alpaca paper account. There's no real-money address anywhere in the app, and it refuses a real-money account's keys.",
-      "Keys stay out of sight: the broker keys and the Telegram token live in the hosting's settings, never in a chat. The app checks they're there without showing, printing or logging them.",
+      "Pretend money only: orders go only to the practice account built into the app or to an Alpaca paper account. There's no real-money address anywhere in the app, and it refuses a real-money account's keys.",
+      "Keys stay out of sight: the Tiingo key, the broker keys and the Telegram token live in the hosting's settings, never in a chat. The app checks they're there without showing, printing or logging them.",
       "Rules don't change after a bad week: a rule that's trading changes in three ways only, its kill line, a quarterly swap the owner approves, or a rotation that passes its checks, and each change is written to the log.",
       "One set of rules: the backtest and the paper bot read the same signals, so what was tested is what trades.",
       "Every step ends with a check and a fingerprint: a tick or a cross for what it verified, and a short code that changes if anything in its result does.",
@@ -600,6 +624,7 @@ export function tradingGlance(lab: LabView, bot: BotView): Record<string, unknow
   return {
     research: `${done} of ${lab.steps.length} steps done`,
     paper_bot: bot.halted ? "stopped itself: needs you" : bot.on ? (bot.limits.paused ? "on, paused" : "on") : "off",
+    trades_on: bot.broker.kind === "practice" ? "the practice account built into the app" : "an Alpaca paper account",
     account: a ? `${usd(a.equity)}${bot.startEquity ? `, ${signedPct(a.equity / bot.startEquity - 1)} since the bot started` : ""}` : null,
     holding: bot.holds.map((h) => `${h.shares} ${h.symbol}`),
     orders_waiting_for_the_open: bot.pending && !bot.pending.settled ? bot.pending.orders.filter((o) => o.status === "queued" || o.status === "waiting").length : 0,

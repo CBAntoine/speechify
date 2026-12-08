@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CircleCheck, CircleX, Fingerprint, LoaderCircle, Play, Save, ShieldCheck } from "lucide-react";
+import { ChevronDown, CircleCheck, CircleX, Fingerprint, LoaderCircle, Play, Save, ShieldCheck } from "lucide-react";
 import { api, useToast } from "@/components/client";
 import { SetupSteps } from "@/components/setup/SetupList";
 import type { SetupItem } from "@/lib/setup";
@@ -40,7 +40,7 @@ const STEPS: { id: StepId; n: string; tab: Tab; doing: string }[] = [
 
 const message = (err: unknown) => (err instanceof Error ? err.message : "That didn't work. Try again.");
 
-export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { initial: LabView; connect: SetupItem; bot: BotView; alerts: SetupItem; tab?: string }) {
+export function TradingLab({ initial, connect, alpaca, bot, alerts, tab: asked }: { initial: LabView; connect: SetupItem; alpaca: SetupItem; bot: BotView; alerts: SetupItem; tab?: string }) {
   const toast = useToast();
   const [view, setView] = useState(initial);
   const [tab, setTab] = useState<Tab>(() => {
@@ -100,7 +100,8 @@ export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { init
   const done = view.steps.filter((s) => s.state === "done").length;
   const total = view.steps.length;
   const working = STEPS.find((s) => s.id === busy);
-  const connected = view.keys.ready && !view.keys.live;
+  // Prices can be downloaded. A real-money Alpaca key is flagged on the Architecture tab, and the bot won't run on it.
+  const connected = view.keys.ready;
   const locked = busy !== null || all;
   const card = (id: StepId) => ({ st: st(id), busy: busy === id, locked, onRun: () => void run(id), n: STEPS.find((s) => s.id === id)?.n ?? "" });
   const s = view.settings;
@@ -110,12 +111,12 @@ export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { init
       {/* The copilot reads this screen and can switch its tabs. Everything else here is out of its reach: an AI helper never runs a step, starts the bot or sends an order. */}
       <section className="card card-pad tl-top" data-copilot-ignore>
         <div className="tl-top-text">
-          <b>{working ? `Working on step ${working.n}: ${working.doing}…` : !connected ? "Start by connecting your paper account" : done === total ? "Every research step is up to date" : `${done} of ${total} research steps done`}</b>
+          <b>{working ? `Working on step ${working.n}: ${working.doing}…` : !connected ? "Start by connecting your prices" : done === total ? "Every research step is up to date" : `${done} of ${total} research steps done`}</b>
           <span className="muted small">
             {working
               ? "Keep this screen open. A step can take up to a minute or two."
               : !connected
-                ? "The Architecture tab has the steps. It's free and uses pretend money."
+                ? "The Architecture tab has the steps. It's free, works from any country, Canada included, and the trading is pretend money."
                 : done === total
                   ? "Run a step again any time: prices move on, and a step says when it's out of date."
                   : "Each step runs, checks its own work, and unlocks the next."}
@@ -144,7 +145,7 @@ export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { init
       {tab === "architecture" && (
         <div className="tl-panel" data-copilot-ignore>
           <HouseRules settings={s} />
-          <Connect item={connect} />
+          <Connect prices={connect} alpaca={alpaca} keys={view.keys} />
           <SettingsCard view={view} disabled={locked} onSaved={setView} />
         </div>
       )}
@@ -156,7 +157,7 @@ export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { init
             title="Prices"
             guide="prompt 1"
             runWord="Download prices"
-            what={`Downloads daily prices for every ticker on your list from Alpaca, adjusted for splits and dividends, back to ${dayWords(s.dataFrom)}. Bitcoin comes from Alpaca's crypto prices and is kept on stock-market days only.`}
+            what={`Downloads daily prices for every ticker on your list from ${view.keys.source === "alpaca" ? "Alpaca" : "Tiingo"}, adjusted for splits and dividends, back to ${dayWords(s.dataFrom)}. Bitcoin comes from Alpaca's public crypto prices, which need no account, and is kept on stock-market days only.`}
           >
             {view.data && <PricesBody data={view.data} />}
           </StepCard>
@@ -229,8 +230,8 @@ export function TradingLab({ initial, connect, bot, alerts, tab: asked }: { init
 
 function HouseRules({ settings: s }: { settings: Settings }) {
   const rules: { name: string; text: string }[] = [
-    { name: "Pretend money only.", text: "Orders can only go to an Alpaca paper account. There is no real-money address anywhere in this app, and it refuses a real-money account's keys." },
-    { name: "Keys stay out of sight.", text: "Your broker keys live in your hosting's settings, never in a chat. Rainmaker checks that they're there without showing, printing or logging them." },
+    { name: "Pretend money only.", text: "Orders go only to the practice account built into Rainmaker or to an Alpaca paper account. There is no real-money address anywhere in this app, and it refuses a real-money account's keys." },
+    { name: "Keys stay out of sight.", text: "Your Tiingo and broker keys live in your hosting's settings, never in a chat. Rainmaker checks that they're there without showing, printing or logging them." },
     { name: "Rules don't change after a bad week.", text: "A rule that's trading changes in three ways only: its kill line, set before it started; a quarterly swap you approve; or a rotation that passes its checks. Each change is written to a log." },
     { name: "Every step ends with a check and a fingerprint.", text: "A step shows a tick or a cross for what it verified, and a short code that changes if anything in its result does." },
     { name: "The locked test days are used once per strategy.", text: `Days from ${dayWords(s.testFrom)} on are locked away. A strategy gets one run on them, the result goes in the ledger, and it's never run again.` },
@@ -261,7 +262,12 @@ function HouseRules({ settings: s }: { settings: Settings }) {
 
 // ── The paper account ─────────────────────────────────────────
 
-function Connect({ item }: { item: SetupItem }) {
+/** Prices, and where the bot's pretend orders go: the practice account (with Tiingo's prices), or an Alpaca paper account. */
+function Connect({ prices, alpaca, keys }: { prices: SetupItem; alpaca: SetupItem; keys: LabView["keys"] }) {
+  const practice = keys.account === "practice";
+  // Prices from somewhere means an account too: Tiingo's key runs the practice account, and Alpaca's keys are an account of their own.
+  const good = keys.ready && !keys.live;
+  const status = keys.live ? "Real-money keys: not accepted" : !keys.ready ? "Not connected" : practice ? "Practice account" : "Alpaca paper account";
   return (
     <section className="card tl-step" id="connect">
       <div className="tl-step-head">
@@ -269,14 +275,51 @@ function Connect({ item }: { item: SetupItem }) {
           <div className="tl-step-n">
             Before step 1 <span>· the guide&apos;s broker setup</span>
           </div>
-          <h2>Your paper trading account</h2>
+          <h2>Prices and your paper account</h2>
         </div>
-        <span className={`badge ${item.done ? "good" : "warm"}`}>
-          {item.done && <CircleCheck size={12} />} {item.status}
+        <span className={`badge ${good ? "good" : "warm"}`}>
+          {good && <CircleCheck size={12} />} {status}
         </span>
       </div>
-      <p className="muted tl-step-what">{item.why}</p>
-      {item.done ? <Check pass>Both keys are saved, and neither is a real-money key. Checked without showing them. Alpaca itself confirms them the first time prices are downloaded.</Check> : <SetupSteps steps={item.steps} />}
+      <p className="muted tl-step-what">
+        The bot trades pretend money in one of two places. The practice account is built into Rainmaker and works from any country, Canada included: all it needs is a free Tiingo key for prices. If Alpaca takes accounts where you live (it doesn&apos;t in Canada), its paper account works too.
+      </p>
+
+      <div className="stack" style={{ gap: 10 }}>
+        <b>The practice account, with prices from Tiingo</b>
+        <p className="muted small" style={{ margin: 0 }}>
+          {prices.why}
+        </p>
+        {prices.done ? <Check pass>Tiingo&apos;s key is saved. Checked without showing it. Tiingo itself confirms it the first time prices are downloaded.</Check> : <SetupSteps steps={prices.steps} />}
+      </div>
+
+      <details className="fold" open={keys.alpaca}>
+        <summary>
+          <span>
+            <b>Or: an Alpaca paper account</b>
+            <small>{alpaca.status}. Not open to Canada.</small>
+          </span>
+          <ChevronDown size={17} className="chev faint" aria-hidden />
+        </summary>
+        <div className="fold-body stack" style={{ gap: 10 }}>
+          <p className="muted small" style={{ margin: 0 }}>
+            {alpaca.why}
+          </p>
+          {alpaca.done ? <Check pass>Both Alpaca keys are saved, and neither is a real-money key. Checked without showing them. Alpaca itself confirms them the first time the bot looks at the account.</Check> : <SetupSteps steps={alpaca.steps} />}
+        </div>
+      </details>
+
+      {(keys.ready || keys.live) && (
+        <div className="tl-result">
+          {keys.live && <Check pass={false}>The saved Alpaca keys belong to a real-money account, so the bot won&apos;t run. Delete both to use the practice account, or swap them for a paper account&apos;s keys: the Alpaca card above has the steps.</Check>}
+          {keys.ready && (
+            <Check pass={!keys.live}>
+              Prices come from {keys.source === "alpaca" ? "Alpaca" : "Tiingo"}, and the bot&apos;s pretend orders go to {practice ? "the practice account built into Rainmaker" : "your Alpaca paper account"}.
+              {!practice && keys.tiingo ? " Alpaca's keys are saved, so the bot uses Alpaca: delete them to use the practice account instead." : ""}
+            </Check>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -423,8 +466,8 @@ function SettingsCard({ view, disabled, onSaved }: { view: LabView; disabled: bo
 
       <div className="tl-result">
         <Check pass>The saved settings make sense: the dates are in order, the training days end before the locked days begin, and every growth and safe fund is on the list.</Check>
-        <Check pass={view.keys.ready}>{view.keys.ready ? "Both paper-account keys are saved. Checked without showing them." : "The paper account isn't connected yet. Its steps are in the card above."}</Check>
-        {view.keys.ready && <Check pass={!view.keys.live}>{view.keys.live ? "The saved keys belong to a real-money account, which the lab refuses. The card above says how to swap them." : "The keys belong to a paper account, not a real-money one."}</Check>}
+        <Check pass={view.keys.ready}>{view.keys.ready ? `Prices can be downloaded: ${view.keys.source === "alpaca" ? "Alpaca's paper-account keys are" : "Tiingo's key is"} saved. Checked without showing ${view.keys.source === "alpaca" ? "them" : "it"}.` : "Prices aren't connected yet. The card above has the steps."}</Check>
+        {(view.keys.alpaca || view.keys.live) && <Check pass={!view.keys.live}>{view.keys.live ? "The saved Alpaca keys belong to a real-money account, which the lab refuses. The card above says how to swap or remove them." : "The Alpaca keys belong to a paper account, not a real-money one."}</Check>}
       </div>
       <div className="tl-foot">
         <Fingerprint size={13} /> Fingerprint <span className="mono">{view.settingsFp}</span>

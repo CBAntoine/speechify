@@ -185,10 +185,12 @@ function BotCard({ bot, busy, act }: Ctx) {
   // With the bot off nothing is due, so the cards for its last runs mustn't name a time for the next one.
   const noRuns = bot.soldAll ? "None since everything was sold. Nothing runs while the bot is off." : "None yet. Nothing runs while the bot is off.";
   const unsold = !bot.on && bot.unsold?.length ? bot.unsold : undefined;
+  const practice = bot.broker.kind === "practice";
+  const pv = practice ? bot.broker.practice : undefined;
 
   function start() {
     const carry = bot.pending && !bot.pending.settled ? ` The orders it queued for the open on ${dayWords(bot.pending.forDay)} aren't all over yet: it carries on with them.` : "";
-    if (!confirm(`Start the paper bot? It places orders on your Alpaca paper account by itself: new trades from its next evening run, and straight away a stop order under any short-term trade that's missing one (or a sale, if the price is already under its stop).${carry} It's pretend money.`)) return;
+    if (!confirm(`Start the paper bot? It places orders on ${practice ? "the practice account built into Rainmaker" : "your Alpaca paper account"} by itself: new trades from its next evening run, and straight away a stop order under any short-term trade that's missing one (or a sale, if the price is already under its stop).${carry} It's pretend money.`)) return;
     // Said from the server's answer: after 7:00 PM New York time on a weekday, the first run is tonight.
     void act("bot-start", { done: (b) => `The bot is on. Its next evening run is ${b.schedule.nextEveningWords}.` });
   }
@@ -229,8 +231,9 @@ function BotCard({ bot, busy, act }: Ctx) {
         )}
       </div>
       <p className="muted tl-step-what">
-        Trades the portfolio from step 6 on your Alpaca paper account, with pretend money. On each market day, after {clockWords(EVENING_FROM_MIN)} New York time, it works out tomorrow&apos;s orders with the same rules the backtest used and
-        queues them for the opening auction. After {clockWords(MORNING_FROM_MIN)} the next morning it checks what filled and puts a stop order under every short-term trade. It can only reach a paper account.
+        Trades the portfolio from step 6 {practice ? "on the practice account built into Rainmaker, which fills its orders at Tiingo's real prices" : "on your Alpaca paper account"}, with pretend money. On each market day, after{" "}
+        {clockWords(EVENING_FROM_MIN)} New York time, it works out tomorrow&apos;s orders with the same rules the backtest used and queues them for the opening auction. After {clockWords(MORNING_FROM_MIN)} the next morning it checks what
+        filled and puts a stop order under every short-term trade. It can only reach pretend money.
       </p>
 
       {bot.halted && (
@@ -247,7 +250,9 @@ function BotCard({ bot, busy, act }: Ctx) {
             ))}
           </ul>
           <p className="small">
-            No orders are placed until the two agree. If you changed the paper account yourself in Alpaca, take the account&apos;s numbers as right. If you don&apos;t know why they differ, sell everything and start fresh.
+            No orders are placed until the two agree.{" "}
+            {practice ? "If the practice account's notes under The practice account explain the difference (a split, say), take the account's numbers as right." : "If you changed the paper account yourself in Alpaca, take the account's numbers as right."} If you don&apos;t know
+            why they differ, sell everything and start fresh.
           </p>
           <div className="row wrap" style={{ gap: 8 }}>
             <ActBtn
@@ -263,8 +268,11 @@ function BotCard({ bot, busy, act }: Ctx) {
         </div>
       )}
 
-      {bot.on && !bot.keys.ready && <Check pass={false}>The paper account&apos;s keys are no longer saved, so the bot can&apos;t run. The Architecture tab has the steps to put them back.</Check>}
-      {bot.on && bot.keys.live && <Check pass={false}>The saved keys are for a real-money Alpaca account, so the bot does nothing. It only works with a paper account&apos;s keys: the Architecture tab has the steps to replace them.</Check>}
+      {bot.on && bot.broker.switched && <Check pass={false}>{bot.broker.switched}</Check>}
+      {bot.on && !bot.broker.switched && !bot.keys.ready && !bot.keys.live && <Check pass={false}>The bot can&apos;t run. {bot.broker.problem ?? "Its account isn't connected."} The Architecture tab has the steps.</Check>}
+      {bot.on && bot.keys.live && (
+        <Check pass={false}>The saved keys are for a real-money Alpaca account, so the bot does nothing. It only works with pretend money: the Architecture tab has the steps to swap them for a paper account&apos;s keys, or to remove them and use the practice account.</Check>
+      )}
 
       {!bot.lineup ? (
         <p className="small muted">{bot.blocked ?? "Run the Proof steps through to the portfolio first: that's what the bot trades."}</p>
@@ -292,7 +300,7 @@ function BotCard({ bot, busy, act }: Ctx) {
             </ActBtn>
             {bot.checks && !bot.checks.current && <span className="badge warm">Out of date</span>}
           </div>
-          {bot.checks && <ChecksBlock c={bot.checks} />}
+          {bot.checks && <ChecksBlock c={bot.checks} practice={practice} />}
 
           <div className="row wrap" style={{ gap: 10 }}>
             {bot.on ? (
@@ -325,7 +333,7 @@ function BotCard({ bot, busy, act }: Ctx) {
             <div className="tl-check bad" role="status">
               <TriangleAlert size={16} />
               <span>
-                The broker wouldn&apos;t sell {listWords(unsold.map((u) => u.symbol))}. {unsold.map((u) => `${unsold.length > 1 ? `${u.symbol}: ` : ""}${u.why.replace(/\.$/, "")}.`).join(" ")} Press Sell everything again, or sell {unsold.length === 1 ? "it" : "them"} in Alpaca&apos;s paper dashboard.
+                The broker wouldn&apos;t sell {listWords(unsold.map((u) => u.symbol))}. {unsold.map((u) => `${unsold.length > 1 ? `${u.symbol}: ` : ""}${u.why.replace(/\.$/, "")}.`).join(" ")} Press Sell everything again{practice ? "." : `, or sell ${unsold.length === 1 ? "it" : "them"} in Alpaca's paper dashboard.`}
               </span>
             </div>
           )}
@@ -333,7 +341,7 @@ function BotCard({ bot, busy, act }: Ctx) {
           <div className="tl-result">
             <div className="row wrap" style={{ gap: 10, justifyContent: "space-between" }}>
               <h3 className="tl-h" style={{ margin: 0 }}>
-                The paper account
+                {practice ? "The practice account" : "The paper account"}
               </h3>
               <ActBtn id="bot-refresh" busy={busy} className="btn sm" onClick={() => void act("bot-refresh", { done: "The paper account answered." })} icon={<RefreshCw size={13} />}>
                 Check the account
@@ -353,7 +361,7 @@ function BotCard({ bot, busy, act }: Ctx) {
                   />
                   {since !== undefined && <Tile label="Since the bot started" value={signedPct(since)} sub={`it started with ${usd(bot.startEquity)}`} />}
                   <Tile label="Cash" value={usd(acct.cash)} sub={acct.cash < 0 ? "below zero: borrowed against what it holds" : "not invested"} />
-                  <Tile label="Borrowing" value={acct.multiplier >= 2 ? "Allowed" : "Not allowed"} sub="by Alpaca, for this account" />
+                  <Tile label="Borrowing" value={acct.multiplier >= 2 ? "Allowed" : "Not allowed"} sub={practice ? "up to twice what it's worth" : "by Alpaca, for this account"} />
                 </div>
                 {acct.multiplier < 2 && (
                   <p className="small muted">
@@ -364,6 +372,37 @@ function BotCard({ bot, busy, act }: Ctx) {
               </>
             ) : (
               <p className="small muted">{bot.soldAll ? "Tap Check the account to see what it's worth now." : "Not looked at yet. Tap Check the account to see what it's worth and whether it can borrow."}</p>
+            )}
+
+            {pv && (
+              <div className="stack" style={{ gap: 8 }}>
+                <p className="small muted" style={{ margin: 0 }}>
+                  {pv.started ? (
+                    <>
+                      Opened <When at={pv.startedAt} /> with {usd(pv.startCash)} of pretend money.{" "}
+                    </>
+                  ) : (
+                    <>It opens with {usd(pv.startCash)} of pretend money, your starting money, the first time the bot sends an order. </>
+                  )}
+                  It works from any country and fills each order at Tiingo&apos;s real prices: an order for the open at the first minute&apos;s price, a stop order at the first minute that reaches it. Every buy and sell pays your cost, borrowed
+                  money pays your interest each night, dividends are paid in and splits change the share count.
+                </p>
+                {pv.problem && (
+                  <Check pass={false}>
+                    The last look didn&apos;t get Tiingo&apos;s prices (<When at={pv.problem.at} />
+                    ): {pv.problem.text} The account catches up at its next look, so no fill is missed.
+                  </Check>
+                )}
+                {pv.notes.length > 0 && (
+                  <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+                    {pv.notes.map((n, i) => (
+                      <li key={`${n.at}-${i}`}>
+                        <When at={n.at} />: {n.text}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
 
             {(bot.startedAt || bot.holds.length > 0) && (
@@ -458,6 +497,28 @@ function BotCard({ bot, busy, act }: Ctx) {
 
             <DryRun bot={bot} busy={busy} act={act} />
 
+            {practice && (
+              <Fold title="Start the practice account over">
+                <p className="small muted">
+                  Empties the practice account and opens it again with the starting money in your settings (Architecture tab). The bot&apos;s books and its history on this screen start over with it, and it will trade what the Proof steps
+                  say now. The bot has to be off. The log is kept.
+                </p>
+                <div>
+                  <ActBtn
+                    id="practice-restart"
+                    busy={busy}
+                    disabled={bot.on}
+                    onClick={() => {
+                      if (confirm("Start the practice account over? Everything in it is cleared, and it opens again with the starting money in your settings. The bot's books and its history here are cleared too. The log is kept.")) void act("practice-restart", { done: (_b, said) => said ?? "The practice account started over." });
+                    }}
+                    icon={<RotateCw size={14} />}
+                  >
+                    Start the practice account over
+                  </ActBtn>
+                </div>
+              </Fold>
+            )}
+
             <Fold title="Start fresh">
               <p className="small muted">
                 Clears the bot&apos;s books and its history on this screen, and takes whatever portfolio the Proof steps say now. The bot has to be off and the paper account empty first: use Sell everything in step 10, and if the market is closed, wait for
@@ -493,7 +554,7 @@ function BotCard({ bot, busy, act }: Ctx) {
   );
 }
 
-function ChecksBlock({ c }: { c: NonNullable<BotView["checks"]> }) {
+function ChecksBlock({ c, practice }: { c: NonNullable<BotView["checks"]>; practice: boolean }) {
   const a = c.account;
   const enough = c.days >= 60;
   return (
@@ -501,12 +562,12 @@ function ChecksBlock({ c }: { c: NonNullable<BotView["checks"]> }) {
       <div>
         <Check pass={c.paper && Boolean(a) && !a?.blocked}>
           {!c.paper
-            ? "The saved keys aren't a paper account's, so the bot won't run."
+            ? "The account wasn't ready when the checks ran (no prices connected, or a real-money account's keys), so the bot won't run."
             : !a
-              ? "The paper account didn't answer."
+              ? `${practice ? "The practice account" : "The paper account"} didn't answer.`
               : a.blocked
                 ? "Alpaca has blocked trading on this paper account. Check it in Alpaca's dashboard."
-                : `The paper account answered, without its keys being shown. It holds ${usd(a.equity)} of pretend money${a.canBorrow ? " and may borrow, as the backtest assumes." : ", and it can't borrow."}`}
+                : `${practice ? "The practice account" : "The paper account"} answered, without any key being shown. It holds ${usd(a.equity)} of pretend money${a.canBorrow ? " and may borrow, as the backtest assumes." : ", and it can't borrow."}`}
         </Check>
         {a && !a.blocked && !a.canBorrow && <p className="tl-measured">Without borrowing, the bot pays for short-term ideas out of the Core, which the backtest doesn&apos;t do. Expect the two to drift apart.</p>}
       </div>

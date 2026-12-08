@@ -1,7 +1,11 @@
 import "server-only";
 import { HttpError } from "@/lib/http";
 import { deleteRec, getRec, listRecs, patchRec, putRec } from "@/lib/records";
-import { alpacaLiveKey, alpacaReady, AlpacaError, bitcoinBars, stockBars, type Feed } from "./alpaca";
+import { alpacaLiveKey, alpacaReady, bitcoinBars } from "./alpaca";
+import { accountKind, type AccountKind } from "./broker";
+import { BrokerError } from "./brokertypes";
+import { NO_PRICE_SOURCE, priceSource, sourceName, stockBars, type Feed, type PriceSource } from "./prices";
+import { tiingoReady } from "./tiingo";
 import { lookAheadGuard, syntheticChecks, type GuardResult, type SyntheticCheck } from "./checks";
 import { nowMs, nyClock } from "./clock";
 import { simulate, thin, type CoreSpec, type SimResult, type SleeveSpec, type Stats } from "./engine";
@@ -54,7 +58,7 @@ export interface DataMeta {
   at: string;
   /** Names this download: every price record saved by it carries the same one. */
   batch: string;
-  /** Which of the broker's price feeds answered. */
+  /** Which source answered: Tiingo, or one of Alpaca's two feeds. */
   feed: Feed;
   /** Fingerprint of what was asked for (the tickers and the first day). */
   asked: string;
@@ -94,9 +98,17 @@ async function loadBook(meta: DataMeta): Promise<PriceBook> {
 }
 
 function brokerError(err: unknown): unknown {
-  if (!(err instanceof AlpacaError)) return err;
+  if (!(err instanceof BrokerError)) return err;
   const status = err.code === "no_keys" || err.code === "live_key" || err.code === "refused" ? 409 : err.code === "busy" ? 429 : 502;
   return new HttpError(status, err.message);
+}
+
+/** Why prices can't be downloaded now, or undefined when they can. A real-money account's keys are never used, even only for prices. */
+function pricesBlocked(): string | undefined {
+  const source = priceSource();
+  if (!source) return NO_PRICE_SOURCE;
+  if (source === "alpaca" && alpacaLiveKey()) return "These are keys for a real-money Alpaca account. The Trading lab only works with a paper account's keys: replace them, or connect Tiingo instead. Setup has the steps.";
+  return undefined;
 }
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -118,7 +130,9 @@ async function soleDownload<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function runDownload(s: Settings): Promise<DataMeta> {
-  if (!alpacaReady()) throw new HttpError(409, "Connect your Alpaca paper account first: the steps are at the top of this screen.");
+  const why = pricesBlocked();
+  if (why) throw new HttpError(409, why);
+  const from = sourceName();
   const stocks = s.tickers.filter((t) => t !== BITCOIN);
   let got: { book: PriceBook; feed: Feed };
   let btc: Bars | undefined;
@@ -138,7 +152,7 @@ async function runDownload(s: Settings): Promise<DataMeta> {
     }
   }
   for (const sym of Object.keys(book)) if (!book[sym].d.length) delete book[sym];
-  if (Object.keys(book).length < 2) throw new HttpError(502, "Alpaca sent back no prices for these tickers. Check the list in your settings, then try again.");
+  if (Object.keys(book).length < 2) throw new HttpError(502, `${from} sent back no prices for these tickers. Check the list in your settings, then try again.`);
 
   const marketDays = new Set<string>();
   for (const b of Object.values(book)) for (const d of b.d) marketDays.add(d);
@@ -155,7 +169,7 @@ async function runDownload(s: Settings): Promise<DataMeta> {
     stopped.push({ symbol: sym, last: lastDay });
     delete book[sym];
   }
-  if (Object.keys(book).length < 2) throw new HttpError(502, "Alpaca's prices came back cut short for nearly every ticker. Try the download again in a minute.");
+  if (Object.keys(book).length < 2) throw new HttpError(502, `${from}'s prices came back cut short for nearly every ticker. Try the download again in a minute.`);
 
   // Bitcoin trades every day; it's lined up with the funds by keeping the days the stock market was open.
   if (btc) {
@@ -179,7 +193,7 @@ async function runDownload(s: Settings): Promise<DataMeta> {
   const notes: string[] = [];
   for (const x of stopped) notes.push(`${x.symbol}'s prices stop on ${dayWords(x.last)}, well before the newest day, so it's left out of every step. Download again; if it's still the same, take it off your list.`);
   if (got.feed === "iex") notes.push("These prices come from one exchange (IEX), which is what this Alpaca account is allowed. Opens and closes can be a few cents away from the official ones.");
-  if (missing.length) notes.push(`No prices came back for ${list(missing)}. ${missing.length === 1 ? "It's" : "They're"} left out of every step. Check the spelling against Alpaca's list.`);
+  if (missing.length) notes.push(`No prices came back for ${list(missing)}. ${missing.length === 1 ? "It's" : "They're"} left out of every step. Check the spelling against ${from}'s list of funds.`);
   for (const [sym, b] of Object.entries(book)) {
     if (addDays(b.d[0], 300) > s.trainFrom) notes.push(`${sym} only has prices from ${b.d[0]}, so its 200-day average isn't ready when training starts.`);
     if (sym === BITCOIN) continue;
@@ -906,11 +920,8 @@ function plan(v: Saved): Record<StepId, Plan> {
   const needCore: Plan = built.why ? built : !coreNow ? { why: v.core ? "The Core is out of date. Run its step again first." : "Pick the Core first." } : !coreNow.pass ? { why: "The Core didn't pass its tests, so there's nothing to build on. Its card says which test it failed." } : {};
   const portfolio: Plan = needCore.why ? needCore : !funNow ? { why: v.funnel ? "The short-term funnel is out of date. Run it again first." : "Run the short-term funnel first." } : { basis: fingerprint(["portfolio", coreNow!.fp, funNow.fp]) };
   const rp: Plan = needCore.why ? needCore : { basis: fingerprint(["repick", coreNow!.fp, data!.fp, s.tickers, money(s)]) };
-  const keys: Plan = alpacaLiveKey()
-    ? { why: "These are keys for a real-money Alpaca account. The Trading lab only works with a paper account's keys." }
-    : alpacaReady()
-      ? { basis: askedFp(s) }
-      : { why: "Connect your Alpaca paper account first." };
+  const blocked = pricesBlocked();
+  const keys: Plan = blocked ? { why: blocked } : { basis: askedFp(s) };
   return { download: keys, study, checks, core, funnel: fun, portfolio, repick: rp };
 }
 
@@ -939,7 +950,19 @@ function states(v: Saved): StepState[] {
 // ── The view, and running a step ──────────────────────────────
 
 export interface LabView {
-  keys: { ready: boolean; live: boolean };
+  keys: {
+    /** Prices can be downloaded: Tiingo's key is saved, or a paper account's Alpaca keys. */
+    ready: boolean;
+    /** Alpaca's saved keys are a real-money account's. Nothing here uses them, and the bot won't run on them. */
+    live: boolean;
+    /** Where prices come from now. */
+    source?: PriceSource;
+    /** Where the paper bot's orders go: Alpaca's paper account when its keys are saved, otherwise the practice account. */
+    account: AccountKind;
+    /** What's saved in the hosting's settings, checked without reading it. */
+    tiingo: boolean;
+    alpaca: boolean;
+  };
   settings: Settings;
   settingsFp: string;
   isDefault: boolean;
@@ -964,7 +987,7 @@ function viewOf(v: Saved): LabView {
     .sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
   const asks = Object.values(v.ledger.asks ?? {}).sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
   return {
-    keys: { ready: alpacaReady(), live: alpacaLiveKey() },
+    keys: { ready: !pricesBlocked(), live: alpacaLiveKey(), source: priceSource(), account: accountKind(), tiingo: tiingoReady(), alpaca: alpacaReady() },
     settings: v.settings,
     settingsFp: fingerprint(v.settings),
     isDefault: fingerprint(v.settings) === fingerprint(defaultSettings()),

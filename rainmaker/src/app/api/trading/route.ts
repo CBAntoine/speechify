@@ -1,6 +1,6 @@
 import { HttpError, readBody, route } from "@/lib/http";
-import { AlpacaError } from "@/lib/trading/alpaca";
-import { adoptAccount, botView, dryRun, eveningRun, liquidate, morningCheck, pauseBot, refreshAccount, resetBot, resumeBot, runBotChecks, runDrill, startBot, stopBot, tradingTick } from "@/lib/trading/bot";
+import { adoptAccount, botView, dryRun, eveningRun, liquidate, morningCheck, pauseBot, refreshAccount, resetBot, restartPractice, resumeBot, runBotChecks, runDrill, startBot, stopBot, tradingTick } from "@/lib/trading/bot";
+import { BrokerError } from "@/lib/trading/brokertypes";
 import { labView, repickAt, runStep, saveSettings } from "@/lib/trading/lab";
 import { sendTelegram, telegramCode, telegramConnect, telegramForget } from "@/lib/trading/telegram";
 
@@ -8,8 +8,8 @@ import { sendTelegram, telegramCode, telegramConnect, telegramForget } from "@/l
 // owner's actions (POST). The research half: saving the settings, running
 // one step, asking what a repick would choose as of any date. The paper
 // bot: its checks, starting and stopping it, pausing, selling everything,
-// running its evening run or morning check by hand, and trying a run with
-// nothing sent. Every action answers when it has finished and been saved.
+// running its evening run or morning check by hand, trying a run with
+// nothing sent, and starting the practice account over. Every action answers when it has finished and been saved.
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -33,6 +33,7 @@ const BOT: Record<string, () => Promise<unknown>> = {
   "bot-liquidate": liquidate,
   "bot-reset": resetBot,
   "bot-adopt": adoptAccount,
+  "practice-restart": restartPractice,
   "telegram-code": telegramCode,
   "telegram-connect": telegramConnect,
   "telegram-forget": telegramForget,
@@ -43,8 +44,8 @@ export const POST = route(async (req: Request) => {
   try {
     return await act(req);
   } catch (err) {
-    // The broker's own trouble reaches the screen in its plain words, not as a fault of the app.
-    if (err instanceof AlpacaError) throw new HttpError(err.code === "no_keys" ? 409 : 502, err.message);
+    // The account's or the price source's own trouble reaches the screen in its plain words, not as a fault of the app.
+    if (err instanceof BrokerError) throw new HttpError(err.code === "no_keys" ? 409 : err.code === "busy" ? 429 : 502, err.message);
     throw err;
   }
 });

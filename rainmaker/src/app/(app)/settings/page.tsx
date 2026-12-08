@@ -14,6 +14,7 @@ import { currentSetup } from "@/lib/setup-server";
 import { siteUrlFrom } from "@/lib/site";
 import { callbackUrl, googleConfigured } from "@/lib/mail/google";
 import { alpacaLiveKey, alpacaReady } from "@/lib/trading/alpaca";
+import { tiingoReady } from "@/lib/trading/tiingo";
 import { telegramStatus } from "@/lib/trading/telegram";
 import { readDb, storageInfo } from "@/lib/store";
 
@@ -45,6 +46,7 @@ export default async function SettingsPage() {
           grok: xaiEnabled(),
           firecrawl: firecrawlEnabled(),
           youtube: { keys: googleConfigured(), connected: Boolean(yt), channel: yt?.channelTitle, error: yt?.error, callback: callbackUrl(base) },
+          tiingo: { ready: tiingoReady() },
           alpaca: { ready: alpacaReady(), live: alpacaLiveKey() },
           telegram: { token: tg.token, chat: tg.chat },
         })}

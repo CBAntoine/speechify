@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TradingLab } from "@/components/trading/TradingLab";
 import { PageHead } from "@/components/ui";
-import { alpacaItem, telegramItem } from "@/lib/setup";
+import { alpacaItem, telegramItem, tiingoItem } from "@/lib/setup";
 import { botView } from "@/lib/trading/bot";
 import { labView } from "@/lib/trading/lab";
 
@@ -19,7 +19,8 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
       <Suspense>
         <TradingLab
           initial={view}
-          connect={{ ...alpacaItem(view.keys), optional: true, skipped: false }}
+          connect={{ ...tiingoItem({ ready: view.keys.tiingo }), optional: true, skipped: false }}
+          alpaca={{ ...alpacaItem({ ready: view.keys.alpaca, live: view.keys.live }), optional: true, skipped: false }}
           bot={bot}
           alerts={{ ...telegramItem(bot.telegram), optional: true, skipped: false }}
           tab={typeof sp.tab === "string" ? sp.tab : undefined}

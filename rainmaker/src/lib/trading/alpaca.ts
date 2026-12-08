@@ -1,6 +1,9 @@
 import "server-only";
+import { BrokerError, ORDER_DEAD, type Account, type Closed, type MarketDay, type NewOrder, type Order, type Position } from "./brokertypes";
 import { nowMs, nyDay } from "./clock";
 import { BITCOIN, type Bars, type PriceBook } from "./types";
+
+export { ORDER_DEAD, type Account, type Closed, type MarketDay, type NewOrder, type Order, type Position };
 
 // Alpaca: where the Trading lab gets its prices and where the paper bot
 // keeps its pretend account. Two rules are built in here rather than left
@@ -13,15 +16,11 @@ import { BITCOIN, type Bars, type PriceBook } from "./types";
 const DATA = "https://data.alpaca.markets";
 const PAPER = "https://paper-api.alpaca.markets";
 
-export class AlpacaError extends Error {
-  status: number;
-  /** no_keys, live_key, refused (the keys were turned away), not_allowed, busy, invalid, down */
-  code: string;
+/** What Alpaca said no to. A BrokerError, so whoever calls the account needn't know which one it is. */
+export class AlpacaError extends BrokerError {
   constructor(code: string, message: string, status = 0) {
-    super(message);
+    super(code, message, status);
     this.name = "AlpacaError";
-    this.code = code;
-    this.status = status;
   }
 }
 
@@ -218,19 +217,6 @@ export async function bitcoinBars(from: string): Promise<Bars | undefined> {
 
 // ── The paper account ─────────────────────────────────────────
 
-export interface Account {
-  equity: number;
-  /** What it was worth at the last close. */
-  lastEquity: number;
-  cash: number;
-  /** What it may buy right now, and what of that it may still hold overnight (the smaller of the broker's two figures). */
-  buyingPower: number;
-  /** 1: no borrowing. 2 or more: a margin account. */
-  multiplier: number;
-  status: string;
-  blocked: boolean;
-}
-
 const n = (v: unknown) => {
   const x = Number(v);
   return Number.isFinite(x) ? x : 0;
@@ -251,34 +237,9 @@ export async function getAccount(): Promise<Account> {
   };
 }
 
-export interface Position {
-  symbol: string;
-  qty: number;
-  avgEntry: number;
-  price: number;
-  value: number;
-}
-
 export async function getPositions(): Promise<Position[]> {
   const list = listOf(await call<unknown>(PAPER, "/v2/positions"));
   return list.map((p) => ({ symbol: String(p.symbol), qty: n(p.qty), avgEntry: n(p.avg_entry_price), price: n(p.current_price), value: n(p.market_value) }));
-}
-
-export interface Order {
-  id: string;
-  clientId: string;
-  symbol: string;
-  side: "buy" | "sell";
-  qty: number;
-  filledQty: number;
-  filledPrice: number | null;
-  /** new, accepted, filled, partially_filled, canceled, expired, rejected, … */
-  status: string;
-  type: string;
-  tif: string;
-  stopPrice: number | null;
-  submittedAt?: string;
-  filledAt?: string;
 }
 
 function order(o: Record<string, unknown>): Order {
@@ -299,9 +260,6 @@ function order(o: Record<string, unknown>): Order {
   };
 }
 
-/** Over without filling. */
-export const ORDER_DEAD = new Set(["canceled", "expired", "rejected", "done_for_day", "replaced"]);
-
 export async function getOpenOrders(): Promise<Order[]> {
   const list = listOf(await call<unknown>(PAPER, "/v2/orders", { query: { status: "open", limit: 500 } }));
   return list.map(order);
@@ -314,18 +272,6 @@ export async function getOrderByClientId(clientId: string): Promise<Order | unde
     if (err instanceof AlpacaError && err.status === 404) return undefined;
     throw err;
   }
-}
-
-export interface NewOrder {
-  symbol: string;
-  qty: number;
-  side: "buy" | "sell";
-  /** opg: at the next opening auction. day: now, or at the next open if the market's closed. gtc: until cancelled (stop orders). */
-  tif: "opg" | "day" | "gtc";
-  /** A stop order sells once the price falls to this. Left out: a market order. */
-  stopPrice?: number;
-  /** The same name always means the same order, so asking twice never places two. */
-  clientId: string;
 }
 
 /** Places an order, or hands back the one already placed under the same name. */
@@ -363,14 +309,6 @@ export async function cancelOrder(id: string): Promise<"cancelled" | "gone" | "o
   }
 }
 
-export interface Closed {
-  symbol: string;
-  /** The broker took the sale. */
-  ok: boolean;
-  /** What it said when it didn't. */
-  why?: string;
-}
-
 /**
  * Sells everything the account holds, cancelling any order still open. The broker answers fund by fund: a sale it
  * wouldn't take (shares still held for another order, say) comes back with its words, never as a sale.
@@ -387,12 +325,6 @@ export async function closeEverything(): Promise<Closed[]> {
     const ok = status >= 200 && status < 300 && !turnedAway;
     return { symbol: String(r.symbol ?? body.symbol ?? "?"), ok, ...(ok ? {} : { why: said ? `Alpaca said: ${said}` : `Alpaca refused the sale (${status || "no answer"}).` }) };
   });
-}
-
-export interface MarketDay {
-  date: string;
-  open: string;
-  close: string;
 }
 
 /** The days the market is open between two dates, inclusive. */

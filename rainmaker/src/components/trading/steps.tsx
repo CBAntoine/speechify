@@ -56,7 +56,7 @@ export function PricesBody({ data }: { data: NonNullable<LabView["data"]> }) {
         <Tile label="Tickers with prices" value={String(data.symbols.length)} sub={data.missing.length ? `${data.missing.length} came back empty` : "every one on your list"} />
         <Tile label="Market days" value={days.toLocaleString("en-US")} sub={`from ${dayWords(data.symbols.map((s) => s.first).sort()[0])}`} />
         <Tile label="Newest day" value={dayWords(data.to)} sub={data.ageDays <= 1 ? "up to date" : `${data.ageDays} days ago`} />
-        <Tile label="Source" value={data.feed === "sip" ? "Every US exchange" : "One exchange (IEX)"} sub="daily prices, adjusted for splits and dividends" />
+        <Tile label="Source" value={data.feed === "tiingo" ? "Tiingo" : data.feed === "sip" ? "Alpaca: every US exchange" : "Alpaca: one exchange (IEX)"} sub="daily prices, adjusted for splits and dividends" />
       </div>
       <Check pass={data.pass}>
         {data.pass

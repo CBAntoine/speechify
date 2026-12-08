@@ -4,6 +4,7 @@ import { botView, recentFills } from "./bot";
 import { labView } from "./lab";
 import { labReport, tradingGlance, tradingNews, type LabFacts, type ReportPart } from "./report";
 import { hideTelegram } from "./telegram";
+import { hideTiingoKey } from "./tiingo";
 
 // The Trading lab for the copilot, read-only: the same views the lab's screens get, put into words by report.ts.
 // Nothing here can act on the lab or the bot. Whatever leaves has any trace of a key, the Telegram token or the chat
@@ -15,7 +16,7 @@ async function facts(): Promise<LabFacts> {
 }
 
 async function hidden<T>(x: T): Promise<T> {
-  return JSON.parse(await hideTelegram(hideAlpacaKeys(JSON.stringify(x)))) as T;
+  return JSON.parse(await hideTelegram(hideTiingoKey(hideAlpacaKeys(JSON.stringify(x))))) as T;
 }
 
 /** One part of the lab in plain words, for the copilot's trading_lab tool. */
