@@ -6,6 +6,7 @@ import { HttpError, readBody, route } from "@/lib/http";
 import { getProfile } from "@/lib/repo";
 import { readDb, update } from "@/lib/store";
 import { notConnected } from "@/lib/setup";
+import { tradingGreeting } from "@/lib/trading/reader";
 
 // A one-conversation ElevenLabs credential for the copilot: a WebRTC token
 // for voice, a signed URL for text. Signed-in owner only. Syncs the agent
@@ -33,7 +34,7 @@ export const POST = route(async (req: Request) => {
   }
   const db = await readDb();
   const { since, next } = briefingWindow(db.copilotSeen);
-  const briefing = buildBriefing(db, since);
+  const briefing = buildBriefing(db, since, undefined, await tradingGreeting(since));
   await update((d) => {
     d.copilotSeen = next;
   });

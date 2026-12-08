@@ -9,13 +9,15 @@ function list(parts: string[]): string {
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
-export function buildBriefing(db: Db, since: string | undefined, now = new Date()): string {
+/** `trading`: what the paper bot did since then (src/lib/trading/report.ts): first what needs the owner, then the rest. */
+export function buildBriefing(db: Db, since: string | undefined, now = new Date(), trading: { first: string[]; then: string[] } = { first: [], then: [] }): string {
   const t0 = since ? Date.parse(since) : now.getTime() - 86_400_000;
   const after = (iso?: string) => Boolean(iso) && Date.parse(iso!) > t0;
   const parts: string[] = [];
 
   const sales = db.orders.filter((o) => !o.test && after(o.createdAt) && o.status === "active").length;
   if (sales) parts.push(plural(sales, "new paying client"));
+  parts.push(...trading.first);
   const replied = db.activity.filter((a) => a.kind === "stage" && after(a.at) && /moved to (Replied|Meeting)/.test(a.text)).length;
   if (replied) parts.push(plural(replied, "lead") + " replied or booked a meeting");
   const buyers = (db.reddit?.signals ?? []).filter((s) => s.status === "new" && after(s.foundAt)).length;
@@ -32,6 +34,7 @@ export function buildBriefing(db: Db, since: string | undefined, now = new Date(
     return end > now.getTime() && end - now.getTime() < 3 * 86_400_000;
   });
   if (ending) parts.push(`${ending.name}'s AI guide trial ends soon`);
+  parts.push(...trading.then);
 
   if (!parts.length) return since ? "All quiet since your last visit." : "Nothing new in the last day.";
   return `${since ? "Since your last visit" : "In the last day"}: ${list(parts.slice(0, 3))}.`;

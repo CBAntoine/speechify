@@ -95,6 +95,7 @@ export const COPILOT_CRM_TOOLS = [
   "send_newsletter",
   "add_email_contacts",
   "find_contact_email",
+  "trading_lab",
 ] as const;
 export type CopilotCrmTool = (typeof COPILOT_CRM_TOOLS)[number];
 export type CopilotToolName = (typeof COPILOT_UI_TOOLS)[number] | CopilotCrmTool;

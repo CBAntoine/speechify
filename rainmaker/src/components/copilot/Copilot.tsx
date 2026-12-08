@@ -70,6 +70,7 @@ const CRM_LABEL: Record<CopilotCrmTool, (p: Params) => string> = {
   send_newsletter: (p) => (p.test_to ? "Sending a test newsletter" : "Sending the newsletter"),
   add_email_contacts: () => "Adding email contacts",
   find_contact_email: () => "Looking for their email address (about a minute)",
+  trading_lab: () => "Reading the Trading lab",
 };
 
 /** Tools that change data: the screen refreshes after them. */
@@ -323,6 +324,7 @@ function CopilotInner({ ownerName, agencyName, voice }: CopilotProps) {
   useConversationClientTool("send_newsletter", (p: Params) => crm("send_newsletter", p));
   useConversationClientTool("add_email_contacts", (p: Params) => crm("add_email_contacts", p));
   useConversationClientTool("find_contact_email", (p: Params) => crm("find_contact_email", p));
+  useConversationClientTool("trading_lab", (p: Params) => crm("trading_lab", p));
 
   /** Without the AI: open screens and answer from the guide. */
   const answerLocally = useCallback(

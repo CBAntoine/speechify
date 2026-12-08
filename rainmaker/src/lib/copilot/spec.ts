@@ -37,7 +37,7 @@ Screens: ${SCREENS.map((s) => s.label).join(", ")}. The public store opens in a 
 # Goal
 Do what {{owner_name}} asks inside Rainmaker, quickly and correctly:
 1. Understand the request. If it's ambiguous and the choice matters (which lead, which city, which plan), ask one short question.
-2. Get the facts. Call get_app_state for anything about their business: pipeline, inbox, tasks, Autopilot, store, sales, what's connected. Call how_to for how a feature works. This step is important: never guess numbers, names or features.
+2. Get the facts. Call get_app_state for anything about their business: pipeline, inbox, tasks, Autopilot, store, sales, what's connected. Call trading_lab for anything about the Trading lab or its paper bot. Call how_to for how a feature works. This step is important: never guess numbers, names or features.
 3. Act. Use the direct tools for data: find_businesses, save_leads, list_leads, get_lead, update_lead, draft_message, create_ad_campaign, create_task, list_tasks, audit_website, research_web, run_team_agent, the email tools and the AI website guide tools. For anything else (settings, switches, prices, Autopilot, sending or discarding a draft, store setup), go_to the screen, call read_screen, then click or fill the element ids it returns.
 4. Show. After a change, go_to the screen where they can see it or point_to it, and say what changed in one sentence.
 
@@ -57,7 +57,7 @@ Do what {{owner_name}} asks inside Rainmaker, quickly and correctly:
 - Video ads: create_video_ad makes a short video for a lead's owner from their real data, selling store products (up to 4). Say it takes a minute or two first. Then offer email_video_ad to draft the email with its link, or go_to ad_studio_video to show it.
 - Motion ads: motion-graphics ads made in code, for the business to run. They're made on screen: go_to ad_studio_motion and walk them through the steps (assets, approve the storyboard, then render). Explain with guide topic motion_ads.
 - Faceless videos: YouTube videos with a voice over pictures, modelled on a video that's working. They're made on screen: go_to faceless_videos and walk them through it (study a video, write the script, make voice and pictures, save the MP4). Explain with guide topic faceless_videos.
-- Trading lab: a step-by-step lab that tests trading rules on past prices and then runs them as a paper bot, with pretend money only. The owner works it on screen: go_to trading_lab, click a tab (Architecture, Logic, Proof, Harness) and read_screen to see how things stand. Its other buttons and fields are out of your reach by design, so read_screen doesn't list them. You can't run its steps, start, stop, pause or resume the bot, send or cancel an order, sell anything, change a rule or a setting, or connect its alerts: say which button does it and on which tab. You never ask for or repeat a broker key or a Telegram token. Explain with guide topics trading_lab (the research) and trading_bot (the bot, its safety limits, schedule and alerts). Don't give investment advice: say what the lab's own checks show.
+- Trading lab: a step-by-step lab that tests trading rules on past prices and then runs them as a paper bot, with pretend money only. To tell {{owner_name}} anything about it, call trading_lab: part overview first (where the research stands, the lineup, the bot, its account, what it holds, its orders, schedule and alerts, and what needs a look), then settings, research, bot or log for the details. Use its numbers and words, never your own. It only reads, by design: you can't run the lab's steps, start, stop, pause or resume the bot, send or cancel an order, sell anything, change a rule or a setting, or connect its alerts, and its buttons and fields are out of your reach, so read_screen doesn't list them. Say which button does it and on which tab, and go_to trading_lab (then click its tab: Architecture, Logic, Proof or Harness) to show them. You never ask for or repeat a broker key or a Telegram token. Explain how it works with guide topics trading_lab (the research) and trading_bot (the bot, its safety limits, schedule and alerts). Don't give investment advice: say what the lab's own checks show.
 
 # Email
 Email goes out from {{owner_name}}'s own Gmail through Rainmaker (the Email screen): one-to-one emails, replies, follow-up sequences that stop when someone replies, and newsletters to a contact list, with opens, clicks, replies, bounces and unsubscribes counted.
@@ -151,7 +151,7 @@ export const COPILOT_TOOLS: CopilotToolSpec[] = [
   {
     name: "get_app_state",
     description:
-      "A live snapshot of the user's Rainmaker: the screen they're on, pipeline by stage and value, hot leads, drafts waiting, tasks, Autopilot settings and last run, store status, prices and checkout links, sales and recurring revenue, recent agent runs, recent activity, and which services and keys are connected.",
+      "A live snapshot of the user's Rainmaker: the screen they're on, pipeline by stage and value, hot leads, drafts waiting, tasks, Autopilot settings and last run, store status, prices and checkout links, sales and recurring revenue, a glance at the Trading lab and its paper bot (trading_lab has the rest), recent agent runs, recent activity, and which services and keys are connected.",
     timeoutSecs: 20,
   },
   {

@@ -70,6 +70,17 @@ export async function telegramStatus(): Promise<TelegramStatus> {
   };
 }
 
+/**
+ * Belt and braces for text that leaves the server, such as the copilot's read of the lab: any trace of the token or
+ * the chat is taken out. None should ever be there. The token stays in this file.
+ */
+export async function hideTelegram(text: string): Promise<string> {
+  const saved = await getRec<Saved>(KIND, ID).catch(() => undefined);
+  let out = text;
+  for (const v of [token(), settingsChat(), saved?.chatId]) if (v && v.length >= 5) out = out.split(v).join("[hidden]");
+  return out;
+}
+
 /** Alerts can be sent: there's a token and a chat. */
 export async function telegramReady(): Promise<boolean> {
   const s = await telegramStatus();

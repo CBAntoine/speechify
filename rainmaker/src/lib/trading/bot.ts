@@ -384,6 +384,11 @@ function equityAt(account: Account, positions: Position[], book: PriceBook, day:
   return positions.reduce((sum, p) => sum + p.qty * (closeOn(book[p.symbol], day) ?? p.price), account.cash);
 }
 
+/** The bot's newest fills, newest first: for the copilot's read of the lab. */
+export async function recentFills(limit = 30): Promise<FillRec[]> {
+  return listRecs<FillRec>(FILL, { limit, order: "desc" }).catch(() => [] as FillRec[]);
+}
+
 async function recordFill(f: Omit<FillRec, "id">): Promise<void> {
   const id = `${f.at}-${f.clientId}-${f.qty}`;
   await putRec<FillRec>(FILL, id, { id, ...f }, f.at).catch(() => undefined);

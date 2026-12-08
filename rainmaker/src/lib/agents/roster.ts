@@ -27,6 +27,8 @@ export type ToolName =
   | "create_video_ad"
   | "email_video_ad"
   | "find_reddit_buyers"
+  // The Trading lab, read-only (lib/trading/report.ts). The copilot's only: no agent's role takes it.
+  | "trading_lab"
   // Email (lib/agents/mail-tools.ts)
   | "send_email"
   | "reply_email"

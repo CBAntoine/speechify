@@ -31,6 +31,8 @@ import { notConnected } from "@/lib/setup";
 import { assertNamed } from "@/lib/http";
 import { fcResearch, firecrawlEnabled } from "@/lib/firecrawl";
 import { MAIL_TOOLS } from "./mail-tools";
+import { readTradingLab } from "@/lib/trading/reader";
+import { partOf, REPORT_PARTS } from "@/lib/trading/report";
 
 export interface ToolContext {
   runId: string;
@@ -806,6 +808,26 @@ export const TOOLS: Record<ToolName, ToolDef> = {
         result: { error: claudeEnabled() ? "Web research is off while the ElevenLabs agent does the AI work, unless Firecrawl is connected. Carry on without it." : "Web research needs Claude or Firecrawl connected. Carry on without it." },
         summary: "Web research isn't available",
       };
+    },
+  },
+  trading_lab: {
+    name: "trading_lab",
+    description:
+      "Everything in the Trading lab, read-only, in plain words: the settings and house rules, each research step's state and results (prices, asset study, honesty checks, the Core, the short-term funnel, the portfolio, the quarterly repick, the locked-test ledger), the lineup and the bench, and the paper bot: on or off, paused or stopped, the paper account's value, what it holds and its stop orders, the orders for the next open, its last runs, its own checks and safety limits, the schedule, whether alerts reach Telegram, its fills and its log. Start with part overview. It can't change or press anything.",
+    input_schema: {
+      type: "object",
+      properties: {
+        part: {
+          type: "string",
+          enum: [...REPORT_PARTS],
+          description: "overview (the default: where everything stands and what needs a look), settings (the settings and house rules), research (every step's results, the lineup and the ledger), bot (the paper bot in full), log (what the bot wrote down), or everything.",
+        },
+      },
+    },
+    describe: () => "Reading the Trading lab",
+    run: async (input) => {
+      const part = partOf(input.part);
+      return { result: await readTradingLab(part), summary: part === "overview" ? "Read the Trading lab" : `Read the Trading lab (${part})` };
     },
   },
   ...GUIDE_TOOLS,

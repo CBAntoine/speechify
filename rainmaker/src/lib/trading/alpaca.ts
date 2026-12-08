@@ -36,6 +36,17 @@ export function alpacaReady(): boolean {
   return Boolean(keys());
 }
 
+/**
+ * Belt and braces for text that leaves the server, such as the copilot's read of the lab: any trace of either key is
+ * taken out. None should ever be there. The keys stay in this file.
+ */
+export function hideAlpacaKeys(text: string): string {
+  const k = keys();
+  let out = text;
+  for (const v of k ? [k.id, k.secret] : []) if (v.length >= 8) out = out.split(v).join("[hidden]");
+  return out;
+}
+
 /** The key is a real-money one (those start with AK; paper keys start with PK). */
 export function alpacaLiveKey(): boolean {
   return /^AK/i.test(keys()?.id ?? "");

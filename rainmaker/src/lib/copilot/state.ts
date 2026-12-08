@@ -14,7 +14,11 @@ const ago = (iso: string | undefined, now: number) => {
   return m < 60 ? `${Math.max(0, m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
 };
 
-export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; path?: string; now?: Date; email?: Record<string, unknown>; closedWork?: "on" | "too often" | "stopped" | "not set up" }) {
+export function buildAppState(
+  db: Db,
+  i: Integrations,
+  opts: { baseUrl: string; path?: string; now?: Date; email?: Record<string, unknown>; closedWork?: "on" | "too often" | "stopped" | "not set up"; trading?: Record<string, unknown> }
+) {
   const nowDate = opts.now ?? new Date();
   const now = nowDate.getTime();
   const open = db.leads.filter((l) => l.stage !== "won" && l.stage !== "lost");
@@ -127,6 +131,8 @@ export function buildAppState(db: Db, i: Integrations, opts: { baseUrl: string; 
         .map((s) => ({ post_id: s.id, subreddit: s.subreddit, title: s.title.slice(0, 120), posted: ago(s.createdAt, now), score: s.score, why: s.reasons.slice(0, 3) })),
     },
     ad_campaigns: { total: db.campaigns.length, latest: db.campaigns.slice(0, 3).map((c) => ({ campaign_id: c.id, business: c.businessName, made: ago(c.createdAt, now) })) },
+    // A glance only (src/lib/trading/report.ts): the trading_lab tool reads the whole lab.
+    trading_lab: opts.trading ?? { details: "Call trading_lab for the Trading lab." },
     agent_runs: db.runs.slice(0, 3).map((r) => ({ run_id: r.id, agent: r.agentId, goal: r.goal.slice(0, 140), status: r.status, started: ago(r.startedAt, now) })),
     recent_activity: db.activity.slice(0, 8).map((a) => `${ago(a.at, now)}: ${a.text}`),
   };
