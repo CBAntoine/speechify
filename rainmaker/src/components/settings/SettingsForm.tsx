@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AtSign, Bot, ChartCandlestick, ChartLine, Check, ChevronDown, CircleX, Database, Film, ImageIcon, LoaderCircle, MapPin, MessageSquare, MonitorPlay, Radar, Save, Send, Trash2 } from "lucide-react";
 import { api, useToast } from "@/components/client";
-import { SetupSteps } from "@/components/setup/SetupList";
+import { ItemSteps, TickKey } from "@/components/setup/SetupList";
 import { CopilotConnection } from "./CopilotConnection";
 import { AiChoice } from "./AiChoice";
 import type { AiStatus } from "@/lib/brain-words";
@@ -276,6 +276,11 @@ export function SettingsForm({
                 </ul>
               </span>
             </div>
+            {extras.length > 0 && (
+              <div className="list-item">
+                <TickKey />
+              </div>
+            )}
             {extras.map((x) => (
               <div key={x.id} className="list-item">
                 <span className="icon-tile" style={{ background: "var(--teal-soft)", color: "var(--teal)" }}>
@@ -287,7 +292,7 @@ export function SettingsForm({
                     <Status ok={x.done} on={x.status} off={x.status} />
                   </div>
                   <div className="muted small">{x.why}</div>
-                  <SetupSteps steps={x.steps} />
+                  <ItemSteps item={x} />
                 </span>
               </div>
             ))}

@@ -1,4 +1,5 @@
 import "server-only";
+import { BUILD } from "@/lib/build";
 import { getRec, putRec } from "@/lib/records";
 import { BrokerError } from "./brokertypes";
 import { nowMs, nyClock } from "./clock";
@@ -76,6 +77,68 @@ async function rest(err: BrokerError): Promise<BrokerError> {
   return new BrokerError(code, `${text} ${restWords(code, REST_MS[code])}`, err.status || restStatus(code));
 }
 
+// What Tiingo last said about the token, for the ticks on its setup steps: it answered, or it turned the token away.
+// Kept for this version of the app only. A changed token needs a redeploy, which makes a new version, so a token that
+// was fixed and redeployed is asked about afresh instead of still showing as turned away. Nothing about the token
+// itself is kept. Real time, not market time: it says when, for the owner.
+const SEEN = { kind: "tiingo", id: "seen" };
+interface Seen {
+  build: string;
+  okAt?: number;
+  refused?: { at: number; text: string };
+  /** When this version asked Tiingo by itself (tiingoCheck), so a Tiingo that doesn't answer isn't asked on every look. */
+  askedAt?: number;
+}
+/** What Tiingo last said about the token this version of the app has. `text`: its words, when it turned the token away. */
+export interface TiingoCheck {
+  ok: boolean;
+  at: number;
+  text?: string;
+}
+const version = () => BUILD || "this-copy";
+const NOTE_EVERY_MS = 10 * 60_000;
+/** What this copy of the app last wrote, so a busy lab doesn't write on every request. */
+let noted: { ok: boolean; at: number; version: string } | undefined;
+
+async function note(ok: boolean, text = "", always = false): Promise<void> {
+  const now = Date.now();
+  if (!always && noted && noted.ok === ok && noted.version === version() && now - noted.at < NOTE_EVERY_MS) return;
+  noted = { ok, at: now, version: version() };
+  await putRec<Seen>(SEEN.kind, SEEN.id, ok ? { build: version(), okAt: now } : { build: version(), refused: { at: now, text } }).catch(() => undefined);
+}
+
+async function seenNow(): Promise<Seen | undefined> {
+  const s = await getRec<Seen>(SEEN.kind, SEEN.id).catch(() => undefined);
+  return s?.build === version() ? s : undefined;
+}
+
+/**
+ * What Tiingo last said about the token, if it has been asked with this version of the app. `ask`: if it hasn't,
+ * ask it once now, with one small request for a fund's name (no prices). Not while Tiingo is resting, and not again
+ * within ten minutes when it didn't answer.
+ */
+export async function tiingoCheck(opts: { ask?: boolean } = {}): Promise<TiingoCheck | undefined> {
+  const k = key();
+  if (!k) return undefined;
+  let s = await seenNow();
+  if (opts.ask && !s?.okAt && !s?.refused && !(s?.askedAt && Date.now() - s.askedAt < NOTE_EVERY_MS) && !(await resting(nowMs()))) {
+    await putRec<Seen>(SEEN.kind, SEEN.id, { build: version(), askedAt: Date.now() }).catch(() => undefined);
+    try {
+      const res = await fetch(`${API}/tiingo/daily/spy`, { headers: { accept: "application/json", authorization: `Token ${k}` }, signal: AbortSignal.timeout(6000), cache: "no-store", redirect: "error" });
+      const json = (await res.json().catch(() => undefined)) as { detail?: unknown } | undefined;
+      const detail = typeof json?.detail === "string" ? hideTiingoKey(json.detail).slice(0, 200) : "";
+      if (res.ok && json && !detail) await note(true, "", true);
+      else if (res.status === 401 || res.status === 403 || /token/i.test(detail)) await note(false, detail, true);
+    } catch {
+      // No answer: left unknown, and asked again in ten minutes at the soonest.
+    }
+    s = await seenNow();
+  }
+  if (s?.refused) return { ok: false, at: s.refused.at, ...(s.refused.text ? { text: s.refused.text } : {}) };
+  if (s?.okAt) return { ok: true, at: s.okAt };
+  return undefined;
+}
+
 /** A fund's name as Tiingo writes it: share classes take a hyphen (BRK-B). */
 const tiingoTicker = (symbol: string) => symbol.trim().toLowerCase().replace(/[./]/g, "-");
 
@@ -106,8 +169,14 @@ async function call(path: string, query: Record<string, string | undefined>): Pr
       json = undefined;
     }
     const detail = json && typeof json === "object" && !Array.isArray(json) && typeof (json as { detail?: unknown }).detail === "string" ? hideTiingoKey(String((json as { detail: string }).detail)).slice(0, 200) : "";
-    if (res.ok && json !== undefined && !detail) return json;
-    if (res.status === 401 || res.status === 403 || /token/i.test(detail)) throw new BrokerError("refused", `Tiingo turned the key away${detail ? ` ("${detail}")` : ""}. Check it was copied whole from your Tiingo account, then update it in Setup.`, res.status || 401);
+    if (res.ok && json !== undefined && !detail) {
+      await note(true);
+      return json;
+    }
+    if (res.status === 401 || res.status === 403 || /token/i.test(detail)) {
+      await note(false, detail);
+      throw new BrokerError("refused", `Tiingo turned the key away${detail ? ` ("${detail}")` : ""}. Check it was copied whole from your Tiingo account, then update it in Setup.`, res.status || 401);
+    }
     if (res.status === 429 || /limit|allocation|too many/i.test(detail)) throw await rest(new BrokerError("busy", "Tiingo is asking for fewer requests: its free plan allows 50 an hour and 1,000 a day.", 429));
     if (res.status === 404) throw new BrokerError("not_found", detail ? `Tiingo said: ${detail}` : "Tiingo doesn't know that fund.", 404);
     if (res.status >= 500 || (res.ok && json === undefined)) {

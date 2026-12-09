@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import Link from "next/link";
 import { BellRing, CircleCheck, CircleX, Eraser, Fingerprint, FlaskConical, LoaderCircle, OctagonAlert, Pause, Play, Power, RefreshCw, RotateCw, Send, Square, TriangleAlert, Unplug } from "lucide-react";
 import { api, useToast } from "@/components/client";
-import { SetupSteps } from "@/components/setup/SetupList";
+import { ItemSteps } from "@/components/setup/SetupList";
 import type { SetupItem } from "@/lib/setup";
 import type { BotView, RunReport } from "@/lib/trading/bot";
 import { clockWords, EVENING_FROM_MIN, MISSED_FROM_MIN, MORNING_FROM_MIN } from "@/lib/trading/clock";
@@ -1005,13 +1005,14 @@ function Telegram({ bot, busy, act, alerts }: Ctx & { alerts: SetupItem }) {
     return (
       <>
         <p className="small muted">{alerts.why}</p>
-        <SetupSteps steps={alerts.steps} />
+        <ItemSteps item={alerts} />
       </>
     );
   }
   if (!tg.chat) {
     return (
       <>
+        <ItemSteps item={alerts} fold />
         <p className="small muted">Your bot&apos;s token is saved. Now tell Rainmaker which chat is yours: get a code, send it to your bot in Telegram as a message, then tap Connect.</p>
         {tg.code && (
           <div className="tl-code" aria-live="polite">
@@ -1039,6 +1040,7 @@ function Telegram({ bot, busy, act, alerts }: Ctx & { alerts: SetupItem }) {
         Connected{tg.name ? ` to ${tg.name}` : ""}. The bot sends what its evening run ordered, what the morning check found, and anything that stops it, pauses it or was missed.
         {tg.fromSettings ? " The chat was typed into your hosting's settings, so that's where it's changed." : ""}
       </p>
+      <ItemSteps item={alerts} />
       <div className="row wrap" style={{ gap: 8 }}>
         <ActBtn id="telegram-test" busy={busy} onClick={() => void act("telegram-test", { done: "Sent. It should be in your Telegram now." })} icon={<Send size={14} />}>
           Send a test alert

@@ -3,6 +3,7 @@
 // imports, so they're unit tested directly.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { StripeAccountFacts } from "../setup.ts";
 import type { Order } from "../types.ts";
 
 type Scalar = string | number | boolean;
@@ -100,6 +101,45 @@ export function shouldAutoConnectWebhook(i: {
   const t = i.saved.autoTried;
   if (t && t.keyMark === i.keyMark && i.now - Date.parse(t.at) < (t.error ? WEBHOOK_RETRY_MS : WEBHOOK_BUSY_MS)) return false;
   return true;
+}
+
+// ── The live Stripe account ──────────────────────────────────
+
+/** The parts of Stripe's account object that say whether it's activated. */
+export interface StripeAccount {
+  charges_enabled?: unknown;
+  payouts_enabled?: unknown;
+  requirements?: { currently_due?: unknown; past_due?: unknown; disabled_reason?: unknown } | null;
+}
+
+/** What Stripe asks for, by the start of its field names, in the owner's words. */
+const NEED_WORDS: [RegExp, string][] = [
+  [/^external_account/, "your bank account for payouts"],
+  [/^business_profile\./, "your business details"],
+  [/^business_type/, "your type of business"],
+  [/^company\./, "your company's details"],
+  [/^(individual|representative|person_|owners|directors|executives|relationship)/, "your personal details"],
+  [/^tos_acceptance\./, "your OK on its terms"],
+];
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
+/** Stripe's account object (GET /v1/account) as Setup needs it: can it take cards, can it pay out, what's missing. */
+export function accountFacts(a: StripeAccount): StripeAccountFacts {
+  if (typeof a.charges_enabled !== "boolean" || typeof a.payouts_enabled !== "boolean") return { error: "Stripe's answer didn't say whether the account is active." };
+  const due = [...strings(a.requirements?.past_due), ...strings(a.requirements?.currently_due)];
+  const needs = [...new Set(due.map((d) => NEED_WORDS.find(([re]) => re.test(d))?.[1] ?? "a few more details"))];
+  const reason = typeof a.requirements?.disabled_reason === "string" ? a.requirements.disabled_reason : "";
+  const hold = /^rejected/.test(reason)
+    ? "Stripe turned the account down: its dashboard says why."
+    : reason === "under_review"
+      ? "Stripe is reviewing the account."
+      : reason === "requirements.pending_verification"
+        ? "Stripe is checking the details you sent it."
+        : /^(listed|platform_paused|other)$/.test(reason)
+          ? "Stripe has paused the account: its dashboard says why."
+          : undefined;
+  return { charges: a.charges_enabled, payouts: a.payouts_enabled, ...(needs.length ? { needs } : {}), ...(hold ? { hold } : {}) };
 }
 
 // ── Sales math ───────────────────────────────────────────────

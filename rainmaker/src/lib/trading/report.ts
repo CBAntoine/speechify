@@ -175,7 +175,14 @@ function connectWords(k: LabView["keys"]): string {
   if (k.live) return "The saved Alpaca keys are for a real-money account, so the lab refuses them and the bot won't run. Delete both to use the practice account built into the app, or replace them with a paper account's keys. Architecture tab → Prices and your paper account has the steps.";
   if (!k.ready) return "Not connected yet. The practice account built into the app works from any country, Canada included, and needs a free Tiingo key for its prices; an Alpaca paper account works too where Alpaca takes accounts (it doesn't in Canada). Architecture tab → Prices and your paper account has the steps.";
   const orders = k.account === "practice" ? "the bot's pretend orders go to the practice account built into the app, which fills them at Tiingo's prices" : "the bot's pretend orders go to an Alpaca paper account";
-  return `Connected. Prices come from ${k.source === "alpaca" ? "Alpaca" : "Tiingo"}, and ${orders}. The keys are saved in the hosting's settings; the app never shows them.`;
+  // What Tiingo itself last said about its key, as the connect card's steps show it.
+  const c = k.tiingo ? k.tiingoCheck : undefined;
+  const said = !c
+    ? ""
+    : c.ok
+      ? ` Tiingo last answered with its key on ${whenWords(new Date(c.at).toISOString())}.`
+      : ` But Tiingo turned its saved key away on ${whenWords(new Date(c.at).toISOString())}${c.text ? `, saying “${c.text}”${/[.!?]$/.test(c.text) ? "" : "."}` : "."} Until it's replaced, Tiingo's prices can't be downloaded and the practice account can't fill orders. Architecture tab → Prices and your paper account has the steps.`;
+  return `Connected. Prices come from ${k.source === "alpaca" ? "Alpaca" : "Tiingo"}, and ${orders}. The keys are saved in the hosting's settings; the app never shows them.${said}`;
 }
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

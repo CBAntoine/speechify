@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Setup" };
 
 export default async function SetupPage() {
-  // This app's own address, so the Gmail step shows the exact address Google must send people back to.
-  const items = await currentSetup(undefined, siteUrlFrom(await headers()));
+  // This app's own address, so the Gmail step shows the exact address Google must send people back to. Asking:
+  // with live Stripe keys, Stripe is asked whether the account is activated, for that step's tick.
+  const items = await currentSetup(undefined, siteUrlFrom(await headers()), { ask: true });
   const { done, total, left } = setupSummary(items);
   return (
     <div className="page narrow-page">

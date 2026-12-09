@@ -5,7 +5,7 @@ import { alpacaLiveKey, alpacaReady, bitcoinBars } from "./alpaca";
 import { accountKind, type AccountKind } from "./broker";
 import { BrokerError } from "./brokertypes";
 import { NO_PRICE_SOURCE, priceSource, sourceName, stockBars, type Feed, type PriceSource } from "./prices";
-import { tiingoReady } from "./tiingo";
+import { tiingoCheck, tiingoReady, type TiingoCheck } from "./tiingo";
 import { lookAheadGuard, syntheticChecks, type GuardResult, type SyntheticCheck } from "./checks";
 import { nowMs, nyClock } from "./clock";
 import { simulate, thin, type CoreSpec, type SimResult, type SleeveSpec, type Stats } from "./engine";
@@ -962,6 +962,8 @@ export interface LabView {
     /** What's saved in the hosting's settings, checked without reading it. */
     tiingo: boolean;
     alpaca: boolean;
+    /** What Tiingo last said about its key with this version of the app: it answered, or it turned the key away. */
+    tiingoCheck?: TiingoCheck;
   };
   settings: Settings;
   settingsFp: string;
@@ -981,13 +983,14 @@ export interface LabView {
   lineup?: Lineup;
 }
 
-function viewOf(v: Saved): LabView {
+async function viewOf(v: Saved): Promise<LabView> {
+  const said = tiingoReady() ? await tiingoCheck().catch(() => undefined) : undefined;
   const ledger = Object.values(v.ledger.entries)
     .map((e) => ({ key: e.key, what: e.what, name: e.name, at: e.at, from: e.from, to: e.to, data: e.data, money: e.money, stats: e.stats, pass: e.pass }))
     .sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
   const asks = Object.values(v.ledger.asks ?? {}).sort((a, b) => b.at.localeCompare(a.at) || a.key.localeCompare(b.key));
   return {
-    keys: { ready: !pricesBlocked(), live: alpacaLiveKey(), source: priceSource(), account: accountKind(), tiingo: tiingoReady(), alpaca: alpacaReady() },
+    keys: { ready: !pricesBlocked(), live: alpacaLiveKey(), source: priceSource(), account: accountKind(), tiingo: tiingoReady(), alpaca: alpacaReady(), ...(said ? { tiingoCheck: said } : {}) },
     settings: v.settings,
     settingsFp: fingerprint(v.settings),
     isDefault: fingerprint(v.settings) === fingerprint(defaultSettings()),

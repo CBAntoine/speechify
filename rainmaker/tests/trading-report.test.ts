@@ -198,6 +198,11 @@ test("the practice account: where the orders go, what it noted, and trouble reac
   const r = labReport({ lab, bot, fills: [] }, "overview");
   assert.equal(r.paper_account, "Connected. Prices come from Tiingo, and the bot's pretend orders go to the practice account built into the app, which fills them at Tiingo's prices. The keys are saved in the hosting's settings; the app never shows them.");
   assert.match(String(r.what_it_is), /practice account built into the app, which works from any country, Canada included/);
+  // What Tiingo itself last said about its key, as the connect card's steps show it.
+  const at = Date.parse("2026-12-08T15:00:00.000Z");
+  const said = (tiingoCheck: LabView["keys"]["tiingoCheck"]) => labReport({ lab: { ...lab, keys: { ...lab.keys, tiingoCheck } }, bot, fills: [] }, "overview").paper_account;
+  assert.match(String(said({ ok: true, at })), /never shows them\. Tiingo last answered with its key on Dec 8, 2026, 10:00 AM\.$/);
+  assert.match(String(said({ ok: false, at, text: "Invalid token." })), /never shows them\. But Tiingo turned its saved key away on Dec 8, 2026, 10:00 AM, saying “Invalid token\.” Until it's replaced, Tiingo's prices can't be downloaded and the practice account can't fill orders\./);
   const glance = r.paper_bot as Record<string, unknown>;
   assert.equal(glance.trades_on, "The practice account built into the app, with Tiingo's prices.");
   const p = glance.practice_account as Record<string, unknown>;

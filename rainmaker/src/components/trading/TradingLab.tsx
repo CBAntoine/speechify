@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ChevronDown, CircleCheck, CircleX, Fingerprint, LoaderCircle, Play, Save, ShieldCheck } from "lucide-react";
 import { api, useToast } from "@/components/client";
-import { SetupSteps } from "@/components/setup/SetupList";
+import { ItemSteps } from "@/components/setup/SetupList";
 import type { SetupItem } from "@/lib/setup";
 import type { BotView } from "@/lib/trading/bot";
 import type { LabView, StepId, StepState } from "@/lib/trading/lab";
@@ -265,9 +265,11 @@ function HouseRules({ settings: s }: { settings: Settings }) {
 /** Prices, and where the bot's pretend orders go: the practice account (with Tiingo's prices), or an Alpaca paper account. */
 function Connect({ prices, alpaca, keys }: { prices: SetupItem; alpaca: SetupItem; keys: LabView["keys"] }) {
   const practice = keys.account === "practice";
+  // Tiingo itself turned its saved token away: its prices can't be downloaded, and the practice account can't fill orders.
+  const refused = keys.tiingo && keys.tiingoCheck?.ok === false;
   // Prices from somewhere means an account too: Tiingo's key runs the practice account, and Alpaca's keys are an account of their own.
-  const good = keys.ready && !keys.live;
-  const status = keys.live ? "Real-money keys: not accepted" : !keys.ready ? "Not connected" : practice ? "Practice account" : "Alpaca paper account";
+  const good = keys.ready && !keys.live && !refused;
+  const status = keys.live ? "Real-money keys: not accepted" : !keys.ready ? "Not connected" : refused ? "Tiingo turned its token away" : practice ? "Practice account" : "Alpaca paper account";
   return (
     <section className="card tl-step" id="connect">
       <div className="tl-step-head">
@@ -290,7 +292,14 @@ function Connect({ prices, alpaca, keys }: { prices: SetupItem; alpaca: SetupIte
         <p className="muted small" style={{ margin: 0 }}>
           {prices.why}
         </p>
-        {prices.done ? <Check pass>Tiingo&apos;s key is saved. Checked without showing it. Tiingo itself confirms it the first time prices are downloaded.</Check> : <SetupSteps steps={prices.steps} />}
+        {prices.done && (
+          <Check pass>
+            {keys.tiingoCheck?.ok
+              ? "Tiingo's key is saved, and Tiingo answered with it. Checked without showing it."
+              : "Tiingo's key is saved. Checked without showing it. Tiingo itself confirms it the first time it's asked for prices."}
+          </Check>
+        )}
+        <ItemSteps item={prices} />
       </div>
 
       <details className="fold" open={keys.alpaca}>
@@ -305,7 +314,8 @@ function Connect({ prices, alpaca, keys }: { prices: SetupItem; alpaca: SetupIte
           <p className="muted small" style={{ margin: 0 }}>
             {alpaca.why}
           </p>
-          {alpaca.done ? <Check pass>Both Alpaca keys are saved, and neither is a real-money key. Checked without showing them. Alpaca itself confirms them the first time the bot looks at the account.</Check> : <SetupSteps steps={alpaca.steps} />}
+          {alpaca.done && <Check pass>Both Alpaca keys are saved, and neither is a real-money key. Checked without showing them. Alpaca itself confirms them the first time the bot looks at the account.</Check>}
+          <ItemSteps item={alpaca} />
         </div>
       </details>
 
@@ -313,9 +323,10 @@ function Connect({ prices, alpaca, keys }: { prices: SetupItem; alpaca: SetupIte
         <div className="tl-result">
           {keys.live && <Check pass={false}>The saved Alpaca keys belong to a real-money account, so the bot won&apos;t run. Delete both to use the practice account, or swap them for a paper account&apos;s keys: the Alpaca card above has the steps.</Check>}
           {keys.ready && (
-            <Check pass={!keys.live}>
+            <Check pass={!keys.live && !refused}>
               Prices come from {keys.source === "alpaca" ? "Alpaca" : "Tiingo"}, and the bot&apos;s pretend orders go to {practice ? "the practice account built into Rainmaker" : "your Alpaca paper account"}.
               {!practice && keys.tiingo ? " Alpaca's keys are saved, so the bot uses Alpaca: delete them to use the practice account instead." : ""}
+              {refused ? ` But Tiingo turned its saved token away, so until a fresh copy replaces it, prices can't be downloaded${practice ? " and the practice account can't fill orders" : ""}. The steps are above.` : ""}
             </Check>
           )}
         </div>
@@ -466,7 +477,11 @@ function SettingsCard({ view, disabled, onSaved }: { view: LabView; disabled: bo
 
       <div className="tl-result">
         <Check pass>The saved settings make sense: the dates are in order, the training days end before the locked days begin, and every growth and safe fund is on the list.</Check>
-        <Check pass={view.keys.ready}>{view.keys.ready ? `Prices can be downloaded: ${view.keys.source === "alpaca" ? "Alpaca's paper-account keys are" : "Tiingo's key is"} saved. Checked without showing ${view.keys.source === "alpaca" ? "them" : "it"}.` : "Prices aren't connected yet. The card above has the steps."}</Check>
+        {view.keys.tiingo && view.keys.tiingoCheck?.ok === false ? (
+          <Check pass={false}>Tiingo&apos;s key is saved, but Tiingo turned it away, so prices can&apos;t be downloaded until a fresh copy replaces it. The card above has the steps.</Check>
+        ) : (
+          <Check pass={view.keys.ready}>{view.keys.ready ? `Prices can be downloaded: ${view.keys.source === "alpaca" ? "Alpaca's paper-account keys are" : "Tiingo's key is"} saved. Checked without showing ${view.keys.source === "alpaca" ? "them" : "it"}.` : "Prices aren't connected yet. The card above has the steps."}</Check>
+        )}
         {(view.keys.alpaca || view.keys.live) && <Check pass={!view.keys.live}>{view.keys.live ? "The saved Alpaca keys belong to a real-money account, which the lab refuses. The card above says how to swap or remove them." : "The Alpaca keys belong to a paper account, not a real-money one."}</Check>}
       </div>
       <div className="tl-foot">
