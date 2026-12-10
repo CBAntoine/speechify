@@ -1,5 +1,7 @@
 # GTA 6 Secrets Map: the talking map of Leonida
 
+> **Also in this repo: [North Pole Calling](northpole/README.md)**, a separate app in `northpole/`. It sells parents a personalised five-minute Santa call for their kids, with Santa as an ElevenLabs voice agent and payment through Stripe. Its selling plan is in [northpole/LAUNCH.md](northpole/LAUNCH.md). Run it with `cd northpole && npm install && npm run dev`.
+
 > **Also in this repo: [Rainmaker](rainmaker/README.md)**, a separate app in `rainmaker/`. It's an AI-first agency CRM (a simpler GoHighLevel alternative) that finds local-business clients, runs your pipeline with Claude agents and builds tailored ads. It has its own `package.json`; run it with `cd rainmaker && npm install && npm run dev`.
 
 An unofficial GTA VI companion site. Players talk to **Sol**, a voice guide built on ElevenLabs Agents. Sol flies the map to any secret, pin or street and opens a popup that explains it. It can also draw a route with turn-by-turn directions, give tips with confidence labels, and read out the day's news. The news and community pins update every day on their own.
