@@ -300,3 +300,93 @@ export async function translateLines(lines: { i: number; text: string; seconds: 
   if (!final.parsed_output) throw new Error("Claude's translation didn't match the expected format.");
   return { lines: final.parsed_output.lines, usd: cost(model, final.usage) };
 }
+
+// ── The clipping manager: campaign briefs and what wins in a niche ─────────
+
+const BriefSchema = z.object({
+  name: z.string(),
+  ratePer1k: z.number().nullable(),
+  budget: z.number().nullable(),
+  budgetLeft: z.number().nullable(),
+  maxPerPost: z.number().nullable(),
+  minViews: z.number().nullable(),
+  endsAt: z.string().nullable(),
+  platforms: z.array(z.enum(["youtube", "tiktok", "instagram", "x", "other"])),
+  niche: z.string().nullable(),
+  sourceLinks: z.array(z.string()),
+  requiredText: z.string().nullable(),
+  hashtags: z.array(z.string()),
+  mentions: z.array(z.string()),
+  minSec: z.number().nullable(),
+  maxSec: z.number().nullable(),
+  disclosure: z.string().nullable(),
+  submitWithinMin: z.number().nullable(),
+  notes: z.string(),
+});
+export type BriefFields = z.infer<typeof BriefSchema>;
+
+/** Pull a clipping campaign's terms out of its pasted brief (Vyro, Content Rewards…). */
+export async function claudeBrief(text: string, signal?: AbortSignal): Promise<{ brief: BriefFields; usd: number }> {
+  const model = claudeModel();
+  const stream = claude().beta.messages.stream(
+    {
+      model,
+      max_tokens: 8000,
+      ...FALLBACK,
+      output_config: { effort: "low", format: betaZodOutputFormat(BriefSchema) },
+      system:
+        "You read clipping-campaign briefs (Vyro, Whop Content Rewards and similar) for a clipper and pull out the terms. Use null or an empty list for anything the brief doesn't state; never estimate a number. Money is in US dollars. ratePer1k is the payout per 1,000 views (a rate per 1M views is divided by 1,000; a CPM is per 1,000). budget is the total prize pool or campaign budget; budgetLeft is what remains (if it gives the amount paid out or the share used, work out the remainder). maxPerPost is the most one clip can earn. minViews is the views a post needs before it pays. endsAt as YYYY-MM-DD. sourceLinks are the channel or video links to clip from. requiredText is text every caption must contain. disclosure is the paid-promotion disclosure it asks for, like #ad. submitWithinMin is how soon after posting the link must be submitted, in minutes. notes: the other rules a clipper must follow, in one or two short sentences (banned topics, editing rules, content restrictions).",
+      messages: [{ role: "user", content: `The brief:\n\n${text}` }],
+    },
+    { signal },
+  );
+  const final = await stream.finalMessage();
+  if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to read this brief.");
+  if (!final.parsed_output) throw new Error("Claude's reading of the brief didn't match the expected format.");
+  return { brief: final.parsed_output, usd: cost(model, final.usage) };
+}
+
+const StyleSchema = z.object({
+  hookPatterns: z.array(z.string()),
+  titleFormulas: z.array(z.string()),
+  minSec: z.number(),
+  maxSec: z.number(),
+  pacing: z.string(),
+  captionStyle: z.enum(["pop", "karaoke", "clean"]),
+  coldOpen: z.boolean(),
+  notes: z.string(),
+});
+export type StyleFields = z.infer<typeof StyleSchema>;
+
+export interface StyleInput {
+  niche: string;
+  query: string;
+  sample: { title: string; channel: string; views: number; durationSec: number; ageDays: number }[];
+}
+
+/** Turn the most-viewed recent clips in a niche (titles and numbers) into a style guide. */
+export async function claudeStyle(input: StyleInput, signal?: AbortSignal): Promise<{ style: StyleFields; usd: number }> {
+  const model = claudeModel();
+  const lines = input.sample.map((s, i) => `${i + 1}. "${s.title}" (${s.channel}): ${s.views.toLocaleString("en-US")} views, ${Math.round(s.durationSec)} s, ${s.ageDays} days old`).join("\n");
+  const stream = claude().beta.messages.stream(
+    {
+      model,
+      max_tokens: 16000,
+      ...FALLBACK,
+      output_config: { effort: "medium", format: betaZodOutputFormat(StyleSchema) },
+      system:
+        "You are the head editor of a clipping agency. You study which short-form clips are winning in a niche and turn that into a style guide that your editors, and an automatic editor, follow. You see each clip's title, channel, views, length and age, not the video itself: base hooks and titles on the titles and numbers, and where a choice (caption style, cold open) comes from the niche's usual practice rather than from this data, say so in notes.",
+      messages: [
+        {
+          role: "user",
+          content: `Niche: ${input.niche}\nSearch: ${input.query}\nThe ${input.sample.length} most-viewed Shorts-length videos from the last 30 days:\n${lines}\n\nWrite the style guide:\n- hookPatterns: 3 to 6 openings that work here, each a short instruction an editor can apply to any moment (for example "Open on the reaction, then show what caused it").\n- titleFormulas: 3 to 5 title templates with placeholders in [brackets], drawn from the top titles.\n- minSec and maxSec: the length window most of the top clips fall in.\n- pacing: one or two sentences on cut rhythm and when the payoff lands.\n- captionStyle: pop (bold words popping in one by one), karaoke (a full line with the spoken word highlighted) or clean (plain subtitles), whichever suits this niche.\n- coldOpen: whether to flash the payoff in the first second before the build-up.\n- notes: one or two sentences on what separates the top five from the rest.`,
+        },
+      ],
+    },
+    { signal },
+  );
+  const final = await stream.finalMessage();
+  if (final.stop_reason === "refusal") throw new RefusalError("Claude declined to write this style guide.");
+  if (!final.parsed_output) throw new Error("Claude's style guide didn't match the expected format.");
+  return { style: final.parsed_output, usd: cost(model, final.usage) };
+}

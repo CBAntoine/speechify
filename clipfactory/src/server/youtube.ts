@@ -14,8 +14,14 @@ const REVOKE_URL = () => process.env.CF_GOOGLE_REVOKE_URL || "https://oauth2.goo
 const API = () => process.env.CF_YOUTUBE_API_URL || "https://www.googleapis.com/youtube/v3";
 const UPLOAD = () => process.env.CF_YOUTUBE_UPLOAD_URL || "https://www.googleapis.com/upload/youtube/v3";
 
-/** Upload videos, and read the channel and our own uploads' processing status. */
-export const SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"];
+/** Upload videos, read the channel and our own uploads' processing status, and read our own videos' analytics (retention). */
+export const SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/yt-analytics.readonly"];
+
+/** The connected login was granted this scope (logins from before it was asked for weren't). */
+export function hasScope(scope: string): boolean {
+  const store = readJson<TokenStore>(tokenFile());
+  return Boolean(store?.scope?.split(/\s+/).some((s) => s === scope || s.endsWith(`/${scope}`)));
+}
 
 // Plain string joins (see paths.ts): the bundler must not trace this folder.
 const secretsDir = () => [APP_ROOT, ".secrets"].join(path.sep);

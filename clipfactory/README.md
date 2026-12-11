@@ -126,6 +126,41 @@ Campaigns don't take submissions through an API (Content Rewards has none). When
 
 From the terminal: `npm run autopilot` runs it, `npm run autopilot -- --scout` ranks your creators and suggests new ones, and `npm run autopilot -- --stats` prints earnings and what's left to submit.
 
+### The clipping manager
+
+**The plan**, at the top of Business, tracks seven steps with what's done and what to do next: find campaigns, accounts & workspaces, apply & join, research the style, clip new uploads, post & submit, learn & tune.
+
+1. **Read a brief.** Copy a campaign's page (Vyro, Content Rewards, Whop…) into **Read a brief**. Claude reads it; without a Claude key, patterns do. It picks out:
+   - the rate per 1,000 views (CPM and per-million rates are converted), the prize pool and budget left, the cap per clip and the minimum views;
+   - platforms, clip length, required hashtags and mentions, the disclosure, and the submission window;
+   - links to the YouTube, Twitch or Kick channels to clip, which are tracked as the campaign's creators with permission still unknown.
+
+   It's saved as **not joined**. Every campaign is ranked for the accounts you have: rate 40%, budget left 20%, platforms you can post on 25%, a workspace for its niche 15%. It shows as **Prioritize**, **Good**, **Skip** or **Needs an account**, and **Why** lists the reasons.
+2. **Accounts & workspaces.** A workspace is one niche (MrBeast, comedy podcasts, sports, tech UGC…). It holds:
+   - its creators and the accounts that post them;
+   - its campaigns and the score a short needs to be posted (60/100 by default);
+   - its researched style and what the tuner learned.
+
+   A creator's shorts only go to its workspace's accounts, and those accounts never post other niches. The **Account audit** flags gaps: accounts with errors, a campaign that pays on a platform the workspace has no account for, and a well-paying campaign none of your accounts can post. For that last one it says what kind of account to connect. **Suggested workspaces** groups open campaigns by niche; **Make it** creates one.
+3. **Apply & join.** Applying happens on the campaign's site, since there's no API for it. Press **Open to apply ↗**, then **I applied** (logged with your reason for picking it), then **Joined** once you're accepted. Only then do its creators count as permission and get clipped.
+4. **Research the style.** For each workspace, this reads the 30 most-viewed Shorts of the last 30 days for the workspace's search. It uses the YouTube Data API: titles, view counts and lengths only, nothing downloaded, and one search (100 quota units) per research. Claude, or simple statistics without a key, turns them into:
+   - winning hooks and title formulas;
+   - a length window, pacing, caption style and whether to cold open.
+
+   Every job in that workspace uses that length window, caption style and cold open (a campaign's own length rules still win), and gets the hooks and titles as direction.
+5. **Clip new uploads.** Every 5 minutes (**Check feeds every**), the autopilot reads each YouTube creator's public feed (youtube.com/feeds/videos.xml, no API quota). A new long upload is clipped straight away. A stream that's still live waits until it ends. Shorts and videos under 4 minutes are skipped. Give any other creator an RSS or Atom feed with **Feed**. Only creators you may clip are picked up, and only while the autopilot is on.
+6. **Post & submit.** Shorts under the workspace's score bar aren't posted. The rest post through YouTube, TikTok and Instagram's own APIs and land in **Submit to campaigns**.
+7. **Learn & tune.** Views refresh every 3 hours, along with likes, comments, shares and saves. Some platforms add more:
+   - **YouTube:** YouTube Analytics adds average percentage viewed and engaged views. The swipe-away rate is 1 − engaged views ÷ views.
+   - **Instagram:** average watch time.
+   - **TikTok:** shares and the video's length.
+
+   A day after posting, the tuner compares each workspace's settled posts by clip length, cold open and caption style. It needs 6+ posts, with 3+ on each side. A post counts for log(views) × (0.6 + 0.4 × retention), plus a bonus for engagement. When one side wins by 5% or more, it switches and logs why (**Style & tuning**). **Experiment** (20% by default) has that share of jobs try one setting differently, so the comparison keeps going.
+
+YouTube Analytics needs one more permission than posting, so **reconnect YouTube once** after updating. Until then, tuning runs on views and engagement alone.
+
+Clip Factory has no Vyro or Creator OS integration. Campaigns come in by pasting their brief, and applying and submitting links happen on the campaign's site.
+
 ### Limits worth knowing
 
 - **Permission matters more than any feature.** A campaign licenses its footage for its own clips only. Clip anyone else only with their written permission.

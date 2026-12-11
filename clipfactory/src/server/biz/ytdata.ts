@@ -5,7 +5,8 @@ import { accessToken, isConnected } from "../youtube.ts";
 // finished streams, trending videos, and the stats of your own posted Shorts.
 // Uses YOUTUBE_API_KEY (or one saved in the dashboard); without it, the
 // connected channel's login (it has read access). Every call here costs 1
-// quota unit of the default 10,000 a day; search (100 units) isn't used.
+// quota unit of the default 10,000 a day, except search (style research
+// only), which YouTube meters separately at about 100 searches a day.
 
 const API = () => process.env.CF_YOUTUBE_API_URL || "https://www.googleapis.com/youtube/v3";
 
@@ -149,4 +150,22 @@ export async function ytRecent(uploadsPlaylist: string, max = 15): Promise<YtVid
 export async function ytTrending(categoryId: string, regionCode = "US", max = 50): Promise<YtVideo[]> {
   const r = await get<VideosRes>("videos", { part: "snippet,contentDetails,statistics,liveStreamingDetails", chart: "mostPopular", videoCategoryId: categoryId, regionCode, maxResults: max });
   return (r.items ?? []).map(toVideo);
+}
+
+/**
+ * The most-viewed Shorts-length videos (under 4 minutes) about a topic from
+ * the last few weeks: what's winning in a niche right now. One search call.
+ */
+export async function ytSearchShorts(query: string, days = 30, max = 50, regionCode = "US"): Promise<string[]> {
+  const r = await get<{ items?: { id?: { videoId?: string } }[] }>("search", {
+    part: "snippet",
+    type: "video",
+    videoDuration: "short",
+    order: "viewCount",
+    publishedAfter: new Date(Date.now() - days * 86400_000).toISOString(),
+    q: query,
+    maxResults: Math.min(50, max),
+    regionCode,
+  });
+  return (r.items ?? []).map((i) => i.id?.videoId).filter((x): x is string => Boolean(x));
 }

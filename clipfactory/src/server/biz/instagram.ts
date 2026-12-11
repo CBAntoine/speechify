@@ -140,9 +140,17 @@ export async function igStats(accountId: string, ids: string[]): Promise<Map<str
   for (const id of ids) {
     const basic = await call<{ like_count?: number; comments_count?: number }>(l, "GET", `/${id}`, { fields: "like_count,comments_count" }).catch(() => null);
     // Views need the insights permission; without it the post still counts, at 0.
-    const ins = await call<{ data?: { name: string; values?: { value: number }[]; total_value?: { value: number } }[] }>(l, "GET", `/${id}/insights`, { metric: "views" }).catch(() => null);
-    const v = ins?.data?.find((d) => d.name === "views");
-    out.set(id, { views: v?.total_value?.value ?? v?.values?.[0]?.value ?? 0, likes: basic?.like_count, comments: basic?.comments_count });
+    // Reels also report average watch time (ms), shares and saves; ask for them, then views alone.
+    type Insights = { data?: { name: string; values?: { value: number }[]; total_value?: { value: number } }[] };
+    const ins =
+      (await call<Insights>(l, "GET", `/${id}/insights`, { metric: "views,ig_reels_avg_watch_time,shares,saved" }).catch(() => null)) ??
+      (await call<Insights>(l, "GET", `/${id}/insights`, { metric: "views" }).catch(() => null));
+    const metric = (name: string) => {
+      const m = ins?.data?.find((d) => d.name === name);
+      return m ? (m.total_value?.value ?? m.values?.[0]?.value) : undefined;
+    };
+    const avgMs = metric("ig_reels_avg_watch_time");
+    out.set(id, { views: metric("views") ?? 0, likes: basic?.like_count, comments: basic?.comments_count, shares: metric("shares"), saves: metric("saved"), avgViewSec: avgMs !== undefined ? avgMs / 1000 : undefined });
   }
   return out;
 }

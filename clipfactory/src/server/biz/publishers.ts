@@ -28,6 +28,12 @@ export interface Stats {
   views: number;
   likes?: number;
   comments?: number;
+  shares?: number;
+  saves?: number;
+  /** Average seconds watched per view. */
+  avgViewSec?: number;
+  /** Length of the video, seconds (when the platform says). */
+  durationSec?: number;
 }
 
 export class AuthError extends Error {}

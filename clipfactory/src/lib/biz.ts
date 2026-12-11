@@ -2,7 +2,8 @@
 // shorts get posted, and what they earned. Types plus the pure maths, shared
 // by the server and the dashboard.
 
-import type { JobOptions, Privacy } from "./types.ts";
+import type { AuditFinding, CampaignPick, PostMetrics, Variant, Workspace, WorkspaceProposal } from "./manager.ts";
+import type { CaptionStyle, JobOptions, Privacy } from "./types.ts";
 
 /** Where long-form content comes from. */
 export type SourcePlatform = "twitch" | "kick" | "youtube";
@@ -61,6 +62,11 @@ export interface Creator {
   stats?: CreatorStats;
   /** VOD IDs already turned into a job (newest first, capped). */
   seenVods?: string[];
+  /**
+   * An RSS/Atom feed of their new uploads, checked every few minutes so a new
+   * video is clipped as soon as it's out. YouTube creators have one already.
+   */
+  rssUrl?: string;
   addedAt: number;
 }
 
@@ -81,9 +87,24 @@ export interface CampaignRules {
   notes?: string;
 }
 
+export type CampaignSource = "vyro" | "contentrewards" | "whop" | "other";
+
 export interface Campaign {
   id: string;
   name: string;
+  /** Where the campaign lives (Vyro, Content Rewards…). */
+  source?: CampaignSource;
+  /**
+   * false: found but not joined yet (apply on its page, then mark it joined).
+   * Empty or true: joined; its creators may be clipped.
+   */
+  joined?: boolean;
+  /** When you applied on its page. */
+  appliedAt?: number;
+  /** e.g. "MrBeast", "comedy podcasts", "sports", "tech UGC". */
+  niche?: string;
+  /** Channels or videos the brief says to clip from. */
+  sourceLinks?: string[];
   /** The campaign page (Whop Content Rewards or elsewhere), where posts get submitted. */
   url?: string;
   creatorIds: string[];
@@ -107,6 +128,11 @@ export interface Campaign {
   /** The platform's cut of payouts, percent (Content Rewards per-view: 10). */
   feePct?: number;
   addedAt: number;
+}
+
+/** Joined, active and with budget left: its creators may be clipped and its posts earn. */
+export function campaignOpen(k: Campaign): boolean {
+  return k.status === "active" && k.joined !== false && (k.budgetLeft === undefined || k.budgetLeft > 0);
 }
 
 export interface Account {
@@ -161,6 +187,15 @@ export interface PostRecord {
   score?: number;
   hook?: string;
   teaser?: boolean;
+  /** The workspace whose accounts it went to (for the tuner). */
+  workspaceId?: string;
+  /** Length of the short, seconds. */
+  durationSec?: number;
+  captionStyle?: CaptionStyle;
+  /** Retention and engagement, from the platform's analytics. */
+  metrics?: PostMetrics;
+  /** Set when this short tried a different setting on purpose (the tuner compares it). */
+  variant?: Variant;
 }
 
 export interface AutopilotSettings {
@@ -185,6 +220,8 @@ export interface AutopilotSettings {
   options: Partial<JobOptions>;
   /** Hold each post until you press Post (so you're there to submit it to the campaign). */
   approvePosts: boolean;
+  /** Check creators' upload feeds this often, in minutes (0 = off). New uploads are clipped right away. */
+  rssEveryMin: number;
 }
 
 export const DEFAULT_AUTOPILOT: AutopilotSettings = {
@@ -192,13 +229,14 @@ export const DEFAULT_AUTOPILOT: AutopilotSettings = {
   scanEveryMin: 30,
   maxJobsPerDay: 6,
   shortsPerVod: 6,
-  minScore: 70,
+  minScore: 60,
   postHours: [10, 23],
   spacingMin: 150,
   privacy: "public",
   maxVodAgeHours: 48,
   options: {},
   approvePosts: false,
+  rssEveryMin: 5,
 };
 
 export interface Opportunity {
@@ -263,10 +301,11 @@ export interface Connections {
 export interface BizSnapshot {
   creators: Creator[];
   campaigns: Campaign[];
+  workspaces: Workspace[];
   accounts: Account[];
   posts: PostRecord[];
   autopilot: AutopilotSettings;
-  status: { running: boolean; lastScanAt?: number; nextScanAt?: number; lastError?: string; jobsToday: number; log: { t: number; msg: string; level: "info" | "warn" }[] };
+  status: { running: boolean; lastScanAt?: number; nextScanAt?: number; lastRssAt?: number; lastStatsAt?: number; lastError?: string; jobsToday: number; log: { t: number; msg: string; level: "info" | "warn" }[] };
   connections: Connections;
 }
 
@@ -279,7 +318,13 @@ export interface BizView extends BizSnapshot {
   earnings: Earnings;
   lessons: Lesson | null;
   accountsReady: Record<string, boolean>;
-  setup: { twitch: boolean; kick: boolean; youtubeKey: boolean; tiktokApp?: { clientKey: string; redirectUri: string } };
+  /** Campaigns ranked for the accounts you have. */
+  picks: CampaignPick[];
+  /** What's connected, how it's grouped, and what's missing. */
+  audit: AuditFinding[];
+  /** Workspaces worth making for the campaigns you have. */
+  proposals: WorkspaceProposal[];
+  setup: { twitch: boolean; kick: boolean; youtubeKey: boolean; claude: boolean; youtubeAnalytics: boolean; tiktokApp?: { clientKey: string; redirectUri: string } };
 }
 
 // ── Earnings ─────────────────────────────────────────────────────────
@@ -490,7 +535,7 @@ export function scoreCreator(
 ): Opportunity {
   const now = ctx.now ?? Date.now();
   const reasons: string[] = [];
-  const active = ctx.campaigns.filter((k) => k.status === "active" && k.creatorIds.includes(c.id) && (k.budgetLeft === undefined || k.budgetLeft > 0));
+  const active = ctx.campaigns.filter((k) => campaignOpen(k) && k.creatorIds.includes(c.id));
   const best = [...active].sort((a, b) => b.ratePer1k - a.ratePer1k)[0];
   const permission: Permission = best ? "campaign" : c.permission === "campaign" ? "unknown" : c.permission;
 

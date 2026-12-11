@@ -1,20 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
-import { captionFor, directionFrom, lessons, localDay, nextSlot, PLATFORM_NAME, PLATFORMS, type Account, type Campaign, type Creator, type PostRecord, type Vod } from "../../lib/biz.ts";
+import { campaignOpen, captionFor, directionFrom, lessons, localDay, nextSlot, PLATFORM_NAME, PLATFORMS, type Account, type Campaign, type Creator, type PostRecord, type Vod } from "../../lib/biz.ts";
+import { metricsFrom, tune, workspaceOf, workspaceOptions, type TuningDecision, type Variant } from "../../lib/manager.ts";
 import { defaultPost } from "../../lib/post-text.ts";
 import type { JobOptions, JobState, Short } from "../../lib/types.ts";
 import { createJob, enqueue, getJob, update } from "../jobs.ts";
 import { insideJob, WORKSPACE } from "../paths.ts";
 import { status as ytStatus, isConnected as ytConnected } from "../youtube.ts";
+import { ytAnalyticsReady, ytRetention } from "./analytics.ts";
 import { AuthError, postTo, publisherReady, statsFor } from "./publishers.ts";
+import { pollFeeds } from "./rss.ts";
 import { scoutTracked } from "./scout.ts";
 import { biz, bizLog, mutate, newId } from "./store.ts";
 import { twitchClips, twitchCreds } from "./twitch.ts";
 
-// The autopilot: every few minutes it posts what's due; every scan it looks
-// for new VODs from creators you're allowed to clip, turns them into shorts,
-// schedules them across your accounts, and keeps their view counts fresh so
-// you can see what each campaign owes you.
+// The autopilot: every few minutes it posts what's due and reads creators'
+// upload feeds (a new upload is clipped straight away); every scan it looks
+// for new VODs from creators you're allowed to clip, turns them into shorts in
+// their workspace's style, schedules them on that workspace's accounts, keeps
+// their views and retention fresh, and tunes each workspace from the results.
 
 const TICK_MS = () => Number(process.env.CF_AUTOPILOT_TICK_MS || 60_000);
 const STATS_EVERY_MS = 3 * 3600_000;
@@ -98,7 +102,11 @@ export async function tick(): Promise<void> {
     followJobs();
     await postDue();
     const d = biz();
-    if (Date.now() - (d.status.lastStatsAt ?? 0) > STATS_EVERY_MS) await refreshStats();
+    if (Date.now() - (d.status.lastStatsAt ?? 0) > STATS_EVERY_MS) {
+      await refreshStats();
+      tuneWorkspaces();
+    }
+    if (d.autopilot.enabled && d.autopilot.rssEveryMin > 0 && Date.now() - (d.status.lastRssAt ?? 0) >= d.autopilot.rssEveryMin * 60_000) await checkFeeds();
     const next = nextScanAt();
     if (next !== undefined && Date.now() >= next) await scan();
   } catch (err) {
@@ -125,7 +133,7 @@ const jobsToday = () => Object.values(biz().jobs).filter((j) => localDay(j.start
 /** The best active campaign for a creator. */
 export function campaignFor(creatorId: string): Campaign | undefined {
   return biz()
-    .campaigns.filter((k) => k.status === "active" && k.creatorIds.includes(creatorId) && (k.budgetLeft === undefined || k.budgetLeft > 0))
+    .campaigns.filter((k) => campaignOpen(k) && k.creatorIds.includes(creatorId))
     .sort((a, b) => b.ratePer1k - a.ratePer1k)[0];
 }
 
@@ -164,38 +172,80 @@ export async function scan(opts: { manual?: boolean } = {}): Promise<{ started: 
   }
 }
 
-function jobOptions(c: Creator, campaign: Campaign | undefined, extra: Partial<JobOptions> = {}): Partial<JobOptions> {
+export interface JobPlan {
+  options: Partial<JobOptions>;
+  workspaceId?: string;
+  /** A setting tried on purpose this time, so the tuner can compare. */
+  variant?: Variant;
+}
+
+/**
+ * Job options for a creator: the autopilot's defaults, then their workspace's
+ * style (the researched guide, or what the tuner settled on), then the
+ * campaign's rules, which are hard limits (a length window inside them).
+ */
+export function planJob(c: Creator, campaign: Campaign | undefined, extra: Partial<JobOptions> = {}, explore = true): JobPlan {
   const d = biz();
   const o = d.autopilot.options;
   const rules = campaign?.rules ?? {};
+  const ws = workspaceOf(d.workspaces, c.id);
+  const wp = ws ? workspaceOptions(ws, explore ? Math.random : () => 1) : undefined;
+  const wo = wp?.options ?? {};
   const learned = directionFrom(lessons(d.posts, c.id), c.name);
-  const direction = [rules.notes, learned].filter(Boolean).join(" ").slice(0, 900);
+  const direction = [rules.notes, wo.instructions, learned].filter(Boolean).join(" ").slice(0, 900);
+  let minSec = wo.minSec ?? o.minSec;
+  let maxSec = wo.maxSec ?? o.maxSec;
+  if (rules.minSec !== undefined) minSec = Math.max(minSec ?? rules.minSec, rules.minSec);
+  if (rules.maxSec !== undefined) maxSec = Math.min(maxSec ?? rules.maxSec, rules.maxSec);
+  if (minSec !== undefined && maxSec !== undefined && maxSec < minSec + 3) {
+    // The style's window doesn't fit the campaign's: the campaign wins.
+    minSec = rules.minSec ?? o.minSec;
+    maxSec = rules.maxSec ?? o.maxSec;
+  }
   return {
-    ...o,
-    name: c.handle.replace(/[^\w-]+/g, "").slice(0, 40) || undefined,
-    count: d.autopilot.shortsPerVod,
-    minSec: rules.minSec ?? o.minSec,
-    maxSec: rules.maxSec ?? o.maxSec,
-    instructions: direction || o.instructions,
-    watermark: rules.watermark ?? o.watermark,
-    disclosure: rules.disclosure,
-    vocabulary: [c.name, ...(c.vocabulary ?? [])].filter(Boolean),
-    publish: undefined,
-    ...extra,
+    options: {
+      ...o,
+      ...(wo.captionStyle ? { captionStyle: wo.captionStyle } : {}),
+      ...(wo.teaser !== undefined ? { teaser: wo.teaser } : {}),
+      name: c.handle.replace(/[^\w-]+/g, "").slice(0, 40) || undefined,
+      count: d.autopilot.shortsPerVod,
+      minSec,
+      maxSec,
+      instructions: direction || o.instructions,
+      watermark: rules.watermark ?? o.watermark,
+      disclosure: rules.disclosure,
+      vocabulary: [c.name, ...(c.vocabulary ?? [])].filter(Boolean),
+      publish: undefined,
+      ...extra,
+    },
+    workspaceId: ws?.id,
+    variant: wp?.variant,
   };
 }
 
-export function startVodJob(c: Creator, vod: Vod, campaignId?: string): JobState {
+export function startVodJob(c: Creator, vod: Vod, campaignId?: string, via?: string): JobState {
   const campaign = campaignId ? biz().campaigns.find((k) => k.id === campaignId) : campaignFor(c.id);
-  const job = createJob({ ...jobOptions(c, campaign), url: vod.url });
+  const plan = planJob(c, campaign);
+  const job = createJob({ ...plan.options, url: vod.url });
   enqueue(job.id);
   mutate((d) => {
-    d.jobs[job.id] = { creatorId: c.id, campaignId: campaign?.id, vodId: vod.id, startedAt: Date.now() };
+    d.jobs[job.id] = { creatorId: c.id, campaignId: campaign?.id, workspaceId: plan.workspaceId, variant: plan.variant, vodId: vod.id, startedAt: Date.now() };
     const x = d.creators.find((y) => y.id === c.id);
     if (x) x.seenVods = [vod.id, ...(x.seenVods ?? []).filter((v) => v !== vod.id)].slice(0, 100);
   });
-  bizLog(`Clipping ${c.name}: "${vod.title.slice(0, 80)}"${campaign ? ` for ${campaign.name}` : ""}`);
+  const trying = plan.variant ? `; trying ${plan.variant.knob === "length" ? `${plan.variant.value} s clips` : plan.variant.knob === "coldOpen" ? (plan.variant.value === "true" ? "a cold open" : "no cold open") : `${plan.variant.value} captions`} to compare` : "";
+  bizLog(`Clipping ${c.name}${via ? ` (${via})` : ""}: "${vod.title.slice(0, 80)}"${campaign ? ` for ${campaign.name}` : ""}${trying}`);
   return job;
+}
+
+/** Read creators' upload feeds and clip what's new (within the daily limit). */
+export async function checkFeeds(manual = false): Promise<{ checked: number; started: number; waiting: string[] }> {
+  mutate((d) => (d.status.lastRssAt = Date.now()));
+  const d = biz();
+  const room = Math.max(0, d.autopilot.maxJobsPerDay - jobsToday());
+  const r = await pollFeeds({ room, maxAgeHours: d.autopilot.maxVodAgeHours, start: (c, vod) => startVodJob(c, vod, undefined, "new upload") });
+  if (manual || r.started) bizLog(`Feeds: ${r.checked} read, ${r.started} new upload${r.started === 1 ? "" : "s"} clipped${r.waiting.length ? `; waiting: ${r.waiting.slice(0, 3).join("; ")}` : ""}`);
+  return r;
 }
 
 /** Twitch clips viewers made in the last 6 hours, most viewed first, each turned into one short. */
@@ -212,10 +262,11 @@ async function clipLane(room: number): Promise<number> {
     const since = new Date(Date.now() - 6 * 3600_000).toISOString();
     const clips = await twitchClips(c.platformId!, since, new Date().toISOString(), 100).catch(() => []);
     for (const clip of clips.filter((x) => x.view_count >= min && !(c.seenVods ?? []).includes(`clip:${x.id}`)).slice(0, room - started)) {
-      const job = createJob({ ...jobOptions(c, campaign, { count: 1, minSec: Math.min(10, Math.max(3, clip.duration - 1)), maxSec: Math.ceil(clip.duration) + 1, teaser: false, slowmo: false }), url: clip.url });
+      const plan = planJob(c, campaign, { count: 1, minSec: Math.min(10, Math.max(3, clip.duration - 1)), maxSec: Math.ceil(clip.duration) + 1, teaser: false, slowmo: false }, false);
+      const job = createJob({ ...plan.options, url: clip.url });
       enqueue(job.id);
       mutate((dd) => {
-        dd.jobs[job.id] = { creatorId: c.id, campaignId: campaign?.id, vodId: `clip:${clip.id}`, startedAt: Date.now() };
+        dd.jobs[job.id] = { creatorId: c.id, campaignId: campaign?.id, workspaceId: plan.workspaceId, vodId: `clip:${clip.id}`, startedAt: Date.now() };
         const x = dd.creators.find((y) => y.id === c.id);
         if (x) x.seenVods = [`clip:${clip.id}`, ...(x.seenVods ?? [])].slice(0, 100);
       });
@@ -240,23 +291,36 @@ export function followJobs() {
     if (job.status !== "done") continue;
     const n = schedulePosts(job, meta.creatorId, meta.campaignId);
     mutate((dd) => (dd.jobs[jobId].posted = true));
-    bizLog(n ? `Scheduled ${n} post${n === 1 ? "" : "s"} from ${job.name}` : `Nothing from ${job.name} cleared the bar (score ≥ ${d.autopilot.minScore}) or no account can take it`, n ? "info" : "warn");
+    bizLog(n ? `Scheduled ${n} post${n === 1 ? "" : "s"} from ${job.name}` : `Nothing from ${job.name} cleared the bar (score ≥ ${minScoreFor(meta.creatorId)}) or no account can take it`, n ? "info" : "warn");
   }
+}
+
+/** The viral score a short needs: its workspace's bar, else the autopilot's. */
+export function minScoreFor(creatorId?: string): number {
+  const d = biz();
+  return workspaceOf(d.workspaces, creatorId)?.minScore ?? d.autopilot.minScore;
 }
 
 /**
  * The accounts a short goes to: one per platform (the same file on two
- * accounts of one platform gets them linked as duplicates). Per platform, the
- * creator's theme page if there is one, else a general account.
+ * accounts of one platform gets them linked as duplicates). Per platform: the
+ * creator's theme page, else an account of their workspace, else a general
+ * account that isn't in any workspace (a workspace's accounts only post its
+ * niche).
  */
 export function accountsFor(creatorId: string | undefined, campaign?: Campaign): Account[] {
+  const d = biz();
   const allowed = campaign?.rules.platforms?.length ? campaign.rules.platforms : PLATFORMS;
+  const ws = workspaceOf(d.workspaces, creatorId);
+  const grouped = new Set(d.workspaces.flatMap((w) => w.accountIds));
   const out: Account[] = [];
   for (const p of allowed) {
-    const ready = biz().accounts.filter((a) => a.platform === p && !a.error && publisherReady(a));
-    const theme = creatorId ? ready.find((a) => a.creatorIds.includes(creatorId)) : undefined;
-    const general = ready.find((a) => !a.creatorIds.length) ?? (creatorId ? undefined : ready[0]);
-    if (theme || general) out.push((theme ?? general)!);
+    const ready = d.accounts.filter((a) => a.platform === p && !a.error && publisherReady(a));
+    const free = ready.filter((a) => !grouped.has(a.id));
+    const mine = ws ? ready.filter((a) => ws.accountIds.includes(a.id)) : [];
+    const theme = creatorId ? (mine.find((a) => a.creatorIds.includes(creatorId)) ?? free.find((a) => a.creatorIds.includes(creatorId))) : undefined;
+    const pick = theme ?? mine.find((a) => !a.creatorIds.length) ?? free.find((a) => !a.creatorIds.length) ?? (creatorId ? undefined : (free[0] ?? ready[0]));
+    if (pick) out.push(pick);
   }
   return out;
 }
@@ -265,10 +329,13 @@ export function accountsFor(creatorId: string | undefined, campaign?: Campaign):
 export function schedulePosts(job: JobState, creatorId?: string, campaignId?: string, shortIds?: string[]): number {
   const d = biz();
   const campaign = campaignId ? d.campaigns.find((k) => k.id === campaignId) : undefined;
+  const bar = minScoreFor(creatorId);
   const shorts = job.shorts
-    .filter((s) => (shortIds ? shortIds.includes(s.id) : s.score >= d.autopilot.minScore && s.qa?.ok !== false) && s.status === "done" && s.file)
+    .filter((s) => (shortIds ? shortIds.includes(s.id) : s.score >= bar && s.qa?.ok !== false) && s.status === "done" && s.file)
     .sort((a, b) => b.score - a.score);
   const accounts = accountsFor(creatorId, campaign);
+  const meta = d.jobs[job.id];
+  const workspaceId = meta?.workspaceId ?? workspaceOf(d.workspaces, creatorId)?.id;
   let n = 0;
   for (const short of shorts) {
     for (const a of accounts) {
@@ -295,6 +362,10 @@ export function schedulePosts(job: JobState, creatorId?: string, campaignId?: st
         score: short.score,
         hook: short.hook,
         teaser: Boolean(short.teaser),
+        workspaceId,
+        durationSec: short.duration,
+        captionStyle: job.options.captionStyle,
+        variant: meta?.variant,
       };
       mutate((dd) => dd.posts.push(post));
       n++;
@@ -408,6 +479,7 @@ export async function refreshStats(): Promise<number> {
           p.likes = s.likes;
           p.comments = s.comments;
           p.statsAt = Date.now();
+          p.metrics = { ...p.metrics, ...metricsFrom({ ...s, durationSec: p.durationSec ?? s.durationSec }) };
           n++;
         }
       });
@@ -415,5 +487,39 @@ export async function refreshStats(): Promise<number> {
       bizLog(`Couldn't read ${PLATFORM_NAME[platform]} views: ${(err as Error).message}`, "warn");
     }
   }
+  // YouTube's retention (how much people watch, how many swipe away) comes from its Analytics API, a day or two late.
+  const yt = recent.filter((p) => p.platform === "youtube" && Date.now() - (p.postedAt ?? 0) > 36 * 3600_000);
+  if (yt.length && ytAnalyticsReady()) {
+    try {
+      const since = Math.min(...yt.map((p) => p.postedAt ?? Date.now()));
+      const ret = await ytRetention(yt.map((p) => p.remoteId!), since);
+      mutate((dd) => {
+        for (const p of dd.posts) {
+          const r = p.platform === "youtube" && p.remoteId ? ret.get(p.remoteId) : undefined;
+          if (!r) continue;
+          p.metrics = { ...p.metrics, ...metricsFrom({ ...r, avgViewPct: r.avgViewPct !== undefined ? r.avgViewPct / 100 : undefined, durationSec: p.durationSec }) };
+        }
+      });
+    } catch (err) {
+      bizLog(`Couldn't read YouTube retention: ${(err as Error).message}`, "warn");
+    }
+  }
   return n;
+}
+
+/** Let each workspace's tuner look at the latest numbers; returns what it changed. */
+export function tuneWorkspaces(now = Date.now()): TuningDecision[] {
+  const d = biz();
+  const all: TuningDecision[] = [];
+  for (const w of d.workspaces) {
+    const { tuning, changed } = tune(w, d.posts, now);
+    if (!tuning.tunedAt) continue;
+    mutate((dd) => {
+      const x = dd.workspaces.find((y) => y.id === w.id);
+      if (x) x.tuning = tuning;
+    });
+    for (const c of changed) bizLog(`Tuner, ${w.name}: switching to ${c.value}. ${c.why}`);
+    all.push(...changed);
+  }
+  return all;
 }

@@ -1,10 +1,15 @@
-import { earnings, lessons, PLATFORMS, scoreCreator, type Account, type BizView, type Campaign, type CampaignRules, type Creator, type Permission, type Platform } from "../../lib/biz.ts";
+import { campaignOpen, earnings, lessons, PLATFORMS, scoreCreator, type Account, type BizView, type Campaign, type CampaignRules, type CampaignSource, type Creator, type Permission, type Platform } from "../../lib/biz.ts";
+import { auditAccounts, DEFAULT_MIN_SCORE, rankCampaigns, suggestWorkspaces, type Workspace } from "../../lib/manager.ts";
+import { claudeEnabled } from "../pipeline/claude.ts";
 import { getJob } from "../jobs.ts";
 import { parseOptions } from "../options.ts";
-import { autopilotRunning, campaignFor, nextScanAt, postNow, refreshStats, runningElsewhere, scan, schedulePosts, startVodJob, syncAccounts } from "./autopilot.ts";
+import { ytAnalyticsReady } from "./analytics.ts";
+import { autopilotRunning, campaignFor, checkFeeds, nextScanAt, postNow, refreshStats, runningElsewhere, scan, schedulePosts, startVodJob, syncAccounts, tuneWorkspaces } from "./autopilot.ts";
+import { readBrief } from "./brief.ts";
 import { connectInstagram, forgetInstagram } from "./instagram.ts";
 import { kickLivestreams, kickReady, saveKickCreds } from "./kick.ts";
 import { publisherReady } from "./publishers.ts";
+import { researchStyle } from "./research.ts";
 import { discover, lookupCreator, parseCreator, recentVods, scoutTracked } from "./scout.ts";
 import { biz, bizLog, mutate, newId } from "./store.ts";
 import { forgetTiktok, saveTiktokApp, tiktokApp } from "./tiktok.ts";
@@ -30,16 +35,21 @@ export function snapshot(): Snapshot {
   // Without a scout run yet, rank from what's stored (no VOD info).
   const opportunities = d.opportunities.length ? d.opportunities : d.creators.map((c) => scoreCreator(c, { campaigns: d.campaigns, posts: d.posts })).sort((a, b) => b.score - a.score);
   const app = tiktokApp();
+  const accountsReady = Object.fromEntries(d.accounts.map((a) => [a.id, publisherReady(a)]));
+  const picks = rankCampaigns(d.campaigns, d.accounts, accountsReady, d.workspaces);
   return {
     creators: d.creators,
     campaigns: d.campaigns,
     accounts: d.accounts,
+    workspaces: d.workspaces,
     posts: [...d.posts].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 600),
     autopilot: d.autopilot,
     status: {
       running: autopilotRunning() || runningElsewhere(),
       lastScanAt: d.status.lastScanAt,
       nextScanAt: nextScanAt(),
+      lastRssAt: d.status.lastRssAt,
+      lastStatsAt: d.status.lastStatsAt,
       lastError: d.status.lastError,
       jobsToday: Object.values(d.jobs).filter((j) => new Date(j.startedAt).toDateString() === today).length,
       log: d.status.log.slice(-60),
@@ -51,8 +61,11 @@ export function snapshot(): Snapshot {
     opportunitiesAt: d.opportunitiesAt,
     earnings: earnings(d.posts, d.campaigns, d.creators),
     lessons: lessons(d.posts),
-    accountsReady: Object.fromEntries(d.accounts.map((a) => [a.id, publisherReady(a)])),
-    setup: { twitch: Boolean(twitchCreds()), kick: kickReady(), youtubeKey: Boolean(ytApiKey()), tiktokApp: app ? { clientKey: app.clientKey, redirectUri: app.redirectUri } : undefined },
+    accountsReady,
+    picks,
+    audit: auditAccounts(d.accounts, accountsReady, d.workspaces, picks, d.creators),
+    proposals: suggestWorkspaces(d.campaigns, d.creators, d.accounts, d.workspaces),
+    setup: { twitch: Boolean(twitchCreds()), kick: kickReady(), youtubeKey: Boolean(ytApiKey()), claude: claudeEnabled(), youtubeAnalytics: ytAnalyticsReady(), tiktokApp: app ? { clientKey: app.clientKey, redirectUri: app.redirectUri } : undefined },
   };
 }
 
@@ -75,6 +88,28 @@ const list = (v: unknown, max = 30, len = 60) =>
           .slice(0, max)
       : undefined;
 const PERMS: Permission[] = ["campaign", "allowed", "unknown", "denied"];
+const SOURCES: CampaignSource[] = ["vyro", "contentrewards", "whop", "other"];
+
+/** An http(s) feed link, or nothing (clears it). */
+function feedUrl(v: unknown): string | undefined {
+  const u = str(v, 500);
+  if (!u) return undefined;
+  if (!/^https?:\/\/[^\s]+$/i.test(u)) throw new BizError("The feed link should be a full https:// address.");
+  return u;
+}
+
+/** A joined campaign for a creator is their permission to be clipped. */
+function grantPermission(k: Campaign) {
+  if (!campaignOpen(k)) return;
+  mutate((dd) => {
+    for (const c of dd.creators)
+      if (k.creatorIds.includes(c.id) && c.permission === "unknown") {
+        c.permission = "campaign";
+        c.permissionNote = `Campaign: ${k.name}`;
+        c.autopilot = true;
+      }
+  });
+}
 
 function cleanRules(r: Record<string, unknown> | undefined): CampaignRules {
   const o = r ?? {};
@@ -127,6 +162,7 @@ export async function act(body: Body): Promise<unknown> {
         if (typeof p.clipLane === "boolean") c.clipLane = p.clipLane;
         if (p.vocabulary !== undefined) c.vocabulary = list(p.vocabulary, 40, 40);
         if (p.tags !== undefined) c.tags = list(p.tags, 10, 30);
+        if (p.rssUrl !== undefined) c.rssUrl = feedUrl(p.rssUrl);
         if (c.permission === "denied") c.autopilot = false;
       });
       return { ok: true };
@@ -138,6 +174,7 @@ export async function act(body: Body): Promise<unknown> {
         dd.opportunities = dd.opportunities.filter((x) => x.creatorId !== id);
         for (const k of dd.campaigns) k.creatorIds = k.creatorIds.filter((x) => x !== id);
         for (const a of dd.accounts) a.creatorIds = a.creatorIds.filter((x) => x !== id);
+        for (const w of dd.workspaces) w.creatorIds = w.creatorIds.filter((x) => x !== id);
       });
       return { ok: true };
     }
@@ -192,9 +229,14 @@ export async function act(body: Body): Promise<unknown> {
         rules: cleanRules(raw.rules as Record<string, unknown>),
         submitWithinMin: num(raw.submitWithinMin, 1, 7 * 24 * 60),
         feePct: num(raw.feePct, 0, 50),
+        source: SOURCES.includes(raw.source as CampaignSource) ? (raw.source as CampaignSource) : undefined,
+        niche: str(raw.niche, 60) || undefined,
+        sourceLinks: list(raw.sourceLinks, 20, 300)?.filter((u) => /^https?:\/\//.test(u)),
       };
       const id = str(raw.id);
       const existing = id ? d.campaigns.find((k) => k.id === id) : undefined;
+      if (typeof raw.joined === "boolean") fields.joined = raw.joined;
+      else if (existing) fields.joined = existing.joined;
       const saved = mutate((dd) => {
         if (existing) {
           Object.assign(existing, fields);
@@ -204,21 +246,178 @@ export async function act(body: Body): Promise<unknown> {
         dd.campaigns.push(k);
         return k;
       });
-      // A campaign for a creator is their permission to be clipped.
-      mutate((dd) => {
-        for (const c of dd.creators) if (saved.creatorIds.includes(c.id) && c.permission === "unknown") {
-          c.permission = "campaign";
-          c.permissionNote = `Campaign: ${saved.name}`;
-          c.autopilot = true;
-        }
-      });
-      bizLog(`${existing ? "Updated" : "Added"} campaign ${saved.name} ($${saved.ratePer1k}/1K views)`);
+      grantPermission(saved);
+      bizLog(`${existing ? "Updated" : "Added"} campaign ${saved.name} ($${saved.ratePer1k}/1K views)${saved.joined === false ? ", not joined yet" : ""}`);
       return { id: saved.id };
     }
     case "campaign.remove": {
       const id = str(body.id);
-      mutate((dd) => (dd.campaigns = dd.campaigns.filter((k) => k.id !== id)));
+      mutate((dd) => {
+        dd.campaigns = dd.campaigns.filter((k) => k.id !== id);
+        for (const w of dd.workspaces) w.campaignIds = w.campaignIds.filter((x) => x !== id);
+      });
       return { ok: true };
+    }
+    case "campaign.import": {
+      // A campaign from its pasted brief: saved as not joined yet, its source channels tracked.
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      if (text.length < 20) throw new BizError("Paste the campaign's brief: its name, pay rate, budget and rules as the campaign page shows them.");
+      if (text.length > 30000) throw new BizError("That's longer than a campaign brief (30,000 characters at most). Paste just the campaign's own page.");
+      const url = str(body.url, 500);
+      if (url && !/^https?:\/\//i.test(url)) throw new BizError("The campaign link should start with https://");
+      const { draft, engine, note } = await readBrief(text, url);
+      const tracked: string[] = [];
+      const failed: string[] = [];
+      const creatorIds: string[] = [];
+      for (const link of draft.sourceLinks) {
+        const parsed = parseCreator(link);
+        if (!parsed) continue;
+        const known = biz().creators.find((c) => c.platform === parsed.platform && c.handle.toLowerCase() === parsed.handle.replace(/^@/, "").toLowerCase());
+        if (known) {
+          if (!creatorIds.includes(known.id)) creatorIds.push(known.id);
+          continue;
+        }
+        try {
+          const c = await lookupCreator(parsed.platform, parsed.handle);
+          if (!biz().creators.some((x) => x.id === c.id)) mutate((dd) => dd.creators.push({ ...c, permission: "unknown", autopilot: false, tags: draft.niche ? [draft.niche] : undefined }));
+          if (!creatorIds.includes(c.id)) creatorIds.push(c.id);
+          tracked.push(c.name);
+        } catch (err) {
+          failed.push(`${link}: ${(err as Error).message}`);
+        }
+      }
+      const k: Campaign = {
+        id: newId("cmp"),
+        addedAt: Date.now(),
+        name: draft.name,
+        url,
+        source: draft.source,
+        joined: false,
+        niche: draft.niche,
+        sourceLinks: draft.sourceLinks.length ? draft.sourceLinks : undefined,
+        creatorIds,
+        ratePer1k: draft.ratePer1k ?? 0,
+        minViews: draft.minViews,
+        maxPerPost: draft.maxPerPost,
+        budget: draft.budget,
+        budgetLeft: draft.budgetLeft,
+        endsAt: draft.endsAt,
+        status: "active",
+        rules: cleanRules(draft.rules as unknown as Record<string, unknown>),
+        submitWithinMin: draft.submitWithinMin,
+        feePct: draft.feePct,
+      };
+      mutate((dd) => dd.campaigns.push(k));
+      bizLog(`Read the brief for ${k.name}${k.ratePer1k ? ` ($${k.ratePer1k.toFixed(2)}/1K views)` : ""} with ${engine === "claude" ? "Claude" : "patterns"}; not joined yet`);
+      const missing = [k.ratePer1k ? "" : "pay rate", k.budget === undefined && k.budgetLeft === undefined ? "budget" : ""].filter(Boolean);
+      return { id: k.id, engine, note, tracked, failed, missing, otherPlatforms: draft.otherPlatforms };
+    }
+    case "campaign.applied": {
+      const k = d.campaigns.find((x) => x.id === str(body.id));
+      if (!k) throw new BizError("No such campaign.");
+      const why = str(body.reason, 600);
+      mutate(() => (k.appliedAt = body.undo ? undefined : Date.now()));
+      if (!body.undo) bizLog(`Applied to ${k.name}${why ? `: ${why}` : ""}`);
+      return { ok: true };
+    }
+    case "campaign.join": {
+      // You were accepted: its creators may be clipped from now on.
+      const k = d.campaigns.find((x) => x.id === str(body.id));
+      if (!k) throw new BizError("No such campaign.");
+      const joined = body.joined !== false;
+      mutate(() => {
+        k.joined = joined;
+        if (joined) k.appliedAt ??= Date.now();
+      });
+      if (joined) grantPermission(k);
+      else
+        mutate((dd) => {
+          // Back to a candidate: creators who were only allowed through it go back to unknown.
+          for (const c of dd.creators) {
+            if (!k.creatorIds.includes(c.id) || c.permission !== "campaign") continue;
+            if (dd.campaigns.some((o) => o.id !== k.id && campaignOpen(o) && o.creatorIds.includes(c.id))) continue;
+            c.permission = "unknown";
+            c.permissionNote = undefined;
+            c.autopilot = false;
+          }
+        });
+      bizLog(joined ? `Joined ${k.name}: clipping its creators from now on` : `${k.name} marked not joined`);
+      return { ok: true };
+    }
+    case "workspace.save": {
+      const raw = (body.workspace ?? {}) as Record<string, unknown>;
+      const name = str(raw.name, 60);
+      const niche = str(raw.niche, 60);
+      if (!name) throw new BizError("Name the workspace (e.g. MrBeast, Comedy podcasts, Sports).");
+      const creatorIds = (list(raw.creatorIds, 50, 120) ?? []).filter((id) => d.creators.some((c) => c.id === id));
+      const accountIds = (list(raw.accountIds, 30, 120) ?? []).filter((id) => d.accounts.some((a) => a.id === id));
+      const campaignIds = (list(raw.campaignIds, 30, 60) ?? []).filter((id) => d.campaigns.some((k) => k.id === id));
+      const id = str(raw.id);
+      const existing = id ? d.workspaces.find((w) => w.id === id) : undefined;
+      const fields = {
+        name,
+        niche: niche || name,
+        creatorIds,
+        accountIds,
+        campaignIds,
+        minScore: Math.round(num(raw.minScore, 0, 100) ?? existing?.minScore ?? DEFAULT_MIN_SCORE),
+        styleQuery: str(raw.styleQuery, 120) || undefined,
+        explore: num(raw.explore, 0, 0.5) ?? existing?.explore ?? 0.2,
+      };
+      const saved = mutate((dd) => {
+        // A creator or an account belongs to one workspace.
+        for (const w of dd.workspaces) {
+          if (w.id === existing?.id) continue;
+          w.creatorIds = w.creatorIds.filter((x) => !creatorIds.includes(x));
+          w.accountIds = w.accountIds.filter((x) => !accountIds.includes(x));
+        }
+        if (existing) {
+          // A new niche or search means the old research is about something else.
+          if (existing.niche !== fields.niche || existing.styleQuery !== fields.styleQuery) existing.style = undefined;
+          Object.assign(existing, fields);
+          return existing;
+        }
+        const w: Workspace = { id: newId("wsp"), addedAt: Date.now(), ...fields };
+        dd.workspaces.push(w);
+        return w;
+      });
+      bizLog(`${existing ? "Updated" : "Made"} workspace ${saved.name}: ${saved.creatorIds.length} creators, ${saved.accountIds.length} accounts, ${saved.campaignIds.length} campaigns`);
+      return { id: saved.id };
+    }
+    case "workspace.remove": {
+      const id = str(body.id);
+      mutate((dd) => {
+        dd.workspaces = dd.workspaces.filter((w) => w.id !== id);
+      });
+      return { ok: true };
+    }
+    case "workspace.research": {
+      const w = d.workspaces.find((x) => x.id === str(body.id));
+      if (!w) throw new BizError("No such workspace.");
+      const { style, note } = await researchStyle(w, d.creators).catch((err) => {
+        throw new BizError((err as Error).message);
+      });
+      mutate((dd) => {
+        const x = dd.workspaces.find((y) => y.id === w.id);
+        if (x) x.style = style;
+      });
+      bizLog(`Researched ${w.name}: ${style.sample.length} top clips for "${style.query}"; ${style.lengthSec[0]}–${style.lengthSec[1]} s, ${style.captionStyle} captions${style.coldOpen ? ", cold open" : ""}`);
+      return { ok: true, engine: style.engine, clips: style.sample.length, note };
+    }
+    case "workspace.tune": {
+      const changed = tuneWorkspaces();
+      return { changed };
+    }
+    case "workspace.resetTuning": {
+      const w = d.workspaces.find((x) => x.id === str(body.id));
+      if (!w) throw new BizError("No such workspace.");
+      mutate(() => (w.tuning = undefined));
+      bizLog(`Tuning for ${w.name} reset to its style guide`);
+      return { ok: true };
+    }
+    case "feeds.check": {
+      const r = await checkFeeds(true);
+      return r;
     }
     case "account.update": {
       const a = d.accounts.find((x) => x.id === str(body.id));
@@ -321,6 +520,7 @@ export async function act(body: Body): Promise<unknown> {
         }
         if (p.privacy === "public" || p.privacy === "unlisted" || p.privacy === "private") a.privacy = p.privacy;
         if (typeof p.approvePosts === "boolean") a.approvePosts = p.approvePosts;
+        a.rssEveryMin = Math.round(num(p.rssEveryMin, 0, 24 * 60) ?? a.rssEveryMin);
         if (p.options && typeof p.options === "object") a.options = parseOptions({ ...a.options, ...(p.options as object) });
       });
       if (typeof p.enabled === "boolean") bizLog(p.enabled ? "Autopilot on" : "Autopilot off");

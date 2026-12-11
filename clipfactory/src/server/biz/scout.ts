@@ -1,4 +1,4 @@
-import { audienceOf, compactNum, logScale, median, scoreCreator, type Creator, type CreatorStats, type Opportunity, type SourcePlatform, type Suggestion, type Vod } from "../../lib/biz.ts";
+import { campaignOpen, audienceOf, compactNum, logScale, median, scoreCreator, type Creator, type CreatorStats, type Opportunity, type SourcePlatform, type Suggestion, type Vod } from "../../lib/biz.ts";
 import { kickChannel, kickLivestreams, kickReady, kickVods } from "./kick.ts";
 import { biz, bizLog, creatorId, mutate } from "./store.ts";
 import { twitchClips, twitchCreds, twitchDuration, twitchFollowers, twitchStreams, twitchUsers, twitchVideos } from "./twitch.ts";
@@ -236,7 +236,7 @@ export async function discover(opts: { language?: string; limit?: number } = {})
     }
   }
   // Creators named by a campaign but not tracked yet come first: that's paid work.
-  for (const k of d.campaigns.filter((x) => x.status === "active")) {
+  for (const k of d.campaigns.filter(campaignOpen)) {
     for (const id of k.creatorIds) {
       if (tracked.has(id)) continue;
       const hit = out.find((s) => s.id === id);

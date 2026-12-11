@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { compactNum, PLATFORM_NAME, PLATFORMS, postValue, type Account, type BizView, type Campaign, type Creator, type Opportunity, type Permission, type Platform, type PostRecord, type Suggestion } from "@/lib/biz";
+import { Audit, BriefImport, JoinActions, ManagerPlan, metricsLine, PickLine, Workspaces } from "./Manager";
 
 // The clipping business: who to clip, campaigns, accounts, posts and money.
 
 type Run = (action: string, payload?: Record<string, unknown>) => Promise<unknown>;
 
-const money = (n: number) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Dollars: cents for small or uneven amounts ($1.50, $123.45), none for round big ones ($20,000). */
+const money = (n: number) => `$${n.toLocaleString(undefined, Number.isInteger(n) && Math.abs(n) >= 100 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const PERM_LABEL: Record<Permission, string> = { campaign: "Paid campaign", allowed: "Allowed", unknown: "Ask first", denied: "No clips" };
 const PERM_CLASS: Record<Permission, string> = { campaign: "lime", allowed: "cyan", unknown: "amber", denied: "pink" };
 const PLAT_SHORT: Record<string, string> = { youtube: "YT", tiktok: "TT", instagram: "IG", twitch: "TW", kick: "KK" };
@@ -93,7 +95,7 @@ export default function Business() {
           <h1 className="title">
             Clipping <em>business</em>
           </h1>
-          <div className="subtitle">Who to clip · campaigns · accounts · earnings</div>
+          <div className="subtitle">Campaigns · workspaces · who to clip · posts · earnings</div>
           <div className="head-actions">
             <button className={`btn ${on ? "lime" : "primary"}`} onClick={() => run("autopilot.update", { patch: { enabled: !on } }).catch(() => {})} disabled={busy === "autopilot.update"}>
               {on ? "■ Autopilot on" : "▶ Turn autopilot on"}
@@ -103,6 +105,9 @@ export default function Business() {
             </button>
             <button className="btn" onClick={() => run("scout.refresh").catch(() => {})} disabled={busy === "scout.refresh"}>
               Refresh scout
+            </button>
+            <button className="btn" onClick={() => run("feeds.check").catch(() => {})} disabled={busy === "feeds.check"} title="Read creators' upload feeds now and clip anything new">
+              Check feeds
             </button>
             <button className="btn" onClick={() => run("stats.refresh").catch(() => {})}>
               Refresh views
@@ -123,6 +128,7 @@ export default function Business() {
         {on ? (
           <>
             Autopilot on · {v.status.nextScanAt ? (v.status.nextScanAt <= Date.now() ? "scanning soon" : `next scan in ${until(v.status.nextScanAt)}`) : ""} · {v.status.jobsToday} of {v.autopilot.maxJobsPerDay} VODs today · last scan {ago(v.status.lastScanAt)}
+            {v.autopilot.rssEveryMin > 0 ? ` · feeds read ${ago(v.status.lastRssAt)}` : ""}
           </>
         ) : (
           <>Autopilot off. Scheduled posts still go out; turn it on to find new VODs and clip them by itself.</>
@@ -144,13 +150,18 @@ export default function Business() {
 
       <Kpis v={v} />
 
+      <ManagerPlan v={v} />
+      <div className="grid-2">
+        <Workspaces v={v} run={run} busy={busy} />
+        <Audit v={v} run={run} />
+      </div>
       <div className="grid-2">
         <WhoToClip v={v} run={run} busy={busy} />
         <Discover v={v} run={run} busy={busy} />
       </div>
       <div className="grid-2">
         <Creators v={v} run={run} />
-        <Campaigns v={v} run={run} />
+        <Campaigns v={v} run={run} busy={busy} />
       </div>
       <div className="grid-2">
         <Posts v={v} run={run} />
@@ -423,6 +434,16 @@ function CreatorRow({ c, run }: { c: Creator; run: Run }) {
             Fast lane
           </button>
         )}
+        <button
+          className={`chipbtn${c.rssUrl || c.platform === "youtube" ? " on" : ""}`}
+          title={c.rssUrl ? `Watching ${c.rssUrl}` : c.platform === "youtube" ? "Watching their YouTube upload feed: new videos are clipped within minutes" : "Add an RSS or Atom feed of their new uploads"}
+          onClick={() => {
+            const u = prompt(`RSS or Atom feed of ${c.name}'s new uploads${c.platform === "youtube" ? " (empty: their YouTube feed)" : " (empty: none)"}`, c.rssUrl ?? "");
+            if (u !== null) run("creator.update", { id: c.id, patch: { rssUrl: u.trim() } }).catch(() => {});
+          }}
+        >
+          {c.rssUrl ? "Feed" : c.platform === "youtube" ? "Feed: auto" : "+ Feed"}
+        </button>
         <input className="chipbtn vocab" value={vocab} onChange={(e) => setVocab(e.target.value)} onBlur={() => vocab !== (c.vocabulary ?? []).join(", ") && run("creator.update", { id: c.id, patch: { vocabulary: vocab } }).catch(() => {})} placeholder="Names & slang for captions (comma-separated)" aria-label={`Words to spell right for ${c.name}`} />
         <button className="chipbtn" onClick={() => confirm(`Stop tracking ${c.name}?`) && run("creator.remove", { id: c.id }).catch(() => {})}>
           Remove
@@ -434,16 +455,21 @@ function CreatorRow({ c, run }: { c: Creator; run: Run }) {
 
 // ── Campaigns ────────────────────────────────────────────────────────
 
-const EMPTY_CAMPAIGN = { id: "", name: "", url: "", creatorIds: [] as string[], ratePer1k: "", minViews: "", maxPerPost: "", budgetLeft: "", status: "active", requiredText: "", hashtags: "", mentions: "", platforms: [] as Platform[], minSec: "", maxSec: "", watermark: "", disclosure: "", notes: "", submitWithinMin: "30", feePct: "10" };
+const EMPTY_CAMPAIGN = { id: "", name: "", url: "", niche: "", creatorIds: [] as string[], ratePer1k: "", minViews: "", maxPerPost: "", budget: "", budgetLeft: "", status: "active", requiredText: "", hashtags: "", mentions: "", platforms: [] as Platform[], minSec: "", maxSec: "", watermark: "", disclosure: "", notes: "", submitWithinMin: "30", feePct: "10" };
 
-function Campaigns({ v, run }: { v: BizView; run: Run }) {
+function Campaigns({ v, run, busy }: { v: BizView; run: Run; busy: string | null }) {
   const [f, setF] = useState(EMPTY_CAMPAIGN);
   const [editing, setEditing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [briefMsg, setBriefMsg] = useState<string | null>(null);
+  const order = new Map(v.picks.map((p, i) => [p.campaignId, i]));
+  const campaigns = [...v.campaigns].sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999));
   const set = (patch: Partial<typeof EMPTY_CAMPAIGN>) => setF((x) => ({ ...x, ...patch }));
   const n = (s: string) => (s.trim() === "" ? undefined : Number(s));
   const edit = (k: Campaign) => {
     setEditing(true);
-    setF({ id: k.id, name: k.name, url: k.url ?? "", creatorIds: k.creatorIds, ratePer1k: String(k.ratePer1k), minViews: k.minViews?.toString() ?? "", maxPerPost: k.maxPerPost?.toString() ?? "", budgetLeft: k.budgetLeft?.toString() ?? "", status: k.status, requiredText: k.rules.requiredText ?? "", hashtags: (k.rules.hashtags ?? []).join(", "), mentions: (k.rules.mentions ?? []).join(", "), platforms: k.rules.platforms ?? [], minSec: k.rules.minSec?.toString() ?? "", maxSec: k.rules.maxSec?.toString() ?? "", watermark: k.rules.watermark ?? "", disclosure: k.rules.disclosure ?? "", notes: k.rules.notes ?? "", submitWithinMin: k.submitWithinMin?.toString() ?? "", feePct: k.feePct?.toString() ?? "" });
+    setImporting(false);
+    setF({ id: k.id, name: k.name, url: k.url ?? "", niche: k.niche ?? "", creatorIds: k.creatorIds, ratePer1k: String(k.ratePer1k), minViews: k.minViews?.toString() ?? "", maxPerPost: k.maxPerPost?.toString() ?? "", budget: k.budget?.toString() ?? "", budgetLeft: k.budgetLeft?.toString() ?? "", status: k.status, requiredText: k.rules.requiredText ?? "", hashtags: (k.rules.hashtags ?? []).join(", "), mentions: (k.rules.mentions ?? []).join(", "), platforms: k.rules.platforms ?? [], minSec: k.rules.minSec?.toString() ?? "", maxSec: k.rules.maxSec?.toString() ?? "", watermark: k.rules.watermark ?? "", disclosure: k.rules.disclosure ?? "", notes: k.rules.notes ?? "", submitWithinMin: k.submitWithinMin?.toString() ?? "", feePct: k.feePct?.toString() ?? "" });
   };
   const save = () =>
     run("campaign.save", {
@@ -451,10 +477,12 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
         id: f.id || undefined,
         name: f.name,
         url: f.url || undefined,
+        niche: f.niche || undefined,
         creatorIds: f.creatorIds,
         ratePer1k: n(f.ratePer1k),
         minViews: n(f.minViews),
         maxPerPost: n(f.maxPerPost),
+        budget: n(f.budget),
         budgetLeft: n(f.budgetLeft),
         status: f.status,
         submitWithinMin: n(f.submitWithinMin),
@@ -470,15 +498,30 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
       <div className="ph">
         <span className="name">Campaigns</span>
         <span className="right toggles">
-          <a className="chipbtn" href="https://contentrewards.com/c/discover" target="_blank" rel="noreferrer" title="Live clipping campaigns, with rates and budget left">
-            Find campaigns ↗
+          <a className="chipbtn" href="https://app.vyro.com" target="_blank" rel="noreferrer" title="Vyro's campaigns (sign in as a creator)">
+            Vyro ↗
           </a>
-          <button className="chipbtn on" onClick={() => (editing ? (setEditing(false), setF(EMPTY_CAMPAIGN)) : setEditing(true))}>
+          <a className="chipbtn" href="https://contentrewards.com/c/discover" target="_blank" rel="noreferrer" title="Live clipping campaigns, with rates and budget left">
+            Content Rewards ↗
+          </a>
+          <button className={`chipbtn${importing ? " on" : ""}`} aria-pressed={importing} onClick={() => (setImporting(!importing), setEditing(false), setBriefMsg(null))}>
+            Read a brief
+          </button>
+          <button className="chipbtn on" onClick={() => (editing ? (setEditing(false), setF(EMPTY_CAMPAIGN)) : (setEditing(true), setImporting(false)))}>
             {editing ? "Cancel" : "+ Add campaign"}
           </button>
         </span>
       </div>
       <div className="pb">
+        {importing && <BriefImport v={v} run={run} busy={busy} onDone={(msg) => (setImporting(false), setBriefMsg(msg))} />}
+        {briefMsg && (
+          <p className="mgr-next" role="status">
+            {briefMsg}{" "}
+            <button className="chipbtn" onClick={() => setBriefMsg(null)}>
+              OK
+            </button>
+          </p>
+        )}
         {editing && (
           <form
             className="biz-form"
@@ -490,6 +533,10 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
             <label className="field wide">
               Name
               <input value={f.name} onChange={(e) => set({ name: e.target.value })} required placeholder="e.g. Streamer clipping (Whop)" />
+            </label>
+            <label className="field wide">
+              Niche
+              <input value={f.niche} onChange={(e) => set({ niche: e.target.value })} placeholder="e.g. MrBeast, comedy podcasts, sports, tech UGC" />
             </label>
             <label className="field wide">
               Campaign page (where you submit)
@@ -506,6 +553,10 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
             <label className="field">
               Max per post ($)
               <input type="number" min="0" value={f.maxPerPost} onChange={(e) => set({ maxPerPost: e.target.value })} />
+            </label>
+            <label className="field">
+              Prize pool ($)
+              <input type="number" min="0" value={f.budget} onChange={(e) => set({ budget: e.target.value })} />
             </label>
             <label className="field">
               Budget left ($)
@@ -589,15 +640,16 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
             </button>
           </form>
         )}
-        {!v.campaigns.length && !editing && <p className="hint">Paid clipping campaigns (Whop Content Rewards and others) pay per 1,000 views. Add each one you join with its rate and rules: the autopilot clips those creators first, writes the captions the way the campaign asks, and works out what you&apos;re owed.</p>}
+        {!v.campaigns.length && !editing && !importing && <p className="hint">Paid clipping campaigns (Vyro, Content Rewards and others) pay per 1,000 views. Paste a campaign&apos;s brief with Read a brief, or add it by hand: they&apos;re ranked for the accounts you have, and once you join one the autopilot clips its creators first, writes the captions the way it asks, and works out what you&apos;re owed.</p>}
         <div className="biz-rows">
-          {v.campaigns.map((k) => {
+          {campaigns.map((k) => {
             const row = v.earnings.byCampaign.find((r) => r.key === k.id);
+            const pick = v.picks.find((p) => p.campaignId === k.id);
             return (
               <div key={k.id} className="biz-row">
                 <div className="opp-main">
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <div className="opp-name">
+                    <div className="opp-name wrap">
                       {k.url ? (
                         <a href={k.url} target="_blank" rel="noreferrer">
                           {k.name}
@@ -606,11 +658,15 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
                         k.name
                       )}{" "}
                       <span className={`pill ${k.status === "active" ? "lime" : "dark"}`}>{k.status}</span>
+                      {k.joined === false && <span className="pill amber">{k.appliedAt ? "applied" : "not joined"}</span>}
+                      {k.source && k.source !== "other" && <span className="pill dark">{k.source === "contentrewards" ? "Content Rewards" : k.source === "vyro" ? "Vyro" : "Whop"}</span>}
                     </div>
                     <div className="hint">
                       {money(k.ratePer1k)}/1K{k.minViews ? ` after ${compactNum(k.minViews)} views` : ""}
                       {k.maxPerPost ? ` · max ${money(k.maxPerPost)}/post` : ""}
+                      {k.budget !== undefined ? ` · ${money(k.budget)} pool` : ""}
                       {k.budgetLeft !== undefined ? ` · ${money(k.budgetLeft)} left` : ""}
+                      {k.niche ? ` · ${k.niche}` : ""}
                       {k.submitWithinMin ? ` · submit within ${k.submitWithinMin} min` : ""}
                       {k.feePct ? ` · ${k.feePct}% fee` : ""} · {k.creatorIds.map((id) => v.creators.find((c) => c.id === id)?.name ?? id).join(", ") || "no creators"}
                       {row ? ` · ${row.posts} posts, ${compactNum(row.views)} views, ${money(row.usd)}` : ""}
@@ -623,6 +679,8 @@ function Campaigns({ v, run }: { v: BizView; run: Run }) {
                     Delete
                   </button>
                 </div>
+                <PickLine pick={pick} />
+                <JoinActions k={k} pick={pick} run={run} />
               </div>
             );
           })}
@@ -675,7 +733,7 @@ function PostRow({ p, a, k, run, hold }: { p: PostRecord; a?: Account; k?: Campa
           <div className="opp-name">{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.title}</a> : p.title}</div>
           <div className="hint">
             {a?.name ?? p.accountId} · {p.status === "scheduled" ? (hold ? `waiting for you (slot ${when(p.at)})` : when(p.at)) : p.status === "uploading" ? "uploading…" : p.postedAt ? new Date(p.postedAt).toLocaleDateString() : ""}
-            {p.status === "posted" ? ` · ${compactNum(p.views)} views` : ""}
+            {p.status === "posted" ? ` · ${compactNum(p.views)} views${metricsLine(p.metrics)}` : ""}
             {k && p.status === "posted" ? (val.eligible ? ` · ${money(val.usd)}` : ` · ${compactNum(val.toGo)} views to payout`) : ""}
             {p.error ? ` · ${p.error}` : ""}
           </div>
@@ -1067,7 +1125,8 @@ function AutopilotSettings({ v, run }: { v: BizView; run: Run }) {
           {num("Scan every (min)", "scanEveryMin", a.scanEveryMin, 5, 1440)}
           {num("VODs per day", "maxJobsPerDay", a.maxJobsPerDay, 0, 100)}
           {num("Shorts per VOD", "shortsPerVod", a.shortsPerVod, 1, 50)}
-          {num("Post if score ≥", "minScore", a.minScore, 0, 100, "Only shorts at least this good get posted")}
+          {num("Post if score ≥", "minScore", a.minScore, 0, 100, "Only shorts at least this good get posted (each workspace has its own bar)")}
+          {num("Check feeds every (min)", "rssEveryMin", a.rssEveryMin, 0, 1440, "Read creators' upload feeds this often and clip new uploads at once (0 = off)")}
           <label className="field">
             Post between (hours)
             <span className="toggles" style={{ flexWrap: "nowrap" }}>

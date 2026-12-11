@@ -252,8 +252,8 @@ export async function tiktokStats(accountId: string, ids: string[]): Promise<Map
   // Only public posts have a video ID; drafts and private uploads only have a publish ID.
   const vids = ids.filter((id) => /^\d+$/.test(id));
   for (let i = 0; i < vids.length; i += 20) {
-    const r = await tiktokApi<{ videos?: { id: string; view_count?: number; like_count?: number; comment_count?: number }[] }>(login, "POST", "/v2/video/query/?fields=id,view_count,like_count,comment_count", { filters: { video_ids: vids.slice(i, i + 20) } });
-    for (const v of r.videos ?? []) out.set(String(v.id), { views: v.view_count ?? 0, likes: v.like_count, comments: v.comment_count });
+    const r = await tiktokApi<{ videos?: { id: string; view_count?: number; like_count?: number; comment_count?: number; share_count?: number; duration?: number }[] }>(login, "POST", "/v2/video/query/?fields=id,view_count,like_count,comment_count,share_count,duration", { filters: { video_ids: vids.slice(i, i + 20) } });
+    for (const v of r.videos ?? []) out.set(String(v.id), { views: v.view_count ?? 0, likes: v.like_count, comments: v.comment_count, shares: v.share_count, durationSec: v.duration });
   }
   return out;
 }

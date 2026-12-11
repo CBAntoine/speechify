@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_AUTOPILOT, type Account, type AutopilotSettings, type Campaign, type Creator, type Opportunity, type PostRecord, type Suggestion } from "../../lib/biz.ts";
+import type { Variant, Workspace } from "../../lib/manager.ts";
 import { WORKSPACE } from "../paths.ts";
 
 // The business data: creators, campaigns, accounts, posts and the autopilot's
@@ -11,6 +12,8 @@ export interface BizData {
   creators: Creator[];
   campaigns: Campaign[];
   accounts: Account[];
+  /** Niche groups: creators, the accounts that post them, their campaigns, style and tuning. */
+  workspaces: Workspace[];
   posts: PostRecord[];
   autopilot: AutopilotSettings;
   /** Discovery results from the last scout run. */
@@ -20,8 +23,8 @@ export interface BizData {
   opportunities: Opportunity[];
   opportunitiesAt?: number;
   /** Jobs the autopilot started: job ID → creator and campaign. */
-  jobs: Record<string, { creatorId: string; campaignId?: string; vodId: string; startedAt: number; posted?: boolean }>;
-  status: { lastScanAt?: number; lastStatsAt?: number; lastError?: string; log: { t: number; msg: string; level: "info" | "warn" }[] };
+  jobs: Record<string, { creatorId: string; campaignId?: string; workspaceId?: string; variant?: Variant; vodId: string; startedAt: number; posted?: boolean }>;
+  status: { lastScanAt?: number; lastStatsAt?: number; lastRssAt?: number; lastError?: string; log: { t: number; msg: string; level: "info" | "warn" }[] };
 }
 
 const file = () => path.join(WORKSPACE, "business.json");
@@ -30,6 +33,7 @@ const empty = (): BizData => ({
   creators: [],
   campaigns: [],
   accounts: [],
+  workspaces: [],
   posts: [],
   autopilot: { ...DEFAULT_AUTOPILOT },
   suggestions: [],
