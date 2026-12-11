@@ -1,29 +1,231 @@
 {
-  "updatedAt": "2026-12-10T00:58:01.909Z",
+  "updatedAt": "2026-12-11T03:36:20.558Z",
   "brief": {
-    "date": "2026-12-10",
-    "headline": "49 new GTA VI stories today",
+    "date": "2026-12-11",
+    "headline": "27 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: Travis Scott Spotted Filming Music Video With GTA 6 Lucia Actress Manni L. Perez in Miami",
-        "url": "https://www.ign.com/articles/travis-scott-spotted-filming-music-video-with-gta-6-lucia-actress-manni-l-perez-in-miami"
+        "text": "IGN: Manni L. Perez Wins Best Performance for GTA 6’s Lucia at The Game Awards",
+        "url": "https://www.ign.com/articles/manni-l-perez-wins-best-performance-for-gta-6s-lucia-at-the-game-awards"
       },
       {
-        "text": "IGN: GTA 6 Online Reportedly Won't Be Released Until Summer 2027 at the Earliest",
-        "url": "https://www.ign.com/articles/gta-6-online-release-date-summer-2027-rumor"
+        "text": "IGN: The Weeknd Opens The Game Awards 2026 With Spoilery GTA 6 Performance",
+        "url": "https://www.ign.com/articles/the-weeknd-opens-the-game-awards-2026-with-spoilery-gta-6-performance"
       },
       {
-        "text": "IGN: The British Heart Foundation Is Using One of GTA 6's Best Moments to Teach CPR",
-        "url": "https://www.ign.com/articles/the-british-heart-foundation-gta-6-cpr"
+        "text": "IGN: GTA 6 Finds an Unlikely Fanbase in a French Retirement Home, and They’ve All Fallen in Love With Jason",
+        "url": "https://www.ign.com/articles/gta-6-82-year-old-player-retirement-home"
       },
       {
-        "text": "GameSpot: Black Friday 2026 Console Sales: Which Platform Did The Best?",
-        "url": "https://www.gamespot.com/articles/black-friday-2026-console-sales-which-platform-did-the-best/"
+        "text": "GameSpot: GTA 6 Star Takes Shot At AI During The Game Awards Acceptance Speech",
+        "url": "https://www.gamespot.com/articles/gta-6-star-takes-shot-at-ai-during-game-awards-acceptance-speech/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "28e19b8b29879215",
+      "title": "GTA 6 Lucia actor uses her Game Awards speech to champion humans, not AI",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-lucia-actor-uses-her-game-awards-speech-to-champion-humans-not-ai-what-happens-when-actual-artists-real-people-real-creatives-come-together/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T01:40:25.000Z",
+      "summary": "\"Not just systems, not just AI, but people\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "32955a3f6e6da2dd",
+      "title": "GTA 6 Star Takes Shot At AI During The Game Awards Acceptance Speech",
+      "url": "https://www.gamespot.com/articles/gta-6-star-takes-shot-at-ai-during-game-awards-acceptance-speech/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-11T01:39:13.000Z",
+      "summary": "The Game Awards are fully underway in a night that promises plenty of shocks, surprise reveals, and close-up shots of Hideo Kojima.",
+      "tags": [
+        "pc"
+      ]
+    },
+    {
+      "id": "610c9126d1c615cf",
+      "title": "Lucia actor Manni L Perez wins Best Performance at The Game Awards, says GTA 6 is a testament to the work of 'actual artists, real people, real creatives'",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/lucia-actor-manni-l-perez-wins-best-performance-at-the-game-awards-says-gta-6-is-a-testament-to-the-work-of-actual-artists-real-people-real-creatives/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-11T01:26:06.000Z",
+      "summary": "That's the first big award for Grand Theft Auto 6 of what will probably be many.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "3212c03da58ca601",
+      "title": "Manni L. Perez Wins Best Performance for GTA 6’s Lucia at The Game Awards",
+      "url": "https://www.ign.com/articles/manni-l-perez-wins-best-performance-for-gta-6s-lucia-at-the-game-awards",
+      "source": "IGN",
+      "publishedAt": "2026-12-11T01:24:42.000Z",
+      "summary": "Perez stars in GTA 6 as co-leading character Lucia Caminos.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "63c1647f4cd2301c",
+      "title": "The Weeknd Opens The Game Awards 2026 With Spoilery GTA 6 Performance",
+      "url": "https://www.ign.com/articles/the-weeknd-opens-the-game-awards-2026-with-spoilery-gta-6-performance",
+      "source": "IGN",
+      "publishedAt": "2026-12-11T01:16:34.000Z",
+      "summary": "Pop and R&B star The Weeknd opened up The Game Awards 2026 with a GTA 6 performance that also happened to feature some very spoilery moments from late in the…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d63953e6503fe9c4",
+      "title": "The Game Awards 2026 Kicked Off With A GTA 6 Spoiler, Which Should Be Illegal",
+      "url": "https://www.gamespot.com/articles/the-game-awards-2026-kicked-off-with-a-gta-6-spoiler-and-i-demand-an-explanation/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-11T01:14:24.000Z",
+      "summary": "The Game Awards 2026 has begun, and though it'll be full of award winners and big announcements all night, for some reason, it opened with a GTA 6 spoiler.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "5d8ddd64415355d6",
+      "title": "Live: Watch The Game Awards 2026 Showcase Here",
+      "url": "https://www.purexbox.com/news/2026/12/live-watch-the-game-awards-2026-showcase-here",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-10T22:30:00.000Z",
+      "summary": "The final major gaming event of the year.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "6321692844b9b3b3",
+      "title": "GTA 6 took \"whatever bits of DNA were appropriate\" from Grand Theft Auto 4 and 5, Rockstar lead says",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-criminal-profiles-were-inspired-by-the-tension-in-the-choices-you-had-to-make-in-grand-theft-auto-4-and-5-after-a-rockstar-lead-played-through-them-again/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-10T20:00:00.000Z",
+      "summary": "What better inspiration than Liberty City?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "6cc5f89103c95dae",
+      "title": "The Game Awards 2026 Live Updates: All Of The Winners, Big Game Reveals, And Surprises",
+      "url": "https://kotaku.com/the-game-awards-2026-live-updates-all-of-the-winners-big-game-reveals-and-surprises-2001007148",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-10T19:45:50.000Z",
+      "summary": "Is the GTA 6 sweep as inevitable as it feels?",
+      "tags": [
+        "patch"
+      ]
+    },
+    {
+      "id": "ecb92c2a9932e8ae",
+      "title": "GTA 6 Converted 350k PS4 Players to Upgrade to PS5, Up 70% Year-Over-Year",
+      "url": "https://www.pushsquare.com/news/2026/12/gta-6-converted-350k-ps4-players-to-upgrade-to-ps5-up-70percent-year-over-year",
+      "source": "Push Square",
+      "publishedAt": "2026-12-10T19:00:00.000Z",
+      "summary": "Next-gen finally arrives for some.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "511f73b7be331916",
+      "title": "Rockstar chose GTA 6's location because 'Florida is a good place to give you a wide range of craziness'",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/rockstar-chose-gta-6s-location-because-florida-is-a-good-place-to-give-you-a-wide-range-of-craziness/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-10T17:23:13.000Z",
+      "summary": "Leonida is certainly a wild ride.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "74e9ed4ce1a64fb1",
+      "title": "GTA 6 Online Might Not Be Here For A While, Report Says",
+      "url": "https://www.gamespot.com/articles/gta-6-online-might-not-be-here-for-a-while-report-says/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-10T17:14:13.000Z",
+      "summary": "Grand Theft Auto 6 launched in November and has performed exceptionally well, reportedly reaching 60 million copies sold in just 21 days .",
+      "tags": [
+        "business",
+        "online",
+        "launch"
+      ]
+    },
+    {
+      "id": "db896c4d28163fb1",
+      "title": "Where to find all Illegal Operations in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-illegal-operations/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-10T16:36:47.000Z",
+      "summary": "Below, we lay out the location of all Illegal Operations and Robberies in GTA 6, from every major gang",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ad3775f4484d6ea2",
+      "title": "Xbox’s New Doombox Console Is Dressed Better Than You Are",
+      "url": "https://www.gamespot.com/articles/xboxs-new-doombox-console-is-dressed-better-than-you-are/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-10T16:21:57.000Z",
+      "summary": "Your Xbox games library might be doomed , as Xbox has announced the Doombox.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "74649cb94865f6b6",
+      "title": "Where to find a GTA 6 Piccia Furia",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-piccia-furia/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-10T14:37:12.000Z",
+      "summary": "Here's where to pick up a Piccia Furia, including the purrfect Big Cat special edition",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "e984e0b00d428c38",
+      "title": "GTA 6 Passes 60 Million Copies Sold In 21 Days, Report Says",
+      "url": "https://www.gamespot.com/articles/gta-6-is-now-reportedly-one-of-the-top-10-best-selling-games-ever/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-10T14:30:39.000Z",
+      "summary": "A new report puts GTA 6 's enormous success into further focus, claiming the game has sold about 60 million copies over its first three weeks.",
+      "tags": [
+        "business",
+        "online",
+        "launch"
+      ]
+    },
+    {
+      "id": "1bb0bca1804d0605",
+      "title": "The Game Awards 2026 live report - all the big game reveals while GTA 6 maybe wins everything",
+      "url": "https://www.eurogamer.net/the-game-awards-2026-live-report-news-announcements",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-10T12:55:00.000Z",
+      "summary": "Prepare your pots of coffee, it's The Game Awards 2026, which takes place tonight at an ungodly hour for Europeans (though a more palatable time if you're in…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "19004497bfbf2163",
+      "title": "GTA 6 Finds an Unlikely Fanbase in a French Retirement Home, and They’ve All Fallen in Love With Jason",
+      "url": "https://www.ign.com/articles/gta-6-82-year-old-player-retirement-home",
+      "source": "IGN",
+      "publishedAt": "2026-12-10T10:40:03.000Z",
+      "summary": "82-year-old Jacqueline Bogais has taken to playing GTA 6 after losing her husband earlier this year.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "d8db98900e68c519",
       "title": "How to pull off the perfect Cartel Heist in GTA 6",
@@ -2054,207 +2256,6 @@
       "summary": "One of Grand Theft Auto 6 's early big missions takes place at the end of Chapter 3.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "cef847098e759302",
-      "title": "New PS5 Update Out Now, As Sony Adds Yet Another Layer Of Stability And “Security”",
-      "url": "https://www.gamespot.com/articles/new-ps5-update-out-now-as-sony-adds-yet-another-layer-of-stability-and-security/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-03T12:56:17.000Z",
-      "summary": "Yet another new PS5 firmware update has gone out, bringing not only a fresh round of stability to the console, but also \"security fixes\" to the hardware.",
-      "tags": [
-        "patch",
-        "business",
-        "pc"
-      ]
-    },
-    {
-      "id": "43556189ec8c1f02",
-      "title": "Why Can’t You Get Into The Casinos in GTA 6? Locked Casino Reason, Explained",
-      "url": "https://insider-gaming.com/gta-6-casino-why-cant-you-access-locked-reason/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-03T12:33:34.000Z",
-      "summary": "There are two major casino locations in GTA 6, but you can't access either.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "eb55f96f3d3eccc3",
-      "title": "Fresh Evidence Dildo Puzzle Solution & Walkthrough in GTA 6",
-      "url": "https://insider-gaming.com/fresh-evidence-dildo-gta-6/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-03T12:25:21.000Z",
-      "summary": "If you're having trouble choosing the correct dildo to use in GTA 6's Fresh Evidence puzzle, we have the solution and why it is.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "ab683420cb38d935",
-      "title": "GTA 6 Has ‘1000+ Enterable Buildings’, But Rockstar Stopped Adding More a Year Ago",
-      "url": "https://insider-gaming.com/gta-6-1000-enterable-buildings-rockstar-one-year-ago/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-03T12:18:22.000Z",
-      "summary": "It has been confirmed that GTA 6 has more than 1,000 enterable buildings, but it took Rockstar over a year to fully flesh them out.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "4f941401b975d3ae",
-      "title": "GTA 6 surpasses $5 billion in revenue, analyst says – with nearly 80% coming from PS5 alone",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-surpasses-usd5-billion-in-revenue-analyst-says-with-nearly-80-percent-of-rockstars-earnings-coming-from-ps5-alone-as-xbox-sales-steadily-decrease/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-03T12:17:41.000Z",
-      "summary": "\"PlayStation's marketing deal helped here\"",
-      "tags": [
-        "business"
-      ]
-    },
-    {
-      "id": "b92b8d1af4dc4a2c",
-      "title": "With GTA 6, Rockstar wanted \"to make money matter again,\" and Red Dead 2 helped it figure out how",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/with-gta-6-rockstar-wanted-to-make-money-matter-again-and-red-dead-redemption-2-helped-the-devs-figure-out-how/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-03T12:07:26.000Z",
-      "summary": "\"How do we get the player to empathize with why they’re doing this?\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "207d7c3a6947acf1",
-      "title": "GTA 6 Has An Insane ‘33,000 Unique NPCs’, Rockstar Confirms",
-      "url": "https://insider-gaming.com/gta-6-npc-depth-rockstar-confirms/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-03T12:05:04.000Z",
-      "summary": "In a new interview, Rockstar Games has confirmed just how many unique NPCs make up the wider world in Grand Theft Auto 6.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b28081db9e8af1e9",
-      "title": "Love and destruction in Vice City: the captivating dynamic at the heart of GTA 6",
-      "url": "https://www.eurogamer.net/gta-6-love-and-destruction-captivating-dynamic-at-heart",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-03T11:58:00.000Z",
-      "summary": "GTA is legendary for enabling players to indulge in spectacular destruction.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "83d703265298f40a",
-      "title": "GTA 6 is just as controversial as it's always been, but Rockstar had to find new subjects to mine: 'Showing people in love became the most subversive thing we could do'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-is-just-as-controversial-as-its-always-been-but-rockstar-had-to-find-new-subjects-to-mine-showing-people-in-love-became-the-most-subversive-thing-we-could-do/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-03T11:57:51.000Z",
-      "summary": "Rockstar had to learn \"how to find satire in a post-satire world\".",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "03f7edf1682b2d46",
-      "title": "GTA 6 showing people in love \"became the most subversive thing\" Rockstar could do \"in a polarized world\"",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-focuses-on-romance-because-showing-people-in-love-became-the-most-subversive-thing-we-could-do-in-a-polarized-world-rockstar-lead-says/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-03T11:48:24.000Z",
-      "summary": "In a world of hate, Grand Theft Auto is bringing the love",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "72196a8fef3d7295",
-      "title": "Rockstar employees reportedly \"spooked\" by fears their GTA 6 bonuses could be impacted by voting to recognise union",
-      "url": "https://www.eurogamer.net/rockstar-union-vote-gta-6-bonuses-iwgb",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-03T11:47:00.000Z",
-      "summary": "A new investigation into the failed vote for union recognition at Rockstar Games has discovered that staff were \"spooked\" from supporting the union by…",
-      "tags": [
-        "secrets"
-      ]
-    },
-    {
-      "id": "e253088e3074b5ba",
-      "title": "New PS5 Firmware Update Live Now with Even More Security Fixes",
-      "url": "https://www.pushsquare.com/news/2026/12/new-ps5-firmware-update-live-now-with-even-more-security-fixes",
-      "source": "Push Square",
-      "publishedAt": "2026-12-03T11:45:00.000Z",
-      "summary": "PS5 firmware update 26.08-14.40.00 available now.",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "bee741260046a27b",
-      "title": "How to Get Sticky Bombs in GTA 6—Unlock, Location, and More",
-      "url": "https://insider-gaming.com/gta-6-sticky-bombs-location-unlock/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-03T11:36:41.000Z",
-      "summary": "This guide will explain how to unlock and where to find Sticky Bombs in GTA 6 along with other ways you can tray.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "c208409e70d5f681",
-      "title": "What is the safe code for La Cascara Motel Lieutenant Room in GTA 6?",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-lieutenant-room-safe-code-la-cascara/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-03T11:22:51.000Z",
-      "summary": "La Cascara Motel has a safe on the top floor, in the Lieutenant Room",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "285dd89de2d59907",
-      "title": "GTA 6 Adventures in Babysitting walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-adventures-in-babysitting-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-03T10:59:01.000Z",
-      "summary": "Look after Andres and escape The Vault in this GTA 6 mission",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "23101e9c28afba97",
-      "title": "GTA 6 Too Much Baggage mission walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-too-much-baggage-mission-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-03T10:58:54.000Z",
-      "summary": "How to complete Too Much Baggage in GTA 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "a5116e63f1df75bc",
-      "title": "All Illegal Operations Locations & Key Valuables In GTA 6",
-      "url": "https://insider-gaming.com/all-illegal-operations-locations-key-valuables-in-gta-6/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-03T10:44:01.000Z",
-      "summary": "Here's where to find every Illegal Operation in Grand Theft Auto 6, including all necessary Key Valuables to 100% each one.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "03d20caed1b87749",
-      "title": "How to steal the Piccia Furia in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-piccia-furia-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-03T10:37:03.000Z",
-      "summary": "Collect this fancy car for Randy's list.",
-      "tags": [
-        "tips"
       ]
     }
   ]
