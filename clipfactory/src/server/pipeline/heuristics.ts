@@ -333,9 +333,17 @@ export function momentAt(input: MomentInput, start0: number, end0: number, opts:
   let end = clamp(Math.max(start0, end0), 0, duration);
   if (opts.snap !== false) ({ start, end } = snapEdges(start, end, words, duration));
   const pick = describe(input, ex, start, end, peakIn(ex, start, end));
+  const title = opts.title?.trim();
   return {
     ...pick,
-    ...(opts.title?.trim() ? { title: opts.title.trim(), headline: opts.title.trim().length <= 48 ? opts.title.trim().replace(/[.!?]+$/, "") : undefined } : {}),
+    // Your title leads the description too, as the factory's own titles do.
+    ...(title
+      ? {
+          title,
+          headline: title.length <= 48 ? title.replace(/[.!?]+$/, "") : undefined,
+          description: pick.description.startsWith(`${pick.title} — `) ? title + pick.description.slice(pick.title.length) : pick.description,
+        }
+      : {}),
     ...(opts.hook?.trim() ? { hook: opts.hook.trim().toUpperCase() } : {}),
     reason: opts.reason ?? `You picked ${fmt(start)}–${fmt(end)}.`,
   };

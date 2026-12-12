@@ -2,6 +2,8 @@
 
 Turn a long gameplay VOD with a facecam into captioned 9:16 shorts, and post them to YouTube, TikTok and Instagram. Or let it run your clipping business: it finds who to clip, takes their new VODs as they're published, makes the shorts, posts them across your accounts, and tracks what each paid campaign owes you. Claude Code or Claude Desktop can manage that business for you through Clip Factory's own MCP server. Paste a YouTube, Twitch or Kick link (or drop a recording), and Clip Factory pulls it, finds the moments worth posting, puts the facecam on top and the action below, cleans the audio, cuts each short like an editor would (a cold open on the payoff, punch-in zooms, a whoosh into the cut, word-timed captions with the key words lit), exports platform-ready MP4s with titles and hashtags, and can post them as Shorts, right away or on a schedule.
 
+You stay in charge of every short. Search everything that was said and make a short from any line, trim or retitle one, or fix a misheard name once for good. Only that short renders again. Before a campaign post goes out, it's checked against the campaign's rules, so a clip the reviewer would reject isn't posted.
+
 Up to 18 open-source repos do the work, with Claude (Opus 5.5) as the orchestrator that picks the moments. Every step shows up live in a dashboard modelled on the "Clip Factory /18" video: program monitor, 9:16 output, inspector, render queue, timeline and the 18-repo stack.
 
 It runs on your own computer. There's no subscription. Claude costs about $0.10–0.30 per VOD, and only if you add an API key.
@@ -31,9 +33,10 @@ npm run dev              # http://127.0.0.1:3200
 ```bash
 npm run factory -- "https://www.youtube.com/watch?v=…" --count 8
 npm run factory -- ~/Videos/stream.mp4 --layout split --dub es,de --upscale 4k
+npm run factory -- ~/Videos/stream.mp4 --clip "12:30-13:05 the clutch" --clip "1:02:00+40"
 ```
 
-Options: `--count`, `--min`/`--max` (seconds), `--layout auto|split|crop|fit|cutout`, `--style pop|karaoke|clean`, `--no-captions`, `--no-hook`, `--keep-silence`, `--no-stems`, `--no-denoise`, `--no-slowmo`, `--no-teaser`, `--no-punch`, `--no-sfx`, `--title-bar`, `--progress-bar`, `--censor`, `--no-audience`, `--dub es,de,ja`, `--upscale auto|4k|off`, `--lang en`, `--direction "only the funniest fails"`.
+Options: `--count`, `--min`/`--max` (seconds), `--clip` (a moment you choose; repeat it; only these unless `--count` is given), `--no-clip-calls`, `--layout auto|split|crop|fit|cutout`, `--style pop|karaoke|clean`, `--no-captions`, `--no-hook`, `--keep-silence`, `--no-stems`, `--no-denoise`, `--no-slowmo`, `--no-teaser`, `--no-punch`, `--no-sfx`, `--title-bar`, `--progress-bar`, `--censor`, `--no-audience`, `--dub es,de,ja`, `--upscale auto|4k|off`, `--lang en`, `--direction "only the funniest fails"`.
 
 ### No VOD handy?
 
@@ -54,6 +57,40 @@ Everything lands in `workspace/<job>/export/`:
 | `project.llc` | LosslessCut project; a copy sits next to the source so LosslessCut opens it automatically |
 
 The dashboard's **Shipped** shelf has download buttons, a "Copy post" button and a **Post** button for each short.
+
+## Your hand on the shorts
+
+Under the timeline, each finished job has **Find & clip** and the **Short editor**. Nothing here processes the VOD again. Only the short you add or change renders again (about a minute and a half for a 15-second short on a CPU), and the other shorts keep their files and names.
+
+- **Find any moment.** Search everything that was said. It finds:
+  - the exact words;
+  - names Whisper misheard (one letter off, or a longer form of the word);
+  - words said within a few seconds of each other.
+
+  Each hit shows how hot that moment was, and which short already has it. Pick a hit to loop it in the player. Set IN and OUT from the playhead, or nudge them by 0.2 s or 1 s, then make it a short or save it as a short's new cut. You can also type times: `12:30-13:05 the clutch; 1:02:00+40`. A new short's edges move out to whole sentences, by 2.5 s at most.
+- **Your moments up front.** In **New VOD**, **My moments** takes the same typed times. The job makes those plus its own picks, or only yours with **Only these**. From the terminal, use `--clip`.
+- **"Clip that."** When someone on stream says "clip that", "clip it" or "somebody clip that", the stretch just before it becomes a short, cut before the call. It's on by default; switch it off with the **"Clip that" calls** chip or `--no-clip-calls`.
+- **Edit one short.** Change its title, hook, headline, description or hashtags, trim it, render it again or delete it. Text only re-renders the video when it shows on screen.
+  - Waiting posts of that short pick up the new title and caption, unless you rewrote a post by hand.
+  - A description the factory wrote ("… — from the stream at 12:30.") keeps up with a new title or trim. One you wrote stays as it is.
+  - Deleting a short also drops its waiting posts.
+- **Fix a misheard word once.** Click the wrong words in the short's transcript, type what they should read, and press **Fix**. It's fixed everywhere in the job: the transcript, captions, titles, hooks and descriptions. The shorts that show it render again.
+  - With **Remember** (on by default), every later VOD gets it right too, and a fixed name joins the creator's word list.
+  - **Remembered** lists what it has learned; ✕ forgets one.
+- **Several at once.** Paste several links, one per line, or drop several files. Each becomes its own job.
+- **Lengths.** Presets for 10–15, 15–30, 21–34, 30–60 and 61–90 seconds. TikTok's Creator Rewards only pays for videos over a minute.
+
+The same from code:
+
+| Request | Does |
+| --- | --- |
+| `GET /api/jobs/<id>/search?q=` | Search what was said |
+| `POST /api/jobs/<id>/shorts` | New shorts: `{start, end, title?, hook?}` in seconds, or `{text: "12:30-13:05 the clutch"}` |
+| `PATCH /api/jobs/<id>/shorts/<short>` | Trim (`start`, `end`, `snap`), or new `title`, `hook`, `headline`, `description`, `hashtags` |
+| `POST /api/jobs/<id>/shorts/<short>` | `{action: "render"}` renders it again |
+| `DELETE /api/jobs/<id>/shorts/<short>` | Delete it and its files |
+| `POST /api/jobs/<id>/words` | Fix words: `{from, to, remember}` |
+| `GET` / `DELETE /api/words?from=` | What it has learned, and forget one |
 
 ## Post to YouTube
 
@@ -125,6 +162,16 @@ Turn the autopilot on. The dashboard's server runs it (so does `npm run autopilo
 4. **Schedules** each finished job's shorts that clear your score bar: one account per platform, inside posting hours, spaced out, under each account's daily limit.
 5. **Posts** them when their slot comes. YouTube uploads early and publishes itself at its time.
 6. **Refreshes views** every 3 hours and works out what each campaign owes: its rate, threshold, cap and fee, and only views after submission where the campaign works that way.
+
+**Will it pass?** Before a campaign post goes out, it's checked the way the campaign's reviewer would check it:
+
+- the campaign is joined, active, has budget left and doesn't end first;
+- it pays on that platform, and the short's length fits;
+- the caption has the required text, hashtags and mentions;
+- the video shows the disclosure and watermark the campaign asks for;
+- it's the campaign's creator, and the same short isn't already posted there.
+
+Each waiting post shows ✓ or what's wrong. A post that would be rejected is held with the reason instead of using an upload slot. Fix the rule (for example, turn on the on-screen "#ad"), then **Retry**. **Post anyway** sends it regardless.
 
 Campaigns don't take submissions through an API (Content Rewards has none). When a post goes live, it appears under **Submit to campaigns** with the campaign's countdown. Turn on **Alert me** for a browser notification, copy the link, submit it on the campaign page, and press **Submitted**. If you can't always be there within 30 minutes, turn on **Ask me before posting** and post when you are. Record payouts as they arrive.
 
@@ -200,8 +247,11 @@ Then ask in plain words:
 - "Here's a Vyro campaign: *(paste its page)*. Save it and tell me if it's worth applying."
 - "I got accepted to the MrBeast campaign."
 - "Make a MrBeast workspace with my YouTube and TikTok, research its style, and turn the autopilot on with ask-before-posting."
+- "Find where he says 'no way' in yesterday's VOD and make a 20-second short of it."
+- "It keeps writing Kai Cenat as 'kai sennat'. Fix that everywhere."
+- "Will my scheduled posts pass their campaigns' rules?"
 
-The 23 tools, by step of the plan:
+The 32 tools, by step of the plan:
 
 | Step | Tools |
 | --- | --- |
@@ -211,8 +261,9 @@ The 23 tools, by step of the plan:
 | 3. Apply & join | `update_campaign` (records applied or joined) |
 | 4. Research the style | `research_style` |
 | 5. Clip new uploads | `who_to_clip`, `add_creator`, `update_creator`, `clip_now`, `check_feeds`, `scan_now`, `set_autopilot` |
-| 6. Post & submit | `list_posts`, `approve_post`, `update_post` (records submitted or paid), `cancel_post` |
+| 6. Post & submit | `list_posts`, `check_post` (will it pass the campaign's rules), `approve_post`, `update_post` (records submitted or paid), `cancel_post` |
 | 7. Learn & tune | `get_earnings`, `tune_workspaces` |
+| Your shorts | `list_jobs`, `list_shorts`, `search_transcript`, `make_short`, `edit_short`, `rerender_short`, `delete_short`, `fix_words` |
 
 What to know:
 
@@ -319,4 +370,4 @@ All optional. Put them in `.env.local`.
 - On a CPU, a 90-second test VOD becomes 2–3 shorts in about 4 minutes. Most of the time goes to the final slow-preset encodes and the second caption pass. A GPU and `--full` make the AI steps fast.
 - On headless Linux, MediaPipe needs `sudo apt install libegl1 libgles2`. Without them it falls back to OpenCV.
 - Only clip streams you have the rights to post.
-- Tests: `npm test` covers the captions, layout and tracking maths, moment picking and cut points, dead-air cutting, subtitle parsing, audience signals, the edit (cold open, punch-ins, stressed words, bleeps, sound effects), the composed FFmpeg graph (run through FFmpeg), the Claude requests (picking and watching), YouTube login, upload and scheduling, and the clipping business end to end against stand-ins for Twitch, TikTok and Instagram: scouting, campaigns, scheduling, posting, view tracking and earnings.
+- Tests: `npm test` covers the captions, layout and tracking maths, moment picking and cut points, dead-air cutting, subtitle parsing, audience signals, the edit (cold open, punch-ins, stressed words, bleeps, sound effects), the composed FFmpeg graph (run through FFmpeg), the Claude requests (picking and watching), YouTube login, upload and scheduling, and the clipping business end to end against stand-ins for Twitch, TikTok and Instagram: scouting, campaigns, scheduling, posting, view tracking and earnings. Also: transcript search and word fixes, moments you pick and "clip that" calls, the campaign check, and editing a finished job (add, trim, fix words and delete; the posts that follow; a restart in the middle of a re-render).

@@ -38,6 +38,7 @@ test("your times, title and hook are kept", () => {
   assert.equal(exact.headline, "The bank job");
   assert.equal(exact.hook, "NO WAY");
   assert.equal(exact.reason, "You picked 0:13–0:15.");
+  assert.equal(exact.description, "The bank job — from GTA RP at 0:13.");
   const snapped = momentAt(input(TALK), 13, 15);
   assert.equal(snapped.start, 12.25);
   assert.equal(snapped.end, 16.27);

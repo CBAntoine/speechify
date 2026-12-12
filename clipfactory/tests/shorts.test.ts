@@ -113,6 +113,7 @@ test("editing a finished job's shorts, and the posts that follow them", async ()
   assert.equal(a.short.start, 19.85);
   assert.equal(a.short.end, 33);
   assert.equal(a.short.reason, "You picked 0:19–0:33.");
+  assert.equal(a.short.description, `${a.short.title} — from Bank heist stream at 0:19.`);
   assert.equal(a.short.status, "queued");
   assert.deepEqual(a.overlaps, []);
   assert.deepEqual(runs, [["short_03"]], "only the new short renders");
@@ -130,6 +131,7 @@ test("editing a finished job's shorts, and the posts that follow them", async ()
     typed.added.map((s) => [s.id, s.start, s.end, s.title]),
     [["short_04", 100, 120, "the plan"]],
   );
+  assert.equal(typed.added[0].description, "the plan — from Bank heist stream at 1:40.", "your title leads it");
   assert.equal(typed.errors.length, 2);
   assert.match(typed.errors.join(" | "), /"tomorrow": write it as start-end/);
   assert.match(typed.errors.join(" | "), /9:00–9:30: The start has to be inside the VOD/);
@@ -184,6 +186,12 @@ test("editing a finished job's shorts, and the posts that follow them", async ()
   assert.equal(await postDue(), 0);
   assert.equal(post("short_01").status, "scheduled");
   await finish();
+  assert.equal(short("short_01").description, "kai sennat in the vault", "a description you wrote doesn't move");
+
+  // The description the factory wrote follows a new title and a trim.
+  const moved = editShortAndPosts(job.id, "short_04", { title: "The heist plan", start: 102, end: 118 });
+  assert.equal(moved.short.description, "The heist plan — from Bank heist stream at 1:42.");
+  await finish();
 
   // ── Fix a misheard name: everywhere in the job, remembered, taught to the creator ──
   const fix = fixWordsAndPosts(job.id, [{ from: "kai sennat", to: "Kai Cenat" }]);
@@ -212,6 +220,14 @@ test("editing a finished job's shorts, and the posts that follow them", async ()
   assert.throws(() => fixWordsAndPosts(job.id, [{ from: "duke", to: "Duke" }]), isEdit(409, /rendering/));
   await finish();
   assert.equal(((await act({ action: "short.search", jobId: job.id, query: "Kai Cenat" })) as { hits: unknown[] }).hits.length, 2);
+
+  // A word only in a title (no title bar, not in the captions): the text changes, nothing renders.
+  const quiet = fixWordsAndPosts(job.id, [{ from: "quiet heist", to: "silent heist" }], { remember: false });
+  assert.deepEqual([quiet.changed, quiet.shorts, quiet.learned, quiet.posts], [0, [], false, 1]);
+  assert.equal(short("short_02").title, "Silent heist plan");
+  assert.equal(post("short_02").title, "Silent heist plan");
+  assert.equal(learnedFixes().length, 1, "not remembered");
+  assert.equal(getJob(job.id)!.redo, undefined);
 
   // ── Delete: its files and its waiting post go; nothing else is renamed ──
   const del = deleteShortAndPosts(job.id, "short_02");

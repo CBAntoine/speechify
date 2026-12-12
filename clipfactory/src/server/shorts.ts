@@ -248,6 +248,15 @@ export function editShort(id: string, shortId: string, patch: ShortPatch): { sho
     if (o.titleBar) rerender = true;
   }
   if (description !== undefined && description !== sh.description) next.description = description;
+  else if (description === undefined) {
+    // The description the factory wrote ("<title> — from <stream> at 0:52.") follows a new title
+    // or a trim. Text you wrote around it stays as it is.
+    let d = sh.description;
+    if (next.title && d.startsWith(`${sh.title} — from `)) d = next.title + d.slice(sh.title.length);
+    const at = ` at ${fmt(sh.start)}.`;
+    if (next.start !== undefined && d.endsWith(at)) d = `${d.slice(0, -at.length)} at ${fmt(next.start)}.`;
+    if (d !== sh.description) next.description = d;
+  }
   if (hashtags && hashtags.join(" ") !== sh.hashtags.join(" ")) next.hashtags = hashtags;
   if (!Object.keys(next).length) return { short: sh, rerender: false };
   update(id, (st) => {
@@ -255,7 +264,7 @@ export function editShort(id: string, shortId: string, patch: ShortPatch): { sho
     Object.assign(x, next, { edited: Date.now() });
   });
   writeProjectFiles(getJob(id)!);
-  const what = [next.start !== undefined && `trimmed to ${fmt(next.start)}–${fmt(next.end!)}`, next.title && "new title", next.hook && "new hook", next.headline !== undefined && "new headline", next.description !== undefined && "new description", next.hashtags && "new hashtags"].filter(Boolean).join(", ");
+  const what = [next.start !== undefined && `trimmed to ${fmt(next.start)}–${fmt(next.end!)}`, next.title && "new title", next.hook && "new hook", next.headline !== undefined && "new headline", description !== undefined && next.description !== undefined && "new description", next.hashtags && "new hashtags"].filter(Boolean).join(", ");
   log(id, `You changed ${shortId}: ${what}${rerender ? "; rendering it again" : ""}`, "info");
   if (rerender) enqueueShorts(id, [shortId]);
   return { short: getJob(id)!.shorts.find((x) => x.id === shortId)!, rerender };
@@ -336,14 +345,15 @@ export function fixWords(id: string, fixes: WordFix[], opts: { remember?: boolea
     // The fixed spelling primes Whisper if this job is ever run again.
     const terms = clean.map((f) => f.to).filter((v) => /[\p{Lu}\d]/u.test(v) && v.length <= 40);
     if (terms.length) st.options.vocabulary = [...new Set([...(st.options.vocabulary ?? []), ...terms])].slice(0, 40);
+    // What's in the picture: the hook always, the title bar (headline, else title) only when it's on.
+    const onScreen = (x: Pick<Short, "title" | "hook" | "headline">) => `${x.hook}\n${st.options.titleBar ? (x.headline ?? x.title) : ""}`;
     for (const sh of st.shorts) {
-      const before = `${sh.title}\n${sh.hook}\n${sh.headline ?? ""}`;
+      const before = onScreen(sh);
       sh.title = fixText(sh.title, clean);
       sh.hook = fixText(sh.hook, clean).toUpperCase();
       if (sh.headline) sh.headline = fixText(sh.headline, clean);
       sh.description = fixText(sh.description, clean);
-      const shown = before !== `${sh.title}\n${sh.hook}\n${sh.headline ?? ""}`;
-      if (shown || applyFixes(near(sh), clean).changed) affected.push(sh.id);
+      if (before !== onScreen(sh) || applyFixes(near(sh), clean).changed) affected.push(sh.id);
     }
   });
   addJobFixes(id, clean);
