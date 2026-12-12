@@ -1,29 +1,300 @@
 {
-  "updatedAt": "2026-12-11T03:36:20.558Z",
+  "updatedAt": "2026-12-12T03:28:12.858Z",
   "brief": {
-    "date": "2026-12-11",
-    "headline": "27 new GTA VI stories today",
+    "date": "2026-12-12",
+    "headline": "34 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: Manni L. Perez Wins Best Performance for GTA 6’s Lucia at The Game Awards",
-        "url": "https://www.ign.com/articles/manni-l-perez-wins-best-performance-for-gta-6s-lucia-at-the-game-awards"
+        "text": "IGN: The Witcher 4’s Game Director on a GTA 5 to GTA 6-Style Generation Leap: ‘For Sure the Scale, the Fidelity’",
+        "url": "https://www.ign.com/articles/the-witcher-4s-game-director-on-a-gta-5-to-gta-6-style-generation-leap-for-sure-the-scale-the-fidelity"
       },
       {
-        "text": "IGN: The Weeknd Opens The Game Awards 2026 With Spoilery GTA 6 Performance",
-        "url": "https://www.ign.com/articles/the-weeknd-opens-the-game-awards-2026-with-spoilery-gta-6-performance"
+        "text": "GameSpot: Zombie Games Are So Back",
+        "url": "https://www.gamespot.com/articles/zombie-games-2027/"
       },
       {
-        "text": "IGN: GTA 6 Finds an Unlikely Fanbase in a French Retirement Home, and They’ve All Fallen in Love With Jason",
-        "url": "https://www.ign.com/articles/gta-6-82-year-old-player-retirement-home"
+        "text": "GameSpot: Capcom Got 13 Nominations At The Game Awards And Somehow Won Absolutely Nothing",
+        "url": "https://www.gamespot.com/articles/capcom-got-13-nominations-at-the-game-awards-and-somehow-won-absolutely-nothing/"
       },
       {
-        "text": "GameSpot: GTA 6 Star Takes Shot At AI During The Game Awards Acceptance Speech",
-        "url": "https://www.gamespot.com/articles/gta-6-star-takes-shot-at-ai-during-game-awards-acceptance-speech/"
+        "text": "GameSpot: GTA 6 Is Now The Biggest Winner In TGA History, But With A Big Asterisk",
+        "url": "https://www.gamespot.com/articles/gta-6-is-now-the-biggest-winner-in-tga-history-but-with-a-big-asterisk/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "90bb5aa7f87aa151",
+      "title": "How to Find and Complete M7 Weed Grow in GTA 6—Location & All Key Valuables",
+      "url": "https://insider-gaming.com/how-to-find-and-complete-m7-weed-grow-in-gta-6-location-all-key-valuables/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-12T00:53:32.000Z",
+      "summary": "Here’s a detailed guide to finding the M7 Weed Grow illegal operation in GTA 6 and grabbing all its key valuables.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "29709b596b1e1759",
+      "title": "Zombie Games Are So Back",
+      "url": "https://www.gamespot.com/articles/zombie-games-2027/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-12T00:24:52.000Z",
+      "summary": "I've said it many times in my writing career: I'll never grow bored of zombie games.",
+      "tags": [
+        "patch",
+        "pc",
+        "launch"
+      ]
+    },
+    {
+      "id": "6bdb5ca683b00ce2",
+      "title": "Grand Theft Auto 6 No Longer Has A 99 On Metacritic And That’s Fine",
+      "url": "https://kotaku.com/grand-theft-auto-6-no-longer-has-a-99-on-metacritic-and-thats-fine-2001007945",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-11T21:45:51.000Z",
+      "summary": "Its still one of highest-reviewed games ever, sold a zillion copies, and doesn't need to be defended",
+      "tags": [
+        "reviews",
+        "business"
+      ]
+    },
+    {
+      "id": "045c003ba7206e11",
+      "title": "Final Fantasy 7 Revelation Will Demand 250 GB ‘Or More’ Of Your SSD",
+      "url": "https://kotaku.com/final-fantasy-7-revelation-will-demand-250-gb-or-more-of-your-ssd-2001007916",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-11T20:30:01.000Z",
+      "summary": "That's more than Grand Theft Auto 6 , which needs around 215 GB on PS5 and Xbox",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "c4922da0a0363f40",
+      "title": "GTA 6 Players Can Officially Get a DSLR Camera In-Game, Here's How",
+      "url": "https://www.polygon.com/gta-6-dslr-camera-how-to-get-grand-theft-auto/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-11T20:00:18.000Z",
+      "summary": "You can steal a DSLR camera in GTA 6 from a tourist, but it's missing one key feature: the ability to take photos.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "fa7b183575964791",
+      "title": "God of War lead calls GTA 6 a \"masterpiece that didn’t have to be\"",
+      "url": "https://www.gamesradar.com/games/open-world/god-of-war-lead-says-gta-6-is-a-masterpiece-that-didnt-have-to-be-and-you-almost-wonder-how-it-was-achievable/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T19:34:38.000Z",
+      "summary": "Well when you put it like that, I understand all the hype",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "43ac0d1728cae5cf",
+      "title": "GTA 6 Is The Sexiest Game In The Series And It’s Not Even Close",
+      "url": "https://kotaku.com/gta-6-is-atually-the-sexiest-game-in-the-series-2001007859",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-11T18:00:59.000Z",
+      "summary": "Fellas, is it gay to have sex with your big-bootied Latina girlfriend on a daily basis?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "2e9092555717130c",
+      "title": "After rejecting Rockstar, a GTA 6 radio host took the role once he could block bands he didn’t like",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/after-turning-down-rockstar-one-gta-6-radio-host-took-the-role-once-he-could-block-bands-he-didnt-like-i-would-never-pick-that-song-i-hate-this-f-king-band/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T17:34:08.000Z",
+      "summary": "Slayer's guitarist knows what he enjoys",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "c1aef9e7879ebbe6",
+      "title": "Actually, GTA 6 did beat Clair Obscur: Expedition 33's Game Awards record, just not in 1 night",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/actually-gta-6-did-beat-clair-obscur-expedition-33s-game-awards-record-it-just-didnt-do-it-all-in-1-night/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T16:38:31.000Z",
+      "summary": "Rockstar had two statues going in",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "e116fb02a3bb2320",
+      "title": "Sony Still Takes Two Game Awards in Softer Year for PS5 First-Party",
+      "url": "https://www.pushsquare.com/news/2026/12/sony-still-takes-two-game-awards-in-softer-year-for-ps5-first-party",
+      "source": "Push Square",
+      "publishedAt": "2026-12-11T16:00:00.000Z",
+      "summary": "Rockstar thanks PlayStation for partnership on GTA 6.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "c0c434cbdfbe5a89",
+      "title": "With the results in, GTA 6 is the big winner of this year's The Game Awards, and it's technically the show's biggest winner yet",
+      "url": "https://www.eurogamer.net/the-game-awards-2026-gta-6-award-winners",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-11T15:09:20.000Z",
+      "summary": "More specifically, Rockstar's billion dollar crime caper secured the top spot across eight categories: GTA 6 won Game of the Year, Best Game Direction, Best…",
+      "tags": [
+        "tips",
+        "reviews"
+      ]
+    },
+    {
+      "id": "5f486a1d4e2fe08f",
+      "title": "Capcom Got 13 Nominations At The Game Awards And Somehow Won Absolutely Nothing",
+      "url": "https://www.gamespot.com/articles/capcom-got-13-nominations-at-the-game-awards-and-somehow-won-absolutely-nothing/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-11T14:55:35.000Z",
+      "summary": "Capcom has had a phenomenal 2026, dropping several critical--and commercial--wins throughout the year.",
+      "tags": [
+        "reviews",
+        "launch"
+      ]
+    },
+    {
+      "id": "4b497874018d7bff",
+      "title": "The Witcher 4’s Game Director on a GTA 5 to GTA 6-Style Generation Leap: ‘For Sure the Scale, the Fidelity’",
+      "url": "https://www.ign.com/articles/the-witcher-4s-game-director-on-a-gta-5-to-gta-6-style-generation-leap-for-sure-the-scale-the-fidelity",
+      "source": "IGN",
+      "publishedAt": "2026-12-11T14:30:00.000Z",
+      "summary": "The Witcher 4's game director discusses the GTA 5 to GTA 6-like generational leap between Wild Hunt and Ciri's upcoming adventure.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "9c00cd1921a27c4b",
+      "title": "GTA 6 Is Now The Biggest Winner In TGA History, But With A Big Asterisk",
+      "url": "https://www.gamespot.com/articles/gta-6-is-now-the-biggest-winner-in-tga-history-but-with-a-big-asterisk/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-11T14:13:12.000Z",
+      "summary": "Rockstar's GTA 6 won eight total awards at The Game Awards , including overall Game of the Year.",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "d220ff1922272b31",
+      "title": "Everything looks like GTA VI now",
+      "url": "https://www.theverge.com/entertainment/1054067/gta-6-real-world",
+      "source": "The Verge",
+      "publishedAt": "2026-12-11T14:00:00.000Z",
+      "summary": "Play too much Grand Theft Auto VI and you might experience some strange symptoms.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "521126e58a190eb1",
+      "title": "How to sell and register cars with advanced trackers in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-remove-advanced-tracker/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T11:53:29.000Z",
+      "summary": "Advanced tracker cars in GTA 6 are a pain to deal with, and the ability to register them isn't available until late in the game",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "d476880dd1dd488a",
+      "title": "GTA 6 fans furious as The Game Awards casually spoil one of Rockstar's final missions with 0 warning",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-fans-furious-as-the-game-awards-casually-spoil-one-of-rockstars-final-missions-with-no-warning-i-genuinely-cant-believe-they-did-that/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T11:38:35.000Z",
+      "summary": "\"Who greenlit this?\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "2543f93e6fa29886",
+      "title": "Vote now to have your say in Eurogamer readers' top 50 games of 2026",
+      "url": "https://www.eurogamer.net/vote-now-eurogamer-readers-top-50-games-of-2026",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-11T09:00:00.000Z",
+      "summary": "Somehow another year has passed, and what a year in gaming it's been!",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "228548d82558bfaa",
+      "title": "How to get the Devil's Rope Gauntlet in GTA 6",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-devils-rope-gauntlet/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-11T06:04:45.000Z",
+      "summary": "A bulletproof standout based on the Bravado Gauntlet Hellfire.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "192bb36663f51268",
+      "title": "GTA 6 boss says players still want \"single-player experiences of all shapes and sizes\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-boss-says-players-still-want-single-player-experiences-of-all-shapes-and-sizes-as-rockstar-steamrolls-the-game-awards-and-bags-goty/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-11T04:56:16.000Z",
+      "summary": "Rockstar all but sweeped the evening",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ea8216f6d0b0c5fd",
+      "title": "Grand Theft Auto 6 dominates The Game Awards 2026",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto-6-dominates-the-game-awards-2026/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-11T04:34:23.000Z",
+      "summary": "Here's the full list of winners.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "a463ca36e68c6ed1",
+      "title": "Guide: All The Game Awards 2026 Winners",
+      "url": "https://www.pushsquare.com/guides/all-the-game-awards-2026-winners",
+      "source": "Push Square",
+      "publishedAt": "2026-12-11T04:15:00.000Z",
+      "summary": "Every category winner revealed.",
+      "tags": [
+        "tips",
+        "reviews",
+        "online"
+      ]
+    },
+    {
+      "id": "439dc281e7283565",
+      "title": "The Game Awards 2026: Complete list of winners as GTA 6 wins Game of the Year and 7 more awards",
+      "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/",
+      "source": "VGC",
+      "publishedAt": "2026-12-11T04:11:14.000Z",
+      "summary": "Here's everyone who took home a prize at The Game Awards",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "e7111df8b0a2e729",
+      "title": "Here's The Full List Of Award Winners From The Game Awards 2026",
+      "url": "https://www.purexbox.com/news/2026/12/heres-the-full-list-of-award-winners-from-the-game-awards-2026",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-11T04:11:00.000Z",
+      "summary": "Including for Game of the Year.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "28e19b8b29879215",
       "title": "GTA 6 Lucia actor uses her Game Awards speech to champion humans, not AI",
@@ -88,6 +359,19 @@
       "summary": "The Game Awards 2026 has begun, and though it'll be full of award winners and big announcements all night, for some reason, it opened with a GTA 6 spoiler.",
       "tags": [
         "news"
+      ]
+    },
+    {
+      "id": "f1fcaf9e36a39583",
+      "title": "The Game Awards 2026: All The Biggest Announcements And Games",
+      "url": "https://www.gamespot.com/articles/the-game-awards-2026-all-the-biggest-announcements-and-games/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-11T00:00:00.000Z",
+      "summary": "As the holiday season approaches, so too does The Game Awards, the annual video game awards ceremony and trailer extravaganza hosted by Geoff Keighley.",
+      "tags": [
+        "patch",
+        "secrets",
+        "business"
       ]
     },
     {
@@ -1974,286 +2258,6 @@
       "source": "GamesRadar+",
       "publishedAt": "2026-12-04T15:35:36.000Z",
       "summary": "When you're looking for the GTA 6 Benefacta Dubsta to check off Randy's list, here's where to go",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "1a183d09b59f299e",
-      "title": "GTA 6: Ocelot Jugular vehicle location",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-ocelot-jugular-vehicle-location/",
-      "source": "VGC",
-      "publishedAt": "2026-12-04T15:30:06.000Z",
-      "summary": "How to find an Ocelot Jugular that respawns over time in Grand Theft Auto 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "a4a5c5731e7e5068",
-      "title": "GTA 6 modder uncovers map that looks like Liberty City hiding in a minigame, building up DLC hopes",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-modder-uncovers-map-that-looks-just-like-liberty-city-hiding-in-a-minigame-building-up-dlc-hopes-thanks-to-the-absurd-level-of-detail-we-were-never-meant-to-see/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T15:29:08.000Z",
-      "summary": "Rockstar is just flexing at this point",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b4e0ca1911e3587b",
-      "title": "GTA 6’s Music Will Take Center Stage At The Game Awards",
-      "url": "https://www.gamespot.com/articles/gta-6-music-will-take-center-stage-at-the-game-awards/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-04T15:13:10.000Z",
-      "summary": "The year's biggest game, Grand Theft Auto 6, is officially headed to The Game Awards.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "b9adb6928489a593",
-      "title": "GTA 6: Gang Panther location, secret Unique Animal",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-gang-panther-location-secret-unique-animal/",
-      "source": "VGC",
-      "publishedAt": "2026-12-04T15:04:00.000Z",
-      "summary": "How to find the Beaded Leonida Panther and more loot in Grand Theft Auto 6",
-      "tags": [
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "fc063978e53c74bd",
-      "title": "Rockstar wanted GTA 6 \"to be funny,\" but had to work out \"how to find satire in a post-satire world\"",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-wanted-gta-6-to-be-funny-but-had-to-work-out-how-to-find-satire-in-a-post-satire-world/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T14:54:26.000Z",
-      "summary": "\"We're all older now, and especially now, nihilism just felt like a poor fit\"",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "4d9a5bb53ffaf82c",
-      "title": "Rockstar's Rob Nelson on How GTA 6 Makes Money Matter More Than GTA 5 And Red Dead Redemption 2 Ever Did",
-      "url": "https://www.ign.com/articles/rockstars-rob-nelson-on-how-gta-6-makes-money-matter-more-than-gta-5-and-red-dead-redemption-2-ever-did",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T13:37:28.000Z",
-      "summary": "GTA 6 head of development Rob Nelson has explained how the decision to bake the need to accumulate money directly into the game's narrative stemmed from a…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b13fe382bc5fcdfe",
-      "title": "How to find a nile monitor in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-nile-monitor/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T13:07:06.000Z",
-      "summary": "Here's where you need to look to find Nile monitors for Bret in Grand Theft Auto 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "d5b22c0c39867d3d",
-      "title": "GTA 6: Full Giant Crab mission walkthrough, secret Unique Animal",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-giant-karkinos-crab-walkthrough-secret-unique-animal/",
-      "source": "VGC",
-      "publishedAt": "2026-12-04T12:55:50.000Z",
-      "summary": "Every code and puzzle solution to find and hunt the Giant Mutant Karkinos Crab in Grand Theft Auto 6",
-      "tags": [
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "5c7e6b259c495b82",
-      "title": "'This Is the New Benchmark for All of Us' — Video Game Developers Explain Why GTA 6 Is So Special",
-      "url": "https://www.ign.com/articles/this-is-the-new-benchmark-video-game-developers-blown-away-by-gta-6",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T12:36:15.000Z",
-      "summary": "How do other game developers feel about GTA 6?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ecdab44f4ebc6c80",
-      "title": "GTA 6 had to draw the line with realism to avoid \"boring\" features, says Rockstar boss",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-had-to-draw-the-line-with-realism-to-avoid-boring-features-says-rockstar-boss-were-not-going-to-go-up-to-the-cashier-and-pay/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T12:25:16.000Z",
-      "summary": "Moments of role-play have to feel \"additive,\" otherwise they \"would be an annoying level of realism\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d54979a2848bd89b",
-      "title": "Sony Selling Preorders For Refurbished PS5 Consoles Is Proof We Live In Hell",
-      "url": "https://www.gamespot.com/articles/sony-selling-preorders-for-refurbished-ps5-consoles-is-proof-we-live-in-hell/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-04T12:24:11.000Z",
-      "summary": "If you're looking for a PlayStation 5 this holiday season, your best bet might be to preorder a refurbished console directly through Sony.",
-      "tags": [
-        "business",
-        "launch"
-      ]
-    },
-    {
-      "id": "4cb2fa14fd4626ca",
-      "title": "Some GTA 6 Players Are Confused About How to Get the Various Chapter 3 Final Mission Endings — Here's How It Actually Works",
-      "url": "https://www.ign.com/articles/some-gta-6-players-are-confused-about-how-to-get-the-various-chapter-3-final-mission-endings-heres-how-it-actually-works",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T12:21:21.000Z",
-      "summary": "Some GTA 6 players are confused about how to get the various Chapter 3 final mission endings — here's how it actually works.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "042342c059ff8f87",
-      "title": "Where to get a GTA 6 Bravado Banshee for Randy",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-bravado-banshee/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T12:15:12.000Z",
-      "summary": "If you're looking to pick up a Bravado Banshee in GTA 6, there's one in particular that I recommend",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "72ba13eef1e5afe0",
-      "title": "When to sell Audacity coin in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-audacity-coin-dacity/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T10:17:08.000Z",
-      "summary": "The perfect moment to sell your DaCity coin in GTA 6 is during the final mission",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d37217b8f65cd1d6",
-      "title": "From Picking Up Lucia to Becoming Irredeemable, Here Are All the Ways People Are Already Speedrunning GTA 6",
-      "url": "https://www.ign.com/articles/gta-6-speedrunning-irredeemable-pick-up-lucia-1-million-dollars",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T09:06:29.000Z",
-      "summary": "The leaderboards for GTA 6 speedrunning open later this month.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d8285017558d5d2c",
-      "title": "How to get the Gallivanter Baller ST-D in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-gallivanter-baller-std-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-04T05:24:23.000Z",
-      "summary": "Randy's after a terrific car with a rather unfortunate name.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "bb8ad06dd10641bf",
-      "title": "How to get the Ascot Paragon in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-ascot-paragon-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-04T04:09:36.000Z",
-      "summary": "Randy's request sends you to the cultish grounds of Chateau Cellerica.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "b4577c7f038c0eec",
-      "title": "The Biggest GTA 6 Merch Drops We've Found So Far in 2026",
-      "url": "https://www.ign.com/articles/best-grand-theft-auto-6-merchandise",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T00:17:00.000Z",
-      "summary": "Score a six-star wanted haul with the best Grand Theft Auto 6 merch released so far.",
-      "tags": [
-        "reviews",
-        "launch"
-      ]
-    },
-    {
-      "id": "d6a52d0cf397677f",
-      "title": "While issuing takedowns against thousands of unofficial GTA 6 port projects online, Take-Two casually confirmed its own 'commercial release' of GTA 6 on PC",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/while-issuing-takedowns-against-thousands-of-unofficial-gta-6-port-projects-online-take-two-casually-confirmed-its-own-commercial-release-of-gta-6-on-pc/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-03T23:18:34.000Z",
-      "summary": "Well, there it is.",
-      "tags": [
-        "business",
-        "launch"
-      ]
-    },
-    {
-      "id": "71eeb52e481bb2cf",
-      "title": "Here's Why GTA 6's Casinos Are Locked and Prohibit You From Gambling",
-      "url": "https://www.ign.com/articles/gta-6-locked-casino-reason-rockstar-games",
-      "source": "IGN",
-      "publishedAt": "2026-12-03T22:44:33.000Z",
-      "summary": "GTA 6 doesn't allow players to visit any of its massive casinos, but that doesn't mean it will always be that way.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "371975d2422865cd",
-      "title": "Sony is offering preorders for refurbished PS5s — this is where we’re at",
-      "url": "https://www.theverge.com/gadgets/1049862/sony-playstation-5-refurbished-preorders",
-      "source": "The Verge",
-      "publishedAt": "2026-12-03T20:13:23.000Z",
-      "summary": "If you’ve been scrambling to buy a PlayStation 5 to gift for the holidays, or just to give yourself to play Grand Theft Auto VI, you know how difficult it’s…",
-      "tags": [
-        "business"
-      ]
-    },
-    {
-      "id": "e1402bb19e689a39",
-      "title": "Where to find One-Eyed Willie's in GTA 6 for unique vehicle customizations",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-one-eyed-willies/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-03T17:32:23.000Z",
-      "summary": "The GTA 6 One-Eyed Willie's Mod Shop is exclusive to the Ultimate Edition and provides bespoke mystery paint jobs for all vehicles",
-      "tags": [
-        "secrets"
-      ]
-    },
-    {
-      "id": "343f104cc1c18007",
-      "title": "GTA 6’s Motorcycles Have One Terrifyingly Realistic Feature That Riders Will Recognize",
-      "url": "https://www.gamespot.com/articles/gta-6-motorcycles-have-one-terrifyingly-realistic-feature-that-riders-will-recognize/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-03T17:27:09.000Z",
-      "summary": "We've been in awe of the small details in GTA 6 for weeks now, but if you ride a motorcycle, you're in for a treat when you hop on a pocket rocket.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "1326616b49690aaa",
-      "title": "The GTA 6 Physical Map Is Now Available From Rockstar Games",
-      "url": "https://www.purexbox.com/news/2026/12/the-gta-6-physical-map-is-now-available-from-rockstar-games",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-03T17:08:00.000Z",
-      "summary": "Be warned of the shipping costs though.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "af4b185205ef0e7b",
-      "title": "One of GTA 6's best missions has two dramatically different outcomes, and nobody seems to know what causes them",
-      "url": "https://www.eurogamer.net/grand-theft-auto-6-the-cartel-heist-nicole-player-debate",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-03T15:05:00.000Z",
-      "summary": "One of Grand Theft Auto 6 's early big missions takes place at the end of Chapter 3.",
       "tags": [
         "news"
       ]
