@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { checkPost, rejection, type Verdict } from "../../lib/approval.ts";
 import { campaignOpen, captionFor, directionFrom, lessons, localDay, nextSlot, PLATFORM_NAME, PLATFORMS, type Account, type Campaign, type Creator, type PostRecord, type Vod } from "../../lib/biz.ts";
 import { metricsFrom, tune, workspaceOf, workspaceOptions, type TuningDecision, type Variant } from "../../lib/manager.ts";
 import { defaultPost } from "../../lib/post-text.ts";
@@ -328,6 +329,70 @@ export function accountsFor(creatorId: string | undefined, campaign?: Campaign):
   return out;
 }
 
+/** A post's title and caption, from its short and the campaign's rules. */
+export function postText(job: Pick<JobState, "source">, short: Pick<Short, "title" | "description" | "hashtags">, platform: PostRecord["platform"], campaign?: Campaign): { title: string; caption: string } {
+  const base = defaultPost(job, short);
+  const description = platform === "youtube" ? base.description.replace(/\n\n#[^\n]*$/, "") : short.description;
+  return { title: short.title, caption: captionFor(platform, { title: short.title, description, hashtags: short.hashtags }, campaign?.rules) };
+}
+
+/**
+ * You changed a short's title, description or hashtags: its posts that haven't
+ * gone out say the same, unless you'd rewritten a post by hand.
+ */
+export function refreshPosts(job: JobState, before: Pick<Short, "title" | "description" | "hashtags">, shortId: string): number {
+  const now = job.shorts.find((s) => s.id === shortId);
+  if (!now) return 0;
+  const d = biz();
+  return mutate((dd) => {
+    let n = 0;
+    for (const p of dd.posts) {
+      if (p.jobId !== job.id || p.shortId !== shortId || p.status !== "scheduled") continue;
+      const campaign = p.campaignId ? d.campaigns.find((k) => k.id === p.campaignId) : undefined;
+      const was = postText(job, before, p.platform, campaign);
+      const next = postText(job, now, p.platform, campaign);
+      let changed = false;
+      if (p.title === was.title && p.title !== next.title) {
+        p.title = next.title;
+        changed = true;
+      }
+      if (p.caption === was.caption && p.caption !== next.caption) {
+        p.caption = next.caption;
+        changed = true;
+      }
+      if (changed) {
+        p.hook = now.hook;
+        n++;
+      }
+    }
+    return n;
+  });
+}
+
+/** You deleted a short: its posts that haven't gone out go too. Returns how many. */
+export function dropPosts(jobId: string, shortId: string): number {
+  return mutate((d) => {
+    const before = d.posts.length;
+    d.posts = d.posts.filter((p) => !(p.jobId === jobId && p.shortId === shortId && (p.status === "scheduled" || p.status === "failed")));
+    return before - d.posts.length;
+  });
+}
+
+/** Words you fixed in a creator's VOD get spelled right in their next VODs too. Returns the creator's name. */
+export function teachCreator(jobId: string, terms: string[]): string | undefined {
+  const link = biz().jobs[jobId];
+  const clean = terms.map((t) => t.trim()).filter((t) => t && t.length <= 40);
+  if (!link || !clean.length) return undefined;
+  return mutate((d) => {
+    const c = d.creators.find((x) => x.id === link.creatorId);
+    if (!c) return undefined;
+    const have = new Set((c.vocabulary ?? []).map((v) => v.toLowerCase()));
+    const add = clean.filter((t) => !have.has(t.toLowerCase()));
+    if (add.length) c.vocabulary = [...(c.vocabulary ?? []), ...add].slice(-60);
+    return c.name;
+  });
+}
+
 /** Put a finished job's best shorts into posting slots on each account. Returns how many posts were scheduled. */
 export function schedulePosts(job: JobState, creatorId?: string, campaignId?: string, shortIds?: string[]): number {
   const d = biz();
@@ -347,7 +412,6 @@ export function schedulePosts(job: JobState, creatorId?: string, campaignId?: st
         .posts.filter((p) => p.accountId === a.id && p.status !== "failed")
         .map((p) => new Date(p.at).getTime());
       const at = nextSlot(taken, { hours: d.autopilot.postHours, spacingMin: d.autopilot.spacingMin, dailyLimit: a.dailyLimit });
-      const base = defaultPost(job, short);
       const post: PostRecord = {
         id: newId("pst"),
         platform: a.platform,
@@ -356,8 +420,7 @@ export function schedulePosts(job: JobState, creatorId?: string, campaignId?: st
         shortId: short.id,
         creatorId,
         campaignId: campaign?.id,
-        title: short.title,
-        caption: captionFor(a.platform, { title: short.title, description: a.platform === "youtube" ? base.description.replace(/\n\n#[^\n]*$/, "") : short.description, hashtags: short.hashtags }, campaign?.rules),
+        ...postText(job, short, a.platform, campaign),
         status: "scheduled",
         at: new Date(at).toISOString(),
         views: 0,
@@ -375,6 +438,23 @@ export function schedulePosts(job: JobState, creatorId?: string, campaignId?: st
     }
   }
   return n;
+}
+
+/** "Will it pass?": a post checked against its campaign's rules, with its short and account as they are now. */
+export function checkFor(p: PostRecord, now = Date.now()): Verdict {
+  const d = biz();
+  const job = getJob(p.jobId);
+  const a = d.accounts.find((x) => x.id === p.accountId);
+  return checkPost({
+    post: p,
+    campaign: p.campaignId ? d.campaigns.find((k) => k.id === p.campaignId) : undefined,
+    short: job?.shorts.find((s) => s.id === p.shortId),
+    options: job?.options,
+    account: a,
+    accountReady: a ? publisherReady(a) : undefined,
+    posts: d.posts,
+    now,
+  });
 }
 
 /** Upload what's due. YouTube goes up early and publishes itself at its time; the others post at their time. */
@@ -400,13 +480,24 @@ export async function postDue(limit = 3): Promise<number> {
         const x = dd.posts.find((y) => y.id === p.id);
         if (x) Object.assign(x, patch);
       });
-    if (!a || !job || !short?.file) {
-      set({ status: "failed", error: !a ? "The account was removed" : "The short is gone" });
+    // Being rendered again after an edit: it goes out on a later tick, with the new cut.
+    if (short && (short.status === "queued" || short.status === "rendering")) continue;
+    if (!a || !job || !short?.file || short.status === "failed") {
+      set({ status: "failed", error: !a ? "The account was removed" : short?.status === "failed" ? `The short didn't render: ${short.error ?? "render it again"}` : "The short is gone" });
       continue;
     }
     if (!publisherReady(a)) {
       set({ status: "failed", error: `${PLATFORM_NAME[a.platform]} isn't connected` });
       continue;
+    }
+    // A campaign post its reviewer would reject earns nothing and uses up a slot: hold it and say why.
+    if (p.campaignId && !p.override) {
+      const why = rejection(checkFor(p, now));
+      if (why) {
+        set({ status: "failed", error: why });
+        bizLog(`Held back ${job.name}/${short.id} for ${a.name}: ${why}`, "warn");
+        continue;
+      }
     }
     set({ status: "uploading", error: undefined });
     const t = new Date(p.at).getTime();

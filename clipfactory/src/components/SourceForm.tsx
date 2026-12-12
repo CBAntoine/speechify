@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { parseMoments } from "@/lib/transcript";
 import { DEFAULT_OPTIONS, TOOLS, type JobOptions, type Privacy, type StackReport, type YouTubeStatus } from "@/lib/types";
 
 const DUB_LANGS = [
@@ -11,19 +12,44 @@ const DUB_LANGS = [
   ["pt", "PT"],
 ] as const;
 
+/** Lengths people ask for by name: [shortest, longest, label, why]. */
+const LENGTHS: [number, number, string, string][] = [
+  [10, 15, "10–15 s", "Hook and payoff only: the fastest loop"],
+  [15, 30, "15–30 s", "Quick moments"],
+  [21, 34, "21–34 s", "The length many Shorts clippers aim for"],
+  [30, 60, "30–60 s", "Room for a setup"],
+  [61, 90, "61–90 s", "Over a minute, which TikTok's Creator Rewards Program has required"],
+];
+
 type Opts = Omit<JobOptions, "url" | "file">;
+
+const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|flv|ts)$/i;
 
 export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus | null; onStarted: (id: string) => void; onClose?: () => void }) {
   const [url, setUrl] = useState("");
   const [opts, setOpts] = useState<Opts>({ ...DEFAULT_OPTIONS });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState<{ part: number; of: number; done: number } | null>(null);
   const [drag, setDrag] = useState(false);
+  const [momentsText, setMomentsText] = useState("");
+  const [onlyMine, setOnlyMine] = useState(false);
   const set = <K extends keyof Opts>(k: K, v: Opts[K]) => setOpts((o) => ({ ...o, [k]: v }));
   const root = useRef<HTMLDivElement>(null);
-  const link = useRef<HTMLInputElement>(null);
+  const link = useRef<HTMLTextAreaElement>(null);
   const opened = Boolean(props.onClose);
+  const links = url.split(/\s+/).filter(Boolean);
+  const mine = parseMoments(momentsText);
+
+  /** What goes with the job: your moments, and only them if you said so. */
+  const jobOptions = (): Opts | null => {
+    if (mine.errors.length) {
+      setError(`My moments: ${mine.errors[0]}`);
+      return null;
+    }
+    if (!mine.moments.length) return { ...opts, moments: undefined };
+    return { ...opts, moments: mine.moments, count: onlyMine ? Math.min(50, mine.moments.length) : opts.count };
+  };
 
   const close = useRef(props.onClose);
   useEffect(() => {
@@ -46,13 +72,19 @@ export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus
 
   const startUrl = async () => {
     setError(null);
-    if (!/^https?:\/\//i.test(url.trim())) {
-      setError("Paste a full link, like https://www.youtube.com/watch?v=…");
+    if (!links.length || links.some((l) => !/^https?:\/\//i.test(l))) {
+      setError(links.length > 1 ? "Put each link on its own line, each starting with https://" : "Paste a full link, like https://www.youtube.com/watch?v=…");
       return;
     }
+    if (links.length > 1 && mine.moments.length) {
+      setError("Your moments are timestamps in one VOD: give them with one link at a time.");
+      return;
+    }
+    const options = jobOptions();
+    if (!options) return;
     setBusy(true);
     try {
-      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url.trim(), options: opts }) });
+      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ urls: links, options }) });
       const body = (await r.json()) as { id?: string; error?: string };
       if (!r.ok || !body.id) throw new Error(body.error ?? "Couldn't start the job");
       props.onStarted(body.id);
@@ -63,34 +95,50 @@ export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus
     }
   };
 
-  const upload = (file: File) => {
+  /** One file: a PUT with progress. Resolves to the new job's ID. */
+  const send = (file: File, options: Opts, part: number, of: number) =>
+    new Promise<string>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("PUT", `/api/upload?name=${encodeURIComponent(file.name)}&options=${encodeURIComponent(JSON.stringify(options))}`);
+      xhr.upload.onprogress = (e) => e.lengthComputable && setProgress({ part, of, done: e.loaded / e.total });
+      xhr.onload = () => {
+        try {
+          const body = JSON.parse(xhr.responseText) as { id?: string; error?: string };
+          if (xhr.status >= 300 || !body.id) throw new Error(body.error ?? "Upload failed");
+          resolve(body.id);
+        } catch (err) {
+          reject(new Error(`${file.name}: ${(err as Error).message}`));
+        }
+      };
+      xhr.onerror = () => reject(new Error(`${file.name}: upload failed. Is the server still running?`));
+      xhr.send(file);
+    });
+
+  /** Several recordings at once: one job each, uploaded one after another. */
+  const upload = async (files: File[]) => {
     setError(null);
-    if (!/\.(mp4|m4v|mov|mkv|webm|avi|flv|ts)$/i.test(file.name)) {
+    const videos = files.filter((f) => VIDEO.test(f.name));
+    if (!videos.length) {
       setError("That isn't a video file (mp4, mov, mkv, webm…).");
       return;
     }
+    if (videos.length > 1 && mine.moments.length) {
+      setError("Your moments are timestamps in one VOD: give them with one file at a time.");
+      return;
+    }
+    const options = jobOptions();
+    if (!options) return;
     setBusy(true);
-    setProgress(0);
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", `/api/upload?name=${encodeURIComponent(file.name)}&options=${encodeURIComponent(JSON.stringify(opts))}`);
-    xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(e.loaded / e.total);
-    xhr.onload = () => {
+    const ids: string[] = [];
+    try {
+      for (const [i, f] of videos.entries()) ids.push(await send(f, options, i + 1, videos.length));
+    } catch (err) {
+      setError(`${(err as Error).message}${ids.length ? ` (${ids.length} other${ids.length === 1 ? "" : "s"} started)` : ""}`);
+    } finally {
       setBusy(false);
       setProgress(null);
-      try {
-        const body = JSON.parse(xhr.responseText) as { id?: string; error?: string };
-        if (xhr.status >= 300 || !body.id) throw new Error(body.error ?? "Upload failed");
-        props.onStarted(body.id);
-      } catch (err) {
-        setError((err as Error).message);
-      }
-    };
-    xhr.onerror = () => {
-      setBusy(false);
-      setProgress(null);
-      setError("Upload failed. Is the server still running?");
-    };
-    xhr.send(file);
+    }
+    if (ids.length) props.onStarted(ids[0]);
   };
 
   type Flag = "hook" | "removeSilence" | "stems" | "denoise" | "slowmo" | "teaser" | "punchIns" | "sfx" | "titleBar" | "progressBar" | "censor" | "audience";
@@ -112,14 +160,13 @@ export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus
       onDrop={(e) => {
         e.preventDefault();
         setDrag(false);
-        const f = e.dataTransfer.files[0];
-        if (f) upload(f);
+        if (e.dataTransfer.files.length && !busy) void upload([...e.dataTransfer.files]);
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
         <div>
           <h2>01 · Pull the VOD</h2>
-          <p>A YouTube, Twitch or Kick link, or drop a recording. Gameplay with a facecam works best.</p>
+          <p>A YouTube, Twitch or Kick link (or several, one per line), or drop recordings. Gameplay with a facecam works best.</p>
         </div>
         {props.onClose && (
           <button className="btn" onClick={props.onClose} aria-label="Close">
@@ -134,20 +181,48 @@ export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus
           void startUrl();
         }}
       >
-        <input ref={link} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.twitch.tv/videos/…" aria-label="VOD link" disabled={busy} />
+        <textarea
+          ref={link}
+          className="links"
+          rows={Math.min(6, Math.max(1, url.split("\n").length))}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter starts it; Shift+Enter adds another link.
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void startUrl();
+            }
+          }}
+          placeholder="https://www.twitch.tv/videos/…"
+          aria-label="VOD links, one per line"
+          disabled={busy}
+          spellCheck={false}
+        />
         <button className="btn primary" type="submit" disabled={busy}>
-          Make shorts
+          {links.length > 1 ? `Make shorts from ${links.length}` : "Make shorts"}
         </button>
       </form>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <label className="btn" style={{ cursor: busy ? "default" : "pointer" }}>
-          Choose a file…
-          <input type="file" accept="video/*,.mkv,.flv,.ts" hidden disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          Choose files…
+          <input
+            type="file"
+            accept="video/*,.mkv,.flv,.ts"
+            multiple
+            hidden
+            disabled={busy}
+            onChange={(e) => {
+              const files = [...(e.target.files ?? [])];
+              e.target.value = "";
+              if (files.length) void upload(files);
+            }}
+          />
         </label>
-        <span className="hint">or drop it anywhere here</span>
+        <span className="hint">or drop them anywhere here · Shift+Enter for another link</span>
         {progress !== null && (
           <span className="hint" style={{ color: "var(--lime)" }}>
-            Uploading {Math.round(progress * 100)}%
+            Uploading{progress.of > 1 ? ` ${progress.part} of ${progress.of}` : ""} · {Math.round(progress.done * 100)}%
           </span>
         )}
       </div>
@@ -209,7 +284,29 @@ export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus
         </label>
       </div>
       <div className="toggles">
+        <span className="hint" style={{ alignSelf: "center", margin: "0 4px 0 0" }}>
+          Length:
+        </span>
+        {LENGTHS.map(([lo, hi, label, why]) => {
+          const on = opts.minSec === lo && opts.maxSec === hi;
+          return (
+            <button key={label} type="button" className={`chipbtn${on ? " on" : ""}`} aria-pressed={on} title={why} onClick={() => setOpts((o) => ({ ...o, minSec: lo, maxSec: hi }))}>
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="toggles">
         {toggle("hook", "Hook text")}
+        <button
+          type="button"
+          className={`chipbtn${opts.clipCalls !== false ? " on" : ""}`}
+          aria-pressed={opts.clipCalls !== false}
+          onClick={() => set("clipCalls", opts.clipCalls === false)}
+          title="When someone on stream says “clip that”, the moment before it becomes a short (the call itself is cut out)"
+        >
+          “Clip that” calls
+        </button>
         {toggle("removeSilence", "Cut dead air")}
         {toggle("stems", "Split stems")}
         {toggle("denoise", "Clean voice")}
@@ -279,6 +376,30 @@ export function SourceForm(props: { stack: StackReport | null; yt: YouTubeStatus
         Direction for the orchestrator (optional)
         <input value={opts.instructions ?? ""} onChange={(e) => set("instructions", e.target.value || undefined)} placeholder="e.g. only the funniest fails, nothing with music" />
       </label>
+      <label className="field">
+        My moments (optional): times you already know, each becomes a short
+        <textarea className="moments" rows={Math.min(6, Math.max(2, momentsText.split("\n").length))} value={momentsText} onChange={(e) => setMomentsText(e.target.value)} placeholder={"12:30-13:05 the clutch\n1:02:00+40"} spellCheck={false} />
+      </label>
+      {(mine.moments.length > 0 || mine.errors.length > 0) && (
+        <div className="toggles" style={{ alignItems: "center" }}>
+          {mine.moments.length > 0 && (
+            <>
+              <span className="hint" style={{ color: "var(--lime)" }}>
+                {mine.moments.length} moment{mine.moments.length === 1 ? "" : "s"}
+                {onlyMine || mine.moments.length >= opts.count ? "" : `, plus ${opts.count - mine.moments.length} the scorer picks`}
+              </span>
+              <button type="button" className={`chipbtn${onlyMine ? " on" : ""}`} aria-pressed={onlyMine} onClick={() => setOnlyMine(!onlyMine)} title="Make only your moments, no picks from the scorer">
+                Only these
+              </button>
+            </>
+          )}
+          {mine.errors.map((e) => (
+            <span key={e} className="hint" style={{ color: "var(--pink)" }}>
+              {e}
+            </span>
+          ))}
+        </div>
+      )}
       {stack && (
         <div className="hint">
           {native} of 18 repos installed{stack.gpu ? ` · ${stack.gpu}` : " · CPU only"} · {stack.claude.enabled ? "Claude picks the moments" : "no ANTHROPIC_API_KEY: the built-in scorer picks the moments"}.

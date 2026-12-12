@@ -11,6 +11,7 @@ import { RenderQueue } from "./RenderQueue";
 import { Sequence } from "./Sequence";
 import { Shelf } from "./Shelf";
 import { ClippingStack } from "./Stack";
+import { Studio } from "./Studio";
 import { PostAllDialog, PostDialog, useYouTube, YouTubeSetup } from "./YouTube";
 
 function jobFromUrl(): string | null {
@@ -161,6 +162,7 @@ export default function Dashboard() {
         <RenderQueue job={job} selected={current?.id ?? null} onSelect={setSelected} />
       </div>
       <Sequence job={job} selected={current?.id ?? null} onSelect={setSelected} />
+      <Studio job={job} current={current} onSelect={setSelected} />
       <ClippingStack job={job} stack={stack} />
       <Shelf
         job={job}

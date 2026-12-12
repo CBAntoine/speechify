@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { compactNum, PLATFORM_NAME, PLATFORMS, postValue, type Account, type BizView, type Campaign, type Creator, type Opportunity, type Permission, type Platform, type PostRecord, type Suggestion } from "@/lib/biz";
+import type { Verdict } from "@/lib/approval";
 import type { AccountProfile } from "@/lib/profiles";
 import { Audit, BriefImport, JoinActions, ManagerPlan, metricsLine, PickLine, Workspaces } from "./Manager";
 
@@ -716,7 +717,7 @@ function Posts({ v, run }: { v: BizView; run: Run }) {
         {!sorted.length && <p className="hint">{tab === "scheduled" ? "Nothing queued. Finished autopilot jobs land here, spread across your accounts' posting hours." : tab === "posted" ? "Nothing posted yet." : "No failures."}</p>}
         <div className="biz-rows">
           {sorted.slice(0, 60).map((p) => (
-            <PostRow key={p.id} p={p} a={accounts.get(p.accountId)} k={p.campaignId ? campaigns.get(p.campaignId) : undefined} run={run} hold={v.autopilot.approvePosts && !p.approved} />
+            <PostRow key={p.id} p={p} a={accounts.get(p.accountId)} k={p.campaignId ? campaigns.get(p.campaignId) : undefined} run={run} hold={v.autopilot.approvePosts && !p.approved} check={v.checks?.[p.id]} />
           ))}
         </div>
       </div>
@@ -724,10 +725,19 @@ function Posts({ v, run }: { v: BizView; run: Run }) {
   );
 }
 
-function PostRow({ p, a, k, run, hold }: { p: PostRecord; a?: Account; k?: Campaign; run: Run; hold: boolean }) {
+function PostRow({ p, a, k, run, hold, check }: { p: PostRecord; a?: Account; k?: Campaign; run: Run; hold: boolean; check?: Verdict }) {
   const val = postValue(p.views, k, p);
+  const fails = check?.problems.filter((x) => x.level === "fail") ?? [];
+  const warns = check?.problems.filter((x) => x.level === "warn") ?? [];
+  const held = p.status === "failed" && p.error?.startsWith("Would be rejected");
   return (
     <div className="biz-row">
+      {check && k && p.status !== "posted" && (
+        <div className={`verdict ${fails.length ? (p.override ? "over" : "bad") : "ok"}`} title={check.problems.map((x) => `${x.level === "fail" ? "✕" : "!"} ${x.text}`).join("\n") || "Meets every rule we know for this campaign"}>
+          {fails.length ? (p.override ? `Posting anyway (${fails.length} rule${fails.length === 1 ? "" : "s"} not met)` : `✕ ${k.name} would reject it: ${fails.map((x) => x.text).join(" · ")}`) : `✓ Passes ${k.name}'s rules`}
+          {warns.length > 0 && <span className="warns"> · ! {warns.map((x) => x.text).join(" · ")}</span>}
+        </div>
+      )}
       <div className="opp-main">
         <span className="plat">{PLAT_SHORT[p.platform]}</span>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -746,9 +756,19 @@ function PostRow({ p, a, k, run, hold }: { p: PostRecord; a?: Account; k?: Campa
         )}
         {(p.status === "failed" || p.status === "scheduled") && (
           <>
-            {p.status === "failed" && (
+            {p.status === "failed" && !held && (
               <button className="chipbtn" onClick={() => run("post.update", { id: p.id, patch: { retry: true } }).catch(() => {})}>
                 Retry
+              </button>
+            )}
+            {held && fails.length === 0 && (
+              <button className="chipbtn" onClick={() => run("post.update", { id: p.id, patch: { retry: true } }).catch(() => {})} title="It passes now">
+                Retry
+              </button>
+            )}
+            {fails.length > 0 && !p.override && (
+              <button className="chipbtn" onClick={() => window.confirm(`Post it anyway? ${k?.name ?? "The campaign"} would likely reject it: ${fails.map((x) => x.text).join("; ")}`) && run("post.update", { id: p.id, patch: { override: true } }).catch(() => {})} title="Fix it in the short editor or the campaign rules first if you can">
+                Post anyway
               </button>
             )}
             <button className="chipbtn" onClick={() => run("post.remove", { id: p.id }).catch(() => {})}>

@@ -2,6 +2,7 @@
 // shorts get posted, and what they earned. Types plus the pure maths, shared
 // by the server and the dashboard.
 
+import type { Verdict } from "./approval.ts";
 import type { AuditFinding, CampaignPick, PostMetrics, Variant, Workspace, WorkspaceProposal } from "./manager.ts";
 import type { AccountProfile } from "./profiles.ts";
 import type { CaptionStyle, JobOptions, Privacy } from "./types.ts";
@@ -199,6 +200,8 @@ export interface PostRecord {
   metrics?: PostMetrics;
   /** Set when this short tried a different setting on purpose (the tuner compares it). */
   variant?: Variant;
+  /** You said post it even though the campaign check says it would be rejected. */
+  override?: boolean;
 }
 
 export interface AutopilotSettings {
@@ -328,6 +331,8 @@ export interface BizView extends BizSnapshot {
   /** Workspaces worth making for the campaigns you have. */
   proposals: WorkspaceProposal[];
   setup: { twitch: boolean; kick: boolean; youtubeKey: boolean; claude: boolean; youtubeAnalytics: boolean; tiktokApp?: { clientKey: string; redirectUri: string } };
+  /** "Will it pass?" for each campaign post that hasn't gone out, by post ID. */
+  checks: Record<string, Verdict>;
 }
 
 // ── Earnings ─────────────────────────────────────────────────────────

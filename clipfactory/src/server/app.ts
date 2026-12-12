@@ -4,6 +4,10 @@ import { installRunner } from "./pipeline/run.ts";
 installRunner();
 
 export { cancel, createJob, enqueue, getJob, listJobs, removeJob, subscribe } from "./jobs.ts";
+export { addMoments, addShort, EditError, renderAgain, searchJob, transcriptOf } from "./shorts.ts";
+export { deleteShortAndPosts, editShortAndPosts, fixWordsAndPosts } from "./edits.ts";
+export { forgetFix, jobFixes, learnedFixes } from "./words.ts";
+export { failure } from "./respond.ts";
 export { machine } from "./stack.ts";
 export { act, addTiktokAccount, BizError, snapshot } from "./biz/api.ts";
 

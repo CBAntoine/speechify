@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Short } from "../../lib/types.ts";
+import type { JobState, Short } from "../../lib/types.ts";
+import { jobDir } from "../paths.ts";
 import { ffmpeg, ffprobe, run } from "../proc.ts";
 import { BT709, readEditNotes, REPLAY_SPEED, replayPlan, upscalePlan } from "./caption.ts";
 import type { Ctx } from "./ctx.ts";
@@ -14,12 +15,13 @@ import { renderCues, writeWav } from "./sfx.ts";
 
 const exp = (c: Ctx, ...f: string[]) => c.path("export", ...f);
 const sdir = (c: Ctx, s: Short, ...f: string[]) => c.path("shorts", s.id, ...f);
-const fileName = (s: Short) => `SHORT_${String(s.order ?? s.n).padStart(2, "0")}`;
+export const fileName = (s: Short) => `SHORT_${String(s.order ?? s.n).padStart(2, "0")}`;
 
 export async function shipStage(c: Ctx, shorts: Short[] = c.s.shorts) {
   c.stage("ship");
   fs.mkdirSync(exp(c, "raw"), { recursive: true });
   const ordered = arrange(c, shorts);
+  writeLlc(c);
   for (const short of ordered) {
     c.check();
     await trim(c, short);
@@ -27,27 +29,49 @@ export async function shipStage(c: Ctx, shorts: Short[] = c.s.shorts) {
     const replay = await slowmo(c, short, plate);
     await exportShort(c, short, plate, replay);
   }
-  writeManifest(c);
+  writeProjectFiles(c.s);
   c.endStage("ship");
 }
 
 // ── 15 Arrange: posting order, sequence files ───────────────────────────
 
+/**
+ * Posting order for a fresh job: best first. When shorts already shipped and
+ * only some are being (re)made, the others keep their order and file names,
+ * and new ones go to the end, so nothing you downloaded or queued gets renamed.
+ */
+export function postingOrder(all: Short[], making: Short[]): Map<string, number> {
+  const keep = all.some((s) => s.order !== undefined && !making.some((m) => m.id === s.id));
+  const out = new Map<string, number>();
+  if (!keep) {
+    [...all].sort((a, b) => b.score - a.score).forEach((s, i) => out.set(s.id, i + 1));
+    return out;
+  }
+  let next = Math.max(0, ...all.map((s) => s.order ?? 0)) + 1;
+  for (const s of all) out.set(s.id, s.order ?? next++);
+  return out;
+}
+
 function arrange(c: Ctx, shorts: Short[]): Short[] {
   c.begin("opencut", "builtin", "Posting order + EDL sequence", "Open the EDL in Resolve or Premiere, or the shorts in OpenCut, to keep editing");
-  const order = [...c.s.shorts].sort((a, b) => b.score - a.score);
+  const orders = postingOrder(c.s.shorts, shorts);
   c.update((s) => {
-    order.forEach((o, i) => {
-      const x = s.shorts.find((y) => y.id === o.id)!;
-      x.order = i + 1;
-    });
+    for (const x of s.shorts) x.order = orders.get(x.id);
   });
-  fs.mkdirSync(exp(c), { recursive: true });
-  fs.writeFileSync(exp(c, "selects.edl"), edl(c, order));
-  writeManifest(c);
-  c.live({ shortId: order[0]?.id, t: order[0]?.start, tag: "arrange · posting order" });
+  const order = [...c.s.shorts].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  writeProjectFiles(c.s);
+  c.live({ shortId: shorts[0]?.id ?? order[0]?.id, t: (shorts[0] ?? order[0])?.start, tag: "arrange · posting order" });
   c.end("opencut", { note: `${order.length} in posting order, EDL written` });
-  return order.filter((o) => shorts.some((s) => s.id === o.id)).map((o) => c.s.shorts.find((x) => x.id === o.id)!);
+  return order.filter((o) => shorts.some((s) => s.id === o.id));
+}
+
+/** The EDL, shorts.json and shorts.csv for a job as it stands (also after you edit or delete a short). */
+export function writeProjectFiles(s: JobState) {
+  const dir = path.join(jobDir(s.id), "export");
+  fs.mkdirSync(dir, { recursive: true });
+  const order = [...s.shorts].sort((a, b) => (a.order ?? a.n) - (b.order ?? b.n));
+  fs.writeFileSync(path.join(dir, "selects.edl"), edl(s, order));
+  writeManifest(s, dir);
 }
 
 function tcode(sec: number, fps: number): string {
@@ -59,11 +83,11 @@ function tcode(sec: number, fps: number): string {
 }
 
 /** CMX 3600 EDL of every kept range, in posting order, pointing at the source VOD. */
-export function edl(c: Ctx, order: Short[]): string {
-  const fps = Math.round(c.s.source?.fps || 30) || 30;
+export function edl(job: Pick<JobState, "name" | "source">, order: Short[]): string {
+  const fps = Math.round(job.source?.fps || 30) || 30;
   const reel = "AX";
-  const name = path.basename(c.s.source?.file || "source.mp4");
-  const lines = [`TITLE: ${c.s.name}`, "FCM: NON-DROP FRAME", ""];
+  const name = path.basename(job.source?.file || "source.mp4");
+  const lines = [`TITLE: ${job.name}`, "FCM: NON-DROP FRAME", ""];
   let rec = 3600; // 01:00:00:00
   let n = 1;
   for (const s of order) {
@@ -80,8 +104,8 @@ export function edl(c: Ctx, order: Short[]): string {
   return lines.join("\n");
 }
 
-function writeManifest(c: Ctx) {
-  const rows = [...c.s.shorts].sort((a, b) => (a.order ?? a.n) - (b.order ?? b.n));
+function writeManifest(job: JobState, dir: string) {
+  const rows = [...job.shorts].sort((a, b) => (a.order ?? a.n) - (b.order ?? b.n));
   const manifest = rows.map((s) => ({
     order: s.order,
     file: s.file ? path.basename(s.file) : null,
@@ -97,11 +121,19 @@ function writeManifest(c: Ctx) {
     layout: s.layout?.kind,
     dubs: s.dubs.filter((d) => d.file).map((d) => path.basename(d.file!)),
     qa: s.qa,
+    ...(s.origin ? { origin: s.origin } : {}),
   }));
-  fs.writeFileSync(exp(c, "shorts.json"), JSON.stringify({ project: c.s.name, source: c.s.source?.title, url: c.s.source?.url, shorts: manifest }, null, 2));
+  fs.writeFileSync(path.join(dir, "shorts.json"), JSON.stringify({ project: job.name, source: job.source?.title, url: job.source?.url, shorts: manifest }, null, 2));
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const csv = ["order,file,title,description,hashtags,score,duration", ...manifest.map((m) => [m.order, m.file, m.title, m.description, m.hashtags.map((h) => `#${h}`).join(" "), m.score, m.duration].map(esc).join(","))];
-  fs.writeFileSync(exp(c, "shorts.csv"), csv.join("\n"));
+  fs.writeFileSync(path.join(dir, "shorts.csv"), csv.join("\n"));
+}
+
+/** Everything a short left in export/: the video, its cover, dubs and raw cut. */
+export function exportedFiles(s: Short): string[] {
+  const out = new Set<string>();
+  for (const f of [s.file, s.cover, s.raw, ...s.dubs.map((d) => d.file)]) if (f) out.add(f);
+  return [...out];
 }
 
 // ── 14 Trim: lossless raw cut + LosslessCut project ───────────────────────
@@ -118,7 +150,7 @@ function step(c: Ctx, tool: "losslesscut" | "esrgan" | "rife" | "ffmpeg", mode: 
 }
 
 async function trim(c: Ctx, short: Short) {
-  if (step(c, "losslesscut", c.m.losslessCut ? "native" : "builtin", c.m.report.items.losslesscut.engine, "Stream copy: zero re-encode")) writeLlc(c);
+  step(c, "losslesscut", c.m.losslessCut ? "native" : "builtin", c.m.report.items.losslesscut.engine, "Stream copy: zero re-encode");
   const src = sourcePath(c);
   const ext = path.extname(src).toLowerCase() === ".webm" ? ".mkv" : path.extname(src) || ".mp4";
   const out = exp(c, "raw", `${fileName(short)}_raw${ext}`);

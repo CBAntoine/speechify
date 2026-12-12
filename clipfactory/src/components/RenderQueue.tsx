@@ -56,7 +56,10 @@ export function RenderQueue({ job, selected, onSelect }: { job: JobState | null;
 
 /** What the edit does to this short, in a line: cold open, zooms, category, how it looked to Claude. */
 function EditTags({ s }: { s: Short }) {
-  const tags: { text: string; title: string }[] = [];
+  const tags: { text: string; title: string; mark?: boolean }[] = [];
+  if (s.origin === "you") tags.push({ text: "YOUR PICK", title: "A moment you chose", mark: true });
+  if (s.origin === "call") tags.push({ text: "CLIP THAT", title: s.reason, mark: true });
+  if (s.edited && s.origin !== "you") tags.push({ text: "EDITED", title: `You changed it ${new Date(s.edited).toLocaleString()}` });
   if (s.category) tags.push({ text: s.category.toUpperCase(), title: "Category" });
   if (s.teaser) tags.push({ text: "COLD OPEN", title: `Opens on ${(s.teaser[1] - s.teaser[0]).toFixed(1)} s of the payoff` });
   if (s.punches?.length) tags.push({ text: `ZOOM ×${s.punches.length}`, title: s.punches.map((p) => `${p.s.toFixed(1)} s ${p.why} (${p.panel})`).join("\n") });
@@ -65,7 +68,7 @@ function EditTags({ s }: { s: Short }) {
   return (
     <span className="qtags">
       {tags.map((t) => (
-        <span key={t.text} title={t.title}>
+        <span key={t.text} title={t.title} className={t.mark ? "mark" : undefined}>
           {t.text}
         </span>
       ))}

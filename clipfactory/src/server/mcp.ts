@@ -21,6 +21,7 @@ const INSTRUCTIONS = `Clip Factory runs a short-form clipping business on the us
 Start with get_overview and walk the user through the 7-step plan (campaigns → accounts & workspaces → apply & join → style research → clip new uploads → post & submit → learn & tune) before changing things.
 Campaign sites (Vyro, Whop Content Rewards and the like) have no API: the user applies, joins and submits post links on those sites. Record what they did with update_campaign and update_post; never claim something was submitted or applied for when it wasn't.
 Only creators with permission are clipped: a joined campaign that pays for them, or their stated OK (add_creator / update_creator with a note of where they said it).
+The user can steer the shorts: search_transcript finds a moment they remember, make_short cuts it, edit_short trims or retitles one, fix_words corrects a misheard name everywhere (and remembers it). Only the touched shorts render again.
 Posting is real and public. approve_post publishes at once, and set_autopilot can make the app post on its own: confirm with the user before either.
 All numbers come from the platforms' own APIs. When a number is missing, say so and say how to get it (the tool output usually says); don't estimate it.`;
 
@@ -184,7 +185,18 @@ function postOut(v: BizView, p: PostRecord) {
     submittedAt: iso(p.submittedAt),
     paidUsd: p.paid,
     error: p.error,
+    campaignCheck: checkOut(v.checks?.[p.id]),
+    postAnyway: p.override || undefined,
   };
+}
+
+/** "Will it pass?" in a line or two: what would get it rejected, what to watch. */
+function checkOut(c: BizView["checks"][string] | undefined) {
+  if (!c) return undefined;
+  const of = (level: "fail" | "warn") => c.problems.filter((x) => x.level === level).map((x) => x.text);
+  const rejected = of("fail");
+  const warnings = of("warn");
+  return { passes: c.pass, ...(rejected.length ? { wouldBeRejectedFor: rejected } : {}), ...(warnings.length ? { warnings } : {}) };
 }
 
 // ── The tools ──────────────────────────────────────────────────────────
@@ -460,6 +472,19 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: "check_post",
+    title: "Will it pass?",
+    description: "Check a post against its campaign's rules the way the campaign's reviewer would: campaign open and paying, platform paid, length, required caption text, tags and hashtags, on-screen disclosure and watermark, the creator, duplicates, the account and the file. Campaign posts that would be rejected are held back automatically; post_anyway overrides that.",
+    inputSchema: schema({ post_id: str("From list_posts."), post_anyway: bool("Post it even though it would be rejected (confirm with the user first); false undoes that.") }, ["post_id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a, d) => {
+      const id = need(a, "post_id");
+      const anyway = optBool(a, "post_anyway");
+      if (anyway !== undefined) await d.act({ action: "post.update", id, patch: { override: anyway } });
+      return d.act({ action: "post.check", id });
+    },
+  },
+  {
     name: "cancel_post",
     title: "Cancel a post",
     description: "Delete a scheduled or failed post from the queue (posted ones stay).",
@@ -492,6 +517,105 @@ const TOOLS: Tool[] = [
     inputSchema: schema(),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     run: async (_a, d) => d.act({ action: "workspace.tune" }),
+  },
+  {
+    name: "list_jobs",
+    title: "Jobs",
+    description: "Recent jobs (one per VOD cut into shorts), newest first, with how many shorts each has. Use a job_id with list_shorts, search_transcript and make_short.",
+    inputSchema: schema({ limit: numb("How many (default 20).", 1, 100) }),
+    annotations: READ,
+    run: async (a, d) => d.act({ action: "jobs.list", limit: optNum(a, "limit") }),
+  },
+  {
+    name: "list_shorts",
+    title: "A job's shorts",
+    description: "A job's shorts: id, title, hook, where it starts and ends in the VOD (seconds), viral score, render status, and whether you picked it (origin 'you') or someone in the stream said 'clip that' (origin 'call').",
+    inputSchema: schema({ job_id: str("From list_jobs.") }, ["job_id"]),
+    annotations: READ,
+    run: async (a, d) => d.act({ action: "job.shorts", jobId: need(a, "job_id") }),
+  },
+  {
+    name: "search_transcript",
+    title: "Find a moment",
+    description: "Search what was said in a job's VOD (names, phrases, a joke you remember). Each hit has its time in seconds, the words around it, how hot the moment was (0–1, from chat and loudness), and the short that already covers it, if any. Close spellings count, marked loose.",
+    inputSchema: schema({ job_id: str("From list_jobs."), query: str("Words that were said."), limit: numb("Most hits (default 20).", 1, 100) }, ["job_id", "query"]),
+    annotations: READ,
+    run: async (a, d) => d.act({ action: "short.search", jobId: need(a, "job_id"), query: need(a, "query"), limit: optNum(a, "limit") }),
+  },
+  {
+    name: "make_short",
+    title: "Make a short from any moment",
+    description: "Cut a short from any part of a finished job's VOD, in the job's look: give start_sec and end_sec (3–180 s), or ranges as text ('12:30-13:05 the clutch; 1:02:00+40'). The edges move a second or two to whole sentences unless snap is false. Only the new shorts are rendered; the VOD isn't processed again.",
+    inputSchema: schema({ job_id: str("From list_jobs."), start_sec: numb("Start, seconds into the VOD.", 0, 1e6), end_sec: numb("End, seconds into the VOD.", 0, 1e6), ranges: str("Instead of start/end: one or more ranges as text."), title: str("Title (else one is written from what's said)."), hook: str("On-screen hook, a few words."), snap: bool("Move the edges to whole sentences (default true).") }, ["job_id"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    run: async (a, d) => {
+      const jobId = need(a, "job_id");
+      const ranges = optStr(a, "ranges");
+      if (ranges) return d.act({ action: "short.add", jobId, text: ranges });
+      const start = optNum(a, "start_sec");
+      const end = optNum(a, "end_sec");
+      if (start === undefined || end === undefined) throw new ArgError("Give start_sec and end_sec, or ranges.");
+      return d.act({ action: "short.add", jobId, start, end, title: optStr(a, "title"), hook: optStr(a, "hook"), snap: optBool(a, "snap") });
+    },
+  },
+  {
+    name: "edit_short",
+    title: "Trim or retitle a short",
+    description: "Change a short: new start/end (trim or extend), title, on-screen hook, title-bar headline, description or hashtags. Changes that show in the video render that short again; its posts that haven't gone out get the new text.",
+    inputSchema: schema(
+      {
+        job_id: str("From list_jobs."),
+        short_id: str("From list_shorts."),
+        start_sec: numb("New start, seconds into the VOD.", 0, 1e6),
+        end_sec: numb("New end, seconds into the VOD.", 0, 1e6),
+        snap: bool("Move the new edges to whole sentences (default false: exactly what you give)."),
+        title: str("New title."),
+        hook: str("New on-screen hook."),
+        headline: str("New title-bar headline (empty to use the title)."),
+        description: str("New description."),
+        hashtags: ids("New hashtags, without #."),
+      },
+      ["job_id", "short_id"],
+    ),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a, d) =>
+      d.act({
+        action: "short.edit",
+        jobId: need(a, "job_id"),
+        shortId: need(a, "short_id"),
+        patch: { start: optNum(a, "start_sec"), end: optNum(a, "end_sec"), snap: optBool(a, "snap"), title: optStr(a, "title"), hook: optStr(a, "hook"), headline: optStr(a, "headline"), description: optStr(a, "description"), hashtags: optIds(a, "hashtags") },
+      }),
+  },
+  {
+    name: "rerender_short",
+    title: "Render shorts again",
+    description: "Render shorts again as they are (after a failed render).",
+    inputSchema: schema({ job_id: str("From list_jobs."), short_ids: ids("From list_shorts.") }, ["job_id", "short_ids"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a, d) => d.act({ action: "short.render", jobId: need(a, "job_id"), shortIds: optIds(a, "short_ids") }),
+  },
+  {
+    name: "delete_short",
+    title: "Delete a short",
+    description: "Delete a short and its files; its posts that haven't gone out are dropped (posted ones stay up). Confirm with the user first.",
+    inputSchema: schema({ job_id: str("From list_jobs."), short_id: str("From list_shorts.") }, ["job_id", "short_id"]),
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    run: async (a, d) => d.act({ action: "short.delete", jobId: need(a, "job_id"), shortId: need(a, "short_id") }),
+  },
+  {
+    name: "fix_words",
+    title: "Fix misheard words",
+    description: "Fix a word or name the transcript got wrong (e.g. 'kai sennat' → 'Kai Cenat') everywhere in a job: captions, titles, hooks and descriptions. Shorts that show it render again. With remember (default true), every later VOD is fixed the same way and the creator's vocabulary learns the spelling.",
+    inputSchema: schema(
+      {
+        job_id: str("From list_jobs."),
+        fixes: { type: "array", items: { type: "object", properties: { from: str("As it was heard."), to: str("As it should read (empty to cut the words).") }, required: ["from", "to"], additionalProperties: false }, description: "What to fix." },
+        remember: bool("Fix it in every later transcript too (default true)."),
+      },
+      ["job_id", "fixes"],
+    ),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: async (a, d) => d.act({ action: "words.fix", jobId: need(a, "job_id"), fixes: Array.isArray(a.fixes) ? a.fixes : [], remember: optBool(a, "remember") }),
   },
   {
     name: "get_activity_log",

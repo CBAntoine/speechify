@@ -1,4 +1,5 @@
-import { DEFAULT_OPTIONS, type JobOptions } from "../lib/types.ts";
+import { MOMENT_MAX, MOMENT_MIN, parseMoments } from "../lib/transcript.ts";
+import { DEFAULT_OPTIONS, type ChosenMoment, type JobOptions } from "../lib/types.ts";
 
 const LAYOUTS = ["auto", "split", "crop", "fit", "cutout"] as const;
 const STYLES = ["pop", "karaoke", "clean"] as const;
@@ -42,6 +43,9 @@ export function parseOptions(raw: unknown): Partial<JobOptions> {
   if (Array.isArray(o.vocabulary)) out.vocabulary = (o.vocabulary as unknown[]).filter((v): v is string => typeof v === "string" && Boolean(v.trim())).map((v) => v.trim().slice(0, 40)).slice(0, 40);
   if (typeof o.instructions === "string" && o.instructions.trim()) out.instructions = o.instructions.trim().slice(0, 500);
   if (typeof o.name === "string" && o.name.trim()) out.name = o.name.trim().slice(0, 40);
+  if (typeof o.clipCalls === "boolean") out.clipCalls = o.clipCalls;
+  const moments = cleanMoments(o.moments);
+  if (moments.length) out.moments = moments;
   if (o.publish && typeof o.publish === "object") {
     const p = o.publish as Record<string, unknown>;
     const privacy = (["public", "unlisted", "private"] as const).find((v) => v === p.privacy) ?? "public";
@@ -50,4 +54,25 @@ export function parseOptions(raw: unknown): Partial<JobOptions> {
     out.publish = { privacy, ...(startAt ? { startAt } : {}), ...(everyHours ? { everyHours } : {}) };
   }
   return out;
+}
+
+/**
+ * Moments you chose, from the form's text ("12:30-13:05 the clutch") or a
+ * list of {start, end, title?, hook?} in seconds. Bad ones are dropped (the
+ * form shows why before you send it).
+ */
+export function cleanMoments(raw: unknown): ChosenMoment[] {
+  const list: unknown[] = typeof raw === "string" ? parseMoments(raw.slice(0, 4000)).moments : Array.isArray(raw) ? raw : [];
+  const out: ChosenMoment[] = [];
+  for (const m of list.slice(0, 50)) {
+    if (!m || typeof m !== "object") continue;
+    const x = m as Record<string, unknown>;
+    const start = Number(x.start);
+    const end = Number(x.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end - start < MOMENT_MIN || end - start > MOMENT_MAX) continue;
+    const title = typeof x.title === "string" && x.title.trim() ? x.title.trim().slice(0, 100) : undefined;
+    const hook = typeof x.hook === "string" && x.hook.trim() ? x.hook.trim().slice(0, 40) : undefined;
+    out.push({ start: Math.round(start * 100) / 100, end: Math.round(end * 100) / 100, ...(title ? { title } : {}), ...(hook ? { hook } : {}) });
+  }
+  return out.sort((a, b) => a.start - b.start);
 }

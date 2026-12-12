@@ -134,7 +134,7 @@ test("Clip Factory's own MCP server: accounts read from their platforms, the man
     const tools = (await rpc("tools/list")).result!.tools as { name: string; title: string; description: string; inputSchema: { type: string; required?: string[] }; annotations: { readOnlyHint?: boolean; title?: string } }[];
     assert.deepEqual(
       tools.map((t) => t.name),
-      ["get_overview", "audit_accounts", "refresh_accounts", "list_campaigns", "read_campaign_brief", "update_campaign", "who_to_clip", "add_creator", "update_creator", "clip_now", "list_workspaces", "save_workspace", "research_style", "check_feeds", "scan_now", "set_autopilot", "list_posts", "approve_post", "update_post", "cancel_post", "get_earnings", "tune_workspaces", "get_activity_log"],
+      ["get_overview", "audit_accounts", "refresh_accounts", "list_campaigns", "read_campaign_brief", "update_campaign", "who_to_clip", "add_creator", "update_creator", "clip_now", "list_workspaces", "save_workspace", "research_style", "check_feeds", "scan_now", "set_autopilot", "list_posts", "approve_post", "update_post", "check_post", "cancel_post", "get_earnings", "tune_workspaces", "list_jobs", "list_shorts", "search_transcript", "make_short", "edit_short", "rerender_short", "delete_short", "fix_words", "get_activity_log"],
     );
     for (const t of tools) {
       assert.equal(t.inputSchema.type, "object", t.name);
@@ -142,7 +142,7 @@ test("Clip Factory's own MCP server: accounts read from their platforms, the man
     }
     assert.deepEqual(
       tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name),
-      ["get_overview", "audit_accounts", "list_campaigns", "who_to_clip", "list_workspaces", "list_posts", "get_earnings", "get_activity_log"],
+      ["get_overview", "audit_accounts", "list_campaigns", "who_to_clip", "list_workspaces", "list_posts", "get_earnings", "list_jobs", "list_shorts", "search_transcript", "get_activity_log"],
     );
 
     // 2. The overview before anything: the plan starts at step 1; the connected YouTube channel is an account by itself.
@@ -305,7 +305,11 @@ Clip from https://www.youtube.com/@MrBeast`;
       [1, 2, 3],
     );
     assert.equal(out[0].result!.protocolVersion, "2025-06-18");
-    assert.equal((out[1].result!.tools as unknown[]).length, 23);
+    // Over the bridge: the same tools as in-process.
+    assert.deepEqual(
+      (out[1].result!.tools as { name: string }[]).map((t) => t.name),
+      tools.map((t) => t.name),
+    );
     assert.equal(JSON.parse(out[2].result!.content![0].text).plan.length, 7);
     const noToken = await bridge(url, msgs.slice(0, 1), { CF_MCP_TOKEN: "" });
     assert.deepEqual([noToken[0].id, noToken[0].error!.code], [1, -32000]);

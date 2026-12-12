@@ -1,10 +1,14 @@
 import { campaignOpen, earnings, lessons, PLATFORMS, scoreCreator, type Account, type BizView, type Campaign, type CampaignRules, type CampaignSource, type Creator, type Permission, type Platform } from "../../lib/biz.ts";
 import { auditAccounts, DEFAULT_MIN_SCORE, rankCampaigns, suggestWorkspaces, type Workspace } from "../../lib/manager.ts";
 import { claudeEnabled } from "../pipeline/claude.ts";
-import { getJob } from "../jobs.ts";
+import type { Short } from "../../lib/types.ts";
+import { deleteShortAndPosts, editShortAndPosts, fixWordsAndPosts } from "../edits.ts";
+import { getJob, listJobs } from "../jobs.ts";
+import { addMoments, addShort, EditError, renderAgain, searchJob } from "../shorts.ts";
+import { forgetFix, learnedFixes } from "../words.ts";
 import { parseOptions } from "../options.ts";
 import { ytAnalyticsReady } from "./analytics.ts";
-import { autopilotRunning, campaignFor, checkFeeds, nextScanAt, postNow, refreshStats, runningElsewhere, scan, schedulePosts, startVodJob, syncAccounts, tuneWorkspaces } from "./autopilot.ts";
+import { autopilotRunning, campaignFor, checkFeeds, checkFor, nextScanAt, postNow, refreshStats, runningElsewhere, scan, schedulePosts, startVodJob, syncAccounts, tuneWorkspaces } from "./autopilot.ts";
 import { readBrief } from "./brief.ts";
 import { connectInstagram, forgetInstagram } from "./instagram.ts";
 import { kickLivestreams, kickReady, saveKickCreds } from "./kick.ts";
@@ -67,6 +71,7 @@ export function snapshot(): Snapshot {
     audit: auditAccounts(d.accounts, accountsReady, d.workspaces, picks, d.creators),
     proposals: suggestWorkspaces(d.campaigns, d.creators, d.accounts, d.workspaces),
     setup: { twitch: Boolean(twitchCreds()), kick: kickReady(), youtubeKey: Boolean(ytApiKey()), claude: claudeEnabled(), youtubeAnalytics: ytAnalyticsReady(), tiktokApp: app ? { clientKey: app.clientKey, redirectUri: app.redirectUri } : undefined },
+    checks: Object.fromEntries(d.posts.filter((p) => p.campaignId && (p.status === "scheduled" || p.status === "failed")).map((p) => [p.id, checkFor(p)])),
   };
 }
 
@@ -577,7 +582,10 @@ export async function act(body: Body): Promise<unknown> {
         }
         const paid = num(patch.paid, 0, 1e7);
         if (paid !== undefined) p.paid = paid;
-        if (patch.retry && (p.status === "failed" || p.status === "scheduled")) {
+        // "Post anyway": past the campaign check, at your word.
+        if (patch.override === true) p.override = true;
+        if (patch.override === false) p.override = undefined;
+        if ((patch.retry || patch.override === true) && (p.status === "failed" || p.status === "scheduled")) {
           p.status = "scheduled";
           p.error = undefined;
           if (new Date(p.at).getTime() < Date.now()) p.at = new Date(Date.now() + 60_000).toISOString();
@@ -603,9 +611,74 @@ export async function act(body: Body): Promise<unknown> {
       if (p && (p.status === "scheduled" || p.status === "failed")) mutate((dd) => (dd.posts = dd.posts.filter((x) => x.id !== p.id)));
       return { ok: true };
     }
+    case "post.check": {
+      const p = d.posts.find((x) => x.id === str(body.id));
+      if (!p) throw new BizError("No such post.");
+      return { id: p.id, campaign: p.campaignId ? d.campaigns.find((k) => k.id === p.campaignId)?.name : undefined, override: p.override, ...checkFor(p) };
+    }
+    case "jobs.list":
+      return { jobs: listJobs().slice(0, num(body.limit, 1, 100) ?? 20) };
+    case "job.shorts": {
+      const job = getJob(str(body.jobId) ?? "");
+      if (!job) throw new BizError("No such job.");
+      return { id: job.id, name: job.name, status: job.status, vod: job.source && { title: job.source.title, url: job.source.url, seconds: Math.round(job.source.duration) }, shorts: job.shorts.map(shortOut) };
+    }
+    case "short.search":
+      return edit(() => searchJob(str(body.jobId) ?? "", str(body.query, 120) ?? "", num(body.limit, 1, 100) ?? 20));
+    case "short.add":
+      return edit(() => {
+        const jobId = str(body.jobId) ?? "";
+        if (typeof body.text === "string") {
+          const r = addMoments(jobId, body.text);
+          return { ...r, added: r.added.map(shortOut) };
+        }
+        const r = addShort(jobId, { start: Number(body.start), end: Number(body.end), title: str(body.title, 100), hook: str(body.hook, 40), snap: body.snap === false ? false : undefined });
+        return { added: [shortOut(r.short)], overlaps: r.overlaps, errors: [] };
+      });
+    case "short.edit":
+      return edit(() => {
+        const patch = (body.patch ?? {}) as Record<string, unknown>;
+        const r = editShortAndPosts(str(body.jobId) ?? "", str(body.shortId) ?? "", {
+          start: num(patch.start, 0, 1e6),
+          end: num(patch.end, 0, 1e6),
+          snap: patch.snap === true,
+          title: str(patch.title, 100),
+          hook: str(patch.hook, 40),
+          headline: str(patch.headline, 60),
+          description: str(patch.description, 4000),
+          hashtags: list(patch.hashtags, 15, 40),
+        });
+        return { ...r, short: shortOut(r.short) };
+      });
+    case "short.render":
+      return edit(() => ({ rendering: renderAgain(str(body.jobId) ?? "", list(body.shortIds, 50, 40) ?? []) }));
+    case "short.delete":
+      return edit(() => deleteShortAndPosts(str(body.jobId) ?? "", str(body.shortId) ?? ""));
+    case "words.fix":
+      return edit(() => fixWordsAndPosts(str(body.jobId) ?? "", Array.isArray(body.fixes) ? body.fixes : [], { remember: body.remember !== false, render: body.render !== false }));
+    case "words.learned":
+      return { fixes: learnedFixes() };
+    case "words.forget":
+      if (!forgetFix(str(body.from, 200) ?? "")) throw new BizError("No such fix.");
+      return { ok: true };
     default:
       throw new BizError("Unknown action.");
   }
+}
+
+/** The short editor's errors ("still running", "no such short") as BizErrors, so callers see them. */
+function edit<T>(fn: () => T): T {
+  try {
+    return fn();
+  } catch (err) {
+    if (err instanceof EditError) throw new BizError(err.message);
+    throw err;
+  }
+}
+
+/** What a client needs to know about a short. */
+function shortOut(s: Short) {
+  return { id: s.id, title: s.title, hook: s.hook, start: Math.round(s.start * 10) / 10, end: Math.round(s.end * 10) / 10, seconds: Math.round(s.duration), score: s.score, status: s.status, ...(s.origin ? { origin: s.origin } : {}), reason: s.reason, file: s.file, ...(s.error ? { error: s.error } : {}) };
 }
 
 /** Add or refresh a TikTok account after its login. */

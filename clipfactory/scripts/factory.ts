@@ -8,7 +8,8 @@
 //          --no-denoise  --no-stems  --dub es,de,ja  --upscale auto|4k|off
 //          --no-slowmo  --no-teaser  --no-punch  --no-sfx  --title-bar  --progress-bar
 //          --censor  --no-audience  --name NAME  --lang en  --direction "only the funny fails"
-//          --post public|unlisted|private  --every 6  --start 2026-11-24T18:00
+//          --clip "12:30-13:05 the clutch" (repeat it; only these unless --count is given)
+//          --no-clip-calls  --post public|unlisted|private  --every 6  --start 2026-11-24T18:00
 //          (posting needs a channel connected once in the dashboard)
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,6 +44,8 @@ const { values, positionals } = parseArgs({
     name: { type: "string" },
     lang: { type: "string" },
     direction: { type: "string" },
+    clip: { type: "string", multiple: true },
+    "no-clip-calls": { type: "boolean" },
     post: { type: "string" },
     every: { type: "string" },
     start: { type: "string" },
@@ -85,12 +88,22 @@ const { runPipeline } = await import("../src/server/pipeline/run.ts");
 const input = positionals[0];
 const isUrl = /^https?:\/\//i.test(input);
 const num = (v: string | undefined) => (v === undefined ? undefined : Number(v));
+// Your own moments: --clip "12:30-13:05 the clutch" --clip "1:02:00+40". Only these, unless --count asks for more.
+const { parseMoments } = await import("../src/lib/transcript.ts");
+const clips = parseMoments((values.clip ?? []).join("\n"));
+if (clips.errors.length) {
+  for (const e of clips.errors) console.log(`${pink("✕")} --clip ${e}`);
+  process.exit(1);
+}
+const moments = clips.moments.length ? clips.moments : undefined;
 const opts = Object.fromEntries(
   Object.entries({
     url: isUrl ? input : undefined,
     file: isUrl ? undefined : path.resolve(input),
     name: values.name,
-    count: num(values.count),
+    count: num(values.count) ?? (moments ? Math.min(50, moments.length) : undefined),
+    moments,
+    clipCalls: values["no-clip-calls"] ? false : undefined,
     minSec: num(values.min),
     maxSec: num(values.max),
     layout: values.layout,

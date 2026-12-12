@@ -55,7 +55,19 @@ function load(rescan = false) {
     if (!fs.existsSync(file)) continue;
     try {
       const state = JSON.parse(fs.readFileSync(file, "utf8")) as JobState;
-      if (state.status === "running" || state.status === "queued") {
+      if (state.redo) {
+        // Stopped while re-rendering a few shorts: the rest of the job is fine.
+        for (const sh of state.shorts ?? []) {
+          if (state.redo.ids.includes(sh.id) && sh.status !== "done") {
+            sh.status = "failed";
+            sh.error = "The server stopped before this short was rendered. Render it again.";
+          }
+        }
+        state.status = state.redo.was;
+        state.error = state.redo.error;
+        state.activeTool = null;
+        state.redo = undefined;
+      } else if (state.status === "running" || state.status === "queued") {
         state.status = "failed";
         state.error = "The server stopped while this job was running. Start it again to redo it.";
         state.activeTool = null;
@@ -190,8 +202,42 @@ export function enqueue(id: string) {
   update(id, (s) => {
     s.status = "queued";
     s.error = undefined;
+    // A full run redoes every short anyway.
+    s.redo = undefined;
   });
   if (!reg.queue.includes(id)) reg.queue.push(id);
+  pump();
+}
+
+/** Is the whole job being (or about to be) made, so its shorts can't be touched yet? */
+export function busyWithAll(s: JobState): boolean {
+  return (s.status === "running" || s.status === "queued") && !s.redo;
+}
+
+/**
+ * Render some shorts on their own: ones you added or changed after the job
+ * ran. The VOD isn't processed again; other shorts and their files stay as
+ * they are. Shorts asked for while others render join the same run.
+ */
+export function enqueueShorts(id: string, shortIds: string[]) {
+  load();
+  const e = reg.jobs.get(id);
+  if (!e) throw new Error("No such job");
+  if (busyWithAll(e.state)) throw new Error("The job is still running; change its shorts once it's done");
+  if (!shortIds.length) return;
+  const idle = !e.state.redo;
+  if (idle && e.abort.signal.aborted) e.abort = new AbortController();
+  update(id, (s) => {
+    s.redo = s.redo ? { ...s.redo, ids: [...new Set([...s.redo.ids, ...shortIds])] } : { ids: [...new Set(shortIds)], was: s.status, error: s.error };
+    for (const sh of s.shorts) {
+      if (!shortIds.includes(sh.id)) continue;
+      sh.status = "queued";
+      sh.progress = 0;
+      sh.error = undefined;
+    }
+    if (idle) s.status = "queued";
+  });
+  if (idle && !reg.queue.includes(id)) reg.queue.push(id);
   pump();
 }
 
@@ -217,7 +263,17 @@ export function cancel(id: string) {
   e.abort.abort();
   if (e.state.status === "queued") {
     update(id, (s) => {
-      s.status = "canceled";
+      if (s.redo) {
+        // Only the shorts waiting to render stop; the job stays as it was.
+        for (const sh of s.shorts) {
+          if (!s.redo.ids.includes(sh.id) || sh.status === "done") continue;
+          sh.status = "failed";
+          sh.error = "Canceled. Render it again when you're ready.";
+        }
+        s.status = s.redo.was;
+        s.error = s.redo.error;
+        s.redo = undefined;
+      } else s.status = "canceled";
     });
   }
 }

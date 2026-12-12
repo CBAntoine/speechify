@@ -112,7 +112,7 @@ export function hookFrom(words: Word[], peak: number): string | null {
 }
 
 /** The most exciting full sentence in the moment (at least 4 words), as a title. */
-function sentenceTitle(words: Word[]): string {
+export function sentenceTitle(words: Word[]): string {
   const text = words.map((w) => w.w).join(" ").replace(/\s+([,.!?])/g, "$1").trim();
   if (!text) return "";
   const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
@@ -123,7 +123,7 @@ function sentenceTitle(words: Word[]): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-function tagsFor(title: string): string[] {
+export function tagsFor(title: string): string[] {
   const tags = ["shorts", "gaming", "clips"];
   const lower = title.toLowerCase();
   for (const [re, tag] of [
@@ -201,21 +201,32 @@ export function refineBounds(start0: number, end0: number, ctx: BoundsContext): 
   return { start: round(start), end: round(end) };
 }
 
-export function pickMoments(input: MomentInput): MomentPick[] {
+/** How exciting every second of the VOD is, and the signals behind it. */
+export interface Excitement {
+  secs: number;
+  loud: number[];
+  hype: number[];
+  zl: number[];
+  zh: number[];
+  zs: number[];
+  excite: number[];
+}
+
+export function excitementOf(input: Pick<MomentInput, "duration" | "loudness" | "words" | "audience">): Excitement {
   const { duration, words } = input;
   const secs = Math.max(1, Math.ceil(duration));
   const loud = Array.from({ length: secs }, (_, i) => input.loudness[i] ?? -90);
   const speech = new Array<number>(secs).fill(0);
   const hype = new Array<number>(secs).fill(0);
   for (const w of words) {
-    const i = Math.min(secs - 1, Math.floor(w.s));
+    const i = Math.min(secs - 1, Math.max(0, Math.floor(w.s)));
     speech[i] += 1;
   }
   // Hype over a rolling 3-word context, so "no way" scores on both words.
   for (let i = 0; i < words.length; i++) {
     const ctx = words.slice(Math.max(0, i - 1), i + 2).map((w) => w.w).join(" ");
     const s = hypeScore(ctx) / 3;
-    hype[Math.min(secs - 1, Math.floor(words[i].s))] += s;
+    hype[Math.min(secs - 1, Math.max(0, Math.floor(words[i].s)))] += s;
   }
   const zl = zscores(loud.map((d) => clamp(d, -60, 0)));
   const zh = zscores(smooth(hype, 2));
@@ -230,7 +241,54 @@ export function pickMoments(input: MomentInput): MomentPick[] {
     }),
     1,
   );
+  return { secs, loud, hype, zl, zh, zs, excite };
+}
 
+/** Title, hook, score, replay and cold open for a window, the same way for every pick. */
+function describe(input: MomentInput, ex: Excitement, start: number, end: number, peak: number): MomentPick {
+  const { words } = input;
+  const inside = wordsIn(words, start, end);
+  // The loudest second inside the window is the replay.
+  let replayAt = peak;
+  let maxL = -Infinity;
+  for (let k = Math.max(0, Math.floor(start)); k < Math.min(ex.secs, Math.ceil(end)); k++) {
+    if (ex.loud[k] > maxL) {
+      maxL = ex.loud[k];
+      replayAt = k + 0.5;
+    }
+  }
+  const hook = hookFrom(inside, peak) ?? "WAIT FOR IT.";
+  // A loud payoff after a build-up makes a good cold open.
+  const climaxZ = ex.zl[Math.floor(replayAt)] ?? 0;
+  const teaser: [number, number] | undefined =
+    climaxZ >= 1.5 && replayAt - start > (end - start) * 0.45 ? [round(Math.max(start, replayAt - 1.0)), round(Math.min(end, replayAt + 1.1))] : undefined;
+  const title = sentenceTitle(inside) || `${input.sourceTitle || "Stream"} highlight`;
+  const v = ex.excite[Math.min(ex.secs - 1, Math.max(0, Math.floor(peak)))] ?? 0;
+  const peakHype = Math.max(0, ...ex.hype.slice(Math.max(0, Math.floor(start)), Math.ceil(end)));
+  const score = Math.round(clamp(55 + 18 * v + 4 * peakHype, 35, 97));
+  const i = Math.floor(peak);
+  const reasons: string[] = [];
+  if ((ex.zl[i] ?? 0) > 1) reasons.push("audio spike");
+  if ((ex.zh[i] ?? 0) > 1) reasons.push("hype words");
+  if ((ex.zs[i] ?? 0) > 1) reasons.push("fast talking");
+  return {
+    start: round(start),
+    end: round(end),
+    score,
+    title,
+    hook,
+    reason: reasons.length ? `Peak at ${fmt(i)}: ${reasons.join(", ")}.` : `Loudest stretch around ${fmt(i)}.`,
+    description: `${title} — from ${input.sourceTitle || "the stream"} at ${fmt(start)}.`,
+    hashtags: tagsFor(`${input.sourceTitle} ${title}`),
+    replayAt: round(clamp(replayAt, start + 0.8, Math.max(start + 0.8, end - 0.8))),
+    teaser,
+    headline: title.length <= 48 ? title.replace(/[.!?]+$/, "") : undefined,
+  };
+}
+
+export function pickMoments(input: MomentInput, ex = excitementOf(input)): MomentPick[] {
+  const { duration, words } = input;
+  const { excite } = ex;
   const target = clamp(Math.round((input.minSec + input.maxSec) / 2), input.minSec, input.maxSec);
   const len = Math.min(target, Math.max(input.minSec, duration * 0.9));
   // Peaks, strongest first.
@@ -242,7 +300,7 @@ export function pickMoments(input: MomentInput): MomentPick[] {
   const sentences = splitSentences(words);
   const picks: MomentPick[] = [];
   const taken: [number, number][] = [];
-  for (const { i, v } of peaks) {
+  for (const { i } of peaks) {
     if (picks.length >= input.count) break;
     // End ~3 s after the payoff; most of the window is the build-up.
     let end = clamp(i + 3.5, len, duration);
@@ -250,45 +308,113 @@ export function pickMoments(input: MomentInput): MomentPick[] {
     ({ start, end } = refineBounds(start, end, { words, sentences, cuts: input.cuts, duration, minSec: input.minSec, maxSec: input.maxSec }));
     if (taken.some(([a, b]) => start < b + 2 && end > a - 2)) continue;
     taken.push([start, end]);
-
-    const inside = wordsIn(words, start, end);
-    // The loudest second inside the window is the replay.
-    let replayAt = i;
-    let maxL = -Infinity;
-    for (let k = Math.floor(start); k < Math.min(secs, Math.ceil(end)); k++) {
-      if (loud[k] > maxL) {
-        maxL = loud[k];
-        replayAt = k + 0.5;
-      }
-    }
-    const hook = hookFrom(inside, i) ?? "WAIT FOR IT.";
-    // A loud payoff after a build-up makes a good cold open.
-    const climaxZ = zl[Math.floor(replayAt)] ?? 0;
-    const teaser: [number, number] | undefined =
-      climaxZ >= 1.5 && replayAt - start > (end - start) * 0.45 ? [round(Math.max(start, replayAt - 1.0)), round(Math.min(end, replayAt + 1.1))] : undefined;
-    const title = sentenceTitle(inside) || `${input.sourceTitle || "Stream"} highlight`;
-    const peakHype = Math.max(0, ...hype.slice(Math.floor(start), Math.ceil(end)));
-    const score = Math.round(clamp(55 + 18 * v + 4 * peakHype, 35, 97));
-    const reasons: string[] = [];
-    if ((zl[i] ?? 0) > 1) reasons.push("audio spike");
-    if ((zh[i] ?? 0) > 1) reasons.push("hype words");
-    if ((zs[i] ?? 0) > 1) reasons.push("fast talking");
-    picks.push({
-      start: round(start),
-      end: round(end),
-      score,
-      title,
-      hook,
-      reason: reasons.length ? `Peak at ${fmt(i)}: ${reasons.join(", ")}.` : `Loudest stretch around ${fmt(i)}.`,
-      description: `${title} — from ${input.sourceTitle || "the stream"} at ${fmt(start)}.`,
-      hashtags: tagsFor(`${input.sourceTitle} ${title}`),
-      replayAt: round(clamp(replayAt, start + 0.8, end - 0.8)),
-      teaser,
-      headline: title.length <= 48 ? title.replace(/[.!?]+$/, "") : undefined,
-    });
+    picks.push(describe(input, ex, start, end, i));
   }
   return picks.sort((a, b) => b.score - a.score);
 }
+
+/** The most exciting second in a window. */
+function peakIn(ex: Excitement, start: number, end: number): number {
+  let best = Math.floor((start + end) / 2);
+  for (let k = Math.max(0, Math.floor(start)); k < Math.min(ex.secs, Math.ceil(end)); k++) if ((ex.excite[k] ?? -Infinity) > (ex.excite[best] ?? -Infinity)) best = k;
+  return best;
+}
+
+/**
+ * A moment you chose. With `snap`, its edges move (by at most a couple of
+ * seconds) to where a sentence starts and ends, so it doesn't open
+ * mid-thought or cut a word. Your length wins over the job's limits.
+ * Gets the same title, hook, score, replay and cold open as the scorer's picks.
+ */
+export function momentAt(input: MomentInput, start0: number, end0: number, opts: { snap?: boolean; title?: string; hook?: string; reason?: string; ex?: Excitement } = {}): MomentPick {
+  const { words, duration } = input;
+  const ex = opts.ex ?? excitementOf(input);
+  let start = clamp(Math.min(start0, end0), 0, duration);
+  let end = clamp(Math.max(start0, end0), 0, duration);
+  if (opts.snap !== false) ({ start, end } = snapEdges(start, end, words, duration));
+  const pick = describe(input, ex, start, end, peakIn(ex, start, end));
+  return {
+    ...pick,
+    ...(opts.title?.trim() ? { title: opts.title.trim(), headline: opts.title.trim().length <= 48 ? opts.title.trim().replace(/[.!?]+$/, "") : undefined } : {}),
+    ...(opts.hook?.trim() ? { hook: opts.hook.trim().toUpperCase() } : {}),
+    reason: opts.reason ?? `You picked ${fmt(start)}–${fmt(end)}.`,
+  };
+}
+
+/** How far a chosen moment's edges may move to land on whole sentences, seconds. */
+export const MOMENT_SLACK = 2.5;
+
+/**
+ * Edges for a moment you chose: back to the start of the sentence it cuts
+ * into, on to the end of the sentence it cuts off, and never through a word,
+ * but never more than MOMENT_SLACK from where you put them.
+ */
+export function snapEdges(start0: number, end0: number, words: Word[], duration: number): { start: number; end: number } {
+  let start = start0;
+  let end = end0;
+  if (words.length) {
+    const sentences = splitSentences(words);
+    const sIn = sentences.find((x) => x.s < start && x.e > start);
+    const wIn = words.find((w) => w.s < start && w.e > start);
+    if (sIn && start - sIn.s <= MOMENT_SLACK) start = sIn.s - 0.15;
+    else if (wIn) start = wIn.s - 0.1;
+    const eIn = sentences.find((x) => x.s < end && x.e > end);
+    const wEnd = words.find((w) => w.s < end && w.e > end);
+    if (eIn && eIn.e - end <= MOMENT_SLACK) end = eIn.e + 0.35;
+    else if (wEnd) end = wEnd.e + 0.1;
+  }
+  start = clamp(start, Math.max(0, start0 - MOMENT_SLACK), start0);
+  end = clamp(end, end0, Math.min(duration, end0 + MOMENT_SLACK));
+  return { start: round(start), end: round(end) };
+}
+
+const CALL = /^(clip (that|it|this)|(somebody|someone|chat|yo|bro) clip|clip clip|clipping (that|it|this)|clipped (that|it))\b/;
+
+/**
+ * Where someone on stream says "clip that" (or "clip it", "somebody clip
+ * that"): the moment worth clipping is just before. Calls within 20 s of each
+ * other count once.
+ */
+export function clipCalls(words: Word[]): { s: number; e: number; text: string }[] {
+  const out: { s: number; e: number; text: string }[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const text = words
+      .slice(i, i + 3)
+      .map((w) => w.w.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ""))
+      .join(" ");
+    const m = CALL.exec(text);
+    if (!m) continue;
+    const n = m[0].split(" ").length;
+    if (!out.length || words[i].s - out[out.length - 1].s >= 20) out.push({ s: words[i].s, e: words[Math.min(words.length - 1, i + n - 1)].e, text: m[0] });
+    i += n - 1;
+  }
+  return out;
+}
+
+/** A short for each "clip that": the stretch just before the call, cut before anyone says it. */
+export function callMoments(input: MomentInput, ex = excitementOf(input)): MomentPick[] {
+  const { words, duration } = input;
+  const target = clamp(Math.round((input.minSec + input.maxSec) / 2), input.minSec, input.maxSec);
+  const out: MomentPick[] = [];
+  for (const call of clipCalls(words)) {
+    const stop = call.s - 0.08;
+    if (stop < input.minSec) continue;
+    let { start, end } = refineBounds(Math.max(0, stop - target), stop, { words, cuts: input.cuts, duration, minSec: input.minSec, maxSec: input.maxSec });
+    // Snapping may have pulled the call back in; it never goes in the short.
+    // Word times are a little loose, so stop a third of a second early when
+    // there's room, but never in the last word before it, and never earlier:
+    // the quiet before a call is often the moment itself (a play, a fall).
+    const before = [...words].reverse().find((w) => w.e <= stop);
+    end = Math.min(end, stop, Math.max(call.s - 0.35, (before?.e ?? 0) + 0.3));
+    if (end - start < input.minSec) start = Math.max(0, end - input.minSec);
+    if (end - start < MOMENT_MIN_CALL) continue;
+    const pick = describe(input, ex, start, end, peakIn(ex, start, end));
+    out.push({ ...pick, score: Math.max(pick.score, 88), reason: `Someone said "${call.text}" at ${fmt(call.s)}. ${pick.reason}` });
+  }
+  return out;
+}
+
+const MOMENT_MIN_CALL = 5;
 
 const round = (v: number) => Math.round(v * 100) / 100;
 

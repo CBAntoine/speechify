@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
+import { applyFixes, formatTimecode, MOMENT_MIN } from "../../lib/transcript.ts";
 import type { Short, Transcript, Word } from "../../lib/types.ts";
 import { ffmpeg, py, run } from "../proc.ts";
+import { fixesFor } from "../words.ts";
 import { claudeEnabled, claudeMoments, claudeModel, claudeWatch, describeError, modelLabel } from "./claude.ts";
 import type { Ctx } from "./ctx.ts";
 import { TEASER_MAX, TEASER_MIN } from "./edit.ts";
-import { pickMoments, refineBounds, type MomentPick } from "./heuristics.ts";
+import { callMoments, excitementOf, momentAt, pickMoments, refineBounds, type MomentInput, type MomentPick } from "./heuristics.ts";
 import { envelope, frameAt, spikes, type AudioLevels } from "./media.ts";
 import { audienceScore, describeSignals, type Signals } from "./signals.ts";
 import { transcriptFromSubs } from "./subs.ts";
@@ -74,11 +76,12 @@ async function transcribe(c: Ctx): Promise<Transcript> {
         },
         onLog: (l) => c.log(l, "info", "whisperx"),
       });
-      const t = readTranscript(c);
+      let t = readTranscript(c);
       const engine = String(result?.engine ?? t.engine);
       c.update((s) => {
         s.analysis.transcript = { engine, language: t.language, words: t.words.length, speakers: t.speakers };
       });
+      t = withFixes(c, t);
       c.end("whisperx", { engine, mode: result?.native ? "native" : "builtin", note: `${t.words.length} words${t.speakers ? `, ${t.speakers} speakers` : ""}` });
       c.live({ caption: undefined });
       return t;
@@ -97,8 +100,9 @@ async function transcribe(c: Ctx): Promise<Transcript> {
     c.update((s) => {
       s.analysis.transcript = { engine: subs.engine, language: subs.language, words: subs.words.length, whisperError };
     });
+    const fixed = withFixes(c, subs);
     c.end("whisperx", { note: `${subs.words.length} words` });
-    return subs;
+    return fixed;
   }
   if (whisperError) {
     // Whisper is installed but couldn't run, so "install WhisperX" would be the wrong advice.
@@ -115,6 +119,20 @@ async function transcribe(c: Ctx): Promise<Transcript> {
 function save(c: Ctx, t: Transcript): Transcript {
   fs.writeFileSync(c.path("transcript.json"), JSON.stringify(t));
   return t;
+}
+
+/** The job's own word fixes, then every fix you taught it before (a misheard name is fixed once, for good). */
+export function withFixes(c: Ctx, t: Transcript): Transcript {
+  const fixes = fixesFor(c.id);
+  if (!fixes.length || !t.words.length) return t;
+  const { words, changed } = applyFixes(t.words, fixes);
+  if (!changed) return t;
+  const out = save(c, { ...t, words });
+  c.update((s) => {
+    if (s.analysis.transcript) s.analysis.transcript.fixed = (s.analysis.transcript.fixed ?? 0) + changed;
+  });
+  c.log(`Put right ${changed} misheard word${changed === 1 ? "" : "s"} you fixed before`, "info", "whisperx");
+  return out;
 }
 
 /** What to do when an installed Whisper fails. Most often it couldn't download its speech model. */
@@ -185,6 +203,9 @@ export function coldOpen(t: [number, number] | undefined, start: number, end: nu
   return [Math.round(a * 1000) / 1000, Math.round(b * 1000) / 1000];
 }
 
+/** A pick, and why it's here if the scorer alone didn't choose it. */
+type Ranked = MomentPick & { origin?: "you" | "call" };
+
 function readSignals(c: Ctx): Signals | null {
   try {
     return JSON.parse(fs.readFileSync(c.path("signals.json"), "utf8")) as Signals;
@@ -212,8 +233,27 @@ async function score(c: Ctx, transcript: Transcript) {
   const levels = readLevels(c);
   const signals = o.audience ? readSignals(c) : null;
   const audience = signals ? audienceScore(signals, src.duration) : undefined;
-  let picks: MomentPick[] = [];
-  const useClaude = claudeEnabled() && transcript.words.length >= 30;
+  const input: MomentInput = {
+    duration: src.duration,
+    loudness: levels.seconds,
+    words: transcript.words,
+    cuts: c.s.analysis.cuts,
+    count: o.count,
+    minSec: o.minSec,
+    maxSec: o.maxSec,
+    sourceTitle: src.title,
+    audience,
+  };
+  const ex = excitementOf(input);
+  // Moments you chose always make it; the scorer fills the rest.
+  const inside = (o.moments ?? []).filter((m) => Math.min(m.end, src.duration) - m.start >= MOMENT_MIN);
+  const mine: Ranked[] = inside.map((m) => ({ ...momentAt(input, m.start, Math.min(m.end, src.duration), { title: m.title, hook: m.hook, ex }), origin: "you" as const }));
+  if (mine.length) c.log(`${mine.length} moment${mine.length === 1 ? "" : "s"} you chose`, "info", "shortsgen");
+  const outside = (o.moments ?? []).filter((m) => !inside.includes(m));
+  if (outside.length) c.log(`Skipped ${outside.map((m) => `${formatTimecode(m.start)}–${formatTimecode(m.end)}`).join(", ")}: past the end of the VOD (${formatTimecode(src.duration)})`, "warn", "shortsgen");
+  const autoCount = Math.max(0, o.count - mine.length);
+  let picks: Ranked[] = [];
+  const useClaude = claudeEnabled() && transcript.words.length >= 30 && autoCount > 0;
   if (useClaude) {
     const model = claudeModel();
     const label = modelLabel(model);
@@ -224,7 +264,7 @@ async function score(c: Ctx, transcript: Transcript) {
     c.live({ tag: `${label} · reading ${transcript.words.length.toLocaleString()} words` });
     try {
       // Stage 1: read everything, propose about twice as many moments as needed.
-      const want = Math.max(o.count, Math.min(o.count * 2, o.count + 8));
+      const want = Math.max(autoCount, Math.min(autoCount * 2, autoCount + 8));
       const out = await claudeMoments({
         sourceTitle: src.title,
         uploader: src.uploader,
@@ -233,7 +273,7 @@ async function score(c: Ctx, transcript: Transcript) {
         segments: transcript.segments,
         spikes: spikes(levels.seconds),
         audience: signals?.sources.length ? describeSignals(signals) : undefined,
-        count: o.count,
+        count: autoCount,
         candidates: want,
         minSec: o.minSec,
         maxSec: o.maxSec,
@@ -278,7 +318,7 @@ async function score(c: Ctx, transcript: Transcript) {
           const kept = picks.filter((_, i) => !rejected.has(i));
           if (rejected.size) c.log(`Claude watched the candidates and dropped ${rejected.size} that don't hold up on screen`, "info", "shortsgen");
           // Rejected ones only come back to make up the count, and only if they still looked decent.
-          picks = kept.length >= Math.min(o.count, picks.length) ? kept : [...kept, ...picks.filter((p, i) => rejected.has(i) && (p.watched ?? 0) >= 50)];
+          picks = kept.length >= Math.min(autoCount, picks.length) ? kept : [...kept, ...picks.filter((p, i) => rejected.has(i) && (p.watched ?? 0) >= 50)];
         } catch (err) {
           if (c.signal.aborted) throw err;
           c.log(`Claude couldn't watch the candidates (${describeError(err)}); using its reading only`, "warn", "shortsgen");
@@ -297,27 +337,28 @@ async function score(c: Ctx, transcript: Transcript) {
       });
     }
   } else {
-    c.begin("shortsgen", "builtin", signals?.sources.length ? "Audience + loudness + hype-word scorer" : "Loudness + hype-word scorer", claudeEnabled() ? "Not enough transcript for Claude" : "Add ANTHROPIC_API_KEY to let Claude pick");
+    const why = !autoCount ? "Only the moments you chose" : claudeEnabled() ? "Not enough transcript for Claude" : "Add ANTHROPIC_API_KEY to let Claude pick";
+    c.begin("shortsgen", "builtin", signals?.sources.length ? "Audience + loudness + hype-word scorer" : "Loudness + hype-word scorer", why);
   }
-  if (!picks.length) {
-    picks = pickMoments({
-      duration: src.duration,
-      loudness: levels.seconds,
-      words: transcript.words,
-      cuts: c.s.analysis.cuts,
-      count: o.count,
-      minSec: o.minSec,
-      maxSec: o.maxSec,
-      sourceTitle: src.title,
-      audience,
-    });
+  if (!picks.length && autoCount) picks = pickMoments({ ...input, count: autoCount }, ex);
+  // Someone said "clip that": the moment before it. If the scorer picked it too, that pick gets the credit.
+  const calls = autoCount && o.clipCalls !== false ? callMoments(input, ex) : [];
+  const overlap = (p: MomentPick, q: MomentPick) => Math.max(0, Math.min(p.end, q.end) - Math.max(p.start, q.start));
+  for (const call of calls) {
+    const twin = picks.find((p) => overlap(p, call) > 0.5 * (call.end - call.start));
+    if (twin) {
+      twin.origin = "call";
+      twin.score = Math.max(twin.score, call.score);
+      twin.reason = `${call.reason.split(". ")[0]}. ${twin.reason}`;
+    } else picks.push({ ...call, origin: "call" });
   }
-  if (!picks.length) throw new Error("Couldn't find any moments in this VOD (is it silent?).");
+  if (calls.length) c.log(`Heard "clip that" ${calls.length} time${calls.length === 1 ? "" : "s"}: those moments get priority`, "info", "shortsgen");
+  if (!picks.length && !mine.length) throw new Error("Couldn't find any moments in this VOD (is it silent?).");
   picks.sort((a, b) => b.score - a.score);
-  // Refined edges can make two picks touch; keep the better one.
-  const chosen: MomentPick[] = [];
+  // Refined edges can make two picks touch; keep the better one. Yours stay even if they overlap.
+  const chosen: Ranked[] = [...mine];
   for (const p of picks) {
-    if (chosen.length >= o.count) break;
+    if (chosen.length >= Math.max(o.count, mine.length)) break;
     if (chosen.some((q) => p.start < q.end + 1 && p.end > q.start - 1)) continue;
     chosen.push(p);
   }
@@ -341,6 +382,7 @@ async function score(c: Ctx, transcript: Transcript) {
     headline: p.headline,
     category: p.category,
     watched: p.watched,
+    ...(p.origin ? { origin: p.origin } : {}),
     status: "planned",
     progress: 0,
     dubs: [],
@@ -350,7 +392,10 @@ async function score(c: Ctx, transcript: Transcript) {
     s.shorts = shorts;
   });
   c.live({ t: shorts[0].start, shortId: shorts[0].id, tag: `viral score ${shorts[0].score}`, sheet: undefined });
-  c.end("shortsgen", { note: `${shorts.length} moments, best ${shorts[0].score}${signals?.sources.length ? " · audience signals" : ""}` });
+  const yours = shorts.filter((s) => s.origin === "you").length;
+  const called = shorts.filter((s) => s.origin === "call").length;
+  const extra = [yours && `${yours} yours`, called && `${called} "clip that"`, signals?.sources.length && "audience signals"].filter(Boolean).join(" · ");
+  c.end("shortsgen", { note: `${shorts.length} moments, best ${Math.max(...shorts.map((s) => s.score))}${extra ? ` · ${extra}` : ""}` });
 }
 
 // ── Second pass: the best Whisper model on just the chosen moments ───────────
@@ -367,6 +412,17 @@ export interface Splice {
   src: number;
   out: number;
   len: number;
+}
+
+/** Overlapping or touching spans, merged and sorted. */
+export function mergeSpans(spans: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [a, b] of [...spans].sort((x, y) => x[0] - y[0])) {
+    const last = out[out.length - 1];
+    if (last && a <= last[1] + 0.05) last[1] = Math.max(last[1], b);
+    else out.push([Math.round(a * 1000) / 1000, Math.round(b * 1000) / 1000]);
+  }
+  return out.map(([a, b]) => [Math.round(a * 1000) / 1000, Math.round(b * 1000) / 1000]);
 }
 
 export function spliceWindows(ranges: [number, number][], gap = 1.5): Splice[] {
@@ -418,19 +474,35 @@ export function unsplice(fresh: Word[], splices: Splice[], old: Word[]): { words
   return { words: [...kept, ...mapped].sort((x, y) => x.s - y.s), spans };
 }
 
-/** Captions deserve the most accurate model, but only the chosen minutes need it: one more pass over just those. */
-export async function refineCaptions(c: Ctx) {
+/** Is [a, b] inside the spans already re-transcribed? */
+export function covered(a: number, b: number, spans: [number, number][]): boolean {
+  return spans.some(([x, y]) => x <= a + 0.05 && y >= b - 0.05);
+}
+
+/**
+ * Captions deserve the most accurate model, but only the chosen minutes need
+ * it: one more pass over just those. With a list of shorts (added or trimmed
+ * later), only the parts not done before.
+ */
+export async function refineCaptions(c: Ctx, shorts: Short[] = c.s.shorts) {
   const mods = c.m.py.modules ?? {};
   if (!mods.whisperx && !mods.faster_whisper && !mods.whisper) return;
   const t = readTranscript(c);
   const best = captionModel(Boolean(c.m.cuda));
-  if (!best || !t.words.length || !c.s.shorts.length || t.engine.endsWith(` ${best}`) || c.s.analysis.transcript?.refined) return;
-  const failed = c.s.analysis.transcript?.whisperError;
+  const info = c.s.analysis.transcript;
+  if (!best || !t.words.length || !shorts.length || t.engine.endsWith(` ${best}`)) return;
+  const failed = info?.whisperError;
   if (failed) {
     c.log(`No second caption pass: Whisper couldn't run here (${failed})`, "info", "whisperx");
     return;
   }
-  const splices = spliceWindows(c.s.shorts.map((s) => [Math.max(0, s.start - 0.75), Math.min(c.s.source!.duration, s.end + 0.75)]));
+  const dur = c.s.source!.duration;
+  const windowOf = (s: Short): [number, number] => [Math.max(0, s.start - 0.75), Math.min(dur, s.end + 0.75)];
+  // Jobs refined before spans were kept: every short not being redone was covered.
+  const done = info?.refinedSpans ?? (info?.refined ? c.s.shorts.filter((s) => !shorts.some((x) => x.id === s.id)).map(windowOf) : []);
+  const todo = shorts.map(windowOf).filter(([a, b]) => !covered(a, b, done));
+  if (!todo.length) return;
+  const splices = spliceWindows(todo);
   const total = splices.reduce((n, s) => n + s.len + 1.5, 0);
   c.again("whisperx");
   c.log(`Second caption pass: ${Math.round(total)} s of chosen moments with Whisper ${best}`, "info", "whisperx");
@@ -450,10 +522,14 @@ export async function refineCaptions(c: Ctx) {
     const fresh = (JSON.parse(fs.readFileSync(out, "utf8")) as Transcript).words;
     const { words, spans } = unsplice(fresh, splices, t.words);
     if (!spans.length) throw new Error("no words came back");
-    fs.writeFileSync(c.path("transcript.json"), JSON.stringify({ ...t, words }));
+    save(c, { ...t, words });
     c.update((s) => {
-      if (s.analysis.transcript) s.analysis.transcript.refined = best;
+      if (!s.analysis.transcript) return;
+      s.analysis.transcript.refined = best;
+      s.analysis.transcript.refinedSpans = mergeSpans([...done, ...splices.map((sp) => [sp.src, sp.src + sp.len] as [number, number])]);
     });
+    // The new words get the fixes you made before, too.
+    withFixes(c, readTranscript(c));
     c.end("whisperx", { note: `${t.words.length} words · captions re-transcribed with ${best}` });
   } catch (err) {
     if (c.signal.aborted) throw err;
@@ -466,7 +542,7 @@ export async function refineCaptions(c: Ctx) {
 
 // ── 05 Silence ───────────────────────────────────────────────────────
 
-async function deadAir(c: Ctx) {
+export async function deadAir(c: Ctx, shorts: Short[] = c.s.shorts) {
   const o = c.s.options;
   if (!o.removeSilence || !c.s.source?.hasAudio) {
     c.skip("autoeditor", "off", "Off", o.removeSilence ? "No audio track" : "Dead-air removal is off");
@@ -476,7 +552,7 @@ async function deadAir(c: Ctx) {
   c.begin("autoeditor", native ? "native" : "builtin", c.m.report.items.autoeditor.engine);
   const levels = readLevels(c);
   let total = 0;
-  for (const short of c.s.shorts) {
+  for (const short of shorts) {
     c.check();
     const span = short.end - short.start;
     const wav = c.path("shorts", short.id, "window16k.wav");
@@ -517,7 +593,7 @@ async function deadAir(c: Ctx) {
       },
     });
   }
-  c.log(`Cut ${total.toFixed(1)} s of dead air across ${c.s.shorts.length} shorts`, "info", "autoeditor");
+  c.log(`Cut ${total.toFixed(1)} s of dead air across ${shorts.length} short${shorts.length === 1 ? "" : "s"}`, "info", "autoeditor");
   c.end("autoeditor", { note: `−${total.toFixed(1)} s dead air` });
 }
 

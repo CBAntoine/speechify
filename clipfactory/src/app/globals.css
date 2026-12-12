@@ -1118,19 +1118,35 @@ a {
   gap: 8px;
 }
 
-.urlrow input {
+.urlrow input,
+.urlrow textarea {
   flex: 1;
   min-width: 0;
   background: #121219;
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 11px 12px;
-  font: 500 14px/1 var(--mono);
+  font: 500 14px/1.35 var(--mono);
 }
 
-.urlrow input:focus {
+.urlrow textarea {
+  resize: none;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.urlrow input:focus,
+.urlrow textarea:focus {
   border-color: var(--pink);
   outline: none;
+}
+
+.urlrow .btn {
+  align-self: flex-start;
+}
+
+.field textarea.moments {
+  font: 500 12.5px/1.5 var(--mono);
 }
 
 .opts {
@@ -2066,4 +2082,302 @@ code.copy {
 
 .brief textarea {
   width: 100%;
+}
+
+/* ── Find & clip, short editor ──────────────────────────── */
+
+.qtags span.mark {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.btn.danger {
+  border-color: rgba(255, 61, 110, 0.5);
+  color: var(--pink);
+}
+
+.studio {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.studio .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio .hint.bad {
+  color: var(--amber);
+}
+
+.hits {
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.hit {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #121219;
+}
+
+.hit .go {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 8px;
+  background: none;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.hit .go:hover .ctx b {
+  text-decoration: underline;
+}
+
+.hit .t {
+  font: 700 11px/1 var(--mono);
+  color: var(--cyan);
+  flex: none;
+}
+
+.hit .ctx {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+}
+
+.hit .ctx b {
+  color: var(--text);
+}
+
+.hit .side {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding-right: 8px;
+  flex: none;
+}
+
+.hit .heat {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.hit .heat i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--pink));
+}
+
+.hit .tag {
+  font: 700 9px/1 var(--mono);
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  padding: 3px 4px;
+  color: var(--dim);
+  background: none;
+}
+
+.hit button.tag.in {
+  border-color: var(--lime);
+  color: var(--lime);
+  cursor: pointer;
+}
+
+.studio-player video {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  background: #000;
+  border-radius: 6px;
+}
+
+.range {
+  display: grid;
+  gap: 6px;
+}
+
+.range .edge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.range .lbl {
+  font: 700 9.5px/1 var(--mono);
+  color: var(--dim);
+  width: 28px;
+}
+
+.range .tc {
+  width: 92px;
+  background: #121219;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 8px;
+  font: 600 12px/1 var(--mono);
+}
+
+.nudges {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.nudges .btn {
+  padding: 6px 7px;
+}
+
+.studio .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .studio .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fixer {
+  display: grid;
+  gap: 6px;
+}
+
+.said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 3px;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #121219;
+}
+
+.said button {
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 2px 3px;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.said button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.said button.on {
+  background: var(--pink-soft);
+  color: var(--pink);
+}
+
+.fixrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.fixrow input:not([type]) {
+  flex: 1 1 140px;
+  min-width: 0;
+  background: #121219;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 8px;
+  font: 500 12.5px/1 var(--sans);
+}
+
+.fixrow .arrow {
+  color: var(--dim);
+}
+
+.fixrow .check {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font: 700 9.5px/1 var(--mono);
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.learned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.learned .chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font: 600 10.5px/1 var(--mono);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 3px 3px 6px;
+}
+
+.learned .chip button {
+  background: none;
+  border: 0;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 10px;
+}
+
+/* Campaign check on a post */
+.verdict {
+  font: 600 11px/1.35 var(--mono);
+  border-radius: 5px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+}
+
+.verdict.ok {
+  color: var(--lime);
+  border-color: rgba(200, 255, 61, 0.35);
+}
+
+.verdict.bad {
+  color: var(--pink);
+  border-color: rgba(255, 61, 110, 0.45);
+  background: var(--pink-soft);
+}
+
+.verdict.over {
+  color: var(--amber);
+  border-color: rgba(255, 176, 58, 0.45);
+}
+
+.verdict .warns {
+  color: var(--amber);
 }

@@ -143,6 +143,14 @@ export interface PublishPlan {
 }
 export type CaptionStyle = "pop" | "karaoke" | "clean";
 
+/** A moment you chose yourself (source seconds). It always becomes a short. */
+export interface ChosenMoment {
+  start: number;
+  end: number;
+  title?: string;
+  hook?: string;
+}
+
 export interface JobOptions {
   url?: string;
   /** Local file: an uploaded file inside the job folder, or a path given to the CLI. */
@@ -191,6 +199,13 @@ export interface JobOptions {
   language?: string;
   /** Extra direction for picking moments, e.g. "only funny fails". */
   instructions?: string;
+  /**
+   * Moments you chose (timestamps). Each becomes a short; the scorer's picks
+   * fill the rest up to `count`.
+   */
+  moments?: ChosenMoment[];
+  /** Someone on stream says "clip that": the moment just before it becomes a short. Default on. */
+  clipCalls?: boolean;
   /** Post to the connected YouTube channel when the job finishes. */
   publish?: PublishPlan;
 }
@@ -332,6 +347,10 @@ export interface Short {
   category?: string;
   /** Claude's score after watching the moment (0–100). */
   watched?: number;
+  /** Why it's here if the scorer didn't pick it: you chose it, or someone on stream said "clip that". */
+  origin?: "you" | "call";
+  /** When you last changed it by hand (trim, title, words). */
+  edited?: number;
   layout?: ResolvedLayout;
   status: ShortStatus;
   progress: number;
@@ -398,8 +417,11 @@ export interface Analysis {
   sprite?: { file: string; count: number; w: number; h: number };
   cuts: number[];
   facecam?: Box | null;
-  /** refined: the model of the second, captions-only pass. whisperError: why Whisper couldn't run. */
-  transcript?: { engine: string; language?: string; words: number; speakers?: number; refined?: string; whisperError?: string };
+  /**
+   * refined: the model of the second, captions-only pass, and the source spans it covered.
+   * whisperError: why Whisper couldn't run. fixed: words corrected by hand or from what you taught it.
+   */
+  transcript?: { engine: string; language?: string; words: number; speakers?: number; refined?: string; refinedSpans?: [number, number][]; whisperError?: string; fixed?: number };
   /** Audience interest over the VOD, 0..1 (same length as peaks), and where it came from. */
   audience?: number[];
   audienceSources?: string[];
@@ -439,6 +461,33 @@ export interface JobState {
   live: LiveInfo;
   log: LogLine[];
   error?: string;
+  /**
+   * Shorts waiting to be rendered on their own (added or edited after the
+   * job ran), without redoing the VOD; and the job's status before that.
+   */
+  redo?: { ids: string[]; was: JobStatus; error?: string };
+}
+
+/** Where a word or phrase is said in the VOD. */
+export interface TranscriptHit {
+  /** Source seconds of the match. */
+  s: number;
+  e: number;
+  before: string;
+  match: string;
+  after: string;
+  /** Matched with typo tolerance, or all the words within a few seconds rather than as a phrase. */
+  loose?: boolean;
+  /** Audience interest or loudness there, 0..1. */
+  heat?: number;
+  /** A short that already covers it. */
+  inShort?: string;
+}
+
+/** A misheard word or phrase and what it should say. */
+export interface WordFix {
+  from: string;
+  to: string;
 }
 
 export interface YouTubeChannel {
