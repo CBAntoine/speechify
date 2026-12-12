@@ -295,7 +295,7 @@ All optional. Put them in `.env.local`.
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Claude picks the moments, writes hooks and titles, and translates dubs. Model `claude-opus-5-5` (`CLAUDE_MODEL` to change). |
 | `HF_TOKEN` | Speaker labels in WhisperX ("who's talking"; accept the pyannote model terms on Hugging Face first). |
-| `CF_WHISPER_MODEL` | Whisper model for the whole VOD (default `base` on CPU, `large-v3` on GPU). |
+| `CF_WHISPER_MODEL` | Whisper model for the whole VOD (default `base` on CPU, `large-v3` on GPU). Whisper downloads it from huggingface.co the first time; on a computer that can't reach huggingface.co, put the path of a model you downloaded elsewhere here. |
 | `CF_WHISPER_CAPTION_MODEL` | Model for the second, captions-only pass over the chosen moments (default `large-v3-turbo` on CPU, `large-v3` on GPU; `off` to skip it). |
 | `CF_MAX_JOBS` | Jobs that run at once (default 1; each job already uses every core). |
 | `CF_WORKSPACE` | Where jobs are stored (default `./workspace`). |

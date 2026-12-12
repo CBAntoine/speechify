@@ -16,7 +16,7 @@ export function OutputPanel({ job, short }: { job: JobState | null; short: Short
       </div>
       <div className="pb" style={{ flex: 1, display: "flex", minHeight: 0 }}>
         <div style={{ flex: 1, minHeight: 300, maxHeight: 520, display: "flex", justifyContent: "center" }}>
-          {job && short?.file ? <Rendered job={job} short={short} /> : job && job.source ? <LivePreview job={job} short={short} /> : <div className="vertical" style={{ height: "100%" }} />}
+          {job && short?.file ? <Rendered job={job} short={short} /> : job?.source?.media ? <LivePreview job={job} short={short} /> : <div className="vertical" style={{ height: "100%" }} />}
         </div>
       </div>
     </section>
@@ -50,7 +50,7 @@ function Rendered({ job, short }: { job: JobState; short: Short }) {
   );
 }
 
-/** Two muted copies of the source, cropped with CSS exactly like the renderer will crop them. */
+/** Two muted copies of the source, cropped with CSS exactly like the renderer will crop them. Only once the source is probed (it has `media`). */
 function LivePreview({ job, short }: { job: JobState; short: Short | null }) {
   const src = job.source!;
   const media = fileUrl(job.id, src.media);

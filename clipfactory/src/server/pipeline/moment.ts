@@ -100,6 +100,13 @@ async function transcribe(c: Ctx): Promise<Transcript> {
     c.end("whisperx", { note: `${subs.words.length} words` });
     return subs;
   }
+  if (whisperError) {
+    // Whisper is installed but couldn't run, so "install WhisperX" would be the wrong advice.
+    const hint = whisperHint(whisperError);
+    c.end("whisperx", { state: "error", note: `Failed: ${whisperError}. ${hint}` });
+    c.log(`No transcript: Whisper couldn't run, so shorts get the hook but no word captions. ${hint}`, "warn", "whisperx");
+    return save(c, empty);
+  }
   c.skip("whisperx", "missing", "No transcript", "Install WhisperX (npm run setup -- --full) for word captions");
   c.log("No transcript: shorts get the hook but no word captions. Install WhisperX for captions.", "warn", "whisperx");
   return save(c, empty);
@@ -108,6 +115,15 @@ async function transcribe(c: Ctx): Promise<Transcript> {
 function save(c: Ctx, t: Transcript): Transcript {
   fs.writeFileSync(c.path("transcript.json"), JSON.stringify(t));
   return t;
+}
+
+/** What to do when an installed Whisper fails. Most often it couldn't download its speech model. */
+export function whisperHint(error: string): string {
+  if (/\b40[37]\b|forbidden|proxy|huggingface|connection|timed? ?out|resolve|offline|max retries|local ?entry ?not ?found|network/i.test(error)) {
+    return "Whisper downloads its speech model from huggingface.co the first time it runs: let this computer reach huggingface.co once, or set CF_WHISPER_MODEL to the path of a model you downloaded elsewhere.";
+  }
+  if (/out of memory|cuda|cublas|cudnn/i.test(error)) return "Try a smaller model, e.g. CF_WHISPER_MODEL=base.";
+  return "Run `npm run doctor` to check the Whisper install.";
 }
 
 async function platformCaptions(c: Ctx): Promise<Transcript | null> {

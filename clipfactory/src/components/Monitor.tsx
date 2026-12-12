@@ -47,7 +47,8 @@ export function Monitor(props: {
   }, [target, media, ready]);
 
   const hot = Boolean(job?.activeTool && ON_MONITOR.includes(job.activeTool));
-  const label = src ? `${src.uploader ? src.uploader.slice(0, 18) : "VOD"} · ${job?.analysis.facecam ? "facecam" : `${src.height}p`}` : "no source";
+  // Until the download is probed, the source has a title but no size yet.
+  const label = src ? `${src.uploader ? src.uploader.slice(0, 18) : "VOD"}${job?.analysis.facecam ? " · facecam" : src.height ? ` · ${src.height}p` : ""}` : "no source";
   return (
     <section className={`panel${hot ? " hot" : ""}`} aria-label="Program monitor">
       <div className="ph">
@@ -55,7 +56,7 @@ export function Monitor(props: {
         <span className="right">{label}</span>
       </div>
       <div className="pb">
-        <div className={`screen${props.showForm ? " form-open" : ""}`} style={{ aspectRatio: src ? `${src.width} / ${src.height}` : "16 / 9" }} data-cur="monitor">
+        <div className={`screen${props.showForm ? " form-open" : ""}`} style={{ aspectRatio: src?.width && src.height ? `${src.width} / ${src.height}` : "16 / 9" }} data-cur="monitor">
           {media && ready ? (
             <video
               ref={ref}

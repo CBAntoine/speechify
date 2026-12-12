@@ -427,6 +427,11 @@ export interface JobState {
   tools: Record<ToolId, ToolRun>;
   options: JobOptions;
   orchestrator: { engine: "claude" | "heuristic"; model?: string; note?: string; usd?: number };
+  /**
+   * While the VOD downloads, only title, uploader and url are set (so the
+   * dashboard can name it); the rest arrives once the file is probed. Check
+   * `media` before using the file, its size or its length.
+   */
   source?: SourceInfo;
   analysis: Analysis;
   shorts: Short[];

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hookFrom, hypeScore, pickMoments, splitSentences } from "../src/server/pipeline/heuristics.ts";
-import { keepRanges } from "../src/server/pipeline/moment.ts";
+import { keepRanges, whisperHint } from "../src/server/pipeline/moment.ts";
 import { parseOptions } from "../src/server/options.ts";
 import type { Word } from "../src/lib/types.ts";
 
@@ -68,6 +68,17 @@ test("dead-air cuts keep the short long enough", () => {
       [15, 20],
     ],
   );
+});
+
+test("a Whisper that can't fetch its model gets download advice, not install advice", () => {
+  // What this container's proxy returned when faster-whisper went for its model.
+  const blocked = whisperHint("faster-whisper failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)");
+  assert.match(blocked, /huggingface\.co/);
+  assert.match(blocked, /CF_WHISPER_MODEL/);
+  assert.match(whisperHint("whisperx: Max retries exceeded with url: /api/models/Systran/faster-whisper-base"), /huggingface\.co/);
+  assert.match(whisperHint("CUDA out of memory. Tried to allocate 2.00 GiB"), /smaller model/);
+  assert.match(whisperHint("faster-whisper: something odd"), /npm run doctor/);
+  for (const e of [blocked, whisperHint("CUDA out of memory")]) assert.doesNotMatch(e, /Install WhisperX/);
 });
 
 test("options from the browser are clamped and checked", () => {
