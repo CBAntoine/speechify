@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { compactNum, PLATFORM_NAME, PLATFORMS, postValue, type Account, type BizView, type Campaign, type Creator, type Opportunity, type Permission, type Platform, type PostRecord, type Suggestion } from "@/lib/biz";
+import type { AccountProfile } from "@/lib/profiles";
 import { Audit, BriefImport, JoinActions, ManagerPlan, metricsLine, PickLine, Workspaces } from "./Manager";
 
 // The clipping business: who to clip, campaigns, accounts, posts and money.
@@ -950,6 +951,7 @@ function Accounts({ v, run }: { v: BizView; run: Run }) {
   const [igToken, setIgToken] = useState("");
   const [pasteUrl, setPasteUrl] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [numbers, setNumbers] = useState<string | null>(null);
   const finishPaste = async () => {
     setMsg(null);
     const r = await fetch("/api/accounts/tiktok/callback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: pasteUrl }) });
@@ -957,16 +959,33 @@ function Accounts({ v, run }: { v: BizView; run: Run }) {
     setMsg(r.ok ? `Connected ${body.name}` : (body.error ?? "That didn't work."));
     if (r.ok) setPasteUrl("");
   };
+  const refresh = async () => {
+    setNumbers("Reading each account from its platform…");
+    const r = (await run("accounts.refresh").catch(() => null)) as { refreshed: number; failed: string[] } | null;
+    setNumbers(r ? `Read ${r.refreshed} account${r.refreshed === 1 ? "" : "s"}.${r.failed.length ? ` Couldn't read ${r.failed.join("; ")}` : ""}` : null);
+  };
   return (
     <section className="panel" aria-label="Accounts">
       <div className="ph">
         <span className="name">Accounts</span>
-        <span className="right">{v.accounts.length} connected</span>
+        <span className="right">
+          {v.accounts.length} connected
+          {v.accounts.length > 0 && (
+            <button className="chipbtn" style={{ marginLeft: 8 }} onClick={() => refresh().catch(() => {})} title="Followers, posting rate and recent posts, read from each platform (it happens every 12 hours by itself)">
+              Refresh numbers
+            </button>
+          )}
+        </span>
       </div>
       <div className="pb">
+        {numbers && (
+          <p className="hint" role="status">
+            {numbers}
+          </p>
+        )}
         <div className="biz-rows">
           {v.accounts.map((a) => (
-            <AccountRow key={a.id} a={a} ready={v.accountsReady[a.id]} creators={v.creators} run={run} />
+            <AccountRow key={a.id} a={a} ready={v.accountsReady[a.id]} creators={v.creators} workspace={v.workspaces.find((w) => w.accountIds.includes(a.id))?.name} run={run} />
           ))}
         </div>
         {!v.accounts.length && <p className="hint">Connect where your shorts go. Give each account a creator to make it a theme page; accounts with none take anyone. Each short goes to one account per platform.</p>}
@@ -1013,7 +1032,10 @@ function Accounts({ v, run }: { v: BizView; run: Run }) {
   );
 }
 
-function AccountRow({ a, ready, creators, run }: { a: Account; ready: boolean; creators: Creator[]; run: Run }) {
+function AccountRow({ a, ready, creators, workspace, run }: { a: Account; ready: boolean; creators: Creator[]; workspace?: string; run: Run }) {
+  // A workspace's accounts only post its creators (see accountsFor).
+  const theme = a.creatorIds.map((id) => creators.find((c) => c.id === id)?.name ?? id).join(", ");
+  const takes = theme ? `Theme page: ${theme}${workspace ? ` (${workspace} workspace)` : ""}` : workspace ? `Posts the ${workspace} workspace's creators` : "Takes any creator";
   return (
     <div className="biz-row">
       <div className="opp-main">
@@ -1022,7 +1044,8 @@ function AccountRow({ a, ready, creators, run }: { a: Account; ready: boolean; c
           <div className="opp-name">
             {a.name} <span className="plat">{PLAT_SHORT[a.platform]}</span> {ready ? <span className="pill lime">ready</span> : <span className="pill amber">not connected</span>}
           </div>
-          <div className="hint">{a.error ? `⚠ ${a.error}` : a.creatorIds.length ? `Theme page: ${a.creatorIds.map((id) => creators.find((c) => c.id === id)?.name ?? id).join(", ")}` : "Takes any creator"}</div>
+          <div className="hint">{a.error ? `⚠ ${a.error}` : takes}</div>
+          <ProfileLines p={a.profile} ready={ready} />
         </div>
         <label className="field" style={{ width: 92 }}>
           Per day
@@ -1047,6 +1070,45 @@ function AccountRow({ a, ready, creators, run }: { a: Account; ready: boolean; c
         )}
       </div>
     </div>
+  );
+}
+
+/** The account's own numbers, read from its platform. */
+function ProfileLines({ p, ready }: { p?: AccountProfile; ready: boolean }) {
+  if (!p) return ready ? <div className="hint">Its followers and recent posts show here within a minute.</div> : null;
+  const stats = [
+    p.followers !== undefined && `${compactNum(p.followers)} followers`,
+    p.medianViews !== undefined && `median ${compactNum(p.medianViews)} views`,
+    p.postsPerWeek !== undefined && `${p.postsPerWeek} posts/week`,
+    p.lastPostAt !== undefined && `last post ${ago(p.lastPostAt)}`,
+    !p.recent.length && !p.error && "no posts yet",
+  ].filter(Boolean);
+  return (
+    <>
+      {stats.length > 0 && <div className="hint">{stats.join(" · ")}</div>}
+      {p.terms.length > 0 && <div className="hint">Posts about: {p.terms.join(", ")}</div>}
+      {p.error ? <div className="hint">⚠ Couldn&apos;t refresh: {p.error}</div> : p.note ? <div className="hint">{p.note}</div> : null}
+      {p.recent.length > 0 && (
+        <details className="recent-posts">
+          <summary className="hint">Recent posts ({p.recent.length})</summary>
+          <ol>
+            {p.recent.map((r, i) => (
+              <li key={`${r.url ?? r.title}-${i}`} className="hint">
+                {r.url ? (
+                  <a href={r.url} target="_blank" rel="noreferrer">
+                    {r.title || "(no title)"}
+                  </a>
+                ) : (
+                  r.title || "(no title)"
+                )}
+                {r.views !== undefined && ` · ${compactNum(r.views)} views`}
+                {r.at !== undefined && ` · ${ago(r.at)}`}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </>
   );
 }
 

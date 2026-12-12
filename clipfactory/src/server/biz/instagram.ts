@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import type { RawProfile } from "../../lib/profiles.ts";
 import { readSecret, removeSecret, writeSecret } from "../secrets.ts";
 import { AuthError, type PostMeta, type Posted, type Stats } from "./publishers.ts";
 
@@ -153,4 +154,30 @@ export async function igStats(accountId: string, ids: string[]): Promise<Map<str
     out.set(id, { views: metric("views") ?? 0, likes: basic?.like_count, comments: basic?.comments_count, shares: metric("shares"), saves: metric("saved"), avgViewSec: avgMs !== undefined ? avgMs / 1000 : undefined });
   }
   return out;
+}
+
+/** Followers, post count and the newest posts (with views when the token has the insights permission). */
+export async function igProfile(accountId: string): Promise<RawProfile> {
+  const l = await fresh(accountId);
+  const me = l.kind === "instagram" ? "/me" : `/${l.igUserId}`;
+  const p = await call<{ followers_count?: number; media_count?: number }>(l, "GET", me, { fields: "username,followers_count,media_count" });
+  const media = await call<{ data?: { id: string; caption?: string; timestamp?: string; permalink?: string; media_type?: string; media_product_type?: string }[] }>(l, "GET", `${me}/media`, {
+    fields: "id,caption,timestamp,permalink,media_type,media_product_type",
+    limit: "12",
+  });
+  const recent: RawProfile["recent"] = [];
+  let insights = true;
+  for (const m of media.data ?? []) {
+    let views: number | undefined;
+    // One insights call per video; after the first refusal, stop asking.
+    if (insights && (m.media_type === "VIDEO" || m.media_product_type === "REELS")) {
+      const ins = await call<{ data?: { name: string; values?: { value: number }[]; total_value?: { value: number } }[] }>(l, "GET", `/${m.id}/insights`, { metric: "views" }).catch(() => null);
+      const v = ins?.data?.find((d) => d.name === "views");
+      if (!ins) insights = false;
+      else views = v ? (v.total_value?.value ?? v.values?.[0]?.value) : undefined;
+    }
+    recent.push({ title: (m.caption ?? "").split("\n")[0], at: m.timestamp ? Date.parse(m.timestamp) || undefined : undefined, views, url: m.permalink });
+  }
+  const perm = l.kind === "instagram" ? "instagram_business_manage_insights" : "instagram_manage_insights";
+  return { followers: p.followers_count, posts: p.media_count, note: insights ? undefined : `Views need the ${perm} permission on the token.`, recent };
 }

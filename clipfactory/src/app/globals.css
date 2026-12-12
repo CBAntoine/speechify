@@ -1655,6 +1655,26 @@ code.copy {
   overflow-wrap: anywhere;
 }
 
+.recent-posts summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.recent-posts ol {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.recent-posts li {
+  overflow-wrap: anywhere;
+}
+
+.recent-posts a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .opp-name a {
   text-decoration: none;
 }

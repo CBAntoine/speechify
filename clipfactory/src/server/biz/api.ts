@@ -8,6 +8,7 @@ import { autopilotRunning, campaignFor, checkFeeds, nextScanAt, postNow, refresh
 import { readBrief } from "./brief.ts";
 import { connectInstagram, forgetInstagram } from "./instagram.ts";
 import { kickLivestreams, kickReady, saveKickCreds } from "./kick.ts";
+import { refreshProfiles } from "./profiles.ts";
 import { publisherReady } from "./publishers.ts";
 import { researchStyle } from "./research.ts";
 import { discover, lookupCreator, parseCreator, recentVods, scoutTracked } from "./scout.ts";
@@ -430,6 +431,17 @@ export async function act(body: Body): Promise<unknown> {
         if (p.clearError) a.error = undefined;
       });
       return { ok: true };
+    }
+    case "accounts.refresh": {
+      // Re-read followers and recent posts now (all ready accounts, or the ones named).
+      const ids = list(body.ids, 50, 120);
+      const start = Date.now();
+      const refreshed = await refreshProfiles(ids?.length ? { ids } : { force: true });
+      // Only this refresh's failures, not an old error on an account it couldn't try.
+      const failed = biz()
+        .accounts.filter((a) => (!ids?.length || ids.includes(a.id)) && a.profile?.error && a.profile.fetchedAt >= start)
+        .map((a) => `${a.name}: ${a.profile!.error}`);
+      return { refreshed, failed };
     }
     case "account.remove": {
       const a = d.accounts.find((x) => x.id === str(body.id));

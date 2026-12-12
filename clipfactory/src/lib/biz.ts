@@ -3,6 +3,7 @@
 // by the server and the dashboard.
 
 import type { AuditFinding, CampaignPick, PostMetrics, Variant, Workspace, WorkspaceProposal } from "./manager.ts";
+import type { AccountProfile } from "./profiles.ts";
 import type { CaptionStyle, JobOptions, Privacy } from "./types.ts";
 
 /** Where long-form content comes from. */
@@ -148,6 +149,8 @@ export interface Account {
   dailyLimit: number;
   /** Set when posting there stopped working (expired login, app not approved). */
   error?: string;
+  /** Its followers, posting rate and recent posts, read from the platform every 12 hours. */
+  profile?: AccountProfile;
   addedAt: number;
 }
 

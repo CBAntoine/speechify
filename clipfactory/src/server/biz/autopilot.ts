@@ -8,6 +8,7 @@ import { createJob, enqueue, getJob, update } from "../jobs.ts";
 import { insideJob, WORKSPACE } from "../paths.ts";
 import { status as ytStatus, isConnected as ytConnected } from "../youtube.ts";
 import { ytAnalyticsReady, ytRetention } from "./analytics.ts";
+import { refreshProfiles } from "./profiles.ts";
 import { AuthError, postTo, publisherReady, statsFor } from "./publishers.ts";
 import { pollFeeds } from "./rss.ts";
 import { scoutTracked } from "./scout.ts";
@@ -106,6 +107,8 @@ export async function tick(): Promise<void> {
       await refreshStats();
       tuneWorkspaces();
     }
+    // Accounts' own numbers: new ones right away, the rest every 12 hours.
+    await refreshProfiles();
     if (d.autopilot.enabled && d.autopilot.rssEveryMin > 0 && Date.now() - (d.status.lastRssAt ?? 0) >= d.autopilot.rssEveryMin * 60_000) await checkFeeds();
     const next = nextScanAt();
     if (next !== undefined && Date.now() >= next) await scan();

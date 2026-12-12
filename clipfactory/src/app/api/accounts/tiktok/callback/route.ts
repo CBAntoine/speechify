@@ -1,5 +1,5 @@
 import { addTiktokAccount } from "@/server/app";
-import { finishTiktokLogin } from "@/server/biz/tiktok";
+import { finishTiktokLogin, tiktokScopeTrouble } from "@/server/biz/tiktok";
 import { guard, originOf } from "@/server/guard";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,12 @@ function saved(req: Request): { state?: string; verifier?: string; mode?: "direc
 async function finish(req: Request, params: URLSearchParams): Promise<{ ok: true; name: string } | { ok: false; message: string }> {
   const s = saved(req);
   const err = params.get("error");
-  if (err) return { ok: false, message: err === "access_denied" ? "You cancelled the TikTok login." : `TikTok said: ${params.get("error_description") || err}` };
+  if (err === "access_denied") return { ok: false, message: "You cancelled the TikTok login." };
+  if (err) {
+    const said = (params.get("error_description") || err).replace(/[.\s]+$/, "");
+    // An app without the follower-count scopes: the next Connect asks without them.
+    return { ok: false, message: /scope/i.test(`${err} ${said}`) ? `TikTok said: ${said}. ${tiktokScopeTrouble()}` : `TikTok said: ${said}` };
+  }
   const code = params.get("code");
   const state = params.get("state");
   if (!code || !state || !s.state || state !== s.state || !s.verifier) return { ok: false, message: "That TikTok login expired or didn't start here. Press Connect TikTok again." };

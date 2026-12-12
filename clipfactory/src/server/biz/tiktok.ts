@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import type { RawProfile } from "../../lib/profiles.ts";
 import { readSecret, removeSecret, writeSecret } from "../secrets.ts";
 import { AuthError, type PostMeta, type Posted, type Stats } from "./publishers.ts";
 
@@ -47,6 +48,26 @@ export function tiktokApp(): TikTokApp | null {
 
 export function saveTiktokApp(a: TikTokApp) {
   writeSecret("tiktok-app.json", { clientKey: a.clientKey.trim(), clientSecret: a.clientSecret.trim(), redirectUri: a.redirectUri.trim() });
+  // A re-saved app may have the follower-count scopes now: ask for them again.
+  removeSecret(NO_STATS);
+}
+
+// Set once TikTok refused the follower-count scopes (user.info.profile,
+// user.info.stats): logins then ask without them, and accounts show no
+// follower count until the app has them and is saved here again.
+const NO_STATS = "tiktok-no-stats-scopes.json";
+
+export function tiktokScopes(mode: "direct" | "draft", withStats = !readSecret(NO_STATS)): string[] {
+  return ["user.info.basic", ...(withStats ? ["user.info.profile", "user.info.stats"] : []), mode === "direct" ? "video.publish" : "video.upload", "video.list"];
+}
+
+/** TikTok refused the scopes the login asked for: what to do next. The first time, the follower-count scopes are dropped. */
+export function tiktokScopeTrouble(): string {
+  if (!readSecret(NO_STATS)) {
+    writeSecret(NO_STATS, { since: Date.now() });
+    return "Press Connect again to connect without follower counts, or add user.info.profile and user.info.stats to your TikTok app's Login Kit scopes and save the app here again.";
+  }
+  return "Your TikTok app needs Login Kit with user.info.basic and video.list, plus the Content Posting API (video.upload for drafts, video.publish for direct posts).";
 }
 
 const loginFile = (accountId: string) => `tiktok-${accountId.replace(/^tiktok:/, "").replace(/[^\w-]/g, "")}.json`;
@@ -75,7 +96,7 @@ export function tiktokLoginUrl(mode: "direct" | "draft"): { url: string; state: 
   const u = new URL(AUTH());
   u.searchParams.set("client_key", app.clientKey);
   u.searchParams.set("response_type", "code");
-  u.searchParams.set("scope", ["user.info.basic", mode === "direct" ? "video.publish" : "video.upload", "video.list"].join(","));
+  u.searchParams.set("scope", tiktokScopes(mode).join(","));
   u.searchParams.set("redirect_uri", app.redirectUri);
   u.searchParams.set("state", state);
   u.searchParams.set("code_challenge", crypto.createHash("sha256").update(verifier).digest("hex"));
@@ -256,4 +277,21 @@ export async function tiktokStats(accountId: string, ids: string[]): Promise<Map
     for (const v of r.videos ?? []) out.set(String(v.id), { views: v.view_count ?? 0, likes: v.like_count, comments: v.comment_count, shares: v.share_count, durationSec: v.duration });
   }
   return out;
+}
+
+/** The account's totals (with the user.info.stats scope) and its newest public videos. */
+export async function tiktokProfile(accountId: string): Promise<RawProfile> {
+  const login = await fresh(accountId);
+  const granted = new Set(login.scope.split(/[,\s]+/));
+  const stats = granted.has("user.info.stats");
+  const fields = ["open_id", "display_name", ...(stats ? ["follower_count", "likes_count", "video_count"] : [])];
+  const me = await tiktokApi<{ user?: { follower_count?: number; likes_count?: number; video_count?: number } }>(login, "GET", `/v2/user/info/?fields=${fields.join(",")}`);
+  const list = await tiktokApi<{ videos?: { title?: string; video_description?: string; create_time?: number; view_count?: number; share_url?: string }[] }>(login, "POST", "/v2/video/list/?fields=id,title,video_description,create_time,view_count,share_url", { max_count: 12 });
+  return {
+    followers: me.user?.follower_count,
+    likes: me.user?.likes_count,
+    posts: me.user?.video_count,
+    note: stats ? undefined : "Follower counts need the user.info.stats scope: add it (with user.info.profile) to your TikTok app's Login Kit, save the app here, and connect the account again.",
+    recent: (list.videos ?? []).map((v) => ({ title: v.title || v.video_description || "", at: v.create_time ? v.create_time * 1000 : undefined, views: v.view_count, url: v.share_url })),
+  };
 }

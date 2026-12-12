@@ -1,6 +1,6 @@
 # Clip Factory /18
 
-Turn a long gameplay VOD with a facecam into captioned 9:16 shorts, and post them to YouTube, TikTok and Instagram. Or let it run your clipping business: it finds who to clip, takes their new VODs as they're published, makes the shorts, posts them across your accounts, and tracks what each paid campaign owes you. Paste a YouTube, Twitch or Kick link (or drop a recording), and Clip Factory pulls it, finds the moments worth posting, puts the facecam on top and the action below, cleans the audio, cuts each short like an editor would (a cold open on the payoff, punch-in zooms, a whoosh into the cut, word-timed captions with the key words lit), exports platform-ready MP4s with titles and hashtags, and can post them as Shorts, right away or on a schedule.
+Turn a long gameplay VOD with a facecam into captioned 9:16 shorts, and post them to YouTube, TikTok and Instagram. Or let it run your clipping business: it finds who to clip, takes their new VODs as they're published, makes the shorts, posts them across your accounts, and tracks what each paid campaign owes you. Claude Code or Claude Desktop can manage that business for you through Clip Factory's own MCP server. Paste a YouTube, Twitch or Kick link (or drop a recording), and Clip Factory pulls it, finds the moments worth posting, puts the facecam on top and the action below, cleans the audio, cuts each short like an editor would (a cold open on the payoff, punch-in zooms, a whoosh into the cut, word-timed captions with the key words lit), exports platform-ready MP4s with titles and hashtags, and can post them as Shorts, right away or on a schedule.
 
 Up to 18 open-source repos do the work, with Claude (Opus 5.5) as the orchestrator that picks the moments. Every step shows up live in a dashboard modelled on the "Clip Factory /18" video: program monitor, 9:16 output, inspector, render queue, timeline and the 18-repo stack.
 
@@ -101,7 +101,11 @@ Open **Business** (top of the dashboard, or http://127.0.0.1:3200/business). [do
    - its submission window: 30 minutes on Content Rewards, where only views after you submit count;
    - its rules: required caption text, hashtags, mentions, platforms, length, an on-screen "#ad", and direction for Claude.
 4. **Accounts.** Your connected YouTube channel appears by itself.
-   - **TikTok:** make a **Desktop** app at developers.tiktok.com with Login Kit and the Content Posting API, and register `http://127.0.0.1:3200/api/accounts/tiktok/callback` as its redirect URI. Then press Connect.
+   - **TikTok:** make a **Desktop** app at developers.tiktok.com and register `http://127.0.0.1:3200/api/accounts/tiktok/callback` as its redirect URI. Add two products:
+     - **Login Kit** with the scopes `user.info.basic`, `user.info.profile`, `user.info.stats` and `video.list`;
+     - the **Content Posting API**: `video.upload` for drafts, `video.publish` for direct posts.
+
+     Then press Connect. If TikTok refuses the profile scopes, the message says how to connect without follower counts.
      - **Drafts mode** sends each short to your TikTok inbox and you tap Post. It works before TikTok audits your app, with at most 5 drafts waiting at a time.
      - **Direct post** needs TikTok's audit before it can post publicly. Until then, it only posts private videos to a private account.
    - **Instagram Reels:** paste a long-lived token for a Business or Creator account. Meta documents direct video uploads for **Facebook Login for Business** tokens (`EAA…`, Instagram linked to a Facebook Page). An Instagram Login token (`IG…`) may be refused for uploads.
@@ -141,7 +145,23 @@ From the terminal: `npm run autopilot` runs it, `npm run autopilot -- --scout` r
    - its campaigns and the score a short needs to be posted (60/100 by default);
    - its researched style and what the tuner learned.
 
-   A creator's shorts only go to its workspace's accounts, and those accounts never post other niches. The **Account audit** flags gaps: accounts with errors, a campaign that pays on a platform the workspace has no account for, and a well-paying campaign none of your accounts can post. For that last one it says what kind of account to connect. **Suggested workspaces** groups open campaigns by niche; **Make it** creates one.
+   Every connected account shows its own numbers, read from its platform's API every 12 hours, or right away with **Refresh numbers**:
+   - followers;
+   - median views of its posts from the last 28 days;
+   - posts per week, and when it last posted;
+   - what its posts are about, and its 12 newest posts.
+
+   TikTok's follower and like counts need the `user.info.stats` scope. Instagram's views need the insights permission on the token.
+
+   A creator's shorts only go to its workspace's accounts, and those accounts never post other niches. The **Account audit** flags:
+   - accounts with errors;
+   - an account in no workspace, and which workspace its own posts fit (2 in 5 or more on the niche);
+   - an account whose recent posts are mostly off its workspace's niche (fewer than 1 in 5 on it);
+   - an account that hasn't posted for 14 days;
+   - a campaign that pays on a platform the workspace has no account for;
+   - a well-paying campaign none of your accounts can post, with what kind of account to connect.
+
+   The niche checks need at least 5 recent posts. **Suggested workspaces** groups open campaigns by niche; **Make it** creates one.
 3. **Apply & join.** Applying happens on the campaign's site, since there's no API for it. Press **Open to apply ↗**, then **I applied** (logged with your reason for picking it), then **Joined** once you're accepted. Only then do its creators count as permission and get clipped.
 4. **Research the style.** For each workspace, this reads the 30 most-viewed Shorts of the last 30 days for the workspace's search. It uses the YouTube Data API: titles, view counts and lengths only, nothing downloaded, and one search (100 quota units) per research. Claude, or simple statistics without a key, turns them into:
    - winning hooks and title formulas;
@@ -159,7 +179,51 @@ From the terminal: `npm run autopilot` runs it, `npm run autopilot -- --scout` r
 
 YouTube Analytics needs one more permission than posting, so **reconnect YouTube once** after updating. Until then, tuning runs on views and engagement alone.
 
-Clip Factory has no Vyro or Creator OS integration. Campaigns come in by pasting their brief, and applying and submitting links happen on the campaign's site.
+Campaigns come in by pasting their brief, because Vyro, Content Rewards and Whop have no API for campaigns. For the same reason, applying and submitting links happen on the campaign's site.
+
+### Claude as your manager (MCP)
+
+Clip Factory is its own MCP server, so Claude can run the plan above for you. There's no Creator OS, no third-party account and no code to paste: Claude talks to your copy of the app at `http://127.0.0.1:3200/api/mcp` and uses the logins it already holds.
+
+Start Clip Factory (`npm start` or `npm run dev`), then add it once:
+
+- **Claude Code:** `claude mcp add --transport http clip-factory http://127.0.0.1:3200/api/mcp`
+- **Claude Desktop:** Settings → Developer → Edit Config. Add the bridge, then restart Claude Desktop:
+
+  ```json
+  { "mcpServers": { "clip-factory": { "command": "node", "args": ["/full/path/to/clipfactory/scripts/mcp.ts"] } } }
+  ```
+
+Then ask in plain words:
+
+- "Audit my accounts and rank my campaigns, then walk me through the plan."
+- "Here's a Vyro campaign: *(paste its page)*. Save it and tell me if it's worth applying."
+- "I got accepted to the MrBeast campaign."
+- "Make a MrBeast workspace with my YouTube and TikTok, research its style, and turn the autopilot on with ask-before-posting."
+
+The 23 tools, by step of the plan:
+
+| Step | Tools |
+| --- | --- |
+| Status | `get_overview` (call it first), `get_activity_log` |
+| 1. Find campaigns | `read_campaign_brief`, `list_campaigns` |
+| 2. Accounts & workspaces | `audit_accounts`, `refresh_accounts`, `list_workspaces`, `save_workspace` |
+| 3. Apply & join | `update_campaign` (records applied or joined) |
+| 4. Research the style | `research_style` |
+| 5. Clip new uploads | `who_to_clip`, `add_creator`, `update_creator`, `clip_now`, `check_feeds`, `scan_now`, `set_autopilot` |
+| 6. Post & submit | `list_posts`, `approve_post`, `update_post` (records submitted or paid), `cancel_post` |
+| 7. Learn & tune | `get_earnings`, `tune_workspaces` |
+
+What to know:
+
+- **Posting is real.** The server tells Claude to check with you before `approve_post` and before turning the autopilot on. Claude Code and Claude Desktop also ask before each tool call unless you've allowed it.
+- **The campaign sites are still yours to click.** Apply and submit links on Vyro, Content Rewards or Whop, then tell Claude, and it records it.
+- **This computer only, by default,** like the dashboard. To reach the MCP server from another machine on your network:
+  - set `CF_MCP_TOKEN` to a long random string;
+  - start the server on your network and add this computer's address to `CF_ALLOWED_HOSTS` (see [Notes](#notes));
+  - send the token as a Bearer token: `claude mcp add --transport http clip-factory http://your-computer:3200/api/mcp --header "Authorization: Bearer <token>"`.
+
+  Once `CF_MCP_TOKEN` is set, it's needed from this computer too. The bridge sends it when its own `CF_MCP_TOKEN` is set (in Claude Desktop's config, under `"env"`).
 
 ### Limits worth knowing
 
@@ -246,6 +310,8 @@ All optional. Put them in `.env.local`.
 | `CF_AUTOPILOT` | `off` keeps the dashboard's server from running the autopilot (when `npm run autopilot` runs it elsewhere). |
 | `CF_CLIP_LANE_MIN_VIEWS` | Views a viewer's Twitch clip needs before the fast lane takes it (default 2000). |
 | `CF_IG_API_VERSION` | Graph API version for Instagram (default `v24.0`). |
+| `CF_MCP_TOKEN` | A long random string. When set, the MCP server (`/api/mcp`) requires it as a Bearer token. Needed to use the MCP server from any other address. |
+| `CF_MCP_URL` | Where the Claude Desktop bridge (`scripts/mcp.ts`) finds the app (default `http://127.0.0.1:3200/api/mcp`). |
 
 ## Notes
 

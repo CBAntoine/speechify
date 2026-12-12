@@ -60,12 +60,17 @@ export interface YtChannel {
   handle?: string;
   thumbnail?: string;
   subscribers?: number;
+  /** Lifetime views and public videos. */
+  views?: number;
+  videos?: number;
   uploads?: string;
 }
 
 interface ChannelRes {
-  items?: { id: string; snippet?: { title?: string; customUrl?: string; thumbnails?: { default?: { url?: string } } }; statistics?: { subscriberCount?: string }; contentDetails?: { relatedPlaylists?: { uploads?: string } } }[];
+  items?: { id: string; snippet?: { title?: string; customUrl?: string; thumbnails?: { default?: { url?: string } } }; statistics?: { subscriberCount?: string; viewCount?: string; videoCount?: string }; contentDetails?: { relatedPlaylists?: { uploads?: string } } }[];
 }
+
+const count = (s?: string) => (s ? Number(s) : undefined);
 
 /** A channel by @handle or channel ID. */
 export async function ytChannel(handleOrId: string): Promise<YtChannel | null> {
@@ -78,7 +83,9 @@ export async function ytChannel(handleOrId: string): Promise<YtChannel | null> {
     title: c.snippet?.title ?? handleOrId,
     handle: c.snippet?.customUrl,
     thumbnail: c.snippet?.thumbnails?.default?.url,
-    subscribers: c.statistics?.subscriberCount ? Number(c.statistics.subscriberCount) : undefined,
+    subscribers: count(c.statistics?.subscriberCount),
+    views: count(c.statistics?.viewCount),
+    videos: count(c.statistics?.videoCount),
     uploads: c.contentDetails?.relatedPlaylists?.uploads,
   };
 }

@@ -4,6 +4,7 @@
 
 import type { Account, Campaign, Creator, Platform, PostRecord } from "./biz.ts";
 import { compactNum, median, PLATFORM_NAME, PLATFORMS } from "./biz.ts";
+import { nicheMatch } from "./profiles.ts";
 import type { CaptionStyle, JobOptions } from "./types.ts";
 
 export interface StyleSample {
@@ -156,14 +157,37 @@ export interface AuditFinding {
   fix?: string;
 }
 
-/** What's connected, how it's grouped, and what's missing for the campaigns worth doing. */
-export function auditAccounts(accounts: Account[], ready: Record<string, boolean>, workspaces: Workspace[], picks: CampaignPick[], creators: Creator[]): AuditFinding[] {
+/** An account with no post for this long is flagged. */
+export const QUIET_DAYS = 14;
+
+/**
+ * What's connected, how it's grouped, and what's missing for the campaigns
+ * worth doing; with account profiles, also accounts gone quiet and accounts
+ * whose recent posts don't match their workspace's niche.
+ */
+export function auditAccounts(accounts: Account[], ready: Record<string, boolean>, workspaces: Workspace[], picks: CampaignPick[], creators: Creator[], now = Date.now()): AuditFinding[] {
   const out: AuditFinding[] = [];
   if (!accounts.length) out.push({ level: "gap", text: "No posting accounts connected.", fix: "Connect YouTube on the factory page, and TikTok or Instagram under Accounts." });
   for (const a of accounts) {
     if (a.error) out.push({ level: "warn", text: `${a.name} (${PLATFORM_NAME[a.platform]}): ${a.error}`, fix: "Reconnect it." });
     else if (!ready[a.id]) out.push({ level: "warn", text: `${a.name} (${PLATFORM_NAME[a.platform]}) isn't connected any more.`, fix: "Reconnect it." });
-    if (!workspaces.some((w) => w.accountIds.includes(a.id))) out.push({ level: "warn", text: `${a.name} isn't in a workspace, so it takes shorts of any creator.`, fix: "Add it to the workspace whose niche it posts." });
+    const home = workspaces.filter((w) => w.accountIds.includes(a.id));
+    if (!home.length) {
+      // What it already posts may say where it belongs.
+      const best = workspaces
+        .map((w) => ({ w, m: nicheMatch(a.profile, w, creators) }))
+        .filter((x) => x.m && x.m.hits / x.m.of >= 0.4)
+        .sort((x, y) => y.m!.hits / y.m!.of - x.m!.hits / x.m!.of)[0];
+      out.push({ level: "warn", text: `${a.name} isn't in a workspace, so it takes shorts of any creator.`, fix: best ? `Add it to ${best.w.name}: ${best.m!.hits} of its last ${best.m!.of} posts are about ${best.w.niche}.` : "Add it to the workspace whose niche it posts." });
+    }
+    for (const w of home) {
+      const m = nicheMatch(a.profile, w, creators);
+      if (m && m.hits / m.of < 0.2) out.push({ level: "warn", text: `Only ${m.hits} of ${a.name}'s last ${m.of} posts ${m.hits === 1 ? "is" : "are"} about ${w.niche}, the niche of its workspace ${w.name}.`, fix: `Post only ${w.niche} clips on it, or move it to the workspace that matches what it posts.` });
+    }
+    const last = a.profile?.lastPostAt;
+    if (last && now - last > QUIET_DAYS * 86400_000) {
+      out.push({ level: "warn", text: `${a.name} hasn't posted in ${Math.floor((now - last) / 86400_000)} days.`, fix: home.length ? `The autopilot posts to it from ${home[0].name}'s creators: check they have Autopilot on and new uploads.` : "Put it in a workspace so the autopilot posts to it, or disconnect it." });
+    }
   }
   for (const w of workspaces) {
     const plats = new Set(accounts.filter((a) => w.accountIds.includes(a.id)).map((a) => a.platform));
