@@ -85,11 +85,12 @@ export default function Dashboard() {
     return () => es.close();
   }, [jobId]);
 
-  // Keep the job switcher fresh when a job finishes.
+  // Keep the job switcher fresh: a job gets its name once its VOD is in, then finishes.
   const status = job?.status;
+  const name = job?.name;
   useEffect(() => {
-    if (status && status !== "running") void refreshJobs();
-  }, [status, refreshJobs]);
+    if (status) void refreshJobs();
+  }, [status, name, refreshJobs]);
 
   const openJob = (id: string) => {
     setSelected(null);
