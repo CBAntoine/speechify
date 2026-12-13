@@ -172,7 +172,8 @@ branch_head() {
 }
 
 # The server's public name: CF_HOSTNAME, else the name its address has in DNS
-# (both ways), else <a-b-c-d>.sslip.io.
+# (both ways), else Akamai/Linode's own name for the address if it points back
+# here, else <a-b-c-d>.sslip.io.
 detect_host() {
   if [[ -n $CF_HOSTNAME ]]; then
     echo "$CF_HOSTNAME"
@@ -182,12 +183,14 @@ detect_host() {
   ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}')
   [[ -n $ip ]] || die "No public IPv4 address"
   for i in 1 2 3 4 5 6; do
-    name=$(getent hosts "$ip" | awk '{print $2; exit}')
-    name=${name%.}
-    if [[ -n $name && $name != "$ip" ]] && getent ahostsv4 "$name" | awk '{print $1}' | grep -qxF "$ip"; then
-      echo "$name"
-      return
-    fi
+    for name in "$(getent hosts "$ip" | awk '{print $2; exit}')" "${ip//./-}.ip.linodeusercontent.com"; do
+      name=${name%.}
+      # A full name (not a short one from /etc/hosts) that resolves back to this address
+      if [[ $name == *.* && $name != "$ip" ]] && getent ahostsv4 "$name" | awk '{print $1}' | grep -qxF "$ip"; then
+        echo "$name"
+        return
+      fi
+    done
     sleep 5
   done
   log "No DNS name for $ip: using ${ip//./-}.sslip.io (set CF_HOSTNAME for your own domain)" >&2
