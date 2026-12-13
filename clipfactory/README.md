@@ -42,6 +42,24 @@ Options: `--count`, `--min`/`--max` (seconds), `--clip` (a moment you choose; re
 
 `npm run demo-vod` renders a 90-second fake stream (scene cuts, HUD, explosions, dead air and a synthesised streamer voice) with a matching `.srt`. Pass `--face photo.jpg` to put a real face in the facecam so the facecam detection has something to find.
 
+### On a cloud server
+
+To have it running day and night without your computer, put it on a server with Ubuntu 24.04. 2 CPUs and 4 GB of memory are enough to start; 4 CPUs make jobs about twice as fast. On Akamai Cloud (Linode) the server comes with its own name, like `1-2-3-4.ip.linodeusercontent.com`, so the app gets a padlock without you buying a domain.
+
+1. Make a long random string for the one-time setup link, for example with `openssl rand -base64 24 | tr '+/' '-_'`.
+2. Create the server with [`deploy/user-data.sh`](deploy/user-data.sh) as its user data (on Linode: **Add User Data** when you create it), with `__CF_SETUP_TOKEN__` replaced by that string.
+3. About 20 minutes later, open `https://<the server's name>/__setup/<your string>`. Your browser asks for a username and password, and whatever you type becomes the login (the password needs at least 10 characters). The link then stops working.
+4. Open `https://<the server's name>/` and sign in.
+
+What [`deploy/server-setup.sh`](deploy/server-setup.sh) sets up:
+
+- **Only the web ports are open.** Caddy gets the certificate and puts a login in front of every page and API call ([`deploy/auth-gate.mjs`](deploy/auth-gate.mjs)). Ten wrong passwords lock that address out for 15 minutes. The app runs as its own user and restarts if it stops.
+- **It keeps itself up to date with its branch.** Every 10 minutes it checks GitHub. When the branch has moved and no job is running, it pulls the new code, rebuilds and restarts. If the build fails, it goes back to the version that worked. Root only runs the setup script as it is on GitHub at that exact commit, never a file from the app's own folder.
+- **The address shows a progress page** while it's setting up or updating.
+- `clipfactory-setup status` on the server (through your host's web console) shows what's deployed and running. The log is in `/var/log/clipfactory-setup.log`.
+
+On a server, register `https://<the server's name>/` as the redirect URI of a **Web application** OAuth client to connect YouTube (a Desktop client only works on your own computer), and `https://<the server's name>/api/accounts/tiktok/callback` for TikTok. YouTube blocks downloads from cloud addresses more often than from home connections. Twitch doesn't. Keys such as `ANTHROPIC_API_KEY` go in `/etc/clipfactory/app.env`, followed by `systemctl restart clipfactory`.
+
 ## What you get
 
 Everything lands in `workspace/<job>/export/`:
@@ -366,8 +384,8 @@ All optional. Put them in `.env.local`.
 
 ## Notes
 
-- The server listens on 127.0.0.1 only, and only Clip Factory's own pages can make changes: requests from other websites are refused, so a page you visit can't post to your channel. To use it from your phone on the same WiFi, run `npx next dev --port 3200 --hostname 0.0.0.0` and add your computer's address to `CF_ALLOWED_HOSTS`. Don't expose it to the internet: anyone who can reach it can post to your channel.
+- The server listens on 127.0.0.1 only, and only Clip Factory's own pages can make changes: requests from other websites are refused, so a page you visit can't post to your channel. To use it from your phone on the same WiFi, run `npx next dev --port 3200 --hostname 0.0.0.0` and add your computer's address to `CF_ALLOWED_HOSTS`. Don't open that to the internet, because anyone who can reach it can post to your channel. To put it online, use the [cloud setup](#on-a-cloud-server), which puts a login in front of it.
 - On a CPU, a 90-second test VOD becomes 2–3 shorts in about 4 minutes. Most of the time goes to the final slow-preset encodes and the second caption pass. A GPU and `--full` make the AI steps fast.
 - On headless Linux, MediaPipe needs `sudo apt install libegl1 libgles2`. Without them it falls back to OpenCV.
 - Only clip streams you have the rights to post.
-- Tests: `npm test` covers the captions, layout and tracking maths, moment picking and cut points, dead-air cutting, subtitle parsing, audience signals, the edit (cold open, punch-ins, stressed words, bleeps, sound effects), the composed FFmpeg graph (run through FFmpeg), the Claude requests (picking and watching), YouTube login, upload and scheduling, and the clipping business end to end against stand-ins for Twitch, TikTok and Instagram: scouting, campaigns, scheduling, posting, view tracking and earnings. Also: transcript search and word fixes, moments you pick and "clip that" calls, the campaign check, and editing a finished job (add, trim, fix words and delete; the posts that follow; a restart in the middle of a re-render).
+- Tests: `npm test` covers the captions, layout and tracking maths, moment picking and cut points, dead-air cutting, subtitle parsing, audience signals, the edit (cold open, punch-ins, stressed words, bleeps, sound effects), the composed FFmpeg graph (run through FFmpeg), the Claude requests (picking and watching), YouTube login, upload and scheduling, and the clipping business end to end against stand-ins for Twitch, TikTok and Instagram: scouting, campaigns, scheduling, posting, view tracking and earnings. Also: transcript search and word fixes, moments you pick and "clip that" calls, the campaign check, and editing a finished job (add, trim, fix words and delete; the posts that follow; a restart in the middle of a re-render). And the cloud server's login: the one-time setup link, signing in and lockouts.
