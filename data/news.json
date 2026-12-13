@@ -1,29 +1,117 @@
 {
-  "updatedAt": "2026-12-12T03:28:12.858Z",
+  "updatedAt": "2026-12-13T02:04:45.049Z",
   "brief": {
-    "date": "2026-12-12",
-    "headline": "34 new GTA VI stories today",
+    "date": "2026-12-13",
+    "headline": "16 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: The Witcher 4’s Game Director on a GTA 5 to GTA 6-Style Generation Leap: ‘For Sure the Scale, the Fidelity’",
-        "url": "https://www.ign.com/articles/the-witcher-4s-game-director-on-a-gta-5-to-gta-6-style-generation-leap-for-sure-the-scale-the-fidelity"
+        "text": "IGN: GTA 6 Is Nothing Like GTA 5 – and I Love It for That",
+        "url": "https://www.ign.com/articles/gta-6-is-nothing-like-gta-5-and-i-love-it-for-that"
       },
       {
-        "text": "GameSpot: Zombie Games Are So Back",
-        "url": "https://www.gamespot.com/articles/zombie-games-2027/"
+        "text": "GameSpot: All The Game Awards Game Of The Year Winners To Date",
+        "url": "https://www.gamespot.com/gallery/all-the-game-awards-game-of-the-year-winners-to-date/2900-7352/"
       },
       {
-        "text": "GameSpot: Capcom Got 13 Nominations At The Game Awards And Somehow Won Absolutely Nothing",
-        "url": "https://www.gamespot.com/articles/capcom-got-13-nominations-at-the-game-awards-and-somehow-won-absolutely-nothing/"
+        "text": "GameSpot: All The Game Awards 2026 Winners Revealed",
+        "url": "https://www.gamespot.com/articles/the-game-awards-2026-winners-nominees/"
       },
       {
-        "text": "GameSpot: GTA 6 Is Now The Biggest Winner In TGA History, But With A Big Asterisk",
-        "url": "https://www.gamespot.com/articles/gta-6-is-now-the-biggest-winner-in-tga-history-but-with-a-big-asterisk/"
+        "text": "Eurogamer: One of GTA 6's best missions has two dramatically different outcomes, and nobody seems to know what causes them",
+        "url": "https://www.eurogamer.net/grand-theft-auto-6-the-cartel-heist-nicole-player-debate"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "2526524b7ab7b8fa",
+      "title": "PS5's NTE Adds Spider-Man Traversal Before Ananta, Teases 'Biggest Expansion Since Launch'",
+      "url": "https://www.pushsquare.com/news/2026/12/ps5s-nte-adds-spider-man-traversal-before-ananta-teases-biggest-expansion-since-launch",
+      "source": "Push Square",
+      "publishedAt": "2026-12-13T01:30:00.000Z",
+      "summary": "Four new locations coming in v2.0 next year.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "1061a89996e11313",
+      "title": "GTA 6’s Boat Chases Do Not Need to Be So Annoying",
+      "url": "https://www.polygon.com/gta-6-boat-chases/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-12T22:00:17.000Z",
+      "summary": "The thrilling boat chases in Rockstar's latest lose just a bit of their shine thanks to some button-mapping shenanigans",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "037e162af9c8e735",
+      "title": "Grand Theft Auto: Vice City review (2003)",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-vice-city-review-2003/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-12T18:00:00.000Z",
+      "summary": "Viva anarchy - it's the finest, Day-Glo-est hour yet for the Grand Theft Auto series",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "610afcac37dd8cfe",
+      "title": "How to Catch the Candy Fish in GTA 6—Candy Cane Lure & Fishing Spot Locations",
+      "url": "https://insider-gaming.com/candy-fish-candy-cane-lure-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-12T15:39:51.000Z",
+      "summary": "Here's a guide explaining how to find the Candy Cane Lure and catch the one of the rare Candy fishes in GTA 6.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "0734c051b0529a2c",
+      "title": "GTA 6 Is Nothing Like GTA 5 – and I Love It for That",
+      "url": "https://www.ign.com/articles/gta-6-is-nothing-like-gta-5-and-i-love-it-for-that",
+      "source": "IGN",
+      "publishedAt": "2026-12-12T14:30:00.000Z",
+      "summary": "GTA 6 feels nothing like GTA 5, and that's just one of the reasons why we love it.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "a9925c7408b88b94",
+      "title": "GTA 6 left Rob Nelson \"frustrated\" during 100-hour playthroughs as he couldn't do or see everything",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-left-rockstar-boss-rob-nelson-slightly-frustrated-during-playthroughs-because-even-after-100-hours-he-couldnt-do-everything-he-wanted/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-12T14:04:53.000Z",
+      "summary": "\"Some people have been waiting a long time for this, and it isn't something that's meant to be rushed through.\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "6ccac8904525048a",
+      "title": "How to Find and Complete Lake Tallaloko House in GTA 6—All Key Valuables",
+      "url": "https://insider-gaming.com/gta-6-lake-tallaloko-house-all-key-valuables/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-12T10:55:50.000Z",
+      "summary": "Here’s a detailed guide to finding the mysterious Lake Tallaloko House in GTA 6 and grabbing all its key valuables.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "efff29560ffcd030",
+      "title": "How To Get a Camera in GTA 6—Easiest Method, Explained",
+      "url": "https://insider-gaming.com/gta-6-camera-location-where-to-find-camera-how/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-12T08:46:03.000Z",
+      "summary": "Can you unlock a camera in GTA 6?",
+      "tags": [
+        "tips"
+      ]
+    },
     {
       "id": "90bb5aa7f87aa151",
       "title": "How to Find and Complete M7 Weed Grow in GTA 6—Location & All Key Valuables",
@@ -2170,96 +2258,6 @@
       "summary": "Grand Theft Auto 6 is getting a new album based on tracks from CircoLoco Records.",
       "tags": [
         "launch"
-      ]
-    },
-    {
-      "id": "58ea9be85b86b76f",
-      "title": "GTA 6 PC Release Date: Everything We Know So Far",
-      "url": "https://www.ign.com/articles/gta-6-pc-release-date",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T17:09:27.000Z",
-      "summary": "GTA 6 is out on PS5 and Xbox, but PC players are still waiting: What Rockstar has said, what history suggests and when a PC version could arrive",
-      "tags": [
-        "pc",
-        "launch"
-      ]
-    },
-    {
-      "id": "1df98971cce4412f",
-      "title": "Marvel's Iron Man physical release will have an actual disc, not a GTA 6-style code-in-box",
-      "url": "https://www.gamesradar.com/games/action/marvels-iron-man-physical-release-will-have-an-actual-disc-not-a-gta-6-style-code-in-box/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T17:02:05.000Z",
-      "summary": "It releases before Sony's cutoff, but it's still good to know",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "81daf54ca3bb5698",
-      "title": "Grand Theft Auto 6 complete walkthrough hub",
-      "url": "https://www.videogameschronicle.com/guide/grand-theft-auto-6-complete-walkthrough-hub/",
-      "source": "VGC",
-      "publishedAt": "2026-12-04T17:00:06.000Z",
-      "summary": "Everything you need to know to complete GTA 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "8c32468bbbdcd9b9",
-      "title": "GTA 6 Frampton Islands Bunker Code: How to open the bunker and Easter egg explained",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-frampton-islands-bunker-code/",
-      "source": "VGC",
-      "publishedAt": "2026-12-04T16:08:57.000Z",
-      "summary": "How to open the Frampton Islands bunker",
-      "tags": [
-        "easter-egg",
-        "tips"
-      ]
-    },
-    {
-      "id": "1f62bfa8f7ceb837",
-      "title": "The Game Awards 2026 to Feature Live Musical Set From GTA 6",
-      "url": "https://www.ign.com/articles/the-game-awards-live-music-gta-6",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T16:06:52.000Z",
-      "summary": "A live performance of GTA 6’s soundtrack is heading to The Game Awards 2026.",
-      "tags": [
-        "reviews"
-      ]
-    },
-    {
-      "id": "ba1d4185a803f210",
-      "title": "Where to find a GTA 6 Buckingham Jubilee for Randy",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-buckingham-jubilee/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T16:03:56.000Z",
-      "summary": "You can pick up a bubblegum pink version of the British-inspired Buckingham Jubilee in GTA 6 - here's where",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "76fb825a3a39c400",
-      "title": "How to Find and Complete the Watson Bay Safehouse Illegal Operation in GTA 6—All Key Valuables",
-      "url": "https://insider-gaming.com/gta-6-watson-bay-safehouse-all-key-valuables/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-04T15:50:28.000Z",
-      "summary": "Here’s a guide to finding the Watson Bay Safehouse illegal operation in GTA 6 and grabbing all its key valuables.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "9c3aab41b169bacd",
-      "title": "Where to get a GTA 6 Benefactor Dubsta for Randy",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-benefactor-dubsta/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T15:35:36.000Z",
-      "summary": "When you're looking for the GTA 6 Benefacta Dubsta to check off Randy's list, here's where to go",
-      "tags": [
-        "news"
       ]
     }
   ]
