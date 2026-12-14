@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-13T02:04:45.049Z",
+  "updatedAt": "2026-12-14T01:59:43.393Z",
   "brief": {
-    "date": "2026-12-13",
-    "headline": "16 new GTA VI stories today",
+    "date": "2026-12-14",
+    "headline": "17 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: GTA 6 Is Nothing Like GTA 5 – and I Love It for That",
-        "url": "https://www.ign.com/articles/gta-6-is-nothing-like-gta-5-and-i-love-it-for-that"
+        "text": "IGN: One of GTA 6’s Best Side Quest Could Not Happen Without Lucia in the Driver’s Seat",
+        "url": "https://www.ign.com/articles/one-of-gta-6s-best-side-quest-could-not-happen-without-lucia-in-the-drivers-seat"
       },
       {
         "text": "GameSpot: All The Game Awards Game Of The Year Winners To Date",
@@ -24,6 +24,117 @@
     "model": "auto"
   },
   "items": [
+    {
+      "id": "0b2feecf099c75ce",
+      "title": "GTA 6 Spin On This walkthrough: Tyrone’s final Kitty Litter mission",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-spin-on-this-walkthrough-tyrones-final-kitty-litter-mission/",
+      "source": "VGC",
+      "publishedAt": "2026-12-14T01:06:28.000Z",
+      "summary": "Find out how to complete the GTA 6 Spin On This mission, locate the motel laboratory key, destroy the vats, chase Rocky and unlock all rewards.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "3929731af5eec1e8",
+      "title": "GTA 6 All Kitty Litter lab locations: Where to find all drug labs & North Balsero code",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-kitty-litter-lab-locations/",
+      "source": "VGC",
+      "publishedAt": "2026-12-13T23:00:53.000Z",
+      "summary": "Find all 20 Kitty Litter lab locations in GTA 6 with our complete guide.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "4f40bd089887f0f1",
+      "title": "Should you kill or spare Halifax in GTA 6?",
+      "url": "https://www.videogameschronicle.com/guide/should-you-shoot-halifax-in-gta-6-kill-or-spare-him-in-dubious-provenance/",
+      "source": "VGC",
+      "publishedAt": "2026-12-13T23:00:05.000Z",
+      "summary": "What happens if you shoot Benjamin Halifax?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "69f90f5d3392d69c",
+      "title": "GTA 6 Drove Red Dead Redemption 2, GTA 4 to New Peak Player Counts",
+      "url": "https://insider-gaming.com/gta-6-drove-red-dead-2-gta-4-new-peak/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-13T21:09:16.000Z",
+      "summary": "GTA 6's release was so impactful that it drove player count boosts across Rockstar Games' GTA and Red Dead estates on Steam.",
+      "tags": [
+        "pc",
+        "launch"
+      ]
+    },
+    {
+      "id": "b4b45831b4a69cac",
+      "title": "Justice made more music for GTA VI than the rest of their albums combined",
+      "url": "https://www.theverge.com/entertainment/1055558/justice-gta-vi-bbc-interview",
+      "source": "The Verge",
+      "publishedAt": "2026-12-13T19:43:13.000Z",
+      "summary": "Justice have already had a storied career, but now the French electronic duo can add scoring the biggest video game ever to their resume.",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "47fb483c4e271a83",
+      "title": "GTA 6 Gliding Man mystery: All fire tower locations, clues and shed code explained",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-gliding-man-mystery-all-fire-tower-locations-clues-and-shed-code-explained/",
+      "source": "VGC",
+      "publishedAt": "2026-12-13T19:03:45.000Z",
+      "summary": "We explain The Gliding Man mystery in GTA 6",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "29362dc34d094c37",
+      "title": "GTA 6's star-studded album has topped the charts, but its original score is just as deserving of praise",
+      "url": "https://www.pcgamer.com/games/gta-6s-star-studded-album-has-topped-the-charts-but-its-original-score-is-just-as-deserving-of-praise/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-13T18:00:00.000Z",
+      "summary": "Doing Leonida Justice.",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "dfb0511c5131ed91",
+      "title": "GTA 6's earnest love story is \"actually very Grand Theft Auto,\" Rockstar boss says",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-earnest-love-story-is-actually-very-grand-theft-auto-rockstar-boss-says-because-its-a-rebellious-act-in-a-world-so-polarized-and-so-angry/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-13T15:03:04.000Z",
+      "summary": "\"Where was there for us to go?\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "cb0efe702f1ae907",
+      "title": "One of GTA 6’s Best Side Quest Could Not Happen Without Lucia in the Driver’s Seat",
+      "url": "https://www.ign.com/articles/one-of-gta-6s-best-side-quest-could-not-happen-without-lucia-in-the-drivers-seat",
+      "source": "IGN",
+      "publishedAt": "2026-12-13T12:30:00.000Z",
+      "summary": "One of GTA 6's greatest side quests is manifested because it puts Lucia in the driver's seat.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "40ded697e0747cf3",
+      "title": "Red Dead Redemption 2 taught Rockstar to be \"really clear\" in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/red-dead-redemption-2s-overproduced-random-encounters-taught-rockstar-that-everything-has-to-rise-to-a-certain-level-in-gta-6/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-13T12:14:40.000Z",
+      "summary": "\"At that level of fidelity, it was jarring.\"",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "2526524b7ab7b8fa",
       "title": "PS5's NTE Adds Spider-Man Traversal Before Ananta, Teases 'Biggest Expansion Since Launch'",
@@ -2146,118 +2257,6 @@
       "summary": "With the holidays comes The Game Awards, the annual awards show/trailer extravaganza hosted by Geoff Keighley.",
       "tags": [
         "patch"
-      ]
-    },
-    {
-      "id": "2966e6fa575fb6e1",
-      "title": "GTA 6 development archives will be preserved at the National Library of France",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-development-archives-will-be-preserved-at-the-national-library-of-france-alongside-historic-artifacts-from-the-most-famous-artists-of-all-time/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T20:07:24.000Z",
-      "summary": "Victor Hugo, Albert Camus, and Rockstar walk into a bar",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "03973b5b0a1a2a65",
-      "title": "Watch Carly Rae Jepsen, A ‘Late In Life Gamer,’ Play Through Her Incredible GTA 6 Needle Drop",
-      "url": "https://kotaku.com/grand-theft-auto-6-gta-6-carly-rae-jepsen-run-away-with-me-video-playthrough-2001004238",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-04T19:30:45.000Z",
-      "summary": "The ‘Run Away With Me’ singer bought the game for her 41st birthday",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e969f70c18c9b3ce",
-      "title": "GTA 6 players manage to boundary break into the zombie minigame, and some fans reckon it looks a lot like Liberty City",
-      "url": "https://www.eurogamer.net/gta-6-liberty-city-zombie-minigame",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-04T19:12:30.000Z",
-      "summary": "GTA 6 players have managed to break into a map housing the crime fest's playable zombie minigame, and what they've found is an area that seems almost too…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "0c1327d8160a25a0",
-      "title": "Forget the Main Missions, These 6 GTA Minigames Are Better",
-      "url": "https://www.polygon.com/best-gta-minigames-ranked/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-04T19:00:21.000Z",
-      "summary": "Grand Theft Auto 6 brought a selection of great new minigames, and its not the only GTA that has them.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e0eb0ab5c1fd85fe",
-      "title": "Fans Are Playing GTA 6 Like A Dress-Up Game Thanks To A New Website",
-      "url": "https://kotaku.com/fans-are-playing-gta-6-like-a-dress-up-game-thanks-to-a-new-website-2001002738",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-04T18:00:06.000Z",
-      "summary": "GTAFits has everything: cute matching date-night outfits and freakishly accurate Heisenberg cosplays",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "76b26cd942bf7248",
-      "title": "PS5 Shortages Are So Bad, Sony Is Putting Up Pre-Orders for Used Consoles",
-      "url": "https://www.polygon.com/sony-ps5-refurbished-console-preorders-shortage-gta-6/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-04T17:54:26.000Z",
-      "summary": "Sony is accepting preorders for refurbished PS5 Slim consoles as GTA 6 demand and holiday shopping contribute to ongoing shortages.",
-      "tags": [
-        "business"
-      ]
-    },
-    {
-      "id": "6e353cc57e0500fa",
-      "title": "How to tell which GTA 6 buildings you can enter for hidden loot and more",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-buildings-enter/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-04T17:43:16.000Z",
-      "summary": "There are over 1,000 enterable buildings in GTA 6, and this is how to identify them on the map",
-      "tags": [
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "09a955c2fbaf68d9",
-      "title": "All GTA 6 Permanent Stat Boosts For Health, Focus & Stamina—Every Location",
-      "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-04T17:28:43.000Z",
-      "summary": "You can permanently boost the stats of Jason and Lucia in GTA 6 with some secret missions and methods, let's show you them.",
-      "tags": [
-        "secrets"
-      ]
-    },
-    {
-      "id": "5018780a9270fc10",
-      "title": "GTA 6 Full Sahara Driver secret mission walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-sahara-driver-secret-mission-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-04T17:27:10.000Z",
-      "summary": "How to become a Sahara Delivery Driver in Grand Theft Auto 6",
-      "tags": [
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "04ca65a9180ef112",
-      "title": "GTA 6 Officially Gets a Brand New Release in March 2027",
-      "url": "https://www.polygon.com/gta-6-new-album-vice-city-dreaming/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-04T17:13:24.000Z",
-      "summary": "Grand Theft Auto 6 is getting a new album based on tracks from CircoLoco Records.",
-      "tags": [
-        "launch"
       ]
     }
   ]
