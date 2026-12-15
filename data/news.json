@@ -1,29 +1,264 @@
 {
-  "updatedAt": "2026-12-14T01:59:43.393Z",
+  "updatedAt": "2026-12-15T07:45:13.489Z",
   "brief": {
-    "date": "2026-12-14",
-    "headline": "17 new GTA VI stories today",
+    "date": "2026-12-15",
+    "headline": "23 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: One of GTA 6’s Best Side Quest Could Not Happen Without Lucia in the Driver’s Seat",
-        "url": "https://www.ign.com/articles/one-of-gta-6s-best-side-quest-could-not-happen-without-lucia-in-the-drivers-seat"
+        "text": "IGN: Epic Games COO Says Making a Game Like GTA 6 Is 'Not Out of Reach' for AI",
+        "url": "https://www.ign.com/articles/epic-games-coo-says-making-a-game-like-gta-6-is-not-out-of-reach-for-ai"
       },
       {
-        "text": "GameSpot: All The Game Awards Game Of The Year Winners To Date",
-        "url": "https://www.gamespot.com/gallery/all-the-game-awards-game-of-the-year-winners-to-date/2900-7352/"
+        "text": "IGN: At 250GB, Final Fantasy 7 Revelation Is Bigger Than GTA 6, PC Specs Confirmed",
+        "url": "https://www.ign.com/articles/final-fantasy-7-pc-system-requirements"
       },
       {
-        "text": "GameSpot: All The Game Awards 2026 Winners Revealed",
-        "url": "https://www.gamespot.com/articles/the-game-awards-2026-winners-nominees/"
+        "text": "IGN: GTA 6 Players Have Already Found a Way To Break the Game's Physics and Go Flying Into the Air",
+        "url": "https://www.ign.com/articles/gta-6-exploit-flying-physics-broken"
       },
       {
-        "text": "Eurogamer: One of GTA 6's best missions has two dramatically different outcomes, and nobody seems to know what causes them",
-        "url": "https://www.eurogamer.net/grand-theft-auto-6-the-cartel-heist-nicole-player-debate"
+        "text": "GameSpot: GTA 6 Players Have Found A Pretty Crappy Way To Rob Jewelry Stores",
+        "url": "https://www.gamespot.com/articles/gta-6-players-have-found-a-pretty-crappy-way-to-rob-jewelry-stores/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "4d78df2772954365",
+      "title": "How to Find the Snapmatic Black Bear in GTA 6—Location",
+      "url": "https://insider-gaming.com/gta-6-snapmatic-black-bear-location/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-15T00:46:27.000Z",
+      "summary": "This detailed guide will help you find the Snapmatic Black Bear in GTA 6 and get it to Bret in pristine condition.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "531c3e1fa479e1f8",
+      "title": "How to Find the Snapmatic Buck in GTA 6—Location",
+      "url": "https://insider-gaming.com/how-to-find-the-snapmatic-buck-in-gta-6-location/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-15T00:19:57.000Z",
+      "summary": "This detailed guide will help you find the Snapmatic Buck in GTA 6 and get it to Bret in pristine condition.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "cb5059b7b0298de3",
+      "title": "Epic Games COO Says Making a Game Like GTA 6 Is 'Not Out of Reach' for AI",
+      "url": "https://www.ign.com/articles/epic-games-coo-says-making-a-game-like-gta-6-is-not-out-of-reach-for-ai",
+      "source": "IGN",
+      "publishedAt": "2026-12-15T00:17:02.000Z",
+      "summary": "Epic Games COO Daniel Vogel believes AI could make something comparable to GTA 6 in a matter of months.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "30362bc7bf93c502",
+      "title": "Epic COO Claims Grand Theft Auto 6’s Features Are Not ‘Out Of Reach Of AI’",
+      "url": "https://kotaku.com/grand-theft-auto-6-fortnite-ai-epic-games-coo-daniel-vogel-2001008621",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-14T22:00:13.000Z",
+      "summary": "The Fortnite company leadership’s AI psychosis continues",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "eb11210700fef618",
+      "title": "Epic Games COO reckons AI could make a GTA 6 as you mostly need people for \"human validation of fun\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/epic-games-coo-reckons-ai-could-make-a-gta-6-as-you-mostly-need-people-for-human-validation-of-fun/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-14T21:49:12.000Z",
+      "summary": "GPT 6.3 Astra was a \"turning point,\" exec says",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "7201363ff71b9968",
+      "title": "How To Use A Cheat Code To Turn GTA 6 Into A Chaos Simulator",
+      "url": "https://kotaku.com/how-to-use-a-cheat-code-to-turn-gta-6-into-a-chaos-simulator-2001008554",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-14T20:00:53.000Z",
+      "summary": "Sometimes you just want to blow up a bunch of cars or see how long you can fight off police",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "b9ff61622b89707a",
+      "title": "GTA 6 boss says it's \"harder to know where to stop\" with complexity in games thanks to new consoles",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-boss-says-its-harder-to-know-where-to-stop-with-complexity-in-games-as-new-consoles-like-ps6-and-xbox-helix-loom/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-14T17:34:28.000Z",
+      "summary": "Rob Nelson says \"you have to figure out where you draw that line\" when it comes to that sophistication",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "349df21d4fbfec86",
+      "title": "At 250GB, Final Fantasy 7 Revelation Is Bigger Than GTA 6, PC Specs Confirmed",
+      "url": "https://www.ign.com/articles/final-fantasy-7-pc-system-requirements",
+      "source": "IGN",
+      "publishedAt": "2026-12-14T16:24:32.000Z",
+      "summary": "Final Fantasy 7 Revelation is going to be the first of the remake trilogy to actually come out on PC day-and-date with the console version, and while the…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "52e0fb5e2dfbf439",
+      "title": "GTA 6 Players Have Already Found a Way To Break the Game's Physics and Go Flying Into the Air",
+      "url": "https://www.ign.com/articles/gta-6-exploit-flying-physics-broken",
+      "source": "IGN",
+      "publishedAt": "2026-12-14T15:53:10.000Z",
+      "summary": "Like other GTA games before it, GTA 6 has a bug that launches you right into the sky.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "6574ed43b8184979",
+      "title": "GTA 6 Players Have Found A Pretty Crappy Way To Rob Jewelry Stores",
+      "url": "https://www.gamespot.com/articles/gta-6-players-have-found-a-pretty-crappy-way-to-rob-jewelry-stores/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-14T15:50:59.000Z",
+      "summary": "Robbing a jewelry store in GTA 6 carries certain risks, but players have discovered a (disgusting) way to burgle a joint and get away scot-free in the process.",
+      "tags": [
+        "secrets",
+        "reviews",
+        "business"
+      ]
+    },
+    {
+      "id": "22899d2443c9f7bf",
+      "title": "‘Fewer than 100 people knew’: The Witcher 4 director on keeping Lady Gaga secret",
+      "url": "https://www.videogameschronicle.com/features/interviews/witcher-4-director-on-keeping-lady-gaga-secret/",
+      "source": "VGC",
+      "publishedAt": "2026-12-14T15:45:11.000Z",
+      "summary": "CD Projekt's Sebastian Kalemba discusses the Game Awards reveal, and what it's like building an open-world game in a post-GTA 6 world",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "5cf0dd60183aa789",
+      "title": "GTA 6 deals are back in action, and now they're cheaper than Black Friday",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-just-took-an-extra-discount-on-ps5-now-cheaper-than-black-friday/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-14T15:40:04.000Z",
+      "summary": "GTA 6 deals took us by surprise over Black Friday, now this retailer has beaten its old record.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "142b96a270699c98",
+      "title": "GTA 6 feels like a blend of my beloved Watch Dogs 2 and Yakuza, juggling seriousness and silliness with ease",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-feels-like-a-blend-of-my-beloved-watch-dogs-2-and-yakuza/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-14T15:00:00.000Z",
+      "summary": "This crime caper has been far from developed in a vacuum",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "a4d3db425003e7c4",
+      "title": "GTA 6 and Cyberpunk 2077 inspired The Witcher 4 devs to \"up their game\" for their next RPG",
+      "url": "https://www.gamesradar.com/games/the-witcher/gta-6-and-cyberpunk-2077-inspired-the-witcher-4-devs-to-up-their-game-for-their-next-rpg-were-exploring-doing-better-on-every-front/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-14T14:46:52.000Z",
+      "summary": "A touch of Leonida in Cintra and Kovir, anyone?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "5451d26c3b1dc804",
+      "title": "Avenged Sevenfold Singer Suggests Slayer’s Kerry King Dumped The Band From GTA 6 Radio Station",
+      "url": "https://www.gamespot.com/articles/avenged-sevenfold-singer-suggests-slayers-kerry-king-dumped-the-band-from-gta-6-radio-station/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-14T14:24:16.000Z",
+      "summary": "Kerry King and Tom Araya of the metal band Slayer are the hosts for GTA 6 's in-game radio station The Chamber 106.6 , and King has shared some further…",
+      "tags": [
+        "patch"
+      ]
+    },
+    {
+      "id": "aecb3f68eea2ae12",
+      "title": "Good News: Final Fantasy 7 Revelation Won’t Be A 200GB Download. Bad News: It’s Much Bigger",
+      "url": "https://www.gamespot.com/articles/good-news-final-fantasy-7-revelation-wont-be-a-200gb-download-bad-news-its-much-bigger/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-14T14:11:42.000Z",
+      "summary": "With Final Fantasy 7 Revelation now mere months away, publisher Square Enix has revealed the official PC requirements for it.",
+      "tags": [
+        "secrets",
+        "business",
+        "launch"
+      ]
+    },
+    {
+      "id": "7a2289269b96ee3b",
+      "title": "The best games of 2026",
+      "url": "https://www.theverge.com/entertainment/1048609/best-games-2026",
+      "source": "The Verge",
+      "publishedAt": "2026-12-14T12:00:00.000Z",
+      "summary": "Any discussion of video games in the year 2026 changed completely on November 19th, when a Grand Theft Auto VI-shaped shadow descended over the industry and…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "acf743f664208961",
+      "title": "Microsoft responds after GTA 6 achievement leaves suspended Xbox users cursing AI moderation tools",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/microsoft-weighs-in-after-unavoidable-gta-6-achievement-leaves-suspended-xbox-users-cursing-its-ai-moderation-tools/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-14T11:38:38.000Z",
+      "summary": "\"We've since issued a fix\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ec3b32a2cdf16f71",
+      "title": "Xbox Is Reversing Player Bans For Earning A GTA 6 Achievement",
+      "url": "https://www.purexbox.com/news/2026/12/xbox-is-reversing-player-bans-for-earning-a-gta-6-achievement",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-14T11:00:00.000Z",
+      "summary": "Talk about pouring cold water.",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "d8042fdee13f3107",
+      "title": "Xbox lifts bans triggered by profane GTA VI achievement",
+      "url": "https://www.theverge.com/games/1055594/microsoft-xbox-gta-6-profanity-achievement-ban",
+      "source": "The Verge",
+      "publishedAt": "2026-12-14T10:36:50.000Z",
+      "summary": "Microsoft is retracting suspensions issued to Xbox users who had their accounts reported for profanity after unlocking a cheekily titled achievement in Grand…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "232a1ef597201358",
+      "title": "Xbox says players are being ‘incorrectly suspended’ after earning GTA 6 achievement with swearing in its title",
+      "url": "https://www.videogameschronicle.com/news/xbox-says-players-are-being-incorrectly-suspended-after-earning-gta-6-achievement-with-swearing-in-its-title/",
+      "source": "VGC",
+      "publishedAt": "2026-12-14T10:02:14.000Z",
+      "summary": "The achievement has been appearing in players' feeds and getting reported, Xbox says",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "0b2feecf099c75ce",
       "title": "GTA 6 Spin On This walkthrough: Tyrone’s final Kitty Litter mission",
@@ -2025,238 +2260,6 @@
       "summary": "For the last 10 years, it's been my job to watch what Rockstar has been saying about America.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "f08258fbf208b725",
-      "title": "Widow's Bay actor Stephen Root says he recorded 15,000 lines of incidental dialogue for Grand Theft Auto 6's Brian: 'It's lots and lots of different scenarios'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/widows-bay-actor-stephen-root-says-he-recorded-15-000-lines-of-incidental-dialogue-for-grand-theft-auto-6s-brian-its-lots-and-lots-of-different-scenarios/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-06T11:39:09.000Z",
-      "summary": "\"You can actually call yourself on the phone.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2cba5f154e60c462",
-      "title": "GTA 6 Snow Weather Showcased in Clips Online",
-      "url": "https://insider-gaming.com/gta-6-snow-weather-showcased-online-clips-reveal/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-06T00:29:08.000Z",
-      "summary": "In a series of clips circulating on social media, we've seen what GTA 6's snowy weather mechanics look like.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b425463215a66bd2",
-      "title": "GTA 6 Developers: Quiet Missions Were Hardest to Make",
-      "url": "https://insider-gaming.com/gta-6-quiet-missions-hardest-to-make/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-05T22:20:24.000Z",
-      "summary": "Developers reveal that GTA 6’s quiet, nonviolent missions were the hardest to build.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "bcb0003c3d3927b3",
-      "title": "GTA 6’s Brian Voice Actor Recorded 15,000 Lines of ADR",
-      "url": "https://insider-gaming.com/gta-6-brian-voice-actor-15000-lines-adr/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-05T20:01:21.000Z",
-      "summary": "Emmy-winning actor Stephen Root says he recorded 15,000 lines of ADR (additional dialogue replacement) as Brian Heder in GTA 6 to cover its many scenarios.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2360731256e57295",
-      "title": "Meet Leonida Man, The Worst Thing To Happen To GTA 6",
-      "url": "https://www.gamespot.com/articles/meet-leonida-man-the-worst-thing-to-happen-to-gta-6/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-05T19:00:00.000Z",
-      "summary": "Several years ago, the GameSpot video team ran a series of Red Dead Redemption 2 Dirty Arty videos with one goal in mind: Turning Arthur Morgan into the…",
-      "tags": [
-        "secrets",
-        "tips"
-      ]
-    },
-    {
-      "id": "cba1a56e57d408f4",
-      "title": "How would Dan Houser have tackled GTA 6? American Caper offers one possible answer",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/how-would-dan-houser-have-tackled-gta-6-american-caper-offers-one-possible-answer/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-05T17:00:00.000Z",
-      "summary": "The lead writer left Rockstar right before the pandemic, but his sensibility lives on in his comics.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "768d506a5e1e46bd",
-      "title": "Rockstar Just Preserved GTA 6's Development In An Unprecedented Way",
-      "url": "https://www.polygon.com/gta-6-national-library-of-france-archive/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-05T15:53:48.000Z",
-      "summary": "The entrusted Bibliothèque nationale de France with never-before-seen materials from GTA 6's development",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "915e3a99db22dafe",
-      "title": "Where to Find All of Randy’s Wishlist Supercars in GTA 6—Car Locations & Tips",
-      "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-05T15:29:00.000Z",
-      "summary": "A master guide on how to find every single car location in GTA 6 on Randy's wishlist.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "be0666c1e7d0ab81",
-      "title": "The Walking Dead Star Reveals GTA 6 Role",
-      "url": "https://insider-gaming.com/gta-6-walking-dead-actor-role-reveal/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-05T15:16:13.000Z",
-      "summary": "One of the most beloved actors from The Walking Dead has confirmed they provided days of voice work for GTA 6.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b3e57211ee4f89e9",
-      "title": "Another 99 Incredible Details in GTA 6",
-      "url": "https://www.ign.com/articles/another-99-incredible-details-in-gta-6",
-      "source": "IGN",
-      "publishedAt": "2026-12-05T15:00:00.000Z",
-      "summary": "The moment we finalised our first dive into GTA 6’s astonishing attention to detail, GTA 6 immediately provided another avalanche of examples!",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "556823e7d3f61465",
-      "title": "Game of the Month: Grand Theft Auto 6 (November 2026)",
-      "url": "https://www.pushsquare.com/features/game-of-the-month-grand-theft-auto-6-november-2026",
-      "source": "Push Square",
-      "publishedAt": "2026-12-05T15:00:00.000Z",
-      "summary": "As voted by you. Right, before we even begin, I want to make something very clear: GTA 6 wasn't the only PS5 game to release in November.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "7ae0b824eec55a40",
-      "title": "Emmy-winning GTA 6 actor Stephen Root says he recorded 15,000 voice lines for Brian",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/emmy-winning-gta-6-actor-stephen-root-says-he-recorded-15-000-voice-lines-for-brian-its-very-weird/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-05T14:46:05.000Z",
-      "summary": "\"It's lots of different scenarios\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ee9e6d2891df40b5",
-      "title": "The 5 Best GTA 6 Story Missions, Ranked",
-      "url": "https://www.polygon.com/gta-6-best-missions-ranked/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-05T13:00:19.000Z",
-      "summary": "Grand Theft Auto 6 features 100 thrilling story missions.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "40eb907b523371c6",
-      "title": "GTA 6 devs were \"nervous\" about a Chapter 1 \"slice-of-life\" mission",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-devs-were-nervous-about-a-chapter-1-slice-of-life-mission-but-rockstar-boss-says-those-non-violent-moments-are-his-favorite/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-05T12:49:18.000Z",
-      "summary": "\"You've got to figure out something entertaining to do\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e8b309fe08c039fc",
-      "title": "What we've been playing - \"it was deliriously ridiculous in a way that reminded me sharply of TV series 24\"",
-      "url": "https://www.eurogamer.net/what-weve-been-playing-reminded-me-of-24",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-05T08:00:00.000Z",
-      "summary": "Remember, remember, the fifth of December.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "5d457f0580ec6f3a",
-      "title": "Talking Point: What Are You Playing This Weekend? - Issue 661",
-      "url": "https://www.pushsquare.com/news/2026/12/talking-point-what-are-you-playing-this-weekend-issue-661",
-      "source": "Push Square",
-      "publishedAt": "2026-12-05T01:00:00.000Z",
-      "summary": "A legendary issue. How are we feeling about GTA 6 now it's been out a couple of weeks?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "5bdb1422657206a9",
-      "title": "Brian's Voice Actor Recorded 15,000 Lines of Dialogue for GTA 6",
-      "url": "https://www.ign.com/articles/brians-voice-actor-recorded-15000-lines-of-dialogue-for-gta-6",
-      "source": "IGN",
-      "publishedAt": "2026-12-05T00:06:34.000Z",
-      "summary": "Emmy-award winning actor Stephen Root, now best known as the voice of Brian Heder in GTA 6, says he recorded a jaw-dropping 15,000 lines of ADR for Rockstar’s…",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "f12531233861fa7c",
-      "title": "The Music of GTA 6 Gets Live Show at The Game Awards",
-      "url": "https://insider-gaming.com/music-of-gta-6-live-game-awards/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-04T23:13:16.000Z",
-      "summary": "Geoff Keighley announced The Music of Grand Theft Auto 6, a one-night-only live performance at The Game Awards on Thursday, December 10.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e57fc033585f4c8b",
-      "title": "Carly Rae Jepsen Plays GTA 6 in New Video Featuring One of the Game's Best Missions",
-      "url": "https://www.ign.com/articles/carly-rae-jepsen-plays-gta-6-in-new-video-featuring-one-of-the-games-best-missions",
-      "source": "IGN",
-      "publishedAt": "2026-12-04T21:15:28.000Z",
-      "summary": "Pop star Carly Rae Jepsen might be one of the biggest fans of GTA 6, and to prove it, she shared a video of her playing through one of Chapter 1's best…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "4e28ea1a5e314ea3",
-      "title": "In GTA 6, The Most Dangerous Crime Is Texting And Driving",
-      "url": "https://www.gamespot.com/articles/in-gta-6-the-most-dangerous-crime-is-texting-and-driving/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-04T21:08:20.000Z",
-      "summary": "The first few times I took out my cell phone while driving in Grand Theft Auto 6 gave me minor jump scares.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "c4a1f8460ca49734",
-      "title": "Here’s Everything We Know Will Be At The Game Awards This Year (So Far)",
-      "url": "https://www.gamespot.com/articles/heres-everything-we-know-will-be-at-the-game-awards-this-year-so-far/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-04T20:53:01.000Z",
-      "summary": "With the holidays comes The Game Awards, the annual awards show/trailer extravaganza hosted by Geoff Keighley.",
-      "tags": [
-        "patch"
       ]
     }
   ]
