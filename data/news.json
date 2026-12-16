@@ -1,29 +1,265 @@
 {
-  "updatedAt": "2026-12-16T04:46:59.250Z",
+  "updatedAt": "2026-12-16T19:57:15.822Z",
   "brief": {
     "date": "2026-12-16",
-    "headline": "29 new GTA VI stories today",
+    "headline": "23 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: Manni L. Perez’s Game Awards Win Has Fans Going Down the Rabbit Hole of Her Past Roles",
-        "url": "https://www.ign.com/articles/manni-l-perezs-game-awards-win-has-fans-going-down-the-rabbit-hole-of-her-past-roles"
+        "text": "IGN: Rockstar Releases GTA 6's NSFW Real Dimez Song With a Fun Easter Egg That Makes One Version of the Lyrics Official Canon",
+        "url": "https://www.ign.com/articles/gta-6-real-dimez-song-released-easter-egg-jason-credits"
       },
       {
-        "text": "IGN: Avenged Sevenfold Frontman Responds After Slayer's Kerry King Reveals He Vetoed Bands He Didn't Like for GTA 6 Radio Station",
-        "url": "https://www.ign.com/articles/avenged-sevenfold-frontman-responds-after-slayers-kerry-king-reveals-he-vetoed-bands-he-didnt-like-for-gta-6-radio-station"
+        "text": "IGN: Missing Chapter 1's Carefree Vibe in GTA 6? That's the Point",
+        "url": "https://www.ign.com/articles/missing-chapter-1s-carefree-vibe-in-gta-6-thats-the-point"
       },
       {
-        "text": "GameSpot: GTA 6 Gets A $10 Discount On PS5",
-        "url": "https://www.gamespot.com/articles/gta-6-gets-a-10-discount-on-ps5/"
+        "text": "GameSpot: People Are Using Sticky-Bomb-Covered Deer As Weapons In GTA 6, And It’s Carnage",
+        "url": "https://www.gamespot.com/articles/people-are-using-sticky-bomb-covered-deer-as-weapons-in-gta-6-and-its-carnage/"
       },
       {
-        "text": "GameSpot: GTA 6’s Crudest Achievement Is Getting Xbox Players Banned",
-        "url": "https://www.gamespot.com/articles/gta-6s-crudest-achievement-is-getting-xbox-players-in-trouble/"
+        "text": "Eurogamer: Grand Theft Auto 6 is no mockery of \"weird Florida\" - it's a loving homage",
+        "url": "https://www.eurogamer.net/grand-theft-auto-6-weird-florida-loving-homage"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "b1a31435b5de3fb7",
+      "title": "24 Advanced GTA 6 Tips You Probably Didn’t Know About",
+      "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-16T18:00:26.000Z",
+      "summary": "Did you know you can flip a car with your hands or throw a grenade without touching the weapon wheel?",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "b25ddbffca6572bb",
+      "title": "PlayStation's 2026 will be defined by one game, but other factors will shape it for years to come",
+      "url": "https://www.gamesradar.com/games/playstations-2026-will-be-defined-by-one-game-but-other-factors-will-shape-it-for-years-to-come/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T18:00:00.000Z",
+      "summary": "Year in Review 2026 | The shadow of GTA 6 stands tall, and PS5 is the place to play it, but it doesn't erase everything else",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "5fbeb30e2d17d702",
+      "title": "How to find a Nutria in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-nutria/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T17:37:57.000Z",
+      "summary": "Bret tasks you with hunting a nutria in Grand Theft Auto 6, but where do you find them?",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "6e8860839aa43a93",
+      "title": "How to get a manure spreader in GTA 6 to carry out robberies",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-manure-spreader/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T17:33:06.000Z",
+      "summary": "A manure truck can be used to rob jewelry stores unchallenged in GTA 6, and there's several waiting in Belville",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "e01d9e8c50eb0e4f",
+      "title": "All Strangers and Freaks missions in GTA 6 and how to start them",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-strangers-and-freaks/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T17:31:22.000Z",
+      "summary": "We show you where to start every Strangers and Freaks mission chain in Grand Theft Auto 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "66690ad8926fdb5a",
+      "title": "Where to get the best GTA 6 tattoos for Lucia and Jason",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-tattoos/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T16:33:27.000Z",
+      "summary": "Here, I'll take you through which styles each parlor specializes in, as well as the best GTA 6 tattoos to get",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d4635cf71566b031",
+      "title": "During the Avengers: Doomsday press tour Anthony Mackie revealed that he had GTA 6 'months before it came out'",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/during-the-avengers-doomsday-press-tour-anthony-mackie-revealed-that-he-had-gta-6-months-before-it-came-out/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-16T16:30:39.000Z",
+      "summary": "\"It's a great game. I enjoyed it.\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "17f1f08a46fbd499",
+      "title": "People Are Using Sticky-Bomb-Covered Deer As Weapons In GTA 6, And It’s Carnage",
+      "url": "https://www.gamespot.com/articles/people-are-using-sticky-bomb-covered-deer-as-weapons-in-gta-6-and-its-carnage/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-16T16:14:06.000Z",
+      "summary": "There are certain areas in Grand Theft Auto 6 where you can't draw a weapon.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "c0c286738bc5a3c6",
+      "title": "I'm obsessed with GTA 6's bags",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/im-obsessed-with-gta-6s-bags/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T15:00:00.000Z",
+      "summary": "Get that bag",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "36b3bcf253b90e22",
+      "title": "AI matching GTA 6 is a question of when, not if, Epic Games boss Tim Sweeney says",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/ai-matching-gta-6-is-a-question-of-when-not-if-tim-sweeney-says-as-fellow-epic-games-exec-sparks-controversy-a-few-weeks-or-a-few-months/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T14:31:52.000Z",
+      "summary": "Epic COO Daniel Vogel previously said \"GTA is a masterpiece of decomposable features, but none of them are out of reach of AI\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d878b61182da7082",
+      "title": "Grand Theft Auto 6 is no mockery of \"weird Florida\" - it's a loving homage",
+      "url": "https://www.eurogamer.net/grand-theft-auto-6-weird-florida-loving-homage",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-16T12:55:30.000Z",
+      "summary": "Bud is a star-gazer, a space-dreamer, a UFO-spotter.",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "260d71d83d4d7d68",
+      "title": "Between the record-breaking launch of GTA 6 and a renewed love for single-player, CD Projekt Red feels confident in The Witcher 4",
+      "url": "https://www.eurogamer.net/the-witcher-4-grand-theft-auto-6-impact",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-16T11:40:30.000Z",
+      "summary": "The Game Awards 2026 showed that there's still a big appetite for single-player games.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "caf9c02144c10146",
+      "title": "GTA 6: Full Vice City retro easter egg walkthrough, all rewards",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-vice-city-retro-easter-egg-walkthrough-rewards/",
+      "source": "VGC",
+      "publishedAt": "2026-12-16T11:30:02.000Z",
+      "summary": "Everything you need to complete the retro Vice City easter egg in Grand Theft Auto 6",
+      "tags": [
+        "easter-egg",
+        "tips"
+      ]
+    },
+    {
+      "id": "43ca32b96a816bef",
+      "title": "Rockstar Releases GTA 6's NSFW Real Dimez Song With a Fun Easter Egg That Makes One Version of the Lyrics Official Canon",
+      "url": "https://www.ign.com/articles/gta-6-real-dimez-song-released-easter-egg-jason-credits",
+      "source": "IGN",
+      "publishedAt": "2026-12-16T11:29:36.000Z",
+      "summary": "The song that we help write in GTA 6 has finally been released, and the credits include a nod to Jason's contributions to the very NSFW lyrics.",
+      "tags": [
+        "easter-egg",
+        "launch"
+      ]
+    },
+    {
+      "id": "6b0834c2b0eb52c8",
+      "title": "Where to find Domestobot in GTA 6 and how to access his hidden loot",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-domestobot/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-16T11:26:43.000Z",
+      "summary": "This secret robot in GTA 6 hides a luxury watch, drugs, and cash, though you need a specific gesture to access them",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
+    {
+      "id": "0b69a212fadc637d",
+      "title": "GTA 6 Chapter 2 Mission List: Every Mission in Order & Point Of No Return",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-chapter-2-mission-list/",
+      "source": "VGC",
+      "publishedAt": "2026-12-16T11:00:39.000Z",
+      "summary": "How many missions are in GTA 6 Chapter 2?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d52c1973decdafb6",
+      "title": "GTA 6 Chapter 4 Mission List: Every Mission in Order & Point of No Return",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-chapter-4-mission-list-every-mission-in-order-point-of-no-return/",
+      "source": "VGC",
+      "publishedAt": "2026-12-16T11:00:37.000Z",
+      "summary": "How many missions are in GTA 6 Chapter 4?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "9a39e35650fba319",
+      "title": "GTA 6: When to sell AudaCity’s Dacity Coin for maximum profit",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-sell-audacity-coin-profit/",
+      "source": "VGC",
+      "publishedAt": "2026-12-16T11:00:22.000Z",
+      "summary": "How and when to sell Papa AudaCity's Dacity Coin for maximum profit in Grand Theft Auto 6",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "72f6c9ced1ee38a6",
+      "title": "GTA 6 Skunk Ape questline walkthrough: All effigy locations and choices",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-skunk-ape-questline-walkthrough-all-effigy-locations-and-choices/",
+      "source": "VGC",
+      "publishedAt": "2026-12-16T11:00:10.000Z",
+      "summary": "How to start and complete the Skunk Ape questline in GTA 6",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "336fb0aa94edcff6",
+      "title": "GTA 6: Full Alien UFO questline walkthrough",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-full-alien-ufo-questline-walkthrough/",
+      "source": "VGC",
+      "publishedAt": "2026-12-16T10:25:15.000Z",
+      "summary": "Unlock and complete the alien UFO easter egg questline in Grand Theft Auto 6",
+      "tags": [
+        "easter-egg",
+        "secrets",
+        "tips"
+      ]
+    },
+    {
+      "id": "f2bdb748bfff90b9",
+      "title": "Missing Chapter 1's Carefree Vibe in GTA 6? That's the Point",
+      "url": "https://www.ign.com/articles/missing-chapter-1s-carefree-vibe-in-gta-6-thats-the-point",
+      "source": "IGN",
+      "publishedAt": "2026-12-16T10:13:06.000Z",
+      "summary": "The sedate pacing at the start of GTA 6 is a perfect onramp to the Bonnie & Clyde relationship between Jason and Lucia.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "6b0cde0c8dd233db",
       "title": "Manni L. Perez’s Game Awards Win Has Fans Going Down the Rabbit Hole of Her Past Roles",
@@ -2027,240 +2263,6 @@
       "summary": "Watches in GTA 6 aren't a type of loot that can be sold",
       "tags": [
         "business"
-      ]
-    },
-    {
-      "id": "2c192bf457a47951",
-      "title": "New GTA 6 update fixes progression blockers and more",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/new-gta-6-update-fixes-progression-blockers-but-it-remains-to-be-seen-if-rockstar-is-leaving-a-popular-money-making-exploit-alone/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T11:30:41.000Z",
-      "summary": "Jason and Lucia can no longer clip through the map when using their phones, either",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "a05953a8fb69e20b",
-      "title": "GTA 6 Adds New December 8 Update On Xbox, Full Patch Notes Revealed",
-      "url": "https://www.purexbox.com/news/2026/12/gta-6-adds-new-december-8-update-on-xbox-full-patch-notes-revealed",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-08T10:47:00.000Z",
-      "summary": "A smattering of fixes.",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "ed8bf7b19c9e8d4b",
-      "title": "GTA 6 PS5 Patch 1.003.001 Out Now, Get All the Details Here",
-      "url": "https://www.pushsquare.com/news/2026/12/gta-6-ps5-patch-1-003-001-out-now-get-all-the-details-here",
-      "source": "Push Square",
-      "publishedAt": "2026-12-08T10:45:00.000Z",
-      "summary": "Here's what GTA 6 patch 1.003.001 does.",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "2ef43bca4519e4de",
-      "title": "After GTA 6, Ananta Reveals Enormous Open World in 8 Minutes of PS5 Gameplay",
-      "url": "https://www.pushsquare.com/news/2026/12/after-gta-6-ananta-reveals-enormous-open-world-in-8-minutes-of-ps5-gameplay",
-      "source": "Push Square",
-      "publishedAt": "2026-12-08T02:00:00.000Z",
-      "summary": "Pre-order packs available on PS Store today.",
-      "tags": [
-        "business"
-      ]
-    },
-    {
-      "id": "05531521a62d7f93",
-      "title": "Rockstar wanted GTA 6 to feel \"timeless, tonally,\" which is why it passed on \"'6-7' memes\"",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-wanted-gta-6-to-feel-timeless-tonally-which-is-why-it-passed-on-6-7-memes-in-favor-of-classics-from-the-60s-and-70s/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T00:41:09.000Z",
-      "summary": "\"The trickiest stuff to play with is the most modern stuff that may age poorly, but Michael Mann?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "a28edfc4c16a2ab2",
-      "title": "‘Spite Coding’ Girlfriend Makes Mission App To Get GTA 6-Obsessed Boyfriends To Do Chores IRL",
-      "url": "https://kotaku.com/spite-coding-girlfriend-makes-mission-app-to-get-gta-6-obsessed-boyfriends-to-do-chores-irl-2001005661",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-07T23:40:15.000Z",
-      "summary": "Here's a new cheat code to get the laundry put away",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "a00507afd17c8f17",
-      "title": "How to get the Buckingham Windsor Drop in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-buckingham-windsor-drop-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-07T23:37:10.000Z",
-      "summary": "This stately ride is another luxury car on Randy's wishlist.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "e6a4b898dd65ff00",
-      "title": "GTA 6 Is a Big Success, But Some Fans Have a Wishlist of Quality of Life Improvements",
-      "url": "https://www.ign.com/articles/gta-6-is-a-big-success-but-some-fans-have-a-wishlist-of-quality-of-life-improvements",
-      "source": "IGN",
-      "publishedAt": "2026-12-07T23:18:46.000Z",
-      "summary": "Despite receiving no shortage of praise since launch, some GTA 6 fans have a wishlist for how the game could be improved via post-launch updates.",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "ced474569a461d00",
-      "title": "How to get the Pfister Growler in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-pfister-growler-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-07T22:47:19.000Z",
-      "summary": "Randy wants this car and it's one of the easiest to get.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "891cc93f86d951c4",
-      "title": "GTA 6 Taking Liberties walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-taking-liberties-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-07T22:13:25.000Z",
-      "summary": "How to complete Taking Liberties in GTA 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "6b682e05b4cae131",
-      "title": "GTA 6 Bird in the Hand walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-bird-in-the-hand-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-07T22:13:12.000Z",
-      "summary": "Chapter 5 kicks off with Bird in the Hand",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "872f0274fb381f05",
-      "title": "GTA 6 VC Baby walkthrough: Should you help Mattia?",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-vc-baby-walkthrough-should-you-help-mattia/",
-      "source": "VGC",
-      "publishedAt": "2026-12-07T22:12:59.000Z",
-      "summary": "Should you trust Mattia in VC Baby?",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "c103edde0a32871f",
-      "title": "GTA 6 Fans Discover Eerie Cryptic Message Hidden Inside of a New Song",
-      "url": "https://www.ign.com/articles/gta-6-hidden-message-easter-egg-radio-circoloco-records-rhythm-of-the-night",
-      "source": "IGN",
-      "publishedAt": "2026-12-07T21:58:00.000Z",
-      "summary": "GTA 6 fans have discovered a new song that includes a creepy hidden message, which may lead to a larger mystery in Leonida.",
-      "tags": [
-        "secrets"
-      ]
-    },
-    {
-      "id": "4807a473ea887cff",
-      "title": "Clothing store locations and options in GTA 6",
-      "url": "https://www.polygon.com/gta-6-clothing-store-locations-stock/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-07T21:13:26.000Z",
-      "summary": "GTA 6's clothing stores give you dozens of outfit options.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "313728694916716e",
-      "title": "Obsession Star Inde Navarrette Played GTA 6 To “Calm Down” Ahead Of Golden Globe Nominations",
-      "url": "https://www.gamespot.com/articles/obsession-star-inde-navarrette-played-gta-6-to-calm-down-ahead-of-golden-globe-nominations/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-07T21:07:37.000Z",
-      "summary": "Actor Inde Navarrette received her first-ever Golden Globe nomination for her starring role in the indie horror hit Obsession, and the night before the…",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "6f3a48d9d5de338b",
-      "title": "Obsession Star Inde Navarrette Reveals She Played GTA 6 to 'Calm Down' Before Golden Globes Nomination",
-      "url": "https://www.ign.com/articles/obsession-star-inde-navarrette-reveals-she-played-gta-6-to-calm-down-before-golden-globes-nomination",
-      "source": "IGN",
-      "publishedAt": "2026-12-07T20:14:30.000Z",
-      "summary": "Inde Navarrette revealed that she played GTA 6 to help herself “calm down” in the lead-up to the Golden Globes nominees getting revealed.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "9a4171139748ece1",
-      "title": "GTA 6 Chapter 5 Mission List: Every Mission in Order & Point Of No Return",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-chapter-5-mission-list-every-mission-in-order-point-of-no-return/",
-      "source": "VGC",
-      "publishedAt": "2026-12-07T20:00:38.000Z",
-      "summary": "How many missions are in GTA 6 Chapter 5?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "5b2451808d17d750",
-      "title": "How to Find and Complete the Parlor Apartments Illegal Operation in GTA 6—All Key Valuables",
-      "url": "https://insider-gaming.com/gta-6-parlor-apartments-all-key-valuables/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-07T19:45:50.000Z",
-      "summary": "Here’s a guide to finding the Parlor Apartments illegal operation in GTA 6 and grabbing all its key valuables.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "b3e4c7b9d4fa7fb6",
-      "title": "Rockstar Dominates PS5, PS4 Download Charts with GTA 6 and Red Dead Redemption 2",
-      "url": "https://www.pushsquare.com/news/2026/12/rockstar-dominates-ps5-ps4-download-charts-with-gta-6-and-red-dead-redemption-2",
-      "source": "Push Square",
-      "publishedAt": "2026-12-07T19:30:00.000Z",
-      "summary": "Double-barrelled. Well, it's safe to say that November was a very profitable month for Rockstar Games.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "8e6a389653713752",
-      "title": "The PlayStation 5 is back in stock",
-      "url": "https://www.theverge.com/games/1048488/playstation-5-restock-where-to-buy",
-      "source": "The Verge",
-      "publishedAt": "2026-12-07T19:04:46.000Z",
-      "summary": "The monumental release of GTA VI has diminished the supply of consoles available at MSRP.",
-      "tags": [
-        "business",
-        "launch"
-      ]
-    },
-    {
-      "id": "9d795c013ff8e418",
-      "title": "GTA 6 boss denies Rockstar had \"unlimited money\" to burn, agrees with Christopher Nolan on budgets",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-boss-denies-rockstar-had-unlimited-money-to-burn-agrees-with-the-odyssey-director-christopher-nolan-on-budgets-very-few-people-have-access-to/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-07T18:51:31.000Z",
-      "summary": "Grand Theft Auto 6's development budget is expected to be above $1 billion",
-      "tags": [
-        "news"
       ]
     }
   ]
