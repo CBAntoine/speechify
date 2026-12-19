@@ -1,29 +1,107 @@
 {
-  "updatedAt": "2026-12-18T16:21:42.722Z",
+  "updatedAt": "2026-12-19T15:30:09.183Z",
   "brief": {
-    "date": "2026-12-18",
-    "headline": "27 new GTA VI stories today",
+    "date": "2026-12-19",
+    "headline": "8 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: 'Competition Keeps You Sharp' — IO Interactive CEO Reacts to GTA 6's Game Awards Sweep",
-        "url": "https://www.ign.com/articles/competition-keeps-you-sharp-io-interactive-ceo-reacts-to-gta-6s-game-awards-sweep"
+        "text": "GameSpot: GTA 6 Players Are Getting Very Serious About Their Mafia Role-Playing",
+        "url": "https://www.gamespot.com/articles/gta-6-players-are-getting-very-serious-about-their-mafia-role-playing/"
       },
       {
-        "text": "IGN: GTA 6 Exploit Lets You Permanently Register a Tank, Or Any Other Restricted Vehicle of Your Choice",
-        "url": "https://www.ign.com/articles/gta-6-how-to-register-a-tank-forbidden-vehicles-exploit"
+        "text": "Eurogamer: The big GTA 6 interview: how Rockstar Games made a modern classic",
+        "url": "https://www.eurogamer.net/big-gta-6-interview-rockstar-games-rob-nelson"
       },
       {
-        "text": "IGN: Rockstar Teams Up With Sideshow for GTA 6 Collectibles, RSVP List Now Open",
-        "url": "https://www.ign.com/articles/rockstar-teams-up-with-sideshow-for-gta-6-collectibles-rsvp-list-now-open"
+        "text": "Kotaku: GTA 6′s Rubber-Banding Problem Has Ruined Racing For Me",
+        "url": "https://kotaku.com/gta-6s-rubber-banding-problem-has-ruined-racing-for-me-2001010852"
       },
       {
-        "text": "IGN: GTA 6 Trading Cards Are Arriving December 18, With Limited Stock at IGN Store",
-        "url": "https://www.ign.com/articles/grand-theft-auto-6-panini-trading-cards-where-to-buy"
+        "text": "Kotaku: GTA 6′s Unofficial PC Ports Already Have Mods Adding Home Ownership, Star Wars Vehicles, And More",
+        "url": "https://kotaku.com/gta-6s-unofficial-pc-ports-already-have-mods-adding-home-ownership-star-wars-vehicles-and-more-2001010775"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "7b0b00907489446a",
+      "title": "Of course AI can’t make GTA VI",
+      "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
+      "source": "The Verge",
+      "publishedAt": "2026-12-19T14:00:00.000Z",
+      "summary": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "ec5c427c0e80f3a9",
+      "title": "GTA 6′s Rubber-Banding Problem Has Ruined Racing For Me",
+      "url": "https://kotaku.com/gta-6s-rubber-banding-problem-has-ruined-racing-for-me-2001010852",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-18T23:00:46.000Z",
+      "summary": "Rockstar auto-know better, but GTA 6 ’s races suck",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "278ffff69ae35b4d",
+      "title": "Hacker turns GTA 6's in-game console into a real PS2 emulator so Jason can play Vice City Stories",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/hacker-turns-gta-6s-in-game-console-into-a-real-ps2-emulator-so-jason-can-play-grand-theft-auto-vice-city-stories/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-18T21:17:19.000Z",
+      "summary": "PS6SX2 is coming to JoySystem",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "eb289055a3b78211",
+      "title": "GTA 6′s Unofficial PC Ports Already Have Mods Adding Home Ownership, Star Wars Vehicles, And More",
+      "url": "https://kotaku.com/gta-6s-unofficial-pc-ports-already-have-mods-adding-home-ownership-star-wars-vehicles-and-more-2001010775",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-18T18:30:03.000Z",
+      "summary": "Keep in mind that all of these mods are built on top of a version of GTA 6 that was vibe-coded from a leaked Xbox build",
+      "tags": [
+        "pc"
+      ]
+    },
+    {
+      "id": "c75994f7394866ff",
+      "title": "Where to scan No Flusher Tags in GTA 6 to solve the conspiracy and unlock Andrew Node's supercar",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-no-flusher-tags/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-18T18:20:01.000Z",
+      "summary": "Scanning GTA 6 No Flusher Tags sends you further down the DNA conspiracy rabbit hole but gives you access to one of the best cars",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "06caac65b87b79cd",
+      "title": "GTA 6 DLC clues point toward 3 possible new locations, Rockstar sleuths reckon",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-dlc-clues-point-toward-3-possible-new-locations-rockstar-sleuths-reckon/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-18T17:54:52.000Z",
+      "summary": "Leonida's version of NASA is among them",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d02ea40279e125fd",
+      "title": "GTA 6 Players Are Getting Very Serious About Their Mafia Role-Playing",
+      "url": "https://www.gamespot.com/articles/gta-6-players-are-getting-very-serious-about-their-mafia-role-playing/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-18T17:11:37.000Z",
+      "summary": "GTA 6 might be a low-key sequel to The Sims, because as many players have discovered, it's pretty easy to do a little role-playing in Vice City.",
+      "tags": [
+        "secrets",
+        "tips"
+      ]
+    },
     {
       "id": "856a8d00dd15c018",
       "title": "How to get a Truffade Thrax in GTA 6 for Randy and yourself",
@@ -2189,84 +2267,6 @@
       "summary": "GTA 6 Online is highly anticipated, but reports state that it may not release until the summer of 2027, six months after the game released.",
       "tags": [
         "launch"
-      ]
-    },
-    {
-      "id": "e05c558fb62b2a02",
-      "title": "GTA 6 Online reportedly at least 6 months away",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-online-reportedly-at-least-6-months-away/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-09T20:16:33.000Z",
-      "summary": "It's looking like a long wait for the next-gen online mode",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ca71c2525ed19a87",
-      "title": "How to get the Pegassi Toros in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-pegassi-toros-location/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-09T19:39:00.000Z",
-      "summary": "Randy wants you to steal it, so here's a couple great spots to find one.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "2fdf89aa19932367",
-      "title": "Sources: Grand Theft Auto 6′s Multiplayer Mode Might Not Arrive Until Summer 2027 Or Later",
-      "url": "https://kotaku.com/sources-grand-theft-auto-6s-multiplayer-mode-might-not-arrive-until-summer-2027-or-later-2001006683",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-09T19:30:55.000Z",
-      "summary": "The next version of GTA Online is still being developed and isn't ready to launch soon, according to multiple sources",
-      "tags": [
-        "online",
-        "launch"
-      ]
-    },
-    {
-      "id": "5c28405abd28f144",
-      "title": "Lucia’s Parental Strife In GTA 6 Captures The Second-Generation Experience",
-      "url": "https://kotaku.com/lucias-parental-strife-in-gta-6-captures-the-second-generation-experience-2001006642",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-09T18:30:15.000Z",
-      "summary": "Arguing with a parent who thinks they have America all figured out in a language you sort of understand is quintessentially second-gen",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "4ae76e6801fdaac8",
-      "title": "Rockstar boss says you can play GTA 6 \"exactly the way\" you played older Grand Theft Auto games",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-boss-says-you-can-play-gta-6-exactly-the-way-you-played-older-grand-theft-auto-games-the-new-stuff-is-meant-to-ask-do-you-care/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-09T17:34:28.000Z",
-      "summary": "There are just added ramifications to your choices now",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2069a33160ecc382",
-      "title": "GTA 6 The End of the Road walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-the-end-of-the-road-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-09T17:32:07.000Z",
-      "summary": "Here's how to complete the final mission in GTA 6",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "d0ed9b443f31ebc0",
-      "title": "Where to find a GTA 6 Ascot Paragon for Randy",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-ascot-paragon/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-09T16:42:20.000Z",
-      "summary": "Randy might give you a location for the GTA 6 Ascot Paragon, but there are a few places to look",
-      "tags": [
-        "news"
       ]
     }
   ]
