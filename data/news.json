@@ -1,29 +1,43 @@
 {
-  "updatedAt": "2026-12-19T15:30:09.183Z",
+  "updatedAt": "2026-12-20T15:43:16.644Z",
   "brief": {
-    "date": "2026-12-19",
-    "headline": "8 new GTA VI stories today",
+    "date": "2026-12-20",
+    "headline": "2 new GTA VI stories today",
     "bullets": [
       {
-        "text": "GameSpot: GTA 6 Players Are Getting Very Serious About Their Mafia Role-Playing",
-        "url": "https://www.gamespot.com/articles/gta-6-players-are-getting-very-serious-about-their-mafia-role-playing/"
+        "text": "Kotaku: Newly Discovered GTA 6 Glitch Lets You Keep And Customize The Tank",
+        "url": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124"
       },
       {
-        "text": "Eurogamer: The big GTA 6 interview: how Rockstar Games made a modern classic",
-        "url": "https://www.eurogamer.net/big-gta-6-interview-rockstar-games-rob-nelson"
-      },
-      {
-        "text": "Kotaku: GTA 6′s Rubber-Banding Problem Has Ruined Racing For Me",
-        "url": "https://kotaku.com/gta-6s-rubber-banding-problem-has-ruined-racing-for-me-2001010852"
-      },
-      {
-        "text": "Kotaku: GTA 6′s Unofficial PC Ports Already Have Mods Adding Home Ownership, Star Wars Vehicles, And More",
-        "url": "https://kotaku.com/gta-6s-unofficial-pc-ports-already-have-mods-adding-home-ownership-star-wars-vehicles-and-more-2001010775"
+        "text": "Pure Xbox: Poll: How Many Xbox Games Have You Actually Bought In 2026?",
+        "url": "https://www.purexbox.com/features/poll-how-many-xbox-games-have-you-actually-bought-in-2026"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "beccf27b56f27bda",
+      "title": "Poll: How Many Xbox Games Have You Actually Bought In 2026?",
+      "url": "https://www.purexbox.com/features/poll-how-many-xbox-games-have-you-actually-bought-in-2026",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-20T14:00:00.000Z",
+      "summary": "A few? A dozen? How about over 50?!",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "511cd605bf02d9f6",
+      "title": "Newly Discovered GTA 6 Glitch Lets You Keep And Customize The Tank",
+      "url": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-19T20:30:31.000Z",
+      "summary": "With the aid of an SUV and a pile of tires, a now-viral clip shows players how they can register a war machine as if it were any other vehicle",
+      "tags": [
+        "secrets"
+      ]
+    },
     {
       "id": "7b0b00907489446a",
       "title": "Of course AI can’t make GTA VI",
@@ -2245,28 +2259,6 @@
       "summary": "Grand Theft Auto skyrocketed on PornHub this year thanks to everyone wanting to see Lucia nude all over the place.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "853f2dc6f60df99c",
-      "title": "GTA 6 Online reportedly won't come until summer 2027 at the earliest, unlike GTA 5 and Red Dead Redemption 2's quick turnarounds",
-      "url": "https://www.eurogamer.net/gta-6-online-summer-2027",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-09T20:19:10.000Z",
-      "summary": "Don't expect GTA 6 Online to come out until next summer at the earliest, according to a new report.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2c28efda72ef953a",
-      "title": "GTA 6 Online Reportedly Won’t Release Until At Least Summer 2027",
-      "url": "https://insider-gaming.com/gta-6-online-reportedly-wont-release-until-at-least-summer-2027/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-09T20:17:18.000Z",
-      "summary": "GTA 6 Online is highly anticipated, but reports state that it may not release until the summer of 2027, six months after the game released.",
-      "tags": [
-        "launch"
       ]
     }
   ]
