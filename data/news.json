@@ -1,21 +1,163 @@
 {
-  "updatedAt": "2026-12-20T15:43:16.644Z",
+  "updatedAt": "2026-12-21T19:51:20.975Z",
   "brief": {
-    "date": "2026-12-20",
-    "headline": "2 new GTA VI stories today",
+    "date": "2026-12-21",
+    "headline": "12 new GTA VI stories today",
     "bullets": [
       {
-        "text": "Kotaku: Newly Discovered GTA 6 Glitch Lets You Keep And Customize The Tank",
-        "url": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124"
+        "text": "IGN: BioShock Creator Ken Levine 'Wasn't Stunned' Microsoft Discarded Arkane Studios",
+        "url": "https://www.ign.com/articles/bioshock-creator-ken-levine-wasnt-stunned-microsoft-discarded-arkane-studios"
       },
       {
-        "text": "Pure Xbox: Poll: How Many Xbox Games Have You Actually Bought In 2026?",
-        "url": "https://www.purexbox.com/features/poll-how-many-xbox-games-have-you-actually-bought-in-2026"
+        "text": "IGN: I’ll Be Playing GTA 6 for Years – It’s the Latest Single-Player ‘Forever’ Game",
+        "url": "https://www.ign.com/articles/ill-be-playing-gta-6-for-years-its-the-latest-single-player-forever-game"
+      },
+      {
+        "text": "IGN: Inside the Rapidly Evolving World of GTA 6 Speedrunning",
+        "url": "https://www.ign.com/articles/inside-the-rapidly-evolving-world-of-gta-6-speedrunning"
+      },
+      {
+        "text": "GameSpot: GTA 6 Players Are In No Rush To Finish The Game, And The Numbers Prove It",
+        "url": "https://www.gamespot.com/articles/gta-6-players-are-in-no-rush-to-finish-the-game-and-the-numbers-prove-it/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "79ef5e3009b46c84",
+      "title": "GTA 6 is the first \"truly next-gen\" game for PS5 and Xbox Series X, says BioShock creator",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-the-first-truly-next-gen-game-says-bioshock-creator-as-ps5-and-xbox-series-x-struggled-to-find-that-feeling/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-21T17:28:08.000Z",
+      "summary": "\"if you don't take risks, then the consumer doesn't care\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "3c9e04afce551dab",
+      "title": "I Wanted To Complain About GTA 6 But Then I Stole A 747, Did A Loop-De-Loop, And Crash-Landed It Into The Sea",
+      "url": "https://kotaku.com/grand-theft-auto-vi-gta6-rockstar-steal-plane-crash-emergent-play-2001011648",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-21T17:00:46.000Z",
+      "summary": "Look, the driving sucks, because...ooh, what's that open door?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "245557d293b2d390",
+      "title": "GTA 6 players plead with Rockstar: please make the cops do their job",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-players-plead-with-rockstar-please-make-the-cops-do-their-job/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-21T16:40:34.000Z",
+      "summary": "Vice City's finest are clearly more concerned with Jason and Lucia",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "a3a15e897a156be4",
+      "title": "GTA 6 Players Are In No Rush To Finish The Game, And The Numbers Prove It",
+      "url": "https://www.gamespot.com/articles/gta-6-players-are-in-no-rush-to-finish-the-game-and-the-numbers-prove-it/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-21T16:09:46.000Z",
+      "summary": "A month is usually enough time to finish a single game, but for almost 90% of GTA 6 players, they still haven't rolled credits on the massive open-world…",
+      "tags": [
+        "secrets",
+        "business"
+      ]
+    },
+    {
+      "id": "1bbae03a04c8a1fe",
+      "title": "GTA 6 Actor Addresses Potential ‘Ernesto and Raymond’ DLC",
+      "url": "https://insider-gaming.com/gta-6-dlc-ernesto-raymond-interview-actor/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-21T16:08:48.000Z",
+      "summary": "In a new interview, the actor behind GTA 6's 'Ernesto' has addressed a question about a potential DLC exploring his character.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "c158f0ebcac95a40",
+      "title": "BioShock Creator Ken Levine 'Wasn't Stunned' Microsoft Discarded Arkane Studios",
+      "url": "https://www.ign.com/articles/bioshock-creator-ken-levine-wasnt-stunned-microsoft-discarded-arkane-studios",
+      "source": "IGN",
+      "publishedAt": "2026-12-21T15:05:00.000Z",
+      "summary": "Following the new release-window trailer for Judas at this year's Game Awards, I had a chance to talk to legendary game director Ken Levine, whose career has…",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "033424393542e452",
+      "title": "I’ll Be Playing GTA 6 for Years – It’s the Latest Single-Player ‘Forever’ Game",
+      "url": "https://www.ign.com/articles/ill-be-playing-gta-6-for-years-its-the-latest-single-player-forever-game",
+      "source": "IGN",
+      "publishedAt": "2026-12-21T15:00:00.000Z",
+      "summary": "GTA 6 is the latest single-player game that can last \"forever\", joining the likes of Elden Ring, Baldur's Gate 3, and Zelda: Tears of the Kingdom.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "cbe7281055e75724",
+      "title": "GTA 6 Has Given A “Spark To The Whole Industry” Of What’s Possible, BioShock Creator Says",
+      "url": "https://www.gamespot.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-of-whats-possible-bioshock-creator-says/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-21T14:37:13.000Z",
+      "summary": "One of the most veteran and esteemed game developers working today, BioShock creator Ken Levine, has reacted to the immense critical and commercial success of…",
+      "tags": [
+        "business",
+        "launch"
+      ]
+    },
+    {
+      "id": "0f7d62e0741c0e41",
+      "title": "BioShock creator says that Grand Theft Auto 6 'clearly knocked it out the park' after this generation 'has struggled to feel next-gen'",
+      "url": "https://www.pcgamer.com/gaming-industry/bioshock-creator-says-that-grand-theft-auto-6-clearly-knocked-it-out-the-park-after-this-generation-has-struggled-to-feel-next-gen/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-21T14:17:21.000Z",
+      "summary": "\"It's very tricky when you're in AAA to be innovative because the cost structure is so high.\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "0f8a16afadf4124c",
+      "title": "How to get a perfect run in the VCIA Takedown in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-vcia-takedown/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-21T14:05:51.000Z",
+      "summary": "The GTA 6 airport heist is far easier to get a perfect run on than the Cartel Heist",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "d964d2943d0f484c",
+      "title": "Inside the Rapidly Evolving World of GTA 6 Speedrunning",
+      "url": "https://www.ign.com/articles/inside-the-rapidly-evolving-world-of-gta-6-speedrunning",
+      "source": "IGN",
+      "publishedAt": "2026-12-21T13:21:40.000Z",
+      "summary": "The tricks and glitches speedrunners are using to blast through GTA 6 as fast as possible.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "3ef088df07322b3c",
+      "title": "This is why Grand Theft Auto 6 is VGC’s Game of the Year 2026",
+      "url": "https://www.videogameschronicle.com/features/this-is-why-grand-theft-auto-6-is-vgcs-game-of-the-year-2026/",
+      "source": "VGC",
+      "publishedAt": "2026-12-21T13:15:23.000Z",
+      "summary": "Rockstar's modern masterpiece set the bar to unfathomable heights",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "beccf27b56f27bda",
       "title": "Poll: How Many Xbox Games Have You Actually Bought In 2026?",
@@ -2127,138 +2269,6 @@
         "business",
         "online",
         "launch"
-      ]
-    },
-    {
-      "id": "1bb0bca1804d0605",
-      "title": "The Game Awards 2026 live report - all the big game reveals while GTA 6 maybe wins everything",
-      "url": "https://www.eurogamer.net/the-game-awards-2026-live-report-news-announcements",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-10T12:55:00.000Z",
-      "summary": "Prepare your pots of coffee, it's The Game Awards 2026, which takes place tonight at an ungodly hour for Europeans (though a more palatable time if you're in…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "19004497bfbf2163",
-      "title": "GTA 6 Finds an Unlikely Fanbase in a French Retirement Home, and They’ve All Fallen in Love With Jason",
-      "url": "https://www.ign.com/articles/gta-6-82-year-old-player-retirement-home",
-      "source": "IGN",
-      "publishedAt": "2026-12-10T10:40:03.000Z",
-      "summary": "82-year-old Jacqueline Bogais has taken to playing GTA 6 after losing her husband earlier this year.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d8db98900e68c519",
-      "title": "How to pull off the perfect Cartel Heist in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-perfect-cartel-heist/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-10T00:41:20.000Z",
-      "summary": "Steal more cash, keep the crew alive, and avoid long escape sequences.",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "354fa1412be73fee",
-      "title": "GTA 6's Online Multiplayer Mode May Not Be Ready for a While",
-      "url": "https://www.pushsquare.com/news/2026/12/gta-6s-online-multiplayer-mode-may-not-be-ready-for-a-while",
-      "source": "Push Square",
-      "publishedAt": "2026-12-10T00:30:00.000Z",
-      "summary": "Sit it out. GTA 6 is an immense and enormous game, but I suspect some of you may be eager to know what’s next.",
-      "tags": [
-        "online"
-      ]
-    },
-    {
-      "id": "c6acb927a52d25f4",
-      "title": "The moment Mandy went viral... - GTA 6",
-      "url": "https://www.polygon.com/video/the-moment-mandy-went-viral-gta-6/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-10T00:22:55.000Z",
-      "summary": "What's the magic behind Mandy?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "1501d520e9f4bb83",
-      "title": "Travis Scott Spotted Filming Music Video With GTA 6 Lucia Actress Manni L. Perez in Miami",
-      "url": "https://www.ign.com/articles/travis-scott-spotted-filming-music-video-with-gta-6-lucia-actress-manni-l-perez-in-miami",
-      "source": "IGN",
-      "publishedAt": "2026-12-09T23:19:38.000Z",
-      "summary": "Travis Scott is filming a music video in Miami, and Manni L.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "2ecf6478d91ae97d",
-      "title": "GTA 6 Online 'Sources' Share Their Estimated Timeframes For The Game's Launch",
-      "url": "https://www.purexbox.com/news/2026/12/gta-6-online-sources-share-their-estimated-timeframes-for-the-games-launch",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-09T22:50:00.000Z",
-      "summary": "Via a new report from Kotaku.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "6788f4b6c0789b77",
-      "title": "GTA 6 Has Taken Over This Retirement Home",
-      "url": "https://kotaku.com/gta-6-has-taken-over-this-french-retirement-home-2001006754",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-09T22:30:45.000Z",
-      "summary": "The 'G' stands for 'grandma'",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "588b78a99e28817f",
-      "title": "Grand Theft Auto 6 Is Actually A Game About Dealing With Terrible Landlords",
-      "url": "https://kotaku.com/grand-theft-auto-6-is-game-about-dealing-with-terrible-landlords-2001006722",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-09T21:30:47.000Z",
-      "summary": "In Rockstar's latest open world adventure you never get to own a home and instead live on other people's couches",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "90a4eb3467ca9f04",
-      "title": "Black Friday 2026 Console Sales: Which Platform Did The Best?",
-      "url": "https://www.gamespot.com/articles/black-friday-2026-console-sales-which-platform-did-the-best/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-09T20:47:43.000Z",
-      "summary": "The Black Friday shopping period has come and gone, but which systems sold the best during the period?",
-      "tags": [
-        "business"
-      ]
-    },
-    {
-      "id": "897901874b6655f5",
-      "title": "GTA 6 Online Reportedly Won't Be Released Until Summer 2027 at the Earliest",
-      "url": "https://www.ign.com/articles/gta-6-online-release-date-summer-2027-rumor",
-      "source": "IGN",
-      "publishedAt": "2026-12-09T20:29:52.000Z",
-      "summary": "A new report claims GTA 6 Online is still roughly six months away from release, but it could take even longer.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "f6e20388b01d77c2",
-      "title": "‘GTA 6 Lucia’ Nude Searches Drove GTA Up 8,600% on PornHub This Year",
-      "url": "https://insider-gaming.com/gta-6-lucia-nude-report-pornhub-searches-gta/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-09T20:29:21.000Z",
-      "summary": "Grand Theft Auto skyrocketed on PornHub this year thanks to everyone wanting to see Lucia nude all over the place.",
-      "tags": [
-        "news"
       ]
     }
   ]
