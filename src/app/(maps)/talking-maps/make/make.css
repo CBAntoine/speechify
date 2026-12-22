@@ -324,12 +324,6 @@
 .make__later {
   font-weight: 600;
 }
-.preview-note {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 18vh 20px;
-  font-size: 18px;
-}
 @media (max-width: 960px) {
   .make {
     grid-template-columns: minmax(0, 1fr);

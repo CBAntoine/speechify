@@ -36,7 +36,8 @@ export default function MapsPrivacy() {
         </p>
         <h2>Maps you make yourself</h2>
         <p>
-          Your list is saved in your browser, and a preview link carries the whole map inside it, so we don&apos;t have a copy. Addresses you add are
+          Your list is saved in your browser, and a preview link carries the whole map inside it, so we don&apos;t have a copy. (Samples we prepare for
+          somebody are the exception: those are stored encrypted on this site, and only their link opens them.) Addresses you add are
           sent through our server to OpenStreetMap&apos;s search and route services to find them on the map.
         </p>
         {FEATURES.enquiries && (

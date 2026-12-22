@@ -27,6 +27,23 @@ body:has(.maps) {
   background: rgba(255, 210, 63, 0.6);
 }
 
+/* What a preview page says while it has no map to show. */
+.preview-note {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18vh 20px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.preview-note h1 {
+  margin-bottom: 14px;
+  font-size: 34px;
+  line-height: 1.1;
+}
+.preview-note .kit-btn {
+  margin-top: 24px;
+}
+
 /* Text to copy, and the plain dark button beside it. */
 .copy {
   display: grid;

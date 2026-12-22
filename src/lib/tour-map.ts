@@ -342,8 +342,11 @@ export function readable(hex: string): string {
 
 // ---------- Checks ----------
 
+/** Places on a finished map. */
+export const MOST_PLACES = 60;
+
 /** Everything wrong with a map, in plain words. Empty means it's ready. */
-export function checkMap(map: TalkingMap, limit = 60): string[] {
+export function checkMap(map: TalkingMap, limit = MOST_PLACES): string[] {
   const bad: string[] = [];
   const kinds = new Set(kindsOf(map).map((k) => k.id));
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(map.slug)) bad.push(`"${map.slug}" can't be used as a web address`);
@@ -382,7 +385,7 @@ export function checkMap(map: TalkingMap, limit = 60): string[] {
 
 // ---------- Previews that live in a link, so nothing has to be stored ----------
 
-/** Places in a free preview. */
+/** Places in a map people make themselves. */
 export const PREVIEW_PLACES = 20;
 const MAX_PACKED = 24_000;
 const MAX_UNPACKED = 120_000;
@@ -428,8 +431,8 @@ async function squeeze(bytes: Uint8Array<ArrayBuffer>, stream: { readable: Reada
 }
 
 /** The whole map as a short piece of text that can sit after the # in a link. */
-export async function packMap(map: TalkingMap): Promise<string> {
-  const places = map.places.slice(0, PREVIEW_PLACES);
+export async function packMap(map: TalkingMap, limit = PREVIEW_PLACES): Promise<string> {
+  const places = map.places.slice(0, limit);
   const stops = (map.stops ?? []).map((id) => places.findIndex((p) => p.id === id)).filter((i) => i >= 0);
   const small: Packed = {
     n: map.name,
@@ -453,7 +456,7 @@ const wordList = (v: unknown) => (Array.isArray(v) ? v.slice(0, 12).map((x) => w
  * The map in a link. Anyone can write such a link, so every field is rebuilt from scratch:
  * plain text only, known kinds only, no web links. Null if it can't be read.
  */
-export async function unpackMap(text: string): Promise<TalkingMap | null> {
+export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<TalkingMap | null> {
   try {
     if (!text || text.length > MAX_PACKED * 1.4 || !/^[\w-]+$/.test(text)) return null;
     const raw = Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
@@ -461,7 +464,7 @@ export async function unpackMap(text: string): Promise<TalkingMap | null> {
     const m = JSON.parse(new TextDecoder().decode(json)) as Partial<Packed>;
     if (!Array.isArray(m.p)) return null;
     const order = Array.isArray(m.s) ? m.s : [];
-    const all: Row[] = m.p.slice(0, PREVIEW_PLACES).map((p, i) => ({
+    const all: Row[] = m.p.slice(0, limit).map((p, i) => ({
       ...(order.includes(i) ? { stop: order.indexOf(i) } : {}),
       name: words(p?.[0], 80),
       address: words(p?.[1], 140),
