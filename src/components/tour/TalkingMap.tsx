@@ -7,6 +7,7 @@ import "./tour.css";
 import { STREET_TILES_URL } from "@/components/map/tiles";
 import { clusterPoints } from "@/lib/cluster";
 import { bboxOf, formatDistance, formatDuration, type LngLat, type RouteResult } from "@/lib/geo-utils";
+import { keepFramed } from "@/lib/keep-framed";
 import { canListen, canSpeak, hush, listen, say, unlockSpeech } from "@/lib/speech";
 import { createTourGuide, nextContext, type Spot, type TourAnswer, type TourContext } from "@/lib/tour-brain";
 import { kindsOf, readable, type TalkingMap as TalkingMapData, type TourPlace } from "@/lib/tour-map";
@@ -65,6 +66,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
   const mapRef = useRef<MLMap | null>(null);
   const markers = useRef(new Map<string, { marker: MLMarker; el: HTMLButtonElement }>());
   const regroup = useRef<() => void>(() => {});
+  const framed = useRef<ReturnType<typeof keepFramed> | null>(null);
   const putMe = useRef<(at: Spot) => void>(() => {});
   const shown = useRef<TourAnswer | null>(null);
   const ctx = useRef<TourContext>({ at: null, walk: [], me: null });
@@ -119,7 +121,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       const flat = data.travel === "driving";
       const frame = (coords: LngLat[]) => {
         const [w, s, e, n] = bboxOf(coords);
-        map.fitBounds([w, s, e, n], { padding: pad(box.current), maxZoom: 16.4, pitch: flat ? 0 : 30, bearing: 0, duration: still ? 0 : 1400 });
+        framed.current?.frame((duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current), maxZoom: 16.4, pitch: flat ? 0 : 30, bearing: 0, duration }), still ? 0 : 1400);
       };
       const path = [...(a.fromMe && ctx.current.me ? [ctx.current.me] : []), ...spots];
       if (a.route && path.length > 1) {
@@ -140,8 +142,10 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
         source.setData({ type: "FeatureCollection", features: [] });
         setRouteLabel("");
       }
-      if (spots.length === 1) map.flyTo({ center: [spots[0].lng, spots[0].lat], zoom: 16.6, pitch: 50, bearing: -18, duration: still ? 0 : 1800, essential: true });
-      else if (spots.length) frame(spots.map((p) => [p.lng, p.lat]));
+      if (spots.length === 1) {
+        framed.current?.release(); // a resize already keeps the middle of the map where it is
+        map.flyTo({ center: [spots[0].lng, spots[0].lat], zoom: 16.6, pitch: 50, bearing: -18, duration: still ? 0 : 1800, essential: true });
+      } else if (spots.length) frame(spots.map((p) => [p.lng, p.lat]));
     },
     [data, guide],
   );
@@ -223,6 +227,8 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
         return;
       }
       const m = map;
+      framed.current = keepFramed(m);
+      framed.current.hold((duration) => m.fitBounds([w, s, e, n], { padding: pad(el), maxZoom: 16, duration }));
       m.addControl(new ml.NavigationControl({ visualizePitch: true }), "top-right");
       let meMarker: MLMarker | null = null;
       putMe.current = (at) => {

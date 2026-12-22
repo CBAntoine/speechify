@@ -5,6 +5,7 @@ import type { GeoJSONSource, Map as MLMap, Marker as MLMarker, LngLatBoundsLike,
 import "maplibre-gl/dist/maplibre-gl.css";
 import { GEO, LOCATIONS, REGIONS, isPlaced, locationById, placeById, placedItems, regionById, regionBounds, searchLocations } from "@/lib/data";
 import { LOOKS, cameraStore, mapStore, type MapState } from "@/lib/map-store";
+import { keepFramed } from "@/lib/keep-framed";
 import { clusterPoints, type Cluster } from "@/lib/cluster";
 import { pointKey } from "@/lib/point-key";
 import { progress } from "@/lib/progress";
@@ -441,8 +442,7 @@ export default function GeoMap({ editMode = false }: Props) {
           mapStore.showList({ title: EVERYWHERE.name, ids }, { fit: false });
           mapStore.setSheet(true);
         });
-        const home = homeView(container);
-        regionalZoom = Math.max(6.8, (map.cameraForBounds(home.bounds, { padding: home.padding, absolutePadding: true })?.zoom ?? 0) + 0.4);
+        measureHome();
 
         // Grid references along the chart edges (low zoom only; see CSS).
         const g = GEO.grid;
@@ -589,12 +589,23 @@ export default function GeoMap({ editMode = false }: Props) {
       // Added together they can exceed the screen, and then the map doesn't move at all.
       const fitOptions = () => ({ padding: layoutInsets(container), absolutePadding: true, duration: 1300, essential: true });
 
+      /** How far in the whole-state view sits on this screen. Region badges give way to pins just past it. */
+      const measureHome = () => {
+        const { bounds, padding } = homeView(container);
+        regionalZoom = Math.max(6.8, (map.cameraForBounds(bounds, { padding, absolutePadding: true })?.zoom ?? 0) + 0.4);
+      };
+      const goHome = (duration: number) => {
+        const { bounds, padding } = homeView(container);
+        map.fitBounds(bounds, { ...fitOptions(), padding, pitch: map.getPitch(), bearing: duration ? 0 : map.getBearing(), duration });
+      };
+
+      map.on("resize", measureHome);
+      const framed = keepFramed(map);
+      framed.hold(goHome);
+
       const fly = (req: NonNullable<MapState["fly"]>) => {
-        if (req.kind === "home") {
-          const { bounds, padding } = homeView(container);
-          map.fitBounds(bounds, { ...fitOptions(), padding, pitch: map.getPitch() });
-          return;
-        }
+        if (req.kind === "home") return framed.frame(goHome, fitOptions().duration);
+        framed.release();
         if (req.kind === "location") {
           const loc = locationById(req.id);
           if (!loc || !isPlaced(loc)) return;
