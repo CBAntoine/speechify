@@ -1,29 +1,153 @@
 {
-  "updatedAt": "2026-12-21T19:51:20.975Z",
+  "updatedAt": "2026-12-22T17:36:25.971Z",
   "brief": {
-    "date": "2026-12-21",
-    "headline": "12 new GTA VI stories today",
+    "date": "2026-12-22",
+    "headline": "11 new GTA VI stories today",
     "bullets": [
       {
-        "text": "IGN: BioShock Creator Ken Levine 'Wasn't Stunned' Microsoft Discarded Arkane Studios",
-        "url": "https://www.ign.com/articles/bioshock-creator-ken-levine-wasnt-stunned-microsoft-discarded-arkane-studios"
+        "text": "IGN: Ken Levine: The Big Interview to Close Out 2026 and Look Ahead to Judas in 2027",
+        "url": "https://www.ign.com/articles/ken-levine-the-big-interview-to-close-out-2026-and-look-ahead-to-judas-in-2027"
       },
       {
-        "text": "IGN: I’ll Be Playing GTA 6 for Years – It’s the Latest Single-Player ‘Forever’ Game",
-        "url": "https://www.ign.com/articles/ill-be-playing-gta-6-for-years-its-the-latest-single-player-forever-game"
+        "text": "IGN: The GTA 6 Mapping Project Is Over, but for the People Behind It, the Work Has Only Just Begun",
+        "url": "https://www.ign.com/articles/the-gta-6-mapping-project-is-over-but-for-the-people-behind-it-the-work-has-only-just-begun"
       },
       {
-        "text": "IGN: Inside the Rapidly Evolving World of GTA 6 Speedrunning",
-        "url": "https://www.ign.com/articles/inside-the-rapidly-evolving-world-of-gta-6-speedrunning"
+        "text": "IGN: Most GTA 6 Players Are Taking Their Time, With Just 11% of Fans Beating the Story",
+        "url": "https://www.ign.com/articles/gta-6-main-story-completion-rate-low"
       },
       {
-        "text": "GameSpot: GTA 6 Players Are In No Rush To Finish The Game, And The Numbers Prove It",
-        "url": "https://www.gamespot.com/articles/gta-6-players-are-in-no-rush-to-finish-the-game-and-the-numbers-prove-it/"
+        "text": "IGN: GTA 6: Where to Find Those Gray Sweatpants for Jason",
+        "url": "https://www.ign.com/articles/gta-6-where-to-find-those-gray-sweatpants-for-jason"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "52ed195eca2195a5",
+      "title": "All 1010 mural locations in GTA 6",
+      "url": "https://www.polygon.com/gta-6-1010-murals-locations-snapmatic-post/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-22T16:01:12.000Z",
+      "summary": "1010's murals will appear after you find 1010's Snapmatic post in GTA 6.",
+      "tags": [
+        "tips"
+      ]
+    },
+    {
+      "id": "a3df64b0076601a8",
+      "title": "Ken Levine: The Big Interview to Close Out 2026 and Look Ahead to Judas in 2027",
+      "url": "https://www.ign.com/articles/ken-levine-the-big-interview-to-close-out-2026-and-look-ahead-to-judas-in-2027",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T14:30:00.000Z",
+      "summary": "Last week, following a long-awaited update on Judas in the form of a new trailer that gave us a release year – 2027 – I spoke to its creator, game director,…",
+      "tags": [
+        "patch",
+        "launch"
+      ]
+    },
+    {
+      "id": "41a8cfd5279e097f",
+      "title": "Game of the Year: Aaron's Top 5 PS5 Games of 2026",
+      "url": "https://www.pushsquare.com/features/game-of-the-year-aarons-top-5-ps5-games-of-2026",
+      "source": "Push Square",
+      "publishedAt": "2026-12-22T11:15:00.000Z",
+      "summary": "Lovin' Leonida. Our individual Game of the Year articles allow our lovely team of writers and editors to share their own personal PS5 picks for 2026.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "476ff1acaaff2a96",
+      "title": "Japanese Industry Figures Choose Ocarina Of Time Over GTA 6 As Game Of The Year",
+      "url": "https://kotaku.com/japanese-industry-award-zelda-ocarina-of-time-gta6-game-of-the-year-2001011830",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-22T11:00:29.000Z",
+      "summary": "Famitsu' s yearly ballot of the Japanese games industry puts Rockstar's epic in second place",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "bcb37797ece62df8",
+      "title": "The GTA 6 Mapping Project Is Over, but for the People Behind It, the Work Has Only Just Begun",
+      "url": "https://www.ign.com/articles/the-gta-6-mapping-project-is-over-but-for-the-people-behind-it-the-work-has-only-just-begun",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T10:53:51.000Z",
+      "summary": "Now GTA 6 is out, what will the army of people who worked for years to piece together its map ahead of launch do next?",
+      "tags": [
+        "launch"
+      ]
+    },
+    {
+      "id": "9199372c402cf14e",
+      "title": "The GTA 6 Spoiler Interview Pt. 2: Rockstar explains GTA 6’s ending, GTA 4 influences, and more",
+      "url": "https://www.videogameschronicle.com/features/rockstar-explains-gta-6-ending/",
+      "source": "VGC",
+      "publishedAt": "2026-12-22T10:48:29.000Z",
+      "summary": "Our hour-long chat with the Rockstar boss brings the curtain down on GTA 6",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "57748a2d577f4eda",
+      "title": "What is the GTA 6 Apple Farm garage code to get the Declasse Applesauce Bobcat?",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-apple-farm-garage-code-orchard/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T09:57:04.000Z",
+      "summary": "To find the code at Farmer Scrumpy's Red Apple Orchard in GTA 6, you need to check out a magazine hidden in a barn loft",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "7cf8e5fa159158ee",
+      "title": "Where are you in GTA 6? Only a fraction of players have managed to finish the game, and most are apparently in Chapter 3",
+      "url": "https://www.eurogamer.net/grand-theft-auto-6-gta-6-completion-rate-main-story-achievements-trophies",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-22T09:55:40.000Z",
+      "summary": "Grand Theft Auto 6 has been out for a little over a month, and seeing as it dominated playtime across PlayStation and Xbox , not to mention its…",
+      "tags": [
+        "business"
+      ]
+    },
+    {
+      "id": "41cbf8f63bc9d47f",
+      "title": "BioShock Creator Was Asked About Things He’d Fix In Remake, But He’s Not Very Involved",
+      "url": "https://www.gamespot.com/articles/bioshock-creator-was-asked-about-things-hed-fix-in-remake-but-hes-not-very-involved/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-21T19:52:50.000Z",
+      "summary": "A BioShock remake was announced at The Game Awards , and one of the questions people had was if the franchise's creator, Ken Levine, is involved.",
+      "tags": [
+        "patch",
+        "business",
+        "launch"
+      ]
+    },
+    {
+      "id": "cdf6d36d1b6d71af",
+      "title": "Most GTA 6 Players Are Taking Their Time, With Just 11% of Fans Beating the Story",
+      "url": "https://www.ign.com/articles/gta-6-main-story-completion-rate-low",
+      "source": "IGN",
+      "publishedAt": "2026-12-21T17:55:10.000Z",
+      "summary": "GTA 6 players are taking it nice and slowly, with almost 90% of players yet to beat the main story.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "de0bd64866f5f263",
+      "title": "GTA 6: Where to Find Those Gray Sweatpants for Jason",
+      "url": "https://www.ign.com/articles/gta-6-where-to-find-those-gray-sweatpants-for-jason",
+      "source": "IGN",
+      "publishedAt": "2026-12-21T17:52:16.000Z",
+      "summary": "Here's where to buy Jason Duvall's gray sweatpants in GTA 6: head to Endzone in Ocean Beach and purchase them from the mannequin at the front of the store.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "79ef5e3009b46c84",
       "title": "GTA 6 is the first \"truly next-gen\" game for PS5 and Xbox Series X, says BioShock creator",
@@ -2142,133 +2266,6 @@
       "summary": "The Game Awards 2026 has begun, and though it'll be full of award winners and big announcements all night, for some reason, it opened with a GTA 6 spoiler.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "f1fcaf9e36a39583",
-      "title": "The Game Awards 2026: All The Biggest Announcements And Games",
-      "url": "https://www.gamespot.com/articles/the-game-awards-2026-all-the-biggest-announcements-and-games/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-11T00:00:00.000Z",
-      "summary": "As the holiday season approaches, so too does The Game Awards, the annual video game awards ceremony and trailer extravaganza hosted by Geoff Keighley.",
-      "tags": [
-        "patch",
-        "secrets",
-        "business"
-      ]
-    },
-    {
-      "id": "5d8ddd64415355d6",
-      "title": "Live: Watch The Game Awards 2026 Showcase Here",
-      "url": "https://www.purexbox.com/news/2026/12/live-watch-the-game-awards-2026-showcase-here",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-10T22:30:00.000Z",
-      "summary": "The final major gaming event of the year.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "6321692844b9b3b3",
-      "title": "GTA 6 took \"whatever bits of DNA were appropriate\" from Grand Theft Auto 4 and 5, Rockstar lead says",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-criminal-profiles-were-inspired-by-the-tension-in-the-choices-you-had-to-make-in-grand-theft-auto-4-and-5-after-a-rockstar-lead-played-through-them-again/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-10T20:00:00.000Z",
-      "summary": "What better inspiration than Liberty City?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "6cc5f89103c95dae",
-      "title": "The Game Awards 2026 Live Updates: All Of The Winners, Big Game Reveals, And Surprises",
-      "url": "https://kotaku.com/the-game-awards-2026-live-updates-all-of-the-winners-big-game-reveals-and-surprises-2001007148",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-10T19:45:50.000Z",
-      "summary": "Is the GTA 6 sweep as inevitable as it feels?",
-      "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "ecb92c2a9932e8ae",
-      "title": "GTA 6 Converted 350k PS4 Players to Upgrade to PS5, Up 70% Year-Over-Year",
-      "url": "https://www.pushsquare.com/news/2026/12/gta-6-converted-350k-ps4-players-to-upgrade-to-ps5-up-70percent-year-over-year",
-      "source": "Push Square",
-      "publishedAt": "2026-12-10T19:00:00.000Z",
-      "summary": "Next-gen finally arrives for some.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "511f73b7be331916",
-      "title": "Rockstar chose GTA 6's location because 'Florida is a good place to give you a wide range of craziness'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/rockstar-chose-gta-6s-location-because-florida-is-a-good-place-to-give-you-a-wide-range-of-craziness/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-10T17:23:13.000Z",
-      "summary": "Leonida is certainly a wild ride.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "74e9ed4ce1a64fb1",
-      "title": "GTA 6 Online Might Not Be Here For A While, Report Says",
-      "url": "https://www.gamespot.com/articles/gta-6-online-might-not-be-here-for-a-while-report-says/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-10T17:14:13.000Z",
-      "summary": "Grand Theft Auto 6 launched in November and has performed exceptionally well, reportedly reaching 60 million copies sold in just 21 days .",
-      "tags": [
-        "business",
-        "online",
-        "launch"
-      ]
-    },
-    {
-      "id": "db896c4d28163fb1",
-      "title": "Where to find all Illegal Operations in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-illegal-operations/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-10T16:36:47.000Z",
-      "summary": "Below, we lay out the location of all Illegal Operations and Robberies in GTA 6, from every major gang",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ad3775f4484d6ea2",
-      "title": "Xbox’s New Doombox Console Is Dressed Better Than You Are",
-      "url": "https://www.gamespot.com/articles/xboxs-new-doombox-console-is-dressed-better-than-you-are/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-10T16:21:57.000Z",
-      "summary": "Your Xbox games library might be doomed , as Xbox has announced the Doombox.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "74649cb94865f6b6",
-      "title": "Where to find a GTA 6 Piccia Furia",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-piccia-furia/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-10T14:37:12.000Z",
-      "summary": "Here's where to pick up a Piccia Furia, including the purrfect Big Cat special edition",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e984e0b00d428c38",
-      "title": "GTA 6 Passes 60 Million Copies Sold In 21 Days, Report Says",
-      "url": "https://www.gamespot.com/articles/gta-6-is-now-reportedly-one-of-the-top-10-best-selling-games-ever/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-10T14:30:39.000Z",
-      "summary": "A new report puts GTA 6 's enormous success into further focus, claiming the game has sold about 60 million copies over its first three weeks.",
-      "tags": [
-        "business",
-        "online",
-        "launch"
       ]
     }
   ]
