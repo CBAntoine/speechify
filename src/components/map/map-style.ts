@@ -2,6 +2,7 @@ import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 import type { AddLayerObject, Map as MLMap } from "maplibre-gl";
 import { CATEGORIES, GEO, LOCATIONS, PLACES, circleRing, isPlaced, placedItems } from "@/lib/data";
 import { pointKey } from "@/lib/point-key";
+import { REAL_PLACES } from "@/lib/real-life";
 import { STREET_ATTRIBUTION, STREET_TILES_URL, fontFaces } from "./tiles";
 
 export { STREET_MAX_ZOOM, STREET_TILES_URL } from "./tiles";
@@ -743,6 +744,72 @@ export function addItemDots(map: MLMap) {
     },
   ];
   for (const l of layers) map.addLayer(l as unknown as AddLayerObject);
+}
+
+export const REAL_LAYERS = ["real-pin"];
+
+/** A small white photo print with a camera on it: a real place, not a find. */
+function photoIcon(): ImageData {
+  const c = document.createElement("canvas");
+  c.width = c.height = 28 * 3;
+  const g = c.getContext("2d")!;
+  g.scale(3, 3);
+  const box = (x: number, y: number, w: number, h: number, r: number, fill: string) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, r);
+    else g.rect(x, y, w, h);
+    g.fill();
+  };
+  const dot = (r: number, fill: string) => {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.arc(14, 14.8, r, 0, Math.PI * 2);
+    g.fill();
+  };
+  box(2.5, 2.5, 23, 23, 7, "rgba(7,9,20,0.92)");
+  box(4, 4, 20, 20, 5.5, "#ffffff");
+  box(7, 10, 14, 9.4, 2.2, "#232842");
+  box(10.8, 8.2, 6.4, 3, 1.2, "#232842");
+  dot(3, "#ffffff");
+  dot(1.7, "#ff4f9a");
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
+/** The real places behind the game's, at their real spots. Off until somebody asks for them. */
+export function addRealPlaces(map: MLMap) {
+  map.addImage("real-photo", photoIcon(), { pixelRatio: 3 });
+  map.addSource("real-places", {
+    type: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: REAL_PLACES.map((p) => ({
+        type: "Feature" as const,
+        properties: { id: p.id, name: p.real, rank: p.confidence === "confirmed" ? 0 : 1 },
+        geometry: { type: "Point" as const, coordinates: [p.lng, p.lat] },
+      })),
+    },
+  });
+  map.addLayer({
+    id: "real-pin",
+    type: "symbol",
+    source: "real-places",
+    layout: {
+      visibility: "none",
+      "icon-image": "real-photo",
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 6, 0.8, 12, 1],
+      "icon-padding": 0,
+      "text-field": ["step", ["zoom"], "", 8.6, ["get", "name"]],
+      "text-font": ["Inter"],
+      "text-size": 12,
+      "text-offset": [0, 1.15],
+      "text-anchor": "top",
+      "text-max-width": 9,
+      "text-optional": true,
+      "symbol-sort-key": ["get", "rank"],
+    },
+    paint: { "text-color": "#ffffff", "text-halo-color": "rgba(7,9,20,0.94)", "text-halo-width": 1.7 },
+  } as unknown as AddLayerObject);
 }
 
 /**

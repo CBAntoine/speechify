@@ -160,6 +160,8 @@ export function speakable(text: string): string {
     .replace(/\bGTA (6|VI)\b/g, "G T A 6")
     .replace(/\bGTA\b/g, "G T A")
     .replace(/\bmi\b/g, "miles")
+    .replace(/\b1 min\b/g, "1 minute")
+    .replace(/\bmin\b/g, "minutes")
     .replace(/\n+/g, ". ")
     .replace(/\.\s*\./g, ".")
     .replace(/\s+/g, " ")

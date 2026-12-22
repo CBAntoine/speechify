@@ -140,10 +140,28 @@ const REAL_NAMES: [RegExp, string][] = [
   [/\bwynwood\b/g, "stockyard"],
   [/\b(lake )?okeechobee\b/g, "lake leonida"],
   [/\bpanama city\b(?! beach\b)/g, "port gellhorn"],
+  [/\bnaples\b/g, "capri"],
 ];
 
 /** "What's in Miami?" → "what's in vice city?". Expects lowercase text without punctuation. */
 export const gameNames = (t: string): string => REAL_NAMES.reduce((s, [re, name]) => s.replace(re, name), t);
+
+const GAME_NAMES: [RegExp, string][] = [
+  [/\bvice beach\b/gi, "Miami Beach"],
+  [/\bocean beach\b/gi, "South Beach"],
+  [/\bvice city\b/gi, "Miami"],
+  [/\bkey lento\b/gi, "Key Largo"],
+  [/\bcatalan key\b/gi, "Key Biscayne"],
+  [/\blittle cuba\b/gi, "Little Havana"],
+  [/\bpeacock bay\b/gi, "Coconut Grove"],
+  [/\bport gellhorn\b/gi, "Panama City"],
+  [/\bcapri\b/gi, "Naples"],
+  [/\bhamlet\b/gi, "Homestead"],
+  [/\bleonida\b/gi, "Florida"],
+];
+
+/** The other way round, for looking up a real address: "1200 Collins Ave, Vice Beach" is in Miami Beach. */
+export const realAddress = (t: string): string => GAME_NAMES.reduce((s, [re, name]) => s.replace(re, name), t);
 
 /** Edit distance with an early exit once it passes `max` (counts a swapped pair as one slip). */
 export function editDistance(a: string, b: string, max: number): number {

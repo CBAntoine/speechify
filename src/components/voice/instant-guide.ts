@@ -9,6 +9,7 @@ import { createBrain, type GuideContext, type Plan, type Reply } from "@/lib/gui
 import { huntLimit } from "@/lib/crew-client";
 import { mapStore, type RouteState } from "@/lib/map-store";
 import { progress } from "@/lib/progress";
+import { REAL_PAGE, REAL_PLACES, realById, realFocus } from "@/lib/real-life";
 import { SITE } from "@/lib/site";
 import { itemTitle } from "@/lib/set-items.ts";
 import { drawHunt, gamePlaceFocus, planRoute, resolveSpot, setItems, showItem, showSpot } from "@/lib/spots";
@@ -21,6 +22,7 @@ const brain = createBrain({
   regions: REGIONS,
   places: PLACES,
   categories: CATEGORIES,
+  real: REAL_PLACES,
 });
 
 export interface Answer {
@@ -162,6 +164,15 @@ async function carryOut({ act, reply }: Plan): Promise<Done> {
       progress.startHunt(act.ids);
       await drawHunt(act.ids);
       return { reply, did: `Hunt ready: ${act.ids.length} stops` };
+
+    case "real": {
+      const p = realById(act.id);
+      mapStore.showReal(p && realFocus(p));
+      if (p) return { reply, did: `Showing ${p.real}`, link: { href: `${REAL_PAGE}#${p.id}`, label: "More about it" } };
+      mapStore.back();
+      mapStore.home();
+      return { reply, did: `${REAL_PLACES.length} real places on the map`, link: { href: REAL_PAGE, label: "See the list" } };
+    }
 
     case "link":
       return { reply, link: { href: act.href, label: act.label } };

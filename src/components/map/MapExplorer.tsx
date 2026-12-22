@@ -11,35 +11,44 @@ import { CATEGORIES, locationById, regionById } from "@/lib/data";
 import { mapStore, useCamera, useMapStore } from "@/lib/map-store";
 import { progress } from "@/lib/progress";
 import { peekProgress } from "@/lib/progress-all";
+import { realById, realFocus } from "@/lib/real-life";
 import { FEATURES } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
 import { Icon } from "@/components/icons";
 
-/** Deep links: /?loc=<id>, /?region=<id> or /?cat=<type> on load; a selection keeps the URL shareable. */
+/** Deep links: /?loc=<id>, /?region=<id>, /?cat=<type> or /?real=<id> on load; a selection keeps the URL shareable. */
 function useUrlSync() {
   const selectedId = useMapStore((s) => s.selectedId);
   const selectedRegion = useMapStore((s) => s.selectedRegion);
+  const realId = useMapStore((s) => s.place?.realId);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const loc = params.get("loc");
     const region = params.get("region");
     const cat = params.get("cat");
+    const real = params.get("real");
     if (cat && cat in CATEGORIES) {
       mapStore.setFilters({ categories: [cat as CategoryId] });
       mapStore.setSheet(true);
     }
     if (loc && locationById(loc)) mapStore.selectLocation(loc);
     else if (region && regionById(region)) mapStore.selectRegion(region as NonNullable<ReturnType<typeof regionById>>["id"]);
+    else if (real) {
+      const place = realById(real);
+      mapStore.showReal(place && realFocus(place)); // ?real=1 just switches them on
+    }
   }, []);
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.delete("loc");
     url.searchParams.delete("region");
     url.searchParams.delete("cat");
+    url.searchParams.delete("real");
     if (selectedId) url.searchParams.set("loc", selectedId);
     else if (selectedRegion) url.searchParams.set("region", selectedRegion);
+    else if (realId) url.searchParams.set("real", realId);
     if (url.toString() !== window.location.href) window.history.replaceState(null, "", url);
-  }, [selectedId, selectedRegion]);
+  }, [selectedId, selectedRegion, realId]);
 }
 
 /** /?progress=CODE carries finds over from another device. Asks first: links get shared. */

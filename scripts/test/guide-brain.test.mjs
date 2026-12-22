@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBrain } from "../../src/lib/guide-brain.ts";
 import { plainText } from "../../src/lib/find.ts";
-import { TextIndex, contentWords, editDistance } from "../../src/lib/find.ts";
+import { TextIndex, contentWords, editDistance, realAddress } from "../../src/lib/find.ts";
 import { orderStops, pathKm } from "../../src/lib/hunt.ts";
 
 const src = [{ label: "VGC: guide", url: "https://example.com/guide" }];
@@ -249,4 +249,17 @@ test("'how far is it' is about the route on the map, and never passes off real m
   // Still about progress, or about something else entirely.
   assert.doesNotMatch(ask("how far am I?", drive).reply.text, /Florida roads/);
   assert.doesNotMatch(ask("how long is the story", drive).reply.text, /Florida roads/);
+});
+
+test("a street address is looked up by its real name, and never answered with a find", () => {
+  const brain = createBrain(DATA);
+  const ask = (q) => brain.understand(q, { found: new Set(), center: [-80.2, 25.78] }).act;
+  assert.deepEqual(ask("where's 1200 Collins Avenue Miami Beach"), { type: "place", query: "1200 collins avenue miami beach" });
+  assert.deepEqual(ask("Hey Sol, show me 5th Street, Miami Beach"), { type: "place", query: "5th street miami beach" });
+});
+
+test("the game's town names become real ones for an address", () => {
+  assert.equal(realAddress("1200 Collins Avenue, Vice Beach"), "1200 Collins Avenue, Miami Beach");
+  assert.equal(realAddress("Key Lento marina"), "Key Largo marina");
+  assert.equal(realAddress("Ocean Drive"), "Ocean Drive");
 });

@@ -128,8 +128,8 @@
     "name": "Kirk's flyer",
     "place": "Key Lento",
     "area": "On the board to your right as you enter the Rusty Anchor bar",
-    "lng": -80.436,
-    "lat": 25.09685
+    "lng": -80.39701,
+    "lat": 25.14528
    },
    {
     "name": "Effigy 1",
@@ -7596,9 +7596,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.436,
-  "lat": 25.09685,
-  "radiusKm": 1.5
+  "lng": -80.39701,
+  "lat": 25.14528,
+  "radiusKm": 0.3
  },
  {
   "id": "jet-ski-dog",
@@ -10916,8 +10916,8 @@
     "name": "Lupin Juarez",
     "place": "The Rusty Anchor",
     "area": "Vice City Club de Futbol, $20. Living room of the house near the Rusty Anchor. Triggers a crime report",
-    "lng": -80.436,
-    "lat": 25.09685
+    "lng": -80.39701,
+    "lat": 25.14528
    },
    {
     "name": "Christian Freeman (Blue)",
@@ -11154,8 +11154,8 @@
     "name": "Aimie (Pink)",
     "place": "The Rusty Anchor",
     "area": "Nine1Nine Dancers, $100. On top of the toilet in the Rusty Anchor restroom",
-    "lng": -80.43566,
-    "lat": 25.09747
+    "lng": -80.39667,
+    "lat": 25.1459
    },
    {
     "name": "Georgia (Purple)",
@@ -12579,8 +12579,8 @@
     "name": "Key Lento 5",
     "place": "The Rusty Anchor",
     "area": "East of The Rusty Anchor, lying at the roadside",
-    "lng": -80.436,
-    "lat": 25.09685
+    "lng": -80.39701,
+    "lat": 25.14528
    },
    {
     "name": "Grassrivers 1",
@@ -18771,8 +18771,8 @@
     "name": "The Y Hotel",
     "place": "Washington Beach",
     "area": "From the start of Chapter 4",
-    "lng": -80.12278,
-    "lat": 25.81351
+    "lng": -80.12742,
+    "lat": 25.79754
    },
    {
     "name": "Pegassi Tower",
@@ -20802,8 +20802,8 @@
     "name": "Dragon Gate Furia",
     "place": "Washington Beach",
     "area": "Outside the Y Hotel in Chapter 4, when a guest is shouting for the valet",
-    "lng": -80.12278,
-    "lat": 25.81351
+    "lng": -80.12742,
+    "lat": 25.79754
    },
    {
     "name": "Valiant Tempesta",

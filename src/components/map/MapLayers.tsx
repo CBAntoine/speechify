@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { useExtras } from "@/lib/crew-client";
 import { LOOKS, mapStore, useMapStore } from "@/lib/map-store";
 import { useProgress } from "@/lib/progress";
+import { REAL_PAGE, REAL_PLACES } from "@/lib/real-life";
 import { CREW_PASS } from "@/lib/site";
 
 /** The "Layers" button: how the map looks and what's drawn on it. */
@@ -14,6 +15,7 @@ export default function MapLayers() {
   const [wantsExtra, setWantsExtra] = useState(false);
   const look = useMapStore((s) => s.look);
   const names = useMapStore((s) => s.names);
+  const real = useMapStore((s) => s.real);
   const hideFound = useMapStore((s) => s.hideFound);
   const anyFound = useProgress((s) => s.found.size > 0);
   const extras = useExtras();
@@ -73,6 +75,15 @@ export default function MapLayers() {
             <input type="checkbox" checked={names} onChange={(e) => mapStore.setNames(e.target.checked)} />
             <span>In-game place names</span>
           </label>
+          <label className="switch">
+            <input type="checkbox" checked={real} onChange={(e) => mapStore.setReal(e.target.checked)} />
+            <span>Real-life locations</span>
+          </label>
+          {real && (
+            <p className="layers__note">
+              {REAL_PLACES.length} real places the game borrows, marked with a camera. <Link href={REAL_PAGE}>See the list</Link>
+            </p>
+          )}
           {anyFound && (
             <label className="switch">
               <input type="checkbox" checked={hideFound} onChange={(e) => mapStore.setHideFound(e.target.checked)} />

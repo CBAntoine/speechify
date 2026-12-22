@@ -1,0 +1,458 @@
+/* The talking map. Brings its own colours, so it looks the same on the game site, on the
+   sales page, on a page of its own and inside a customer's website. */
+.tour {
+  --ink: #0b3b43;
+  --ink-2: #35606a;
+  --rule: #bcd9db;
+  --sun: #ffd23f;
+  --sea: #0b7285;
+  --tour-head: "Bricolage Grotesque Variable", "Inter Variable", system-ui, sans-serif;
+  color-scheme: light;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font: 400 16px/1.5 "Inter Variable", system-ui, sans-serif;
+  text-align: left;
+}
+.tour--card {
+  height: 620px;
+  border-radius: 20px;
+  border: 1px solid var(--rule);
+}
+.tour--page,
+.tour--embed {
+  height: 100vh;
+  height: 100dvh;
+}
+.tour :focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tour__map {
+  position: relative;
+  min-height: 0;
+  background: #8bd6e4;
+}
+.tour__map .tour__canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.tour__walk {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--sea);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tour__locate {
+  position: absolute;
+  right: 10px;
+  top: 128px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(11, 59, 67, 0.12);
+}
+.tour__locate:hover {
+  background: #eaf6f6;
+}
+.tour__down {
+  position: absolute;
+  inset: auto 20px 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+.tour .maplibregl-map {
+  font: inherit;
+}
+.tour .maplibregl-ctrl-top-right .maplibregl-ctrl-group {
+  background: #fff;
+}
+.tour .maplibregl-ctrl-group {
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px rgba(11, 59, 67, 0.12);
+}
+.tour .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+  background-color: #fff;
+}
+.tour .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--rule);
+}
+.tour .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: none;
+}
+.tour .maplibregl-ctrl-attrib {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.85);
+}
+.tour .maplibregl-ctrl-attrib a {
+  color: var(--ink-2);
+}
+
+/* ── pins ── */
+.tour-pin,
+.tour-group {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.tour-pin {
+  transition: opacity 0.25s;
+}
+.tour-pin.is-grouped {
+  display: none;
+}
+.tour-pin::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pc);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 5px rgba(11, 59, 67, 0.45);
+  transition: width 0.2s, height 0.2s;
+}
+.tour-pin::after {
+  content: attr(data-stop);
+  grid-area: 1 / 1;
+  color: #fff;
+  font: 700 13px/1 "Inter Variable", sans-serif;
+}
+.tour-pin:hover::before,
+.tour-pin.is-on::before,
+.tour-pin[data-stop]:not([data-stop=""])::before {
+  width: 28px;
+  height: 28px;
+}
+.tour-pin span {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ink, #0b3b43);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.tour-pin.is-on {
+  z-index: 1;
+}
+.tour-pin:hover,
+.tour-pin:focus-visible,
+.tour-pin.is-named {
+  z-index: 2;
+}
+.tour-pin:hover span,
+.tour-pin:focus-visible span,
+.tour-pin.is-named span {
+  opacity: 1;
+}
+/* !important: the map library sets marker opacity inline. */
+.tour-pin.is-dim {
+  opacity: 0.55 !important;
+}
+.tour-group {
+  width: 36px;
+  height: 36px;
+  background: var(--ink, #0b3b43);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 6px rgba(11, 59, 67, 0.5);
+  color: #fff;
+  font: 700 14px/1 "Inter Variable", sans-serif;
+}
+.tour-group:hover {
+  background: var(--sea, #0b7285);
+}
+.tour-me {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 7px rgba(26, 115, 232, 0.22), 0 1px 5px rgba(11, 59, 67, 0.5);
+}
+
+/* ── chat ── */
+.tour__chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  gap: 14px;
+}
+.tour__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+.tour__head :is(h1, h2) {
+  flex: 1;
+  min-width: 0;
+  font: 700 19px/1.2 var(--tour-head);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.tour__logo {
+  flex: none;
+  max-width: 96px;
+  max-height: 36px;
+  margin-right: 8px;
+  object-fit: contain;
+}
+.tour__tool {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font: 500 13.5px/1 "Inter Variable", sans-serif;
+  color: var(--ink-2);
+}
+.tour__tool:hover {
+  background: #eaf6f6;
+}
+.tour__log,
+.tour__list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tour__log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tour__log::before {
+  content: "";
+  margin-top: auto;
+}
+.tour__line {
+  max-width: 92%;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.tour__line--you {
+  align-self: flex-end;
+  padding: 9px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: #d9f0f3;
+}
+.tour__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tour__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sea);
+  color: var(--sea);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tour__links a:hover {
+  background: #eaf6f6;
+}
+.tour__links a.is-main {
+  background: var(--sea);
+  color: #fff;
+}
+.tour__list[hidden] {
+  display: none;
+}
+.tour__list > .tour__line {
+  margin-bottom: 12px;
+}
+.tour__list h3 {
+  position: sticky;
+  top: 0;
+  padding: 6px 0;
+  background: #fff;
+  font: 700 14px/1.3 var(--tour-head);
+  color: var(--ink-2);
+}
+.tour__list ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.tour__list button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 6px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+.tour__list button:hover {
+  background: #eaf6f6;
+}
+.tour__list i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+.tour__list small {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.tour__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tour__chips button {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+.tour__chips button:hover {
+  border-color: var(--sea);
+  background: #f2fafa;
+}
+.tour__ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour__ask input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  font-size: 16px;
+  color: var(--ink);
+}
+.tour__ask input::placeholder {
+  color: #5f8188;
+  opacity: 1;
+}
+.tour__ask button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.tour__mic {
+  background: var(--sun);
+}
+.tour__mic.is-on {
+  background: #d9365a;
+  color: #fff;
+}
+.tour__send {
+  background: var(--sea);
+  color: #fff;
+}
+.tour__send:disabled {
+  background: #dcebec;
+  color: #5f8188;
+}
+.tour__credit {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.tour__credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── narrow: map on top, chat underneath ── */
+@media (max-width: 900px) {
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tour--card {
+    grid-template-rows: 46svh auto;
+    height: auto;
+  }
+  .tour--card .tour__log,
+  .tour--card .tour__list {
+    flex: none;
+    height: 200px;
+  }
+  .tour--page,
+  .tour--embed {
+    grid-template-rows: minmax(0, 1fr) minmax(0, auto);
+  }
+  .tour:is(.tour--page, .tour--embed) .tour__chat {
+    height: 52vh;
+    height: 52dvh;
+    padding: 12px 14px;
+    gap: 10px;
+    box-shadow: 0 -6px 24px rgba(11, 59, 67, 0.14);
+  }
+  /* One row of suggestions that slides sideways, so the answer keeps its room. */
+  .tour__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+  .tour__chips button {
+    flex: none;
+  }
+}
+@media (max-width: 520px) {
+  .tour__chat {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-pin,
+  .tour-pin::before,
+  .tour-pin span {
+    transition: none;
+  }
+}

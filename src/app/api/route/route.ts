@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/lib/site";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
-import { directRoute, fromOsrm, inFlorida, parseLngLat, type LngLat, type OsrmResponse, type RouteResult, type TravelMode } from "@/lib/geo-utils";
+import { directRoute, fromOsrm, haversineM, inFlorida, parseLngLat, type LngLat, type OsrmResponse, type RouteResult, type TravelMode } from "@/lib/geo-utils";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Street routing on the stand-in map (real-world Florida roads, © OpenStreetMap).
+ * Street routing for the game map's stand-in Florida and for the talking maps (© OpenStreetMap).
  * Proxies any OSRM-compatible server so the browser never depends on one host:
  * set ROUTING_URL_DRIVING / _WALKING / _CYCLING to your own OSRM or a paid
  * provider. The defaults are the FOSSGIS public servers, which are meant for
@@ -56,8 +56,9 @@ export async function GET(req: Request) {
   const modeParam = url.searchParams.get("mode");
   const mode: TravelMode = modeParam === "walking" || modeParam === "cycling" ? modeParam : "driving";
   if (!points) return NextResponse.json({ ok: false, error: `Send from and to, or 2 to ${MAX_STOPS} stops, as lng,lat` }, { status: 400 });
-  if (!points.every(inFlorida)) {
-    return NextResponse.json({ ok: false, error: "Routes are limited to the Leonida map area." }, { status: 400 });
+  // Talking maps can be anywhere, but nobody needs a route across a continent from a public router.
+  if (!points.every(inFlorida) && points.slice(1).reduce((m, p, i) => m + haversineM(points[i], p), 0) > 400_000) {
+    return NextResponse.json({ ok: false, error: "That route is too long for this map." }, { status: 400 });
   }
   if (!rateLimit(`route:${clientIp(req)}`, 30, 60_000)) {
     return NextResponse.json({ ok: false, error: "Too many route requests. Try again in a minute." }, { status: 429 });

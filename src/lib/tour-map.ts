@@ -1,0 +1,461 @@
+/**
+ * One talking map: the places somebody gives us, checked and ready to show. The site, the
+ * "make your own" page, scripts/build-map.mjs and the tests all share this file.
+ *
+ * Pure on purpose (no aliases, no DOM) so Node's test runner can load it.
+ */
+import { normalize } from "./find.ts";
+import { parseHours } from "./hours.ts";
+
+export interface TourKind {
+  id: string;
+  /** "places to eat", as the guide says it. */
+  label: string;
+  /** "place to eat". */
+  one: string;
+  color: string;
+  /** Words that mean this kind, in a question or in a place's name. */
+  words: string[];
+}
+export interface TourPlace {
+  id: string;
+  name: string;
+  /** Other things people call it. */
+  says?: string[];
+  kind: string;
+  address: string;
+  /** What the guide says about it. */
+  line: string;
+  tags: string[];
+  /** A part of the map: a neighbourhood, a zone, a town. */
+  area?: string;
+  /** OpenStreetMap style: "Mo-Fr 10:00-18:00; Sa 10:00-16:00". */
+  hours?: string;
+  link?: { label: string; url: string };
+  lng: number;
+  lat: number;
+}
+export interface TalkingMap {
+  slug: string;
+  /** "South Beach guide" */
+  name: string;
+  /** "South Beach", as in "places around South Beach". */
+  town: string;
+  about?: string;
+  travel: "walking" | "driving";
+  /** Needed before the guide will talk about opening times. */
+  timezone?: string;
+  owner?: { name: string; url?: string };
+  /** A file under public/, e.g. "/maps/old-town/logo.svg". */
+  logo?: string;
+  colors?: { main?: string; accent?: string };
+  /** Kinds of place beyond the usual ones, or replacements for them. */
+  kinds?: TourKind[];
+  /** Questions to offer first. */
+  start?: string[];
+  credit?: string;
+  /** Put it in the sitemap. Off for customers: their map is theirs to promote. */
+  listed?: boolean;
+  places: TourPlace[];
+}
+
+export const KINDS: readonly TourKind[] = [
+  { id: "food", label: "places to eat", one: "place to eat", color: "#c75b00", words: ["eat", "eating", "food", "restaurant", "restaurants", "lunch", "dinner", "breakfast", "brunch", "hungry", "burger", "burgers", "pizza", "tacos", "seafood", "diner", "cafe", "cafes", "coffee", "bakery", "ice cream", "bbq"] },
+  { id: "drink", label: "places for a drink", one: "place for a drink", color: "#8a5a00", words: ["bar", "bars", "pub", "pubs", "beer", "wine", "cocktail", "cocktails", "drink", "drinks", "brewery", "tavern"] },
+  { id: "museum", label: "museums", one: "museum", color: "#7a4cc9", words: ["museum", "museums", "gallery", "galleries", "exhibition", "exhibitions", "exhibit"] },
+  { id: "music", label: "places for live music", one: "place for live music", color: "#0b72b9", words: ["music", "concert", "concerts", "gig", "gigs", "show", "shows", "orchestra", "symphony", "theater", "theatre", "stage", "stages"] },
+  { id: "shopping", label: "places to shop", one: "place to shop", color: "#b5438f", words: ["shop", "shops", "shopping", "store", "stores", "boutique", "boutiques", "souvenir", "souvenirs", "market"] },
+  { id: "outdoors", label: "places outdoors", one: "place outdoors", color: "#1d8a4c", words: ["outdoor", "outdoors", "outside", "park", "parks", "garden", "gardens", "nature", "fresh air", "beach", "beaches", "green", "trail", "trails", "hike", "lake"] },
+  { id: "stay", label: "places to stay", one: "place to stay", color: "#3b5bdb", words: ["hotel", "hotels", "stay", "sleep", "hostel", "motel", "inn", "camp", "camping", "campsite", "resort"] },
+  { id: "fun", label: "things to do", one: "thing to do", color: "#c2255c", words: ["things to do", "activity", "activities", "fun", "ride", "rides", "games", "arcade", "zoo", "aquarium"] },
+  { id: "help", label: "help points", one: "help point", color: "#b3261e", words: ["first aid", "medical", "information desk", "info desk", "visitor center", "help desk", "lost property", "lost and found", "parking", "car park", "atm", "charging"] },
+  { id: "sight", label: "sights", one: "sight", color: "#d9365a", words: ["sight", "sights", "sightseeing", "landmark", "landmarks", "monument", "monuments", "statue", "attraction", "attractions", "historic"] },
+];
+
+/** The usual kinds, with a map's own added or swapped in. */
+export function kindsOf(map: Pick<TalkingMap, "kinds">): TourKind[] {
+  const own = map.kinds ?? [];
+  return [...own, ...KINDS.filter((k) => !own.some((o) => o.id === k.id))];
+}
+
+/** A first guess at what sort of place something is, from its name and then its description. */
+export function guessKind(name: string, line = "", kinds: readonly TourKind[] = KINDS): string {
+  for (const text of [name, line]) {
+    const t = ` ${normalize(text)} `;
+    const hit = kinds.find((k) => k.words.some((w) => t.includes(` ${w} `)));
+    if (hit) return hit.id;
+  }
+  return "sight";
+}
+
+export const slugify = (s: string) => normalize(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "place";
+
+// ---------- Reading what people send: a spreadsheet, a Google My Maps file or GeoJSON ----------
+
+export interface Row {
+  name: string;
+  address: string;
+  line: string;
+  kind?: string;
+  says?: string[];
+  tags?: string[];
+  area?: string;
+  hours?: string;
+  url?: string;
+  button?: string;
+  lng?: number;
+  lat?: number;
+}
+
+/** Column headings people actually use, matched after lower-casing and trimming. */
+const COLUMNS: [keyof Row, RegExp][] = [
+  ["name", /^(name|place|title|stop|location name|venue)$/],
+  ["address", /^(address|where|location|street|street address)$/],
+  ["line", /^(what to say|description|details|text|about|notes?|say|blurb|story)$/],
+  ["kind", /^(kind|type|category)$/],
+  ["says", /^(also called|other names?|aliases|nicknames?|aka)$/],
+  ["tags", /^(tags?|keywords?)$/],
+  ["area", /^(area|zone|neighbou?rhood|town|city|region|layer)$/],
+  ["hours", /^(hours|opening hours|open|opening times)$/],
+  ["url", /^(website|link|url|web|booking link)$/],
+  ["button", /^(button|link text|link label)$/],
+  ["lng", /^(lng|lon|long|longitude|x)$/],
+  ["lat", /^(lat|latitude|y)$/],
+];
+
+/** Rows and cells of comma- or tab-separated text, with quotes, line breaks inside quotes and "" handled. */
+export function readCells(text: string, separator: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const t = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quoted) {
+      if (c === '"' && t[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"' && !cell.trim()) {
+      quoted = true;
+      cell = "";
+    } else if (c === separator) {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n") {
+      rows.push([...row, cell]);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  rows.push([...row, cell]);
+  return rows.map((r) => r.map((x) => x.trim())).filter((r) => r.some(Boolean));
+}
+
+const list = (s: string) => s.split(/[;,]/).map((x) => x.trim()).filter(Boolean);
+const number = (s: string) => (/^-?\d+(\.\d+)?$/.test(s.trim()) ? Number(s) : undefined);
+
+function fromTable(cells: string[][]): Row[] {
+  const head = cells[0].map((h) => COLUMNS.find(([, re]) => re.test(h.toLowerCase().trim()))?.[0]);
+  const hasHead = head.includes("name");
+  const columns: (keyof Row | undefined)[] = hasHead ? head : ["name", "address", "line"];
+  return cells
+    .slice(hasHead ? 1 : 0)
+    .map((r) => {
+      const get = (k: keyof Row) => {
+        const i = columns.indexOf(k);
+        return i < 0 ? "" : (r[i] ?? "");
+      };
+      return {
+        name: get("name"),
+        address: get("address"),
+        line: get("line"),
+        ...(get("kind") ? { kind: get("kind") } : {}),
+        ...(get("says") ? { says: list(get("says")) } : {}),
+        ...(get("tags") ? { tags: list(get("tags")) } : {}),
+        ...(get("area") ? { area: get("area") } : {}),
+        ...(get("hours") ? { hours: get("hours") } : {}),
+        ...(get("url") ? { url: get("url") } : {}),
+        ...(get("button") ? { button: get("button") } : {}),
+        ...(number(get("lng")) !== undefined && number(get("lat")) !== undefined ? { lng: number(get("lng")), lat: number(get("lat")) } : {}),
+      };
+    })
+    .filter((r) => r.name);
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const unescape = (s: string) =>
+  s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, e: string) => {
+    if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? whole;
+    const code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return code > 31 && code < 0x110000 ? String.fromCodePoint(code) : " ";
+  });
+/** Text out of an XML element that may hold CDATA, entities or a scrap of HTML. */
+function plain(xml: string | undefined): string {
+  if (!xml) return "";
+  const cdata = xml.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);
+  return unescape(unescape(cdata ? cdata[1] : xml).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+}
+const element = (xml: string, tag: string) => xml.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i"))?.[1];
+
+/** A Google My Maps export. Its layers become areas. */
+function fromKml(xml: string): Row[] {
+  const rows: Row[] = [];
+  const folders = xml.split(/<Folder(?:\s[^>]*)?>/i);
+  folders.forEach((part, i) => {
+    const area = i > 0 ? plain(element(part.split(/<Placemark/i)[0], "name")) : "";
+    for (const m of part.matchAll(/<Placemark(?:\s[^>]*)?>([\s\S]*?)<\/Placemark>/gi)) {
+      const point = element(m[1], "Point");
+      const at = point && element(point, "coordinates")?.trim().split(",").map(Number);
+      const name = plain(element(m[1], "name"));
+      if (!name || !at || !Number.isFinite(at[0]) || !Number.isFinite(at[1])) continue; // lines and shapes
+      rows.push({ name, address: plain(element(m[1], "address")), line: plain(element(m[1], "description")), ...(area ? { area } : {}), lng: at[0], lat: at[1] });
+    }
+  });
+  // One layer is just "the map", not an area worth naming.
+  if (new Set(rows.map((r) => r.area)).size < 2) for (const r of rows) delete r.area;
+  return rows;
+}
+
+function fromGeoJson(text: string): Row[] {
+  const g = JSON.parse(text) as { features?: { properties?: Record<string, unknown>; geometry?: { type?: string; coordinates?: unknown } }[] };
+  return (g.features ?? []).flatMap((f) => {
+    const [lng, lat] = f.geometry?.type === "Point" ? (f.geometry.coordinates as number[]) : [];
+    const p = Object.fromEntries(Object.entries(f.properties ?? {}).map(([k, v]) => [k.toLowerCase(), typeof v === "string" ? plain(v) : ""]));
+    const name = p.name || p.title;
+    return name && Number.isFinite(lng) && Number.isFinite(lat) ? [{ name, address: p.address || "", line: p.description || "", lng, lat }] : [];
+  });
+}
+
+/** Coordinates typed as "25.78, -80.13" or sitting inside a full Google Maps or OpenStreetMap link. */
+export function spotIn(text: string): { lng: number; lat: number } | null {
+  const N = "(-?\\d{1,3}\\.\\d+)";
+  const t = decodeURIComponent(text.trim().replace(/%(?![0-9a-f]{2})/gi, "%25"));
+  const m =
+    t.match(new RegExp(`^${N}\\s*,\\s*${N}$`)) ??
+    (/^https?:\/\//.test(t) ? (t.match(new RegExp(`!3d${N}!4d${N}`)) ?? t.match(new RegExp(`[?&](?:q|query|ll|destination)=${N},${N}`)) ?? t.match(new RegExp(`@${N},${N}`)) ?? t.match(new RegExp(`#map=[\\d.]+/${N}/${N}`))) : null);
+  if (!m) return null;
+  const [lat, lng] = [Number(m[1]), Number(m[2])];
+  return Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lng, lat } : null;
+}
+
+/** "14 Pier Road" or "Hauptstraße 12" points at one door. "Grape Lane" is a whole street, so the place's own name finds it better. */
+export const hasHouseNumber = (address: string) => /^\d{1,5}[a-z]?(-\d+)?\s+\S/i.test(address.trim()) || /\s\d{1,4}[a-z]?\s*(,|$)/i.test(address);
+
+/** Whatever was pasted or uploaded, as rows. Throws a sentence a person can act on. */
+export function readRows(text: string): Row[] {
+  const t = text.trim();
+  let rows: Row[] = [];
+  if (/^PK/.test(t)) throw new Error("That's a KMZ file. In Google My Maps, tick “Export as KML instead of KMZ” and try again.");
+  if (/^(<\?xml|<kml)/i.test(t)) rows = fromKml(t);
+  else if (/^\{/.test(t)) {
+    try {
+      rows = fromGeoJson(t);
+    } catch {
+      throw new Error("That looks like GeoJSON, but it can't be read.");
+    }
+  } else if (t) {
+    const first = t.split("\n")[0];
+    const separator = first.includes("\t") ? "\t" : first.includes("|") ? "|" : ",";
+    const cells = readCells(t, separator);
+    // Commas belong in addresses, so only a real table (with headings) is split on them.
+    rows = separator !== "," || fromTable(cells.slice(0, 1).concat([["x"]])).length === 1 ? fromTable(cells) : t.split("\n").map((name) => ({ name: name.trim(), address: "", line: "" })).filter((r) => r.name);
+  }
+  if (!rows.length) throw new Error("I couldn't find any places in that. Each one needs at least a name.");
+  return rows.map((r) => {
+    const spot = r.lng === undefined ? spotIn(r.address) : null;
+    return spot ? { ...r, ...spot, address: "" } : r;
+  });
+}
+
+/** Rows that have a spot on the map, as places. `before` keeps the ids of places that were already on it. */
+export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KINDS, before: readonly TourPlace[] = []): TourPlace[] {
+  const used = new Set<string>();
+  const kept = new Map(before.map((p) => [p.name, p.id]));
+  return rows
+    .filter((r) => r.lng !== undefined && r.lat !== undefined)
+    .map((r) => {
+      let id = kept.get(r.name) ?? slugify(r.name);
+      for (let n = 2; used.has(id); n++) id = `${slugify(r.name)}-${n}`;
+      used.add(id);
+      const kind = kinds.find((k) => k.id === r.kind?.toLowerCase() || k.label === r.kind?.toLowerCase() || k.words.includes(r.kind?.toLowerCase() ?? ""));
+      return {
+        id,
+        name: r.name,
+        ...(r.says?.length ? { says: r.says } : {}),
+        kind: kind?.id ?? guessKind(r.name, r.line, kinds),
+        address: r.address,
+        line: r.line,
+        tags: r.tags ?? [],
+        ...(r.area ? { area: r.area } : {}),
+        ...(r.hours ? { hours: r.hours } : {}),
+        ...(r.url ? { link: { label: r.button || "Website", url: r.url } } : {}),
+        lng: Math.round(r.lng! * 1e5) / 1e5,
+        lat: Math.round(r.lat! * 1e5) / 1e5,
+      };
+    });
+}
+
+// ---------- Colours ----------
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const channel = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const luminance = (hex: string) => rgb(hex).reduce((n, v, i) => n + channel(v / 255) * [0.2126, 0.7152, 0.0722][i], 0);
+export const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+/** A brand colour, darkened just enough for white text to be readable on it. */
+export function readable(hex: string): string {
+  let c = hex;
+  for (let i = 0; i < 20 && contrast(c, "#ffffff") < 4.5; i++) c = `#${rgb(c).map((v) => Math.round(v * 0.92).toString(16).padStart(2, "0")).join("")}`;
+  return c;
+}
+
+// ---------- Checks ----------
+
+/** Everything wrong with a map, in plain words. Empty means it's ready. */
+export function checkMap(map: TalkingMap, limit = 60): string[] {
+  const bad: string[] = [];
+  const kinds = new Set(kindsOf(map).map((k) => k.id));
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(map.slug)) bad.push(`"${map.slug}" can't be used as a web address`);
+  if (!map.name.trim()) bad.push("the map has no name");
+  if (!map.town.trim()) bad.push("the map has no town or place name");
+  if (map.travel !== "walking" && map.travel !== "driving") bad.push(`travel is "${map.travel}", not walking or driving`);
+  if (!map.places.length) bad.push("the map has no places");
+  if (map.places.length > limit) bad.push(`${map.places.length} places, but the limit is ${limit}`);
+  for (const [what, c] of Object.entries(map.colors ?? {})) if (c && !HEX.test(c)) bad.push(`the ${what} colour "${c}" isn't a #rrggbb colour`);
+  for (const k of map.kinds ?? []) if (!HEX.test(k.color) || !k.label || !k.one) bad.push(`the kind "${k.id}" needs a label, a single form and a colour`);
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  for (const p of map.places) {
+    const say = (what: string) => bad.push(`${p.name || p.id}: ${what}`);
+    if (!p.name.trim()) say("has no name");
+    if (ids.has(p.id)) say(`shares the id "${p.id}" with another place`);
+    if (names.has(normalize(p.name))) say("is on the list twice");
+    ids.add(p.id);
+    names.add(normalize(p.name));
+    if (!p.line.trim()) say("has nothing for the guide to say");
+    if (!kinds.has(p.kind)) say(`has an unknown kind, "${p.kind}"`);
+    if (!(Math.abs(p.lng) <= 180 && Math.abs(p.lat) <= 85) || (p.lng === 0 && p.lat === 0)) say("isn't on the map");
+    if (p.hours && !parseHours(p.hours)) say(`has opening hours the guide can't read: "${p.hours}"`);
+    if (p.hours && !map.timezone) say("has opening hours, but the map has no time zone");
+    if (p.link && !/^https:\/\/[^\s]+\.[^\s]+$/.test(p.link.url)) say(`has a link that isn't a secure web address: "${p.link.url}"`);
+  }
+  return bad;
+}
+
+// ---------- Previews that live in a link, so nothing has to be stored ----------
+
+/** Places in a free preview. */
+export const PREVIEW_PLACES = 20;
+const MAX_PACKED = 24_000;
+const MAX_UNPACKED = 120_000;
+
+type PackedPlace = [name: string, address: string, line: string, kind: string, lng: number, lat: number, says?: string[], area?: string, hours?: string, tags?: string[]];
+interface Packed {
+  n: string;
+  t: string;
+  v: "w" | "d";
+  z?: string;
+  c?: [string?, string?];
+  p: PackedPlace[];
+}
+
+async function squeeze(bytes: Uint8Array<ArrayBuffer>, stream: { readable: ReadableStream<Uint8Array>; writable: WritableStream<BufferSource> }, max: number) {
+  const writer = stream.writable.getWriter();
+  const sent = writer.write(bytes).then(() => writer.close());
+  sent.catch(() => {}); // reported by the reader below
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  const reader = stream.readable.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      await reader.cancel();
+      throw new Error("too big");
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
+/** The whole map as a short piece of text that can sit after the # in a link. */
+export async function packMap(map: TalkingMap): Promise<string> {
+  const small: Packed = {
+    n: map.name,
+    t: map.town,
+    v: map.travel === "driving" ? "d" : "w",
+    ...(map.timezone ? { z: map.timezone } : {}),
+    ...(map.colors ? { c: [map.colors.main, map.colors.accent] } : {}),
+    p: map.places.slice(0, PREVIEW_PLACES).map((p) => [p.name, p.address, p.line, p.kind, p.lng, p.lat, p.says ?? [], p.area ?? "", p.hours ?? "", p.tags]),
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(small));
+  const packed = await squeeze(bytes, new CompressionStream("deflate-raw") as never, MAX_PACKED);
+  return btoa(String.fromCharCode(...packed)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+const wordList = (v: unknown) => (Array.isArray(v) ? v.slice(0, 12).map((x) => words(x, 60)).filter(Boolean) : []);
+
+/**
+ * The map in a link. Anyone can write such a link, so every field is rebuilt from scratch:
+ * plain text only, known kinds only, no web links. Null if it can't be read.
+ */
+export async function unpackMap(text: string): Promise<TalkingMap | null> {
+  try {
+    if (!text || text.length > MAX_PACKED * 1.4 || !/^[\w-]+$/.test(text)) return null;
+    const raw = Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    const json = await squeeze(raw, new DecompressionStream("deflate-raw") as never, MAX_UNPACKED);
+    const m = JSON.parse(new TextDecoder().decode(json)) as Partial<Packed>;
+    if (!Array.isArray(m.p)) return null;
+    const rows: Row[] = m.p.slice(0, PREVIEW_PLACES).map((p) => ({
+      name: words(p?.[0], 80),
+      address: words(p?.[1], 140),
+      line: words(p?.[2], 600),
+      kind: words(p?.[3], 20),
+      lng: Number(p?.[4]),
+      lat: Number(p?.[5]),
+      says: wordList(p?.[6]),
+      area: words(p?.[7], 60),
+      hours: parseHours(words(p?.[8], 160)) ? words(p?.[8], 160) : "",
+      tags: wordList(p?.[9]),
+    }));
+    const zone = words(m.z, 60);
+    const [main, accent] = Array.isArray(m.c) ? m.c : [];
+    const map: TalkingMap = {
+      slug: "preview",
+      name: words(m.n, 60) || "Your map",
+      town: words(m.t, 60) || "here",
+      travel: m.v === "d" ? "driving" : "walking",
+      ...(knownZone(zone) ? { timezone: zone } : {}),
+      colors: { ...(main && HEX.test(main) ? { main } : {}), ...(accent && HEX.test(accent) ? { accent } : {}) },
+      places: toPlaces(rows.filter((r) => r.name && Number.isFinite(r.lng) && Number.isFinite(r.lat) && Math.abs(r.lng!) <= 180 && Math.abs(r.lat!) <= 85)),
+    };
+    if (!map.timezone) for (const p of map.places) delete p.hours;
+    return map.places.length ? map : null;
+  } catch {
+    return null;
+  }
+}
+
+export function knownZone(zone: string): boolean {
+  if (!/^[A-Za-z]+(\/[A-Za-z0-9_+-]+)+$/.test(zone)) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}

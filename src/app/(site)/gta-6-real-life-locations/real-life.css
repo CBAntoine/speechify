@@ -1,0 +1,257 @@
+/* "GTA 6 locations in real life": the game's name in pink, the real one in white, side by side. */
+.real h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+.real__map {
+  margin: 32px 0 56px;
+}
+.real__quick {
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.real__quick div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.real__quick dt {
+  color: var(--pink);
+  font-weight: 700;
+}
+.real__quick dd {
+  margin: 0;
+  color: var(--text);
+}
+.real__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 40px 0 8px;
+}
+.real__area {
+  margin-top: 48px;
+}
+.real__area > h2 span {
+  display: block;
+  margin-top: 6px;
+  font: 500 15px/1.4 var(--font-body);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.real__list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text-2);
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+.pair:target {
+  border-color: var(--pink);
+}
+.pair__names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.pair__names > span {
+  padding-top: 10px;
+  border-top: 3px solid var(--text);
+  overflow-wrap: anywhere;
+}
+.pair__names .pair__real {
+  color: var(--text);
+}
+.pair__names .pair__game {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+.pair__names small {
+  display: block;
+  margin-bottom: 2px;
+  font: 500 13px/1.4 var(--font-body);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.pair__visit b {
+  color: var(--text);
+}
+.pair__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: auto;
+}
+.pair__links a,
+.real__tours a,
+.real__intro a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pair__links a {
+  padding: 6px 0;
+}
+.pair__meta,
+.pair__sources {
+  font-size: 14px;
+  color: var(--text-3);
+}
+.pair__sure {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--reported);
+}
+.pair__sure--confirmed {
+  color: var(--confirmed);
+}
+.pair__sources summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.pair__sources ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.pair__sources a:hover {
+  color: var(--text);
+}
+.real__trips {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.real__trips .card {
+  color: var(--text-2);
+}
+.real__trips h3 {
+  color: var(--text);
+  font-size: 18px;
+}
+.real__trips ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.real__trips ol a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.real__trips .btn {
+  margin-top: auto;
+}
+.real__size {
+  color: var(--text);
+  font-weight: 600;
+}
+.real__intro {
+  margin-top: 12px;
+  max-width: 68ch;
+  color: var(--text-2);
+}
+.real__tours {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.real__tours li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+.real__tours a {
+  font-weight: 600;
+}
+.real__tours b {
+  color: var(--text);
+}
+.real__own {
+  margin-top: 28px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--text-2);
+}
+.real__own h3 {
+  color: var(--text);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.real__faq {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+  color: var(--text-2);
+}
+.real__faq h3 {
+  color: var(--text);
+  font: 600 17px/1.4 var(--font-body);
+  letter-spacing: 0;
+  margin-bottom: 6px;
+}
+.real .fine {
+  margin-top: 36px;
+}
+@media (max-width: 900px) {
+  .real__trips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .real__quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .real__map {
+    margin: 24px calc(var(--gutter) * -1) 40px;
+  }
+  .real__map .tour {
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .real__list,
+  .real__faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .real__tours li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .real__tours li span {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .real__own {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

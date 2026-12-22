@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { sendMessage } from "@/lib/send-message";
 
-export default function EnquiryForm() {
+/** `map` is a preview they made themselves, sent along so the reply can start from it. */
+export default function EnquiryForm({ map, place }: { map?: string; place?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -29,12 +30,13 @@ export default function EnquiryForm() {
       </label>
       <label className="biz-form__wide">
         The place you want mapped
-        <input name="place" maxLength={200} placeholder="A festival, a tour, an old town…" />
+        <input name="place" maxLength={200} defaultValue={place} placeholder="A festival, a tour, an old town…" />
       </label>
       <label className="biz-form__wide">
-        What should visitors be able to ask it?
+        {map ? "Anything we should know?" : "What should visitors be able to ask it?"}
         <textarea name="message" required rows={4} maxLength={3000} />
       </label>
+      {map && <input type="hidden" name="map" value={map} />}
       <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="biz-form__wide biz-form__send">
         <button type="submit" className="biz-btn" disabled={state === "sending"}>

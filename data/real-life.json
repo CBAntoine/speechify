@@ -1,0 +1,1268 @@
+[
+ {
+  "id": "ocean-drive",
+  "real": "Ocean Drive",
+  "inGame": "Shore Drive",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "1001 Ocean Dr (Art Deco Welcome Center)",
+  "maps": "Ocean Drive, Miami Beach, FL",
+  "lng": -80.130344,
+  "lat": 25.780287,
+  "match": "Shore Drive is the beachfront street in the game's Ocean Beach. A Miami Beach architecture guide told AP that the game copies the neon and the Art Deco fronts without cutting corners.",
+  "about": "The seafront street of South Beach. A long row of 1930s Art Deco hotels faces Lummus Park and the sand.",
+  "visit": "Free to walk. The Art Deco Welcome Center at 1001 Ocean Drive opens daily from 9 a.m. to 5 p.m.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "AP: Miami embraces its Vice City alter ego",
+    "url": "https://www.ap.org/news-highlights/spotlights/2026/miami-embraces-its-vice-city-alter-ego-seizing-buzz-around-gta-vi-release/"
+   },
+   {
+    "label": "USA Today 10Best: GTA 6 Florida locations to visit",
+    "url": "https://10best.usatoday.com/travel/gta-6-florida-locations-to-visit/"
+   },
+   {
+    "label": "Skycoach: GTA 6 Locations vs Real Life: Famous Landmarks Side by Side",
+    "url": "https://skycoach.gg/blog/gta-6/articles/locations-based-on-real-life"
+   },
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   }
+  ]
+ },
+ {
+  "id": "colony-hotel",
+  "real": "Colony Hotel",
+  "says": [
+   "The Colony"
+  ],
+  "inGame": "Cortez Hotel",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "736 Ocean Dr",
+  "lng": -80.131593,
+  "lat": 25.77747,
+  "match": "The game's Cortez Hotel has the same stepped front and the same tall blue sign running down it.",
+  "about": "An Art Deco hotel on Ocean Drive, best seen after dark when its blue neon is on.",
+  "visit": "You can see it from the street. One local photo guide starts its walk here and puts the whole route at about an hour.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Andrew Stankus Agency: GTA 6 Locations in Real Life: Vice City in Miami Beach",
+    "url": "https://www.andrewstankus.com/events/gta-6-real-life-locations-miami-beach/"
+   },
+   {
+    "label": "Miami GTA Tours: Cortez Hotel / Colony Hotel",
+    "url": "https://miamigtatours.com/vice-city-locations/cortez-hotel-colony-hotel/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "hotel-breakwater",
+  "real": "Hotel Breakwater",
+  "says": [
+   "Breakwater Hotel",
+   "The Breakwater"
+  ],
+  "inGame": "Hotel Boardwalk",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "940 Ocean Dr",
+  "lng": -80.131044,
+  "lat": 25.78,
+  "match": "The Hotel Boardwalk copies this building and its tall vertical neon sign. It was already on screen in the first trailer.",
+  "about": "An Art Deco hotel from 1939 with a blue neon sign running up its front.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Andrew Stankus Agency: GTA 6 Locations in Real Life: Vice City in Miami Beach",
+    "url": "https://www.andrewstankus.com/events/gta-6-real-life-locations-miami-beach/"
+   },
+   {
+    "label": "Hospitality ON: GTA VI: from W to Y, when a Miami Beach hotel lends its façade to Vice City",
+    "url": "https://hospitality-on.com/en/hospitality/gta-vi-w-y-when-miami-beach-hotel-lends-its-facade-vice-city"
+   },
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   },
+   {
+    "label": "Miami New Times: Vice City IRL: Interactive Map Shows 20 Miami Landmarks in GTA 6",
+    "url": "https://www.miaminewtimes.com/arts-culture/interactive-map-20-miami-landmarks-in-gta-6-and-where-to-find-them-22206001/"
+   }
+  ]
+ },
+ {
+  "id": "clevelander",
+  "real": "Clevelander South Beach",
+  "says": [
+   "Clevelander"
+  ],
+  "inGame": "Ocean View Hotel",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "1020 Ocean Dr",
+  "lng": -80.131045,
+  "lat": 25.780653,
+  "match": "The Ocean View Hotel matches this corner building. The name goes back to the safehouse in the 2002 game, and the Clevelander now plays along with the likeness.",
+  "about": "A hotel on Ocean Drive with an outdoor pool bar facing the beach.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Andrew Stankus Agency: GTA 6 Locations in Real Life: Vice City in Miami Beach",
+    "url": "https://www.andrewstankus.com/events/gta-6-real-life-locations-miami-beach/"
+   },
+   {
+    "label": "Hospitality ON: GTA VI: from W to Y, when a Miami Beach hotel lends its façade to Vice City",
+    "url": "https://hospitality-on.com/en/hospitality/gta-vi-w-y-when-miami-beach-hotel-lends-its-facade-vice-city"
+   },
+   {
+    "label": "Miami GTA Tours: Ocean View Hotel / Clevelander",
+    "url": "https://miamigtatours.com/vice-city-locations/ocean-view-hotel-clevelander/"
+   },
+   {
+    "label": "Leonida Tours: hotels and tours",
+    "url": "https://leonidatours.com/"
+   }
+  ]
+ },
+ {
+  "id": "hotel-victor",
+  "real": "Hotel Victor",
+  "says": [
+   "Victor Hotel"
+  ],
+  "inGame": "Hotel Dixon",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "1144 Ocean Dr",
+  "lng": -80.130684,
+  "lat": 25.782303,
+  "match": "The game's Hotel Dixon is this building under a new name. The name points to L. Murray Dixon, the architect of the real one.",
+  "about": "An Art Deco hotel from 1937 that looks out over Lummus Park and the beach.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "AP: Miami embraces its Vice City alter ego",
+    "url": "https://www.ap.org/news-highlights/spotlights/2026/miami-embraces-its-vice-city-alter-ego-seizing-buzz-around-gta-vi-release/"
+   },
+   {
+    "label": "Andrew Stankus Agency: GTA 6 Locations in Real Life: Vice City in Miami Beach",
+    "url": "https://www.andrewstankus.com/events/gta-6-real-life-locations-miami-beach/"
+   },
+   {
+    "label": "Hospitality ON: GTA VI: from W to Y, when a Miami Beach hotel lends its façade to Vice City",
+    "url": "https://hospitality-on.com/en/hospitality/gta-vi-w-y-when-miami-beach-hotel-lends-its-facade-vice-city"
+   },
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   }
+  ]
+ },
+ {
+  "id": "cardozo-hotel",
+  "real": "Cardozo South Beach",
+  "says": [
+   "Cardozo",
+   "Cardozo Hotel"
+  ],
+  "inGame": "Dominion Hotel",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "1300 Ocean Dr",
+  "lng": -80.13012,
+  "lat": 25.784129,
+  "match": "Player maps and a tour company pair the Dominion Hotel with this one. We found no news report that says so, so treat it as a fan match.",
+  "about": "A white Art Deco hotel with rounded corners, at the calmer north end of Ocean Drive.",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "Leonida Tours: hotels and tours",
+    "url": "https://leonidatours.com/"
+   }
+  ]
+ },
+ {
+  "id": "the-bass",
+  "real": "The Bass Museum of Art",
+  "says": [
+   "The Bass",
+   "Bass Museum"
+  ],
+  "inGame": "Vice Museum of Art",
+  "kind": "museum",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "2100 Collins Ave",
+  "lng": -80.130153,
+  "lat": 25.797585,
+  "match": "The game has a Vice Museum of Art that is modeled on this building. Hyperallergic reports that Rockstar confirmed the link.",
+  "about": "Miami Beach's contemporary art museum, next to Collins Park and close to the beach.",
+  "visit": "Open Wednesday to Sunday, 12 to 5 p.m. General admission is $15. The third Thursday evening and the last Sunday of the month are free.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Hyperallergic: The Real Miami Museums and Artists Behind GTA VI's Vice City",
+    "url": "https://hyperallergic.com/the-real-miami-museums-and-artists-behind-gta-vis-vice-city/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "The Bass: Visit",
+    "url": "https://thebass.org/visit/"
+   }
+  ]
+ },
+ {
+  "id": "w-south-beach",
+  "real": "W South Beach",
+  "says": [
+   "W Hotel",
+   "The W Hotel"
+  ],
+  "inGame": "Y Hotel",
+  "kind": "sight",
+  "city": "Miami Beach",
+  "area": "Miami Beach",
+  "address": "2201 Collins Ave",
+  "lng": -80.127335,
+  "lat": 25.797533,
+  "match": "Jason and Lucia live in the Y Hotel in Chapter 4. Rockstar paid to dress the real building as the Y Hotel for the launch.",
+  "about": "A beachfront hotel tower on Collins Avenue. It closed in August 2026 and is due to reopen in winter 2027 as the Waldorf Astoria Miami Beach.",
+  "visit": "Closed to guests, so look at it from Collins Avenue. The Y Hotel signs were booked until December 31, 2026.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Hospitality ON: GTA VI: from W to Y, when a Miami Beach hotel lends its façade to Vice City",
+    "url": "https://hospitality-on.com/en/hospitality/gta-vi-w-y-when-miami-beach-hotel-lends-its-facade-vice-city"
+   },
+   {
+    "label": "Andrew Stankus Agency: GTA 6 Locations in Real Life: Vice City in Miami Beach",
+    "url": "https://www.andrewstankus.com/events/gta-6-real-life-locations-miami-beach/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "kaseya-center",
+  "real": "Kaseya Center",
+  "says": [
+   "Miami Heat arena"
+  ],
+  "inGame": "Sahara Arena",
+  "kind": "music",
+  "city": "Miami",
+  "area": "Miami",
+  "address": "601 Biscayne Blvd",
+  "lng": -80.187944,
+  "lat": 25.78136,
+  "match": "The Sahara Arena fills the same spot on the downtown waterfront. News outlets and players all make this match.",
+  "about": "The arena where the Miami Heat play basketball. It also hosts big concerts.",
+  "visit": "Free to see from outside. A “Welcome to Vice City” sign went up on the roof in September 2026.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "OutKick/Fox News: Just how accurate is Grand Theft Auto VI's Vice City?",
+    "url": "https://www.foxnews.com/outkick-culture/how-accurate-grand-theft-auto-vi-vice-city-lifelong-south-florida-resident-weighs"
+   },
+   {
+    "label": "Forbes: GTA 6's Vice City Is Packed With Real Miami: Here's Every Spot So Far",
+    "url": "https://www.forbes.com/sites/brianmazique/2026/10/27/gta-6s-vice-city-is-packed-with-real-miami---heres-every-spot-so-far/"
+   },
+   {
+    "label": "Skycoach: GTA 6 Locations vs Real Life: Famous Landmarks Side by Side",
+    "url": "https://skycoach.gg/blog/gta-6/articles/locations-based-on-real-life"
+   },
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "Miami Herald: Kaseya Center gets GTA 'Welcome to Vice City' rooftop sign",
+    "url": "https://www.miamiherald.com/news/local/community/miami-dade/article317341535.html"
+   }
+  ]
+ },
+ {
+  "id": "bayside-marketplace",
+  "real": "Bayside Marketplace",
+  "says": [
+   "Skyviews wheel",
+   "Skyviews Miami"
+  ],
+  "inGame": "Shoreline Market",
+  "kind": "shopping",
+  "city": "Miami",
+  "area": "Miami",
+  "address": "401 Biscayne Blvd",
+  "lng": -80.187103,
+  "lat": 25.778236,
+  "match": "A South Florida writer found the whole marina mall in the game, with the big wheel and the old Hard Rock Cafe. The community map labels it Shoreline Market.",
+  "about": "An open-air mall on the downtown marina, with the Skyviews wheel beside it.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "OutKick/Fox News: Just how accurate is Grand Theft Auto VI's Vice City?",
+    "url": "https://www.foxnews.com/outkick-culture/how-accurate-grand-theft-auto-vi-vice-city-lifelong-south-florida-resident-weighs"
+   },
+   {
+    "label": "Miami GTA Tours: Bayside Marketplace and the Skyviews wheel",
+    "url": "https://miamigtatours.com/vice-city-locations/bayside-marketplace-skyviews-wheel/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "perez-art-museum-miami",
+  "real": "Pérez Art Museum Miami",
+  "says": [
+   "Perez Art Museum",
+   "PAMM"
+  ],
+  "inGame": "FLAM",
+  "kind": "museum",
+  "city": "Miami",
+  "area": "Miami",
+  "address": "1103 Biscayne Blvd",
+  "lng": -80.186339,
+  "lat": 25.786033,
+  "match": "FLAM is the game's art museum on the bay, close to the arena like the real one. The community map calls the building Panos Plaza.",
+  "about": "A museum of modern and contemporary art on Biscayne Bay, a short walk from the Kaseya Center.",
+  "visit": "Adult tickets are $18. Opening days change around the holidays, so check the museum's site first.",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Pérez Art Museum Miami: Visit",
+    "url": "https://www.pamm.org/en/visit/"
+   }
+  ]
+ },
+ {
+  "id": "arsht-center",
+  "real": "Adrienne Arsht Center",
+  "says": [
+   "Arsht Center"
+  ],
+  "inGame": "Galina Ballet Opera House",
+  "kind": "music",
+  "city": "Miami",
+  "area": "Miami",
+  "address": "1300 Biscayne Blvd",
+  "lng": -80.190059,
+  "lat": 25.787629,
+  "match": "The community map labels the copy of this building Galina Ballet Opera House. The train stop beside it in the game is called Vice City Arts Center, so some guides use that name.",
+  "about": "Miami's big performing arts center on Biscayne Boulevard, with an opera house and a concert hall.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Skycoach: GTA 6 Locations vs Real Life: Famous Landmarks Side by Side",
+    "url": "https://skycoach.gg/blog/gta-6/articles/locations-based-on-real-life"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Miami GTA Tours: Adrienne Arsht Center",
+    "url": "https://miamigtatours.com/vice-city-locations/adrienne-arsht-center/"
+   }
+  ]
+ },
+ {
+  "id": "venetian-causeway",
+  "real": "Venetian Causeway",
+  "says": [
+   "Venetian Islands"
+  ],
+  "inGame": "Rialto Islands",
+  "kind": "sight",
+  "city": "Miami and Miami Beach",
+  "area": "Miami",
+  "address": "Venetian Way",
+  "maps": "Venetian Causeway, Miami, FL",
+  "lng": -80.180258,
+  "lat": 25.789913,
+  "match": "The Rialto Islands are a chain of small islands joined by a toll road across the bay, just like the Venetian Islands. Even the toll plaza has a copy.",
+  "about": "A low road that hops across small islands between Miami and Miami Beach, with water on both sides.",
+  "visit": "Drivers pay a cashless toll: $3.25 with SunPass or $6.50 by license plate.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Skycoach: GTA 6 Locations vs Real Life: Famous Landmarks Side by Side",
+    "url": "https://skycoach.gg/blog/gta-6/articles/locations-based-on-real-life"
+   },
+   {
+    "label": "Miami GTA Tours: Venetian Causeway / Rialto Islands",
+    "url": "https://miamigtatours.com/vice-city-locations/venetian-causeway-rialto-islands/"
+   },
+   {
+    "label": "Miami New Times: Vice City IRL: Interactive Map Shows 20 Miami Landmarks in GTA 6",
+    "url": "https://www.miaminewtimes.com/arts-culture/interactive-map-20-miami-landmarks-in-gta-6-and-where-to-find-them-22206001/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   }
+  ]
+ },
+ {
+  "id": "wynwood-walls",
+  "real": "Wynwood Walls",
+  "says": [
+   "Wynwood"
+  ],
+  "inGame": "Stockyard",
+  "kind": "sight",
+  "city": "Miami",
+  "area": "Miami",
+  "address": "2516 NW 2nd Ave",
+  "lng": -80.199658,
+  "lat": 25.801139,
+  "match": "Stockyard is the game's warehouse district covered in murals, and several guides match it with Wynwood. AP reports that Rockstar also had promotional murals painted in the real Wynwood.",
+  "about": "A walled outdoor collection of large murals. The streets around it are painted too.",
+  "visit": "Open daily from 10:30 a.m. to 6:30 p.m., $12 for adults. The murals on the streets outside are free.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "AP: Miami embraces its Vice City alter ego",
+    "url": "https://www.ap.org/news-highlights/spotlights/2026/miami-embraces-its-vice-city-alter-ego-seizing-buzz-around-gta-vi-release/"
+   },
+   {
+    "label": "USA Today 10Best: GTA 6 Florida locations to visit",
+    "url": "https://10best.usatoday.com/travel/gta-6-florida-locations-to-visit/"
+   },
+   {
+    "label": "Skycoach: GTA 6 Locations vs Real Life: Famous Landmarks Side by Side",
+    "url": "https://skycoach.gg/blog/gta-6/articles/locations-based-on-real-life"
+   },
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   }
+  ]
+ },
+ {
+  "id": "domino-park",
+  "real": "Domino Park (Máximo Gómez Park)",
+  "says": [
+   "Domino Park",
+   "Maximo Gomez Park",
+   "Little Havana",
+   "Calle Ocho"
+  ],
+  "inGame": "Little Cuba",
+  "kind": "sight",
+  "city": "Miami",
+  "area": "Miami",
+  "address": "1444 SW 8th St",
+  "lng": -80.219374,
+  "lat": 25.765491,
+  "match": "Little Cuba is the game's Little Havana. The community map also pairs its Matador Park with this small park.",
+  "about": "A park on Calle Ocho where neighbors meet to play dominoes, in the middle of Miami's Cuban quarter.",
+  "visit": "The Little Havana Welcome Center nearby opens daily from 10 a.m. to 4 p.m.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Forbes: GTA 6's Vice City Is Packed With Real Miami: Here's Every Spot So Far",
+    "url": "https://www.forbes.com/sites/brianmazique/2026/10/27/gta-6s-vice-city-is-packed-with-real-miami---heres-every-spot-so-far/"
+   },
+   {
+    "label": "Quartz: GTA 6 Vice City real places",
+    "url": "https://qz.com/gta-6-vice-city-real-florida-places"
+   },
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "crandon-park-tennis-center",
+  "real": "Crandon Park Tennis Center",
+  "says": [
+   "Crandon Park"
+  ],
+  "inGame": "Courtland Park Stadium",
+  "kind": "outdoors",
+  "city": "Key Biscayne",
+  "area": "Miami",
+  "address": "7300 Crandon Blvd",
+  "lng": -80.159988,
+  "lat": 25.708761,
+  "match": "The stadium on the game's Catalan Key copies this tennis center. OutKick's local writer and the community map both point to it.",
+  "about": "A public tennis center with 27 courts on Key Biscayne. The Miami Open used to be played here.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "OutKick/Fox News: Just how accurate is Grand Theft Auto VI's Vice City?",
+    "url": "https://www.foxnews.com/outkick-culture/how-accurate-grand-theft-auto-vi-vice-city-lifelong-south-florida-resident-weighs"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Crandon Park Tennis Center: official site",
+    "url": "https://crandonparktennis.com/"
+   }
+  ]
+ },
+ {
+  "id": "dolphin-mall",
+  "real": "Dolphin Mall",
+  "inGame": "Gator Plaza",
+  "kind": "shopping",
+  "city": "Sweetwater",
+  "area": "Miami",
+  "address": "11401 NW 12th St",
+  "lng": -80.380289,
+  "lat": 25.787746,
+  "match": "You can walk around inside the mall in the game. A South Florida writer called it close to a one-to-one copy, and the community map names it Gator Plaza.",
+  "about": "A large shopping mall west of Miami International Airport.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "OutKick/Fox News: Just how accurate is Grand Theft Auto VI's Vice City?",
+    "url": "https://www.foxnews.com/outkick-culture/how-accurate-grand-theft-auto-vi-vice-city-lifelong-south-florida-resident-weighs"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   }
+  ]
+ },
+ {
+  "id": "caribbean-club",
+  "real": "Caribbean Club",
+  "inGame": "The Rusty Anchor",
+  "kind": "food",
+  "city": "Key Largo",
+  "area": "The Keys",
+  "address": "104080 Overseas Hwy",
+  "lng": -80.397012,
+  "lat": 25.145433,
+  "match": "The Rusty Anchor is this bar under a new name. The real one now shows the game's name on its sign and serves the beer from the game.",
+  "about": "A waterside bar with live music. Scenes for the 1948 film Key Largo were shot here.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Florida Keys Free Press: GTA VI sends players to 'Leonida Keys'; Key Largo's Caribbean Club becomes a fan magnet",
+    "url": "https://www.keysnews.com/flkeysfreepress/news/county/gta-vi-sends-players-to-leonida-keys-key-largo-s-caribbean-club-becomes-a-fan/article_9cf8d825-25a0-4cf9-9784-9a91465e97f9.html"
+   },
+   {
+    "label": "OutKick (via AOL): Gamers can't stop showing up, gawking at 'real life' locations from 'Grand Theft Auto VI'",
+    "url": "https://www.aol.ca/articles/gamers-cant-stop-showing-gawking-015211000.html"
+   },
+   {
+    "label": "Sportskeeda: All easter eggs in GTA 6 revealed so far",
+    "url": "https://www.sportskeeda.com/gta/all-easter-eggs-gta-6-revealed-far"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "rain-barrel-village",
+  "real": "Rain Barrel Village and Betsy the Lobster",
+  "says": [
+   "Rain Barrel",
+   "Rain Barrel Village",
+   "Betsy the Lobster",
+   "giant lobster"
+  ],
+  "inGame": "The Wonder Whale",
+  "kind": "shopping",
+  "city": "Islamorada",
+  "area": "The Keys",
+  "address": "86700 Overseas Hwy",
+  "maps": "Rain Barrel Village, 86700 Overseas Hwy, Islamorada, FL",
+  "lng": -80.571945,
+  "lat": 24.95933,
+  "match": "The game keeps the roadside shops but swaps Betsy, the giant lobster out front, for a giant whale.",
+  "about": "A group of small art shops, gardens and places to eat behind a lobster statue about 30 feet tall and 40 feet long.",
+  "visit": "Free to stop and take photos. There is a free parking lot at mile marker 86.7.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Keys Weekly: There goes the virtual neighborhood: Grand Theft Auto VI takes over the Florida Keys",
+    "url": "https://keysweekly.com/42/there-goes-the-virtual-neighborhood-grand-theft-auto-vi-takes-over-the-florida-keys/"
+   },
+   {
+    "label": "GTA 6 Waypoint: GTA 6 Real Life Locations: 20 Real Miami Spots Compared",
+    "url": "https://gta6waypoint.com/gta-6-real-life-locations/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "Real Leonida: The Leonida Keys road trip",
+    "url": "https://realleonida.com/trips/keys-road-trip/"
+   },
+   {
+    "label": "Rain Barrel Village: official site",
+    "url": "https://rainbarrelvillage.com/"
+   }
+  ]
+ },
+ {
+  "id": "seven-mile-bridge",
+  "real": "Seven Mile Bridge",
+  "says": [
+   "7 Mile Bridge"
+  ],
+  "inGame": "Keylime Causeway",
+  "kind": "outdoors",
+  "city": "Marathon",
+  "area": "The Keys",
+  "address": "Overseas Highway (US 1)",
+  "maps": "Seven Mile Bridge, Marathon, FL",
+  "lng": -81.184122,
+  "lat": 24.694802,
+  "match": "Keys Weekly spotted the long bridge in the game, along with Fred, the tree that grows on the old span. The community map labels it Keylime Causeway.",
+  "about": "The bridge that carries the Overseas Highway across open water between Marathon and the Lower Keys.",
+  "visit": "About two miles of the old bridge, out to Pigeon Key, are open to walkers and cyclists.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Keys Weekly: There goes the virtual neighborhood: Grand Theft Auto VI takes over the Florida Keys",
+    "url": "https://keysweekly.com/42/there-goes-the-virtual-neighborhood-grand-theft-auto-vi-takes-over-the-florida-keys/"
+   },
+   {
+    "label": "Florida Keys Free Press: GTA VI sends players to 'Leonida Keys'; Key Largo's Caribbean Club becomes a fan magnet",
+    "url": "https://www.keysnews.com/flkeysfreepress/news/county/gta-vi-sends-players-to-leonida-keys-key-largo-s-caribbean-club-becomes-a-fan/article_9cf8d825-25a0-4cf9-9784-9a91465e97f9.html"
+   },
+   {
+    "label": "USA Today 10Best: GTA 6 Florida locations to visit",
+    "url": "https://10best.usatoday.com/travel/gta-6-florida-locations-to-visit/"
+   },
+   {
+    "label": "Real Leonida: The Leonida Keys road trip",
+    "url": "https://realleonida.com/trips/keys-road-trip/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "old-bahia-honda-bridge",
+  "real": "Old Bahia Honda Bridge, Bahia Honda State Park",
+  "says": [
+   "Bahia Honda",
+   "Bahia Honda Bridge"
+  ],
+  "inGame": "Saltrock Bridge",
+  "kind": "outdoors",
+  "city": "Big Pine Key",
+  "area": "The Keys",
+  "address": "36850 Overseas Hwy",
+  "maps": "Old Bahia Honda Bridge, Big Pine Key, FL",
+  "lng": -81.289921,
+  "lat": 24.655117,
+  "match": "The game has the old rail bridge with its broken gap, as in real life. Keys Weekly spotted Bahia Honda in the game, and the community map calls the bridge Saltrock Bridge.",
+  "about": "A railway bridge from the early 1900s that now ends in mid-air. A trail in the state park leads up to it, with a wide view over the water.",
+  "visit": "The park is open from 8 a.m. until sundown every day. Entry is $8 per vehicle, plus 50 cents per person.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Keys Weekly: There goes the virtual neighborhood: Grand Theft Auto VI takes over the Florida Keys",
+    "url": "https://keysweekly.com/42/there-goes-the-virtual-neighborhood-grand-theft-auto-vi-takes-over-the-florida-keys/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Florida State Parks: Bahia Honda Hours & Fees",
+    "url": "https://www.floridastateparks.org/parks-and-trails/bahia-honda-state-park/hours-fees"
+   }
+  ]
+ },
+ {
+  "id": "homestead-krome-avenue",
+  "real": "Krome Avenue and the old Town Hall, Homestead",
+  "says": [
+   "Krome Avenue",
+   "Homestead"
+  ],
+  "inGame": "Hamlet",
+  "kind": "sight",
+  "city": "Homestead",
+  "area": "South Florida",
+  "address": "41 N Krome Ave",
+  "maps": "Historic Homestead Town Hall Museum, 41 N Krome Ave, Homestead, FL",
+  "lng": -80.477217,
+  "lat": 25.470586,
+  "match": "Hamlet is the farm town at the bottom of the game's mainland. The community map pairs its town hall, theater and many of its shops with real buildings on Krome Avenue.",
+  "about": "The old main street of a farm town about 35 miles southwest of downtown Miami, on the way to the Everglades and the Keys.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GTA 6 Wiki: Hamlet",
+    "url": "https://gta.wiki/w/Hamlet"
+   },
+   {
+    "label": "Palm Neon: Hamlet (GTA 6) in Real Life: Homestead, Florida",
+    "url": "https://www.palmneon.com/locations/hamlet/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Miami GTA Tours: Hamlet in Real Life: Likely Downtown Homestead",
+    "url": "https://miamigtatours.com/vice-city-locations/homestead-krome-ave-hamlet/"
+   }
+  ]
+ },
+ {
+  "id": "shark-valley-observation-tower",
+  "real": "Shark Valley Observation Tower, Everglades National Park",
+  "says": [
+   "Shark Valley",
+   "Shark Valley tower"
+  ],
+  "inGame": "Grassrivers",
+  "kind": "outdoors",
+  "city": "Everglades National Park",
+  "area": "South Florida",
+  "address": "36000 SW 8th St, Miami (park entrance)",
+  "maps": "Shark Valley Observation Tower, FL",
+  "lng": -80.76643,
+  "lat": 25.656081,
+  "match": "Grassrivers is the game's Everglades, with airboats, mangroves and alligators. The community map also pairs this tower with the game's Pelican Valley Observation Tower.",
+  "about": "A lookout tower with a long curved ramp in the middle of the sawgrass, halfway around a 15-mile loop.",
+  "visit": "Cars must stay in the parking lot, so walk, cycle or take the tram. The gate is open from 8:30 a.m. to 6 p.m. Park entry is $35 per vehicle. Visitors aged 16 and over who do not live in the US pay $100 more each.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Miami with Neko: Is Vice City Miami? The real places behind GTA VI",
+    "url": "https://miamiwithneko.com/gta-vi-real-life-places-miami/"
+   },
+   {
+    "label": "USA Today 10Best: GTA 6 Florida locations to visit",
+    "url": "https://10best.usatoday.com/travel/gta-6-florida-locations-to-visit/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "National Park Service: Shark Valley Visitor Center",
+    "url": "https://www.nps.gov/ever/planyourvisit/svdirections.htm"
+   }
+  ]
+ },
+ {
+  "id": "clewiston",
+  "real": "Clewiston",
+  "inGame": "Ambrosia",
+  "kind": "sight",
+  "city": "Clewiston",
+  "area": "South Florida",
+  "address": "109 Central Ave (Clewiston Museum)",
+  "maps": "Clewiston Museum, 109 Central Ave, Clewiston, FL",
+  "lng": -80.934521,
+  "lat": 26.753651,
+  "match": "Ambrosia is the sugar town beside the game's Lake Leonida, as Clewiston is beside Lake Okeechobee. The community map pairs dozens of spots in the game with real ones here, including the sugar mill and its silos.",
+  "about": "A small sugar town on the south shore of Lake Okeechobee that calls itself America's Sweetest Town. People also come here to fish for bass. The sugar mill is a working plant.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "USA Today 10Best: GTA 6 Florida locations to visit",
+    "url": "https://10best.usatoday.com/travel/gta-6-florida-locations-to-visit/"
+   },
+   {
+    "label": "Condé Nast Traveler: Inside Grand Theft Auto VI and the Real-Life Florida Locations That Inspired It",
+    "url": "https://www.cntraveler.com/story/inside-grand-theft-auto-vi-and-the-real-life-florida-locations-that-inspired-it"
+   },
+   {
+    "label": "GTABase: Where Is GTA 6 Set?",
+    "url": "https://www.gtabase.com/gta-6/map-locations/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "jonathan-dickinson-state-park",
+  "real": "Jonathan Dickinson State Park",
+  "says": [
+   "Jonathan Dickinson"
+  ],
+  "inGame": "Richard Barebone State Park",
+  "kind": "outdoors",
+  "city": "Hobe Sound",
+  "area": "South Florida",
+  "address": "16450 SE Federal Hwy",
+  "lng": -80.138405,
+  "lat": 27.009103,
+  "match": "The Tampa Bay Times names this park as the model. The community map suggests a beach near Jacksonville instead, so treat it as likely rather than certain.",
+  "about": "The largest state park in Southeast Florida, with scrub forest, the Loxahatchee River and Hobe Mountain, an old sand dune you can climb.",
+  "visit": "Open from 8 a.m. until sundown every day. Entry is $6 per vehicle.",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "Tampa Bay Times: 'GTA VI': A list of the Florida locations from real life",
+    "url": "https://www.tampabay.com/culture/entertainment/2026/11/24/gta-6-list-of-florida-locations-real-life-skyway/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Florida State Parks: Jonathan Dickinson Hours & Fees",
+    "url": "https://www.floridastateparks.org/parks-and-trails/jonathan-dickinson-state-park/hours-fees"
+   }
+  ]
+ },
+ {
+  "id": "sebring-circle-park",
+  "real": "Circle Park, downtown Sebring",
+  "says": [
+   "Circle Park",
+   "Sebring Circle"
+  ],
+  "inGame": "Beacon Circle",
+  "kind": "sight",
+  "city": "Sebring",
+  "area": "Central Florida",
+  "address": "Circle Park Drive",
+  "maps": "Circle Park, Sebring, FL",
+  "lng": -81.441053,
+  "lat": 27.49575,
+  "match": "The middle of Capri is built around a copy of this park. The county sheriff's office called it almost exact, and it shows the Circle as it looked before its recent makeover.",
+  "about": "The round park in the middle of downtown Sebring, where its main streets meet.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Highlands News-Sun: Downtown Sebring Circle featured in latest Grand Theft auto game",
+    "url": "https://www.midfloridanewspapers.com/highlands_news-sun/news/downtown-sebring-circle-featured-in-latest-grand-theft-auto-game/article_ade491f8-8338-4bde-8999-041c3c36d87f.html"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   }
+  ]
+ },
+ {
+  "id": "sebring-international-raceway",
+  "real": "Sebring International Raceway",
+  "says": [
+   "Sebring raceway"
+  ],
+  "inGame": "Gellhorn Raceway",
+  "kind": "sight",
+  "city": "Sebring",
+  "area": "Central Florida",
+  "address": "113 Midway Dr",
+  "lng": -81.353104,
+  "lat": 27.453493,
+  "match": "The county sheriff's office in Sebring says the raceway near Port Gellhorn is based on this track. Some of its turns are copied from famous circuits in other countries.",
+  "about": "A race track on an old army airfield, known for the 12 Hours of Sebring sports car race.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Highlands News-Sun: Downtown Sebring Circle featured in latest Grand Theft auto game",
+    "url": "https://www.midfloridanewspapers.com/highlands_news-sun/news/downtown-sebring-circle-featured-in-latest-grand-theft-auto-game/article_ade491f8-8338-4bde-8999-041c3c36d87f.html"
+   },
+   {
+    "label": "GTApedia: Is It in GTA 6? Real Florida Places A–Z",
+    "url": "https://gtapedia.net/en/guides/real-places/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "FIA WEC on Facebook: A World War II airbase turned into one of the most challenging race tracks in the world",
+    "url": "https://www.facebook.com/FIAWEC/posts/a-world-war-ii-airbase-turned-into-one-of-the-most-challenging-race-tracks-in-th/2231684456887996/"
+   }
+  ]
+ },
+ {
+  "id": "lake-mirror",
+  "real": "Lake Mirror",
+  "inGame": "Tortoise Lake",
+  "kind": "outdoors",
+  "city": "Lakeland",
+  "area": "Central Florida",
+  "lng": -81.951931,
+  "lat": 28.044042,
+  "match": "The city lake in Capri copies Lake Mirror and its promenade. The Tampa Bay Times spotted it, and the community map names it Tortoise Lake.",
+  "about": "A small lake in downtown Lakeland with a promenade from the 1920s along its edge.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Tampa Bay Times: 'GTA VI': A list of the Florida locations from real life",
+    "url": "https://www.tampabay.com/culture/entertainment/2026/11/24/gta-6-list-of-florida-locations-real-life-skyway/"
+   },
+   {
+    "label": "Highlands News-Sun: Downtown Sebring Circle featured in latest Grand Theft auto game",
+    "url": "https://www.midfloridanewspapers.com/highlands_news-sun/news/downtown-sebring-circle-featured-in-latest-grand-theft-auto-game/article_ade491f8-8338-4bde-8999-041c3c36d87f.html"
+   },
+   {
+    "label": "GTA 6 Wiki: Capri",
+    "url": "https://gta.wiki/w/Capri"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "LKLD Lense: Unraveling the Enigmatic Frances Langford Promenade",
+    "url": "https://www.lkldlense.com/blog/unraveling-the-enigmatic-frances-langford-promenade"
+   }
+  ]
+ },
+ {
+  "id": "ocala-drive-in",
+  "real": "Ocala Drive-In",
+  "inGame": "Gellhorn Drive-In Theater",
+  "kind": "sight",
+  "city": "Ocala",
+  "area": "Central Florida",
+  "address": "4850 S Pine Ave",
+  "lng": -82.1107,
+  "lat": 29.138359,
+  "match": "The community map pairs the game's drive-in with this one. A player from Ocala spotted it on Reddit too, and the flea market next door is also copied.",
+  "about": "A working drive-in movie theater on the south side of Ocala.",
+  "visit": "It was showing films in December 2026, starting at 7 p.m.",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "Reddit r/ocala: They put Silver Springs in GTA 6!",
+    "url": "https://www.reddit.com/r/ocala/comments/1y29saa/they_put_silver_springs_in_gta_6/"
+   },
+   {
+    "label": "Ocala Drive-In: official site",
+    "url": "https://ocaladrivein.info/"
+   }
+  ]
+ },
+ {
+  "id": "silver-springs-state-park",
+  "real": "Silver Springs State Park",
+  "says": [
+   "Silver Springs"
+  ],
+  "inGame": "Emerald Springs",
+  "kind": "outdoors",
+  "city": "Silver Springs",
+  "area": "Central Florida",
+  "address": "5656 E Silver Springs Blvd",
+  "lng": -82.055376,
+  "lat": 29.217858,
+  "match": "Emerald Springs is this park under a new name. Florida papers and Ocala players describe a close copy, and even the entrance sign has a twin.",
+  "about": "A state park near Ocala, around one of the largest springs in the country. Boats with glass floors show you the spring from above.",
+  "visit": "Open from 8 a.m. to sundown every day. Entry is $8 per vehicle. A 30-minute glass-bottom boat ride is $17 for adults.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Tampa Bay Times: 'GTA VI': A list of the Florida locations from real life",
+    "url": "https://www.tampabay.com/culture/entertainment/2026/11/24/gta-6-list-of-florida-locations-real-life-skyway/"
+   },
+   {
+    "label": "Daily Commercial: GTA VI re-creates Ocala's Silver Springs in remarkable detail",
+    "url": "https://www.dailycommercial.com/story/entertainment/2026/11/21/gta-vi-re-creates-ocalas-silver-springs-in-remarkable-detail/92888092007/"
+   },
+   {
+    "label": "Reddit r/ocala: They put Silver Springs in GTA 6!",
+    "url": "https://www.reddit.com/r/ocala/comments/1y29saa/they_put_silver_springs_in_gta_6/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   },
+   {
+    "label": "Florida State Parks: Silver Springs Hours & Fees",
+    "url": "https://www.floridastateparks.org/parks-and-trails/silver-springs-state-park/hours-fees"
+   }
+  ]
+ },
+ {
+  "id": "tin-city",
+  "real": "Tin City",
+  "inGame": "Rusty Town",
+  "kind": "shopping",
+  "city": "Naples",
+  "area": "The Gulf coast",
+  "address": "1200 5th Ave S",
+  "lng": -81.790532,
+  "lat": 26.141336,
+  "match": "Rusty Town is the old waterfront quarter of Capri, the game's Naples. WINK News matched it with Tin City, down to a seafood restaurant with a new name.",
+  "about": "A group of 1920s clam and oyster sheds on the Gordon River, now small shops and waterfront restaurants.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "WINK News: GTA 6 is here: See the Southwest Florida locations inspiring the game",
+    "url": "https://www.winknews.com/news/gta-6-is-here-see-the-southwest-florida-locations-inspiring-the-game/article_05c9616b-d238-44d1-9662-cabc9b1e422a.html"
+   },
+   {
+    "label": "WINK News: Grand Theft Auto VI brings Southwest Florida to life",
+    "url": "https://www.winknews.com/news/southwest_florida/grand-theft-auto-vi-brings-southwest-florida-to-life/article_5ada9406-555b-49f8-a9ca-1d367cc85b7a.html"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Paradise Coast: Naples' Historic Tin City",
+    "url": "https://www.paradisecoast.com/Articles/Naples-Historic-Tin-City-Shopping-Restaurants-Fun-in-an-Old-Florida-Setting"
+   }
+  ]
+ },
+ {
+  "id": "sanibel-lighthouse",
+  "real": "Sanibel Lighthouse",
+  "inGame": "Belpoint Lighthouse",
+  "kind": "outdoors",
+  "city": "Sanibel",
+  "area": "The Gulf coast",
+  "address": "Periwinkle Way (east end)",
+  "maps": "Sanibel Lighthouse, Sanibel, FL",
+  "lng": -82.014232,
+  "lat": 26.452952,
+  "match": "The game's Belpoint has the same kind of lighthouse: a metal tower at the tip of a Gulf island. WINK News says players have pointed to this one.",
+  "about": "An iron lighthouse from 1884 beside the beach at the east end of Sanibel Island.",
+  "visit": "Parking at the lighthouse beach costs $5 an hour.",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "WINK News: Grand Theft Auto VI brings Southwest Florida to life",
+    "url": "https://www.winknews.com/news/southwest_florida/grand-theft-auto-vi-brings-southwest-florida-to-life/article_5ada9406-555b-49f8-a9ca-1d367cc85b7a.html"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "City of Sanibel: Lighthouse Beach Park Information",
+    "url": "https://www.mysanibel.com/543/Lighthouse-Beach-Park-Information"
+   },
+   {
+    "label": "Visit Fort Myers: Lighthouse Beach Park",
+    "url": "https://www.visitfortmyers.com/beaches/lighthouse-beach-park"
+   }
+  ]
+ },
+ {
+  "id": "sunshine-skyway-bridge",
+  "real": "Sunshine Skyway Bridge",
+  "says": [
+   "Skyway Bridge",
+   "Sunshine Skyway"
+  ],
+  "inGame": "Bocamar Bridge",
+  "kind": "sight",
+  "city": "St. Petersburg",
+  "area": "The Gulf coast",
+  "address": "I-275 over Tampa Bay",
+  "maps": "Sunshine Skyway Bridge, FL",
+  "lng": -82.653519,
+  "lat": 27.617565,
+  "match": "The Tampa Bay Times says the drive up to the game's Bocamar Bridge feels like the south end of the Skyway, roadside juice stands included.",
+  "about": "A high bridge with yellow cables that carries the highway over the mouth of Tampa Bay.",
+  "visit": "It is a toll bridge.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Tampa Bay Times: 'GTA VI': A list of the Florida locations from real life",
+    "url": "https://www.tampabay.com/culture/entertainment/2026/11/24/gta-6-list-of-florida-locations-real-life-skyway/"
+   },
+   {
+    "label": "GTA 6 Wiki: Port Gellhorn",
+    "url": "https://gta.wiki/w/Port_Gellhorn"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   },
+   {
+    "label": "Nomad Soul Rides: GTA 6 Map in Real Life: 140+ Locations & Routes",
+    "url": "https://nomadsoulrides.com/viceroutes"
+   }
+  ]
+ },
+ {
+  "id": "dock-street-cedar-key",
+  "real": "Dock Street, Cedar Key",
+  "says": [
+   "Cedar Key",
+   "Dock Street"
+  ],
+  "inGame": "Watson Bay",
+  "kind": "sight",
+  "city": "Cedar Key",
+  "area": "The Gulf coast",
+  "address": "Dock Street",
+  "maps": "Dock Street, Cedar Key, FL",
+  "lng": -83.030177,
+  "lat": 29.135113,
+  "match": "Watson Bay is full of Cedar Key buildings, including the Dock Street waterfront, Second Street and the Island Hotel. The game shows the town before its 2024 fire and recent hurricanes, and flips the layout of Dock Street.",
+  "about": "The waterfront of a small fishing town on the Gulf, lined with bars and restaurants.",
+  "visit": "The town is about an hour southwest of Gainesville.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Tampa Bay Times: 'GTA VI': A list of the Florida locations from real life",
+    "url": "https://www.tampabay.com/culture/entertainment/2026/11/24/gta-6-list-of-florida-locations-real-life-skyway/"
+   },
+   {
+    "label": "Levy County Citizen: Cedar Key landmarks appear in 'Grand Theft Auto VI'",
+    "url": "https://www.chronicleonline.com/weeklies/levy_county_citizen/local_news/cedar-key-landmarks-appear-in-grand-theft-auto-vi/article_40601112-1a0f-52b7-b0a3-2eedd45a2729.html"
+   },
+   {
+    "label": "I Love Cedar Key: Cedar Key in GTA 6",
+    "url": "https://www.ilovecedarkey.com/p/cedar-key-in-gta"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "parker-city-hall",
+  "real": "Parker City Hall, near Panama City",
+  "says": [
+   "Parker City Hall"
+  ],
+  "inGame": "Port Gellhorn",
+  "kind": "sight",
+  "city": "Parker",
+  "area": "The Panhandle",
+  "address": "1001 W Park St",
+  "maps": "Parker City Hall, 1001 W Park St, Parker, FL",
+  "lng": -85.605053,
+  "lat": 30.129299,
+  "match": "Port Gellhorn is the game's Panama City. The community map finds some of its buildings in Parker, Callaway and Springfield, the small towns next door, and pairs this city hall with the game's town hall.",
+  "about": "The city hall of a small town next to Panama City. Many of the other local buildings in the game are gone, because Hurricane Michael destroyed them in 2018.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Panama City News Herald (via Coral Springs News): GTA VI features a town inspired by Panama City",
+    "url": "https://www.coralspringsflnews.com/news/article318239588.html"
+   },
+   {
+    "label": "Condé Nast Traveler: Inside Grand Theft Auto VI and the Real-Life Florida Locations That Inspired It",
+    "url": "https://www.cntraveler.com/story/inside-grand-theft-auto-vi-and-the-real-life-florida-locations-that-inspired-it"
+   },
+   {
+    "label": "Tallahassee Democrat: Grand Theft Auto 6 fans spot north Florida landmarks in video game",
+    "url": "https://www.tallahassee.com/story/news/local/2026/11/24/what-florida-gulf-coast-panhandle-cities-influenced-gta-6/92926611007/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ },
+ {
+  "id": "el-governor",
+  "real": "El Governor Beach Resort",
+  "says": [
+   "El Governor",
+   "El Governor Motel"
+  ],
+  "inGame": "La Cascara Motel",
+  "kind": "sight",
+  "city": "Mexico Beach",
+  "area": "The Panhandle",
+  "address": "1701 US-98",
+  "lng": -85.409928,
+  "lat": 29.941936,
+  "match": "The ruined motel in the game copies El Governor as it stood after Hurricane Michael in 2018. Two north Florida papers report the match. The name La Cascara comes from the community map.",
+  "about": "A beachfront motel on the Panhandle coast. It has been rebuilt since the hurricane and is open again, with an RV park.",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Tallahassee Democrat: Grand Theft Auto 6 fans spot north Florida landmarks in video game",
+    "url": "https://www.tallahassee.com/story/news/local/2026/11/24/what-florida-gulf-coast-panhandle-cities-influenced-gta-6/92926611007/"
+   },
+   {
+    "label": "Panama City News Herald (via Coral Springs News): GTA VI features a town inspired by Panama City",
+    "url": "https://www.coralspringsflnews.com/news/article318239588.html"
+   },
+   {
+    "label": "El Governor Beach Resort & RV Park: official site",
+    "url": "https://elgovernorresort.com/"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/"
+   }
+  ]
+ }
+]

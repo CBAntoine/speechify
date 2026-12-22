@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { LOCATIONS, NEWS, REGIONS } from "@/lib/data";
 import { liveHubs } from "@/lib/hubs";
+import { REAL_PAGE } from "@/lib/real-life";
+import { MAPS } from "@/lib/server/maps";
 import { SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,7 +20,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/tips", 0.8),
     page("/guides", 0.8),
     ...liveHubs().map((h) => page(`/${h.slug}`, 0.9)),
+    page(REAL_PAGE, 0.9, "weekly"),
     page("/talking-maps", 0.5, "monthly"),
+    page("/talking-maps/make", 0.5, "monthly"),
+    ...MAPS.filter((m) => m.listed).map((m) => page(`/m/${m.slug}`, 0.4, "monthly")),
     page("/crew-pass", 0.5, "weekly"),
     page("/about", 0.3, "monthly"),
     ...REGIONS.map((r) => page(`/regions/${r.id}`, 0.7)),

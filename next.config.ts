@@ -1,11 +1,10 @@
 import type { NextConfig } from "next";
 
-const securityHeaders = [
+const headersForAll = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  // The voice guide needs the microphone on our own origin only.
-  { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=()" },
+  // The guides listen when asked to, and the talking maps answer "what's near me?".
+  { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(self)" },
 ];
 
 const nextConfig: NextConfig = {
@@ -20,7 +19,11 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUBMISSIONS_ON: process.env.GITHUB_SUBMISSIONS_TOKEN && process.env.GITHUB_SUBMISSIONS_REPO ? "1" : "",
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: headersForAll },
+      // Customers put /embed/<map> on their own websites. Nothing else may be framed by another site.
+      { source: "/((?!embed/).*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+    ];
   },
   /** Early pins that better-sourced finds have replaced. People may have shared the old links. */
   async redirects() {

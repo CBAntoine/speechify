@@ -7,13 +7,13 @@
  * a set → real-world street or landmark (geocoder) → loose pin match.
  */
 import { LOCATIONS, REGIONS, isPlaced, locationById, placeByName, regionById, searchLocations } from "./data";
-import { normalize } from "./find.ts";
+import { gameNames, normalize, realAddress } from "./find.ts";
 import { directRoute, formatDistance, formatDuration, haversineM, type GeocodeHit, type LngLat, type RouteResult, type TravelMode } from "./geo-utils";
 import { orderStops } from "./hunt.ts";
 import { mapStore, type MapState, type PlaceFocus, type RouteEnd } from "./map-store";
 import { pinsNear } from "./near";
 import { progress } from "./progress";
-import { gameNames } from "./find.ts";
+import { realByName, realFocus } from "./real-life";
 import { itemFinder, itemKey, itemTitle, itemsOf, spreadKm, type SetItem } from "./set-items.ts";
 import type { GamePlace, MapLocation, Region, RegionId } from "./types";
 
@@ -229,7 +229,11 @@ export async function resolveSpot(raw: string): Promise<Spot> {
   const item = setItems.named(q, { near: whereNow() });
   if (item) return itemSpot(item);
 
-  const hit = await geocode(stripRegionNames(q) || q);
+  const real = realByName(asked);
+  if (real) return { ok: true, kind: "place", place: realFocus(real), end: { name: real.real, lng: real.lng, lat: real.lat } };
+
+  const address = realAddress(asked);
+  const hit = await geocode(stripRegionNames(address) || address);
   if (hit && hit !== "unavailable") {
     const p: LngLat = [hit.lng, hit.lat];
     const place: PlaceFocus = {
@@ -245,7 +249,8 @@ export async function resolveSpot(raw: string): Promise<Spot> {
     return { ok: true, kind: "place", place, end: { name: hit.name, lng: hit.lng, lat: hit.lat } };
   }
 
-  const loose = searchLocations({ query: q })[0];
+  // A street number that isn't on the map is a miss, not the find with the most words in common.
+  const loose = /^\d+ /.test(asked) ? undefined : searchLocations({ query: q })[0];
   if (loose) return isPlaced(loose) ? pinSpot(loose) : { ok: false, reason: "unplaced", loc: loose };
   return { ok: false, reason: hit === "unavailable" ? "unavailable" : "not_found", query: q };
 }

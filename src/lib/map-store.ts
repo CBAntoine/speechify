@@ -27,6 +27,8 @@ export interface PlaceFocus {
   /** Set for an in-game place (Crosstown, Lake Tallaloko) rather than a real street. */
   about?: string;
   inGame?: boolean;
+  /** Set for a real place the game borrows (see data/real-life.json). */
+  realId?: string;
 }
 
 /** An exact set of pins to show, in order: a voice answer or a saved search. */
@@ -89,6 +91,8 @@ export interface MapState {
   look: LookId;
   /** In-game place names on the map. */
   names: boolean;
+  /** The real places behind the game's, drawn where they really are. */
+  real: boolean;
   /** One-off camera commands from the zoom buttons and compass. */
   nudge: { kind: "in" | "out" | "north"; nonce: number } | null;
 }
@@ -114,6 +118,7 @@ const initial: MapState = {
   popupNonce: 0,
   look: "night",
   names: true,
+  real: false,
   nudge: null,
 };
 
@@ -274,10 +279,19 @@ export const mapStore = {
     set({ names });
     remember("g6_names", names ? "1" : "0");
   },
+  setReal(real: boolean) {
+    set({ real });
+    remember("g6_real", real ? "1" : "0");
+  },
+  /** Switches the real places on for this visit, and opens one if given. */
+  showReal(place?: PlaceFocus) {
+    set({ real: true });
+    if (place) mapStore.focusPlace(place);
+  },
   /** Bring back this browser's map settings. Called once the page is up. */
   restoreSettings() {
     const look = recall("g6_look") as LookId | null;
-    set({ look: LOOKS.some((l) => l.id === look) ? look! : "night", names: recall("g6_names") !== "0" });
+    set({ look: LOOKS.some((l) => l.id === look) ? look! : "night", names: recall("g6_names") !== "0", real: state.real || recall("g6_real") === "1" });
   },
   startPicking() {
     set({ picking: true, picked: null, sheetOpen: false });

@@ -18,6 +18,8 @@ export const PUBLIC_CONFIG = {
   adsenseSlotInline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE || "",
   adsenseSlotSidebar: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || "",
   amazonTag: process.env.NEXT_PUBLIC_AMAZON_TAG || "",
+  ebayCampaign: process.env.NEXT_PUBLIC_EBAY_CAMPAIGN || "",
+  viatorPartner: process.env.NEXT_PUBLIC_VIATOR_PID || "",
 } as const;
 
 /** What's switched on in this deployment (see `env` in next.config.ts). */
@@ -57,8 +59,20 @@ export const TALKING_MAPS = {
   places: 60,
 } as const;
 
-export function amazonSearchUrl(query: string): string {
-  const params = new URLSearchParams({ k: query });
-  if (PUBLIC_CONFIG.amazonTag) params.set("tag", PUBLIC_CONFIG.amazonTag);
-  return `https://www.amazon.com/s?${params.toString()}`;
+/** Where a product link goes, and whether we earn from it. Untracked until the store's ID is set. */
+export function shopLink(store: "amazon" | "ebay", query: string): { href: string; paid: boolean } {
+  if (store === "ebay") {
+    const id = PUBLIC_CONFIG.ebayCampaign;
+    // eBay Partner Network's own tracking parameters, for ebay.com.
+    const track = id ? { mkcid: "1", mkrid: "711-53200-19255-0", siteid: "0", campid: id, toolid: "10001", mkevt: "1" } : undefined;
+    return { href: `https://www.ebay.com/sch/i.html?${new URLSearchParams({ _nkw: query, ...track })}`, paid: !!id };
+  }
+  const tag = PUBLIC_CONFIG.amazonTag;
+  return { href: `https://www.amazon.com/s?${new URLSearchParams({ k: query, ...(tag && { tag }) })}`, paid: !!tag };
+}
+
+/** A viator.com page (say "/Miami/d662-ttd") with our partner ID. Null until there is one: those links exist only to earn. */
+export function tourLink(path: string): string | null {
+  const pid = PUBLIC_CONFIG.viatorPartner;
+  return pid ? `https://www.viator.com${path}?${new URLSearchParams({ pid, mcid: "42383", medium: "link" })}` : null;
 }

@@ -19,6 +19,9 @@ export async function POST(req: Request) {
   const email = clean(body.email, 200);
   const place = clean(body.place, 200);
   const message = clean(body.message, 3000);
+  // The preview somebody made of their own map, so the reply can start from it.
+  const map = clean(body.map, 40_000);
+  const preview = map.startsWith(`${SITE.url}/talking-maps/preview#`) ? map : "";
   const about = body.about === "site" ? SITE.name : `${TALKING_MAPS.name} enquiry`;
   if (!name || !message) return NextResponse.json({ ok: false, message: "Add your name and a message." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -37,7 +40,7 @@ export async function POST(req: Request) {
       to,
       replyTo: email,
       subject: `${about}: ${oneLine(place || name)}`,
-      text: [`From: ${oneLine(name)} <${email}>`, ...(place ? [`Place: ${oneLine(place)}`] : []), "", message].join("\n"),
+      text: [`From: ${oneLine(name)} <${email}>`, ...(place ? [`Place: ${oneLine(place)}`] : []), "", message, ...(preview ? ["", "Their preview:", preview] : [])].join("\n"),
     });
     if (error) throw new Error(error.message);
   } catch (err) {

@@ -1,0 +1,356 @@
+{
+ "slug": "south-beach",
+ "name": "South Beach guide",
+ "town": "South Beach",
+ "about": "Ask about 16 places in South Beach, Miami: where to eat, what's near you, or a walk that fits your time.",
+ "travel": "walking",
+ "timezone": "America/New_York",
+ "start": [
+  "Plan me a one-hour walk",
+  "Where can I eat?",
+  "Somewhere for the kids"
+ ],
+ "credit": "A demo made from public data. These places aren't our customers.",
+ "listed": true,
+ "places": [
+  {
+   "id": "art-deco-center",
+   "name": "Art Deco Welcome Center",
+   "says": [
+    "welcome center",
+    "visitor center",
+    "art deco center"
+   ],
+   "kind": "sight",
+   "address": "1001 Ocean Drive",
+   "line": "The visitor information office for the Art Deco district, at 1001 Ocean Drive. A good place to begin a walk.",
+   "tags": [
+    "information",
+    "tickets",
+    "art deco",
+    "start"
+   ],
+   "lng": -80.13034,
+   "lat": 25.78029
+  },
+  {
+   "id": "casa-casuarina",
+   "name": "Villa Casa Casuarina",
+   "says": [
+    "casa casuarina",
+    "the villa"
+   ],
+   "kind": "sight",
+   "address": "1116 Ocean Drive",
+   "line": "A landmark mansion at 1116 Ocean Drive, now a hotel and restaurant facing the beach.",
+   "tags": [
+    "mansion",
+    "hotel",
+    "restaurant",
+    "photo"
+   ],
+   "lng": -80.13063,
+   "lat": 25.78202
+  },
+  {
+   "id": "carlyle",
+   "name": "The Carlyle",
+   "says": [
+    "carlyle hotel"
+   ],
+   "kind": "sight",
+   "address": "1250 Ocean Drive",
+   "line": "An Ocean Drive hotel at number 1250, on the beachfront Art Deco strip.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "photo"
+   ],
+   "lng": -80.13027,
+   "lat": 25.7838
+  },
+  {
+   "id": "lummus-park",
+   "name": "Lummus Park",
+   "says": [
+    "the beach",
+    "beach park"
+   ],
+   "kind": "outdoors",
+   "address": "Ocean Drive",
+   "line": "The long park between Ocean Drive and the sand. It has a playground, picnic tables and toilets, dogs are welcome and it's wheelchair accessible.",
+   "tags": [
+    "beach",
+    "playground",
+    "kids",
+    "family",
+    "dogs",
+    "picnic",
+    "toilets",
+    "wheelchair"
+   ],
+   "lng": -80.12989,
+   "lat": 25.78061
+  },
+  {
+   "id": "11th-street-diner",
+   "name": "11th Street Diner",
+   "says": [
+    "eleventh street diner",
+    "the diner"
+   ],
+   "kind": "food",
+   "address": "1065 Washington Avenue",
+   "line": "An American diner at 1065 Washington Avenue. Burgers, breakfast and late hours.",
+   "tags": [
+    "eat",
+    "food",
+    "diner",
+    "burger",
+    "breakfast",
+    "lunch",
+    "dinner",
+    "late"
+   ],
+   "hours": "Su-Th 07:30-23:00; Fr-Sa 07:30-23:30",
+   "lng": -80.13233,
+   "lat": 25.7818
+  },
+  {
+   "id": "joes-stone-crab",
+   "name": "Joe's Stone Crab",
+   "says": [
+    "joes",
+    "stone crab"
+   ],
+   "kind": "food",
+   "address": "11 Washington Avenue",
+   "line": "The seafood restaurant at 11 Washington Avenue, close to South Pointe Park.",
+   "tags": [
+    "eat",
+    "food",
+    "seafood",
+    "crab",
+    "dinner",
+    "lunch"
+   ],
+   "lng": -80.13524,
+   "lat": 25.76841
+  },
+  {
+   "id": "espanola-way",
+   "name": "Española Way",
+   "says": [
+    "espanola way",
+    "spanish street"
+   ],
+   "kind": "sight",
+   "address": "Between 14th and 15th Streets",
+   "line": "A pedestrian street lined with places to eat. Best on foot, and easy to walk to from Ocean Drive.",
+   "tags": [
+    "street",
+    "eat",
+    "food",
+    "stroll",
+    "pedestrian",
+    "evening"
+   ],
+   "lng": -80.13241,
+   "lat": 25.78692
+  },
+  {
+   "id": "lincoln-road",
+   "name": "Lincoln Road Mall",
+   "says": [
+    "lincoln road",
+    "the mall"
+   ],
+   "kind": "shopping",
+   "address": "Lincoln Road",
+   "line": "The open-air shopping street. Come here for shops, cafés and people-watching.",
+   "tags": [
+    "shop",
+    "shopping",
+    "mall",
+    "stores",
+    "coffee",
+    "stroll"
+   ],
+   "lng": -80.13652,
+   "lat": 25.7903
+  },
+  {
+   "id": "fillmore",
+   "name": "The Fillmore Miami Beach",
+   "says": [
+    "fillmore",
+    "jackie gleason theater"
+   ],
+   "kind": "music",
+   "address": "1700 Washington Avenue",
+   "line": "A live music and arts venue at 1700 Washington Avenue, in the Jackie Gleason Theater.",
+   "tags": [
+    "music",
+    "concert",
+    "show",
+    "theater",
+    "night",
+    "evening"
+   ],
+   "lng": -80.13311,
+   "lat": 25.79293
+  },
+  {
+   "id": "new-world-center",
+   "name": "New World Center",
+   "says": [
+    "new world symphony",
+    "concert hall"
+   ],
+   "kind": "music",
+   "address": "500 17th Street",
+   "line": "The concert hall at 500 17th Street. It opened on January 26, 2011.",
+   "tags": [
+    "music",
+    "concert",
+    "symphony",
+    "orchestra",
+    "show",
+    "evening"
+   ],
+   "lng": -80.13344,
+   "lat": 25.79147
+  },
+  {
+   "id": "the-bass",
+   "name": "Bass Museum of Art",
+   "says": [
+    "the bass",
+    "bass museum",
+    "art museum"
+   ],
+   "kind": "museum",
+   "address": "2100 Collins Avenue",
+   "line": "The art museum at 2100 Collins Avenue. There's an entry fee, and under-sevens go free.",
+   "tags": [
+    "museum",
+    "art",
+    "gallery",
+    "indoors",
+    "rain"
+   ],
+   "hours": "We-Su 12:00-17:00",
+   "lng": -80.13015,
+   "lat": 25.79759
+  },
+  {
+   "id": "jewish-museum",
+   "name": "Jewish Museum of Florida",
+   "says": [
+    "jewish museum"
+   ],
+   "kind": "museum",
+   "address": "301 Washington Avenue",
+   "line": "A museum of Jewish life in Florida, at 301 Washington Avenue. There's an entry fee, and students go free.",
+   "tags": [
+    "museum",
+    "history",
+    "culture",
+    "indoors",
+    "rain"
+   ],
+   "hours": "We-Su 10:00-16:00; PH off",
+   "lng": -80.13423,
+   "lat": 25.77252
+  },
+  {
+   "id": "holocaust-memorial",
+   "name": "Holocaust Memorial",
+   "says": [
+    "the memorial"
+   ],
+   "kind": "sight",
+   "address": "19th Street at Meridian Avenue",
+   "line": "A memorial by the artist Kenneth Treister, dating from 1990. A quiet stop, a short walk from Lincoln Road.",
+   "tags": [
+    "memorial",
+    "history",
+    "monument",
+    "quiet"
+   ],
+   "lng": -80.13622,
+   "lat": 25.79545
+  },
+  {
+   "id": "botanical-garden",
+   "name": "Miami Beach Botanical Garden",
+   "says": [
+    "botanical garden",
+    "the garden",
+    "gardens"
+   ],
+   "kind": "outdoors",
+   "address": "2000 Convention Center Drive",
+   "line": "A small botanical garden at 2000 Convention Center Drive, with picnic tables and wheelchair access. Dogs are welcome.",
+   "tags": [
+    "garden",
+    "plants",
+    "picnic",
+    "quiet",
+    "dogs",
+    "wheelchair",
+    "family",
+    "toilets"
+   ],
+   "hours": "Tu-Su 09:00-17:00",
+   "lng": -80.13552,
+   "lat": 25.79567
+  },
+  {
+   "id": "south-pointe-park",
+   "name": "South Pointe Park",
+   "says": [
+    "south point park",
+    "south pointe"
+   ],
+   "kind": "outdoors",
+   "address": "1 Washington Avenue",
+   "line": "The waterfront park at the southern tip of the island. It has a playground, picnic tables, toilets and wheelchair access, and dogs are welcome.",
+   "tags": [
+    "park",
+    "playground",
+    "kids",
+    "family",
+    "dogs",
+    "picnic",
+    "view",
+    "sunset",
+    "toilets",
+    "wheelchair"
+   ],
+   "lng": -80.13345,
+   "lat": 25.76592
+  },
+  {
+   "id": "south-pointe-pier",
+   "name": "South Pointe Park Pier",
+   "says": [
+    "the pier",
+    "south point pier",
+    "fishing pier"
+   ],
+   "kind": "outdoors",
+   "address": "South Pointe Park",
+   "line": "The pier at the very end of South Beach. Walk out for the view back along the sand.",
+   "tags": [
+    "pier",
+    "view",
+    "sunset",
+    "photo",
+    "ocean"
+   ],
+   "lng": -80.13019,
+   "lat": 25.76381
+  }
+ ]
+}

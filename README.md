@@ -12,6 +12,7 @@ An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, 
 | --- | --- |
 | Map | MapLibre GL (WebGL). The state view is built from Natural Earth plus AWS seafloor data, self-hosted in `public/geo`. From about zoom 10 it shows every street, building, shop and house number from OpenStreetMap through OpenFreeMap vector tiles, with 3D buildings when you tilt. In-game place names (`data/places.json`) sit on top. |
 | Finds | `data/locations.json`. Each has a confidence label, sources, steps, codes, rewards and, for sets, every known spot. Nearby pins group together as you zoom out. |
+| Real life | `data/real-life.json` holds the real Florida places behind the game's, each with an exact pin, what matches, sources and how sure we are. They have a page (`/gta-6-real-life-locations`), a layer on the map (camera pins) and answers from Sol ("what's the Rusty Anchor in real life?"). |
 | Progress | Tick off what you've found. It lives in the browser, with a link that carries it to another device. No account. |
 | Guide pages | `/guides`, one page per topic (safe codes, secret missions, Easter eggs and so on, defined in `src/lib/hubs.ts`), and a page for every find. |
 | Sol, free | Runs in the browser: the browser's own speech recognition and voice, plus `src/lib/guide-brain.ts`, which answers only from this site's data. No key, no cost, no limit. |
@@ -27,10 +28,31 @@ Every stream stays hidden until its keys are set in Vercel (see `.env.example`),
 | --- | --- | --- |
 | **Talking Maps**: the same talking map built for tours, festivals and towns | `RESEND_API_KEY` + `ENQUIRIES_TO` open the enquiry form | `/talking-maps`, prices in `src/lib/site.ts` |
 | **Crew Pass**: one payment, no subscription | `STRIPE_SECRET_KEY` | `/crew-pass` |
-| Shop links | `NEXT_PUBLIC_AMAZON_TAG` | home page gear section |
+| Shop links | `NEXT_PUBLIC_AMAZON_TAG`, `NEXT_PUBLIC_EBAY_CAMPAIGN` | home page gear section |
+| Tour links | `NEXT_PUBLIC_VIATOR_PID` | `/gta-6-real-life-locations` |
 | Ads | `NEXT_PUBLIC_ADSENSE_CLIENT` and slot ids | ad spaces (house promos until then) |
 
-The Talking Maps demo is a complete small example: places in `data/demo-miami-beach.json`, the guide in `src/lib/tour-brain.ts`, the screen in `src/components/tour/`. A new customer map is a new places file.
+## Talking Maps
+
+The same map for anyone with places to show: a hotel, a walking tour, a festival, a town. These pages have their own look and never mention the game.
+
+| Page | What it is |
+| --- | --- |
+| `/talking-maps` | What it is, what it costs, and the enquiry form |
+| `/talking-maps/make` | Free maker: paste a list of places, get a working talking map of up to 20. It lives in the link itself; nothing is stored |
+| `/m/<slug>` | One customer's map as a page, with its own share image |
+| `/embed/<slug>` | The same map to put inside their website (the only page that may be framed) |
+| `/m/<slug>/share` | Their link, embed code and a printable QR poster |
+
+To add a customer's map:
+
+```bash
+node --no-warnings scripts/build-map.mjs places.csv --slug old-town --name "Old Town guide" --town "Old Town"
+```
+
+It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coordinates, shows what it found and writes `data/maps/old-town.json`. Check the pins, commit and deploy. The top of the script lists every option. Everything in `data/maps` is as public as the map itself, so keep customers' private details out of it.
+
+The guide is `src/lib/tour-brain.ts`, the screen `src/components/tour/`, and the data format and its checks `src/lib/tour-map.ts`.
 
 ## Run it locally
 
@@ -73,7 +95,7 @@ With a submissions token set, "Pin a find" files a GitHub issue labelled `submis
 
 ## Data and credits
 
-Map data © OpenStreetMap contributors (ODbL) via OpenFreeMap and OpenMapTiles. Natural Earth (public domain). AWS Terrain Tiles. News headlines link to the original publishers; the site never republishes articles. Pins carry confidence labels: **Confirmed**, **Reported** or **Theory**. Theories are the site's own inferences and are labelled as such.
+Map data © OpenStreetMap contributors (ODbL) via OpenFreeMap and OpenMapTiles. Natural Earth (public domain). AWS Terrain Tiles. News headlines link to the original publishers; the site never republishes articles. Pins carry confidence labels: **Confirmed**, **Reported** or **Theory**. Theories are the site's own inferences and are labelled as such. Several in-game names and real-life pairs come from the community map at [GTADB](https://map.gtadb.org/) (CC BY 4.0).
 
 ## Also in this repo: Clip Factory, gameplay VODs into shorts
 

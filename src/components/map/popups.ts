@@ -1,7 +1,8 @@
 import { CATEGORIES, CONFIDENCE, locationById, regionById, spotLabel, whereIs, type PlacedItem } from "@/lib/data";
 import { formatDistance, haversineM } from "@/lib/geo-utils";
+import { REAL_CONFIDENCE, REAL_PAGE, googleUrl, realTwin, realTwinOf } from "@/lib/real-life";
 import { codesOf } from "@/lib/set-items.ts";
-import type { MapLocation, Region } from "@/lib/types";
+import type { MapLocation, RealPlace, Region } from "@/lib/types";
 import type { PlaceFocus, RouteEnd } from "@/lib/map-store";
 
 /** Popup markup is built from our data and geocoder answers: escape everything. */
@@ -37,6 +38,13 @@ function routeButton(from: RouteEnd | null | undefined, to: { lng: number; lat: 
   return `<button type="button" class="pop__btn" data-act="route">Route from ${esc(from.name)}</button>`;
 }
 
+/** "In real life: Clevelander South Beach, Miami Beach", which takes you there. */
+function realLine(twin: ReturnType<typeof realTwin>) {
+  if (!twin) return "";
+  const text = esc(twin.text);
+  return `<p class="pop__set">In real life: ${twin.place ? `<button type="button" class="pop__link" data-act="real" data-id="${esc(twin.place.id)}">${text}</button>` : text}</p>`;
+}
+
 /** A keypad code, big enough to read from the sofa. */
 export const codeChip = (c: { label: string; code: string }) => `<span class="code"><small>${esc(c.label)}</small><b>${esc(c.code)}</b></span>`;
 
@@ -55,6 +63,7 @@ export function locationPopup(loc: MapLocation & { lng: number; lat: number }, o
   ${loc.spoiler ? `<div class="pop__veil"><p>Story spoiler</p><button type="button" class="pop__btn" data-act="reveal">Show me anyway</button></div>` : ""}
   <div class="pop__body">${body}</div>
   <p class="pop__note">${esc(`${whereIs(loc)} · ${spotLabel(loc)}`)}</p>
+  ${loc.spoiler ? "" : realLine(realTwinOf(loc))}
   <div class="pop__actions"><button type="button" class="pop__btn pop__btn--primary" data-act="guide">Full guide</button><button type="button" class="pop__btn pop__btn--found${opts.found ? " is-on" : ""}" data-act="found" aria-pressed="${opts.found}">${opts.found ? "Found ✓" : "Found it"}</button><button type="button" class="pop__btn" data-act="share">Share</button>${routeButton(opts.from, loc)}</div>
 </div>`;
 }
@@ -113,8 +122,20 @@ export function placePopup(place: PlaceFocus, opts: { narrow: boolean; from?: Ro
           .join("")}</ul>`
       : ""
   }
-  ${place.inGame ? '<p class="pop__note">Shown at its stand-in spot on the real Florida map.</p>' : ""}
+  ${place.inGame ? `${realLine(realTwin(place.name)) || '<p class="pop__note">Shown at its stand-in spot on the real Florida map.</p>'}` : ""}
   <div class="pop__actions">${all.length > nearby.length ? `<button type="button" class="pop__btn pop__btn--primary" data-act="all-near">Show all ${all.length}</button>` : ""}${routeButton(opts.from, place)}</div>
+</div>`;
+}
+
+/** A real place the game borrows. */
+export function realPopup(p: RealPlace, opts: { narrow: boolean; from?: RouteEnd | null }) {
+  const sure = REAL_CONFIDENCE[p.confidence];
+  return `<div class="pop${opts.narrow ? " pop--narrow" : ""}" style="--c:#ffffff">
+  <div class="pop__meta"><span class="pop__cat">In real life</span><span class="pop__conf" style="--cc:${CONFIDENCE[p.confidence].color}" title="${esc(sure.help)}">${esc(sure.label)}</span></div>
+  <h3 class="pop__title">${esc(p.real)}</h3>
+  <p class="pop__text"><b>In the game: ${esc(p.inGame)}.</b> ${esc(p.match)}</p>
+  <p class="pop__note">${esc([p.address, p.city].filter(Boolean).join(", "))}</p>
+  <div class="pop__actions"><a class="pop__btn pop__btn--primary" href="${esc(googleUrl(p))}" target="_blank" rel="noopener noreferrer">Google Maps</a><a class="pop__btn" href="${REAL_PAGE}#${esc(p.id)}">More about it</a>${routeButton(opts.from, p)}</div>
 </div>`;
 }
 

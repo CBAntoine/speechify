@@ -1193,9 +1193,9 @@
   "parent": "Washington Beach",
   "region": "vice-city",
   "about": "The hotel Jason and Lucia live in during Chapter 4.",
-  "lng": -80.1227,
-  "lat": 25.8135,
-  "radiusKm": 0.6
+  "lng": -80.12734,
+  "lat": 25.79753,
+  "radiusKm": 0.4
  },
  {
   "id": "dominion-hotel",
@@ -1204,9 +1204,9 @@
   "parent": "Ocean Beach",
   "region": "vice-city",
   "about": "Art deco hotel with red umbrellas, seen in the second trailer.",
-  "lng": -80.1296,
-  "lat": 25.7895,
-  "radiusKm": 0.6
+  "lng": -80.13012,
+  "lat": 25.78413,
+  "radiusKm": 0.4
  },
  {
   "id": "shore-drive",
@@ -1396,6 +1396,109 @@
   "radiusKm": 0.6
  },
  {
+  "id": "cortez-hotel",
+  "name": "Cortez Hotel",
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Art deco hotel on Shore Drive with a tall blue sign down its front.",
+  "lng": -80.13159,
+  "lat": 25.77747,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "ocean-view-hotel",
+  "name": "Ocean View Hotel",
+  "aliases": [
+   "The Ocean View"
+  ],
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Corner hotel on Shore Drive. It shares its name with your first safehouse in the 2002 game.",
+  "lng": -80.13105,
+  "lat": 25.78065,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "hotel-boardwalk",
+  "name": "Hotel Boardwalk",
+  "aliases": [
+   "Boardwalk Hotel"
+  ],
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Art deco hotel on Shore Drive with a blue neon fin. It was in the first trailer.",
+  "lng": -80.13104,
+  "lat": 25.78,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "hotel-dixon",
+  "name": "Hotel Dixon",
+  "aliases": [
+   "Dixon Hotel"
+  ],
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Art deco hotel on Shore Drive, facing the park and the beach.",
+  "lng": -80.13068,
+  "lat": 25.7823,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "vice-museum-of-art",
+  "name": "Vice Museum of Art",
+  "type": "landmark",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "The beach city's art museum, a couple of blocks from the sand.",
+  "lng": -80.13015,
+  "lat": 25.79759,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "shoreline-market",
+  "name": "Shoreline Market",
+  "type": "landmark",
+  "parent": "Downtown",
+  "region": "vice-city",
+  "about": "Open-air mall on the downtown marina, with a big wheel beside it.",
+  "lng": -80.1871,
+  "lat": 25.77824,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "galina-ballet-opera-house",
+  "name": "Galina Ballet Opera House",
+  "aliases": [
+   "Vice City Arts Center"
+  ],
+  "type": "landmark",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Opera house and arts centre on the boulevard north of Downtown, with its own train stop.",
+  "lng": -80.19006,
+  "lat": 25.78763,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "gator-plaza",
+  "name": "Gator Plaza",
+  "aliases": [
+   "Gator Plaza Mall"
+  ],
+  "type": "landmark",
+  "parent": "West Vice-Dale County",
+  "region": "vice-city",
+  "about": "Big mall out west. You can go inside and walk around.",
+  "lng": -80.38029,
+  "lat": 25.78775,
+  "radiusKm": 0.4
+ },
+ {
   "id": "mariana-county",
   "name": "Mariana County",
   "type": "county",
@@ -1455,9 +1558,9 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Key Lento's go-to bar, with a pool table.",
-  "lng": -80.436,
-  "lat": 25.097,
-  "radiusKm": 1.5
+  "lng": -80.39701,
+  "lat": 25.14543,
+  "radiusKm": 0.5
  },
  {
   "id": "brians-boat-works-marina",
@@ -2119,9 +2222,9 @@
   "parent": "Capri",
   "region": "grassrivers",
   "about": "Old riverside industry turned trendy.",
-  "lng": -81.788,
-  "lat": 26.177,
-  "radiusKm": 0.9
+  "lng": -81.79053,
+  "lat": 26.14134,
+  "radiusKm": 0.6
  },
  {
   "id": "capri-pier",

@@ -20,6 +20,7 @@ import {
   searchTips,
   whereIs,
 } from "@/lib/data";
+import { REAL_CONFIDENCE, realById, realTwin } from "@/lib/real-life";
 import { mapStore } from "@/lib/map-store";
 import { formatDistance, haversineM, type TravelMode } from "@/lib/geo-utils";
 import { progress } from "@/lib/progress";
@@ -221,6 +222,19 @@ export function makeVoiceTools(log: ToolLog) {
       if (spot.kind === "place") {
         const p = spot.place;
         log(`📍 ${p.name}`);
+        const real = realById(p.realId);
+        if (real) {
+          return json({
+            found: true,
+            type: "real_place_behind_the_game",
+            name: real.real,
+            city: real.city,
+            in_the_game: real.inGame,
+            what_matches: real.match,
+            visiting: real.visit ?? null,
+            how_sure: REAL_CONFIDENCE[real.confidence].label,
+          });
+        }
         return json({
           found: true,
           type: p.inGame ? "in_game_place" : "real_world_place",
@@ -228,6 +242,7 @@ export function makeVoiceTools(log: ToolLog) {
           where: p.label,
           kind: p.kind,
           about: p.about,
+          in_real_life: (p.inGame && realTwin(p.name)?.text) || undefined,
           leonida_region: regionById(p.region)?.name ?? null,
           nearby_pins: p.nearby.slice(0, 5).map((id) => {
             const l = locationById(id)!;

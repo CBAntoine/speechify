@@ -12,16 +12,19 @@ import type { MapLocation } from "@/lib/types";
 import {
   GAME_NAME_LAYERS,
   ITEM_LAYERS,
+  REAL_LAYERS,
   STREET_MAX_ZOOM,
   STREET_TILES_URL,
   addGameNames,
   addItemDots,
+  addRealPlaces,
   addStreetLayers,
   buildStyle,
   removeStreetLayers,
 } from "./map-style";
 import { clusterElement, paintCluster, pinElement, pointElement, stopElement, paintRegion, regionElement } from "./pins";
-import { itemPopup, locationPopup, placePopup, regionPopup } from "./popups";
+import { itemPopup, locationPopup, placePopup, realPopup, regionPopup } from "./popups";
+import { realById, realFocus } from "@/lib/real-life";
 import { bboxOf } from "@/lib/geo-utils";
 import { drawRoute, gamePlaceFocus, previousFocus, trackFocus } from "@/lib/spots";
 import { sharePage, shareTextFor } from "@/lib/share";
@@ -359,6 +362,7 @@ export default function GeoMap({ editMode = false }: Props) {
 
         addItemDots(map);
         addGameNames(map);
+        addRealPlaces(map);
 
         // Route line (cyan → pink), drawn under street labels so names stay readable.
         map.addSource("route", { type: "geojson", data: EMPTY, lineMetrics: true });
@@ -492,12 +496,17 @@ export default function GeoMap({ editMode = false }: Props) {
           if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = hoverRegion ? "pointer" : "";
         });
 
-        // In-game place names open that place.
-        for (const layer of GAME_NAME_LAYERS) {
+        // Place names open that place: the game's, and the real ones behind them (drawn on top).
+        const realAt = (point: { x: number; y: number }) => map.queryRenderedFeatures([point.x, point.y], { layers: REAL_LAYERS })[0];
+        for (const layer of [...GAME_NAME_LAYERS, ...REAL_LAYERS]) {
+          const isReal = REAL_LAYERS.includes(layer);
           map.on("click", layer, (e) => {
-            if (dotAt(e.point)) return;
-            const p = placeById(e.features?.[0]?.properties?.id as string | undefined);
-            if (p && !mapStore.get().picking && !editMode) mapStore.focusPlace(gamePlaceFocus(p));
+            if (dotAt(e.point) || mapStore.get().picking || editMode || (!isReal && realAt(e.point))) return;
+            const id = e.features?.[0]?.properties?.id as string | undefined;
+            const real = isReal ? realById(id) : undefined;
+            const p = isReal ? undefined : placeById(id);
+            if (real) mapStore.focusPlace(realFocus(real), { fly: map.getZoom() < 11 });
+            else if (p) mapStore.focusPlace(gamePlaceFocus(p));
           });
           map.on("mouseenter", layer, () => {
             if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = "pointer";
@@ -540,7 +549,7 @@ export default function GeoMap({ editMode = false }: Props) {
           const id = e.features?.[0]?.id as (typeof REGIONS)[number]["id"] | undefined;
           const clickedAt = performance.now();
           if (!id || clickedAt - zoomedAt < 400 || clickedAt - doubleTapAt < 800) return;
-          if (dotAt(e.point) || map.queryRenderedFeatures(e.point, { layers: GAME_NAME_LAYERS.filter((l) => map.getLayer(l)) }).length) return; // a dot or a place name took it
+          if (dotAt(e.point) || map.queryRenderedFeatures(e.point, { layers: [...GAME_NAME_LAYERS, ...REAL_LAYERS].filter((l) => map.getLayer(l)) }).length) return; // a dot or a place name took it
           window.clearTimeout(regionClick);
           regionClick = window.setTimeout(() => {
             if (zoomedAt < clickedAt && doubleTapAt < clickedAt) mapStore.selectRegion(id);
@@ -703,6 +712,9 @@ export default function GeoMap({ editMode = false }: Props) {
         if (!prev || prev.names !== s.names) {
           for (const id of GAME_NAME_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", s.names ? "visible" : "none");
         }
+        if (!prev || prev.real !== s.real) {
+          for (const id of REAL_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", s.real ? "visible" : "none");
+        }
         if (!prev || prev.selectedRegion !== s.selectedRegion) {
           if (activeRegion) map.setFeatureState({ source: "regions", id: activeRegion }, { active: false });
           activeRegion = s.selectedRegion;
@@ -832,7 +844,9 @@ export default function GeoMap({ editMode = false }: Props) {
           html = locationPopup(loc, { narrow: container.clientWidth < 700, from: previousFocus(), found: progress.get().found.has(loc.id) });
         } else if (s.place) {
           at = [s.place.lng, s.place.lat];
-          html = placePopup(s.place, { narrow: container.clientWidth < 700, from: previousFocus() });
+          const real = realById(s.place.realId);
+          const opts = { narrow: container.clientWidth < 700, from: previousFocus() };
+          html = real ? realPopup(real, opts) : placePopup(s.place, opts);
         } else if (s.selectedRegion) {
           const r = regionById(s.selectedRegion);
           if (r) {
@@ -872,6 +886,10 @@ export default function GeoMap({ editMode = false }: Props) {
             if (container.clientWidth < 1024) popup?.remove();
           }
           else if (act === "pin" && btn.dataset.id) mapStore.selectLocation(btn.dataset.id);
+          else if (act === "real") {
+            const real = realById(btn.dataset.id);
+            if (real) mapStore.showReal(realFocus(real));
+          }
           else if (act === "found" && loc) progress.toggle(foundKey(mapStore.get()) ?? loc.id);
           else if (act === "reveal") btn.closest(".pop")?.classList.remove("is-hiding");
           else if (act === "all-near" && s.place) mapStore.showList({ title: s.place.inGame ? `In ${s.place.name}` : `Near ${s.place.name}`, ids: s.place.nearby });

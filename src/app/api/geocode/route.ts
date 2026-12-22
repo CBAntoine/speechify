@@ -6,7 +6,8 @@ import { FLORIDA_BBOX, fromNominatim, type GeocodeHit, type NominatimHit } from 
 export const dynamic = "force-dynamic";
 
 /**
- * Finds real-world streets, neighbourhoods and landmarks on the stand-in map.
+ * Finds real-world streets, neighbourhoods and landmarks: on the stand-in map by default, or
+ * anywhere in the world with &anywhere=1, for people making a talking map of their own places.
  * Speaks the Nominatim search API (OpenStreetMap). Set GEOCODER_URL to your
  * own Nominatim or a compatible paid host (e.g. LocationIQ) for heavy traffic;
  * the public default allows about one request per second, so requests are
@@ -32,12 +33,14 @@ async function politeFetch(url: string) {
 }
 
 export async function GET(req: Request) {
-  const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 120) ?? "";
+  const search = new URL(req.url).searchParams;
+  const anywhere = search.get("anywhere") === "1";
+  const q = search.get("q")?.trim().slice(0, anywhere ? 200 : 120) ?? "";
   if (q.length < 2) return NextResponse.json({ ok: false, error: "q is required" }, { status: 400 });
-  if (!rateLimit(`geocode:${clientIp(req)}`, 20, 60_000)) {
+  if (!rateLimit(`geocode:${clientIp(req)}`, anywhere ? 45 : 20, 60_000)) {
     return NextResponse.json({ ok: false, error: "Too many searches. Try again in a minute." }, { status: 429 });
   }
-  const key = q.toLowerCase();
+  const key = `${anywhere ? "world:" : ""}${q.toLowerCase()}`;
   const headers = { "Cache-Control": "public, s-maxage=604800, stale-while-revalidate=2592000" };
   const hit = cache.get(key);
   if (hit) return NextResponse.json({ ok: true, results: hit }, { headers });
@@ -47,14 +50,15 @@ export async function GET(req: Request) {
     q,
     format: "jsonv2",
     addressdetails: "1",
-    limit: "5",
-    countrycodes: "us",
-    viewbox: `${b.west},${b.north},${b.east},${b.south}`,
-    bounded: "1",
+    limit: anywhere ? "1" : "5",
+    ...(anywhere ? {} : { countrycodes: "us", viewbox: `${b.west},${b.north},${b.east},${b.south}`, bounded: "1" }),
   });
   if (GEOCODER_KEY) params.set("key", GEOCODER_KEY);
   try {
-    const res = await politeFetch(`${GEOCODER}/search?${params}`);
+    const url = `${GEOCODER}/search?${params}`;
+    let res = await politeFetch(url);
+    // The public server's edge sometimes turns a request away for no reason (HTTP 629, Retry-After 0). Ask once more, in turn.
+    if (res.status >= 500) res = await politeFetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = (await res.json()) as NominatimHit[];
     const results: GeocodeHit[] = fromNominatim(raw);

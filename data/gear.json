@@ -40,5 +40,13 @@
     "blurb": "Vice City's radio deserves better than TV speakers.",
     "query": "wireless gaming headset PS5 Xbox",
     "badge": "Audio"
+  },
+  {
+    "id": "cards",
+    "name": "GTA VI trading cards",
+    "blurb": "Panini's $100 box sold out within minutes on December 18. Resellers ask far more, so look at what boxes have actually sold for before you pay.",
+    "query": "Panini GTA VI trading cards box",
+    "store": "ebay",
+    "badge": "Sold out"
   }
 ]

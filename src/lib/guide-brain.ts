@@ -10,9 +10,10 @@ import { gameNames, TextIndex, contentWords, nameInText, normalize, plainText, t
 import { formatDistance } from "./geo-utils.ts";
 import { orderStops } from "./hunt.ts";
 import { shortName, subtitle } from "./names.ts";
+import { REAL_NAMES } from "./real-names.ts";
 import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { TravelMode } from "./geo-utils";
-import type { CategoryId, Confidence, GamePlace, MapLocation, NewsFile, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
+import type { CategoryId, Confidence, GamePlace, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
 export interface GuideData {
   name: string;
@@ -22,6 +23,8 @@ export interface GuideData {
   regions: readonly Region[];
   places: readonly GamePlace[];
   categories: Record<CategoryId, { label: string; plural: string }>;
+  /** Real places in Florida that the game borrows. */
+  real?: readonly RealPlace[];
 }
 
 export interface GuideContext {
@@ -68,6 +71,8 @@ export type Act =
   | { type: "map"; cmd: "reset" | "in" | "out" | "tilt" | "clear-route" }
   | { type: "found"; ids: string[]; found: boolean }
   | { type: "hunt"; ids: string[] }
+  /** A real place behind the game's. null: all of them. */
+  | { type: "real"; id: string | null }
   | { type: "link"; href: string; label: string };
 
 export interface Plan {
@@ -124,6 +129,10 @@ const NEEDS_Q =
   /\b(what (do|will|would) (i|you) need|do i need|requirements?|required|when (can|does|do|is|will)|what (chapter|time)|which chapter|how early|how soon|missable|miss it)\b/;
 const PROOF_Q = /\b(is (it|this|that|he|she) (real|true|legit|fake|confirmed)|confirmed|proof|sources?|says who|how do you know|are you sure|legit|for real)\b/;
 const MORE_Q = /\b(tell me more|more (info|information|details?|about)|details?|explain|elaborate|go on)\b/;
+/** "What's the Rusty Anchor in real life?" */
+const REAL_Q = /\b(in real life|real life|irl|in reality|(in the )?real world|real (places?|locations?|spots?|versions?|counterparts?)|(places?|locations?|spots?) (are|is) (actually |really )?real)\b/g;
+/** Could be about the real place, or about a film, a legend or a car. */
+const MAYBE_REAL_Q = /\b(real (florida|miami|name|one|thing)|(really|actually) exists?|based on|inspired by|model+ed (on|after)|look ?alike|counterpart)\b/g;
 const CODE_Q = /\b(codes?|combos?|combinations?|passcodes?|passwords?|pin number|key ?codes?)\b/;
 
 const list = (xs: string[], max = 3) => {
@@ -179,12 +188,19 @@ export function createBrain(data: GuideData) {
     { text: (p.aliases ?? []).join(" "), weight: 3 },
   ]);
 
+  const real = data.real ?? [];
+  const realIndex = new TextIndex<RealPlace>(real, (p) => [
+    { text: `${p.inGame} ${p.real} ${(p.says ?? []).join(" ")}`, weight: 4, name: true },
+    { text: `${p.city} ${p.about}`, weight: 1 },
+  ]);
+
   const regionNames = regions.map((r) => {
     const names = [r.name, r.name.replace(/national park/i, ""), r.name.replace(/^leonida /i, ""), r.name.replace(/^mount /i, "")];
     return { r, names: [...new Set(names.map(normalize).filter((n) => n.length > 3))].sort((a, b) => b.length - a.length) };
   });
 
   /** Finds by exact name. Names shared with a place or a region stay with the place. */
+  const byPlaceName = new Set(places.flatMap((p) => [p.name, ...(p.aliases ?? [])]).map((n) => normalize(n).replace(/^the /, "")));
   const byName = new Map<string, MapLocation>();
   for (const l of locations) {
     for (const n of [normalize(l.name), normalize(shortName(l.name))]) if (n.length > 3 && !byName.has(n)) byName.set(n, l);
@@ -937,6 +953,112 @@ export function createBrain(data: GuideData) {
     return top && top.score >= (wants ? 0.8 : 0.6) ? dot(top.s) : null;
   }
 
+  // ---------- The real places behind the game's ----------
+
+  /** The real place a sentence names, by its real name or the game's. The longest name wins. */
+  function realIn(t: string, names: (p: RealPlace) => string[]): RealPlace | null {
+    let best: { p: RealPlace; n: number } | null = null;
+    for (const p of real) {
+      for (const name of names(p)) {
+        const n = normalize(name).replace(/^the /, "");
+        if (n.length > 3 && n.length > (best?.n ?? 0) && new RegExp(`\\b${n}\\b`).test(t)) best = { p, n: n.length };
+      }
+    }
+    return best?.p ?? null;
+  }
+  /** "Little Havana" isn't one of them: that's Little Cuba, with everything in it. */
+  const realNames = (p: RealPlace) => [p.real.replace(/ \(.*/, ""), ...(p.says ?? [])].filter((n) => !byPlaceName.has(gameNames(normalize(n)).replace(/^the /, "")));
+
+  const bareName = (name: string) => normalize(name).replace(/^the /, "");
+  const inSentence = (name: string) => name.replace(/^The /, "the ");
+
+  /** `asked` is the name the question used: the answer is the other one. */
+  function realOne(p: RealPlace, asked: "game" | "real"): Plan {
+    const i = real.indexOf(p);
+    const more = [real[(i + 1) % real.length], real[(i + 7) % real.length]];
+    const name = p.real.replace(/ \(.*/, "");
+    // Hamlet is Homestead, not the one building in it that the pin stands on.
+    const town = REAL_NAMES.find(([game]) => bareName(game) === bareName(p.inGame))?.[1];
+    const there = town ? inSentence(town) : normalize(name).includes(normalize(p.city)) ? name : `${name} in ${p.city}`;
+    const lead = asked === "real" ? `In the game, that's ${inSentence(p.inGame)}.` : `In real life, that's ${dot(there)}`;
+    return {
+      act: { type: "real", id: p.id },
+      remember: { pinId: null, item: null },
+      reply: {
+        text: `${lead}${p.confidence === "confirmed" ? "" : " It's a likely match, not a certain one."} ${p.match}`,
+        speak: `${lead} ${p.match.split(/(?<=[.!?])\s+/)[0]}`,
+        chips: [...more.map((x) => `What is ${inSentence(x.inGame)} in real life?`), "Show all the real places"],
+      },
+    };
+  }
+
+  /** null when the question turns out not to be about a real place we know, unless it's `sure` to be. */
+  function realPlan(t: string, own: string, ctx: GuideContext, sure: boolean): Plan | null {
+    if (!real.length) return null;
+    const q = t.replace(REAL_Q, " ").replace(MAYBE_REAL_Q, " ").replace(/\s+/g, " ").trim();
+    const byGame = realIn(q, (p) => [p.inGame]);
+    if (byGame) return realOne(byGame, "game");
+    const byReal = realIn(own, realNames);
+    if (byReal) return realOne(byReal, "real");
+
+    // "Which real places are in the Keys?", "which hotels are real?"
+    const kind = q.match(/\b(hotel|museum|bridge|park|mall|bar|motel|lighthouse)s\b/)?.[1];
+    if (kind || /\b(places|locations|spots|buildings|all|list|every)\b/.test(own)) {
+      const part = [...new Set(real.map((p) => p.area))].sort((a, b) => b.length - a.length).find((a) => new RegExp(`\\b${bareName(a)}\\b`).test(own));
+      const pool = real.filter((p) => (!part || p.area === part) && (!kind || new RegExp(`\\b${kind}\\b`).test(normalize(`${p.inGame} ${p.real}`))));
+      if (pool.length && (kind || part)) {
+        return {
+          act: { type: "real", id: null },
+          reply: {
+            text: `${plural(pool.length, `real ${kind ?? "place"}`)}${part ? ` in ${inSentence(part)}` : ""}: ${pool.map((p) => `${p.real.replace(/ \(.*/, "")} (${p.inGame})`).join(", ")}.`,
+            speak: `I know ${plural(pool.length, `real ${kind ?? "place"}`)}${part ? ` in ${inSentence(part)}` : ""}. Start with ${pool[0].real.replace(/ \(.*/, "")}, which is ${inSentence(pool[0].inGame)} in the game.`,
+            chips: pool.slice(0, 3).map((p) => `What is ${inSentence(p.inGame)} in real life?`),
+          },
+        };
+      }
+    }
+
+    const area = REAL_NAMES.map(([game, name]) => ({ game, name, n: bareName(game) }))
+      .filter((x) => new RegExp(`\\b${x.n}\\b`).test(q))
+      .sort((a, b) => b.n.length - a.n.length)[0];
+    const words = contentWords(
+      (area ? q.replace(new RegExp(`\\b${area.n}\\b`), " ") : q).replace(/\b(called|exist|place|location|spot|version|show|see|all|map|visit|game|gta|6|vi|city|state|town|real|which|there|any|list|every|everything|is|are|does|do|on|look|like|go)s?\b/g, " "),
+    );
+    const loose = words.length ? realIndex.search(words.join(" "), { limit: 1, minCoverage: 0.75 })[0] : undefined;
+    if (loose && loose.nameCoverage > 0) return realOne(loose.ref, "game");
+    if (area) {
+      const r = regions.find((x) => bareName(x.name) === area.n);
+      const p = places.find((x) => x.type !== "region" && bareName(x.name) === area.n);
+      const are = /^The .+s$/.test(area.game) ? "are" : "is";
+      return {
+        act: p ? { type: "gameplace", id: p.id } : r ? { type: "region", id: r.id } : { type: "none" },
+        remember: { pinId: null, item: null, regionId: r?.id ?? p?.region ?? null },
+        reply: {
+          text: area.name.startsWith("Nowhere") ? `${area.game} has no real twin. Florida has no mountains.` : `In real life, ${inSentence(area.game)} ${are} ${dot(inSentence(area.name))}`,
+          chips: ["Show all the real places", "What's nearby?"],
+        },
+      };
+    }
+    // "What is this in real life?", about whatever is open.
+    const pin = ctx.pinId ? byId.get(ctx.pinId) : undefined;
+    if (pin && !words.length && /\b(this|it|that|here)\b/.test(t)) {
+      const twin = realIn(normalize(pin.name), (p) => [p.inGame]) ?? realIn(normalize(pin.place ?? ""), (p) => [p.inGame]);
+      if (twin) return realOne(twin, "game");
+      return { act: { type: "none" }, reply: { text: `Nobody has matched ${shortName(pin.name)} to a real place yet, as far as I know.`, chips: ["Show all the real places", "What's nearby?"] } };
+    }
+    if (!sure) return null;
+    if (words.length) {
+      return { act: { type: "none" }, reply: { text: `I don't have a real place for “${words.join(" ")}” yet. I've matched ${real.length} others.`, chips: ["Show all the real places", "What is Vice City in real life?"] } };
+    }
+    return {
+      act: { type: "real", id: null },
+      reply: {
+        text: `I've matched ${real.length} real places in Florida to the game. They're on the map now, each marked with a camera. Ask me what any place is in real life.`,
+        chips: ["What is the Rusty Anchor in real life?", "What is Ambrosia in real life?", "What is the Y Hotel in real life?"],
+      },
+    };
+  }
+
   // ---------- The main entry point ----------
 
   const START_CHIPS = ["What's new today?", "Show me all the safe codes", "Surprise me", "What should I do next?"];
@@ -950,10 +1072,11 @@ export function createBrain(data: GuideData) {
   });
 
   function understand(raw: string, ctx: GuideContext): Plan {
-    let t = gameNames(plainText(raw));
     // "Hey Sol, …" (and what speech recognition makes of it).
-    t = t.replace(/^(?:(?:hey|hi|hello|ok|okay|yo|alright)\s+)?(?:sol|saul|soul|sole|salt)\b\s*(?=\S|$)/, "").trim();
-    t = t.replace(/^(?:um+|uh+|so|well|right|ok|okay|please|and|also)\s+(?=\S)/, "").trim();
+    let own = plainText(raw).replace(/^(?:(?:hey|hi|hello|ok|okay|yo|alright)\s+)?(?:sol|saul|soul|sole|salt)\b\s*(?=\S|$)/, "").trim();
+    own = own.replace(/^(?:um+|uh+|so|well|right|ok|okay|please|and|also)\s+(?=\S)/, "").trim();
+    // `own` keeps the real names people use ("Miami Beach"). Nearly everything here works with the game's.
+    const t = gameNames(own);
     if (!t || /^(hi|hey|hello|yo|sup|howdy|hola|good (morning|evening|afternoon))( there)?$/.test(t)) return greet();
 
     const pin = ctx.pinId ? byId.get(ctx.pinId) : undefined;
@@ -1018,6 +1141,13 @@ export function createBrain(data: GuideData) {
           chips: START_CHIPS,
         },
       };
+    }
+
+    // ── "What's the Rusty Anchor in real life?", "is the Ocean View Hotel real?" ──
+    const asksReal = t.search(REAL_Q) >= 0;
+    if (asksReal || t.search(MAYBE_REAL_Q) >= 0 || /^(is|are|was|which|what) .+ real( (hotel|bar|town|city|beach|bridge|building|street|road|park|island))?$/.test(t)) {
+      const plan = realPlan(asksReal ? t : t.replace(/\breal\b/, " "), own, ctx, asksReal);
+      if (plan) return plan;
     }
 
     // ── Map controls ──
@@ -1100,7 +1230,20 @@ export function createBrain(data: GuideData) {
     const called = byName.get(asked) ?? byName.get(`the ${asked}`) ?? byName.get(asked.replace(/^the /, ""));
     if (called) return pinPlan(called, ctx);
 
+    // "Is the Clevelander in the game?" A real place by its real name, and nothing else in the sentence.
+    const known = realIn(own, realNames);
+    if (known) {
+      const rest = realNames(known).reduce((s, n) => s.replace(normalize(n), " "), own);
+      if (!contentWords(rest).filter((w) => !/^(game|gta|map|call|name|place|see|visit|look|like|hotel|bar|real|6|vi)$/.test(w)).length) return realOne(known, "real");
+    }
+
     const said = scope(t);
+
+    // "Secrets near the Clevelander"
+    if (known && /\b(near|nearby|around|close to|next to|by|nearest|closest)\b/.test(t)) {
+      const xs = near([known.lng, known.lat], 6, new Set(), said.category);
+      if (xs.length) return listPlan(xs, ctx, `${said.category ? kindName(said.category, xs.length) : "secrets"} closest to ${known.real.replace(/ \(.*/, "")}`, { inOrder: true });
+    }
 
     // ── Surprise me ──
     if (/\b(surprise me|random|feeling lucky|pick (one|something|a)|something (cool|fun|new|good|weird|creepy|scary|spooky)|dealers? choice|bored|coolest|craziest|favou?rite|best (secret|easter egg|one|thing)s?)\b/.test(t)) {
@@ -1335,8 +1478,10 @@ export function createBrain(data: GuideData) {
       if (s) return { act: { type: "none" }, reply: { text: s, chips: chipsFor(pin, ctx) } };
     }
 
+    if (known && !/\b\d{2,5} [a-z]/.test(own)) return realOne(known, "real");
+
     // Maybe a real street or landmark: the stand-in map knows those.
-    const spot = t
+    const spot = own
       .replace(/^(can|could|would|will) you\b/, " ")
       .replace(/\b(please|where (is|are|can i find)|show( me)?|find( me)?|zoom( in| into)?( on| to)?|fly( me)?( to)?|go( to)?|take me( to)?|look( at| for)?|bring me( to)?|search( for)?|locate|navigate to|i want to (see|go to)|on the map|whats? (is )?(at|in|on|near))\b/g, " ")
       .replace(/^(the|a|an|to|in|on|at)\b/, " ")

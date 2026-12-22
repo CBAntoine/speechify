@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CONFIDENCE, GEAR, NEWS, TIPS, TIP_TOPICS, latestNews, locationById } from "@/lib/data";
 import { hostOf, longDate, relativeDay } from "@/lib/format";
-import { CREW_PASS, FEATURES, FREE_HUNT_STOPS, LIVE_CHAT_MINUTES, PUBLIC_CONFIG, SITE, amazonSearchUrl } from "@/lib/site";
+import { CREW_PASS, FEATURES, FREE_HUNT_STOPS, LIVE_CHAT_MINUTES, PUBLIC_CONFIG, SITE, shopLink } from "@/lib/site";
+import { REAL_PAGE, REAL_PLACES, realById } from "@/lib/real-life";
 import { crewConfigured } from "@/lib/server/crew";
 import type { Tip } from "@/lib/types";
 import { ConfidenceBadge } from "./Badges";
@@ -162,31 +163,60 @@ export function HowItWorks() {
   );
 }
 
+/** Four of the pairs people recognise at once. */
+const REAL_PICKS = ["clevelander", "caribbean-club", "w-south-beach", "silver-springs-state-park"];
+export function RealLifeBand() {
+  return (
+    <>
+      <ul className="real-band">
+        {REAL_PICKS.map((id) => {
+          const p = realById(id)!;
+          return (
+            <li key={id}>
+              <Link href={`${REAL_PAGE}#${id}`}>
+                <span className="real-band__game">
+                  <small>In the game</small> {p.inGame}
+                </span>
+                <span className="real-band__real">
+                  <small>In real life</small> {p.real}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="center">
+        <Link className="btn btn--ghost" href={REAL_PAGE}>
+          All {REAL_PLACES.length} real places
+        </Link>
+      </p>
+    </>
+  );
+}
+
 export function GearGrid() {
   return (
     <>
       <div className="gear-grid">
-        {GEAR.map((g) => (
-          <a
-            key={g.id}
-            className="gear-card"
-            href={amazonSearchUrl(g.query)}
-            target="_blank"
-            rel={PUBLIC_CONFIG.amazonTag ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-          >
-            {g.badge && <span className="tag">{g.badge}</span>}
-            <strong>{g.name}</strong>
-            <span>{g.blurb}</span>
-            <span className="gear-card__cta">
-              Check price <Icon name="external" size={14} />
-            </span>
-          </a>
-        ))}
+        {GEAR.map((g) => {
+          const { href, paid } = shopLink(g.store ?? "amazon", g.query);
+          return (
+            <a key={g.id} className="gear-card" href={href} target="_blank" rel={`${paid ? "sponsored " : ""}noopener noreferrer`}>
+              {g.badge && <span className="tag">{g.badge}</span>}
+              <strong>{g.name}</strong>
+              <span>{g.blurb}</span>
+              <span className="gear-card__cta">
+                {g.store === "ebay" ? "See it on eBay" : "Check price"} <Icon name="external" size={14} />
+              </span>
+            </a>
+          );
+        })}
       </div>
       <p className="fine center">
-        {PUBLIC_CONFIG.amazonTag
-          ? `As an Amazon Associate ${SITE.name} earns from qualifying purchases. Prices and availability change. Check before you buy.`
-          : "Links go to Amazon search. We don't earn anything from them. Prices and availability change."}
+        {PUBLIC_CONFIG.amazonTag && `As an Amazon Associate ${SITE.name} earns from qualifying purchases. `}
+        {PUBLIC_CONFIG.ebayCampaign && "We earn a commission if you buy through the eBay links, at no extra cost to you. "}
+        {!PUBLIC_CONFIG.amazonTag && !PUBLIC_CONFIG.ebayCampaign && "Links go to Amazon and eBay searches, and we don't earn anything from them. "}
+        Prices and availability change, so check before you buy.
       </p>
     </>
   );

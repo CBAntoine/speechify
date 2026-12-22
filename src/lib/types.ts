@@ -115,6 +115,34 @@ export interface GamePlace {
   radiusKm: number;
 }
 
+/** A real place in Florida that the game borrows, with its own coordinates (not a stand-in). */
+export interface RealPlace {
+  id: string;
+  /** What it's called in real life. */
+  real: string;
+  /** Other things people call it. */
+  says?: string[];
+  /** What the game calls it. */
+  inGame: string;
+  /** One of the talking map's kinds of place: "stay", "sight", "outdoors"… */
+  kind: string;
+  city: string;
+  /** The part of Florida it's listed under: "Miami Beach", "The Keys"… */
+  area: string;
+  address?: string;
+  /** What to look up on Google Maps, where the name and address would find something else. */
+  maps?: string;
+  lng: number;
+  lat: number;
+  /** What the two have in common. */
+  match: string;
+  about: string;
+  /** Worth knowing before you go. */
+  visit?: string;
+  confidence: Confidence;
+  sources: Source[];
+}
+
 export interface Tip {
   id: string;
   title: string;
@@ -154,5 +182,7 @@ export interface GearItem {
   name: string;
   blurb: string;
   query: string;
+  /** Amazon unless it says otherwise. */
+  store?: "amazon" | "ebay";
   badge?: string;
 }
