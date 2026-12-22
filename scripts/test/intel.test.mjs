@@ -9,6 +9,7 @@ import {
   normalizeUrl,
   parseFeed,
   parseSubmission,
+  rankStories,
   slugify,
   toNewsItem,
 } from "../lib/intel.mjs";
@@ -87,12 +88,10 @@ test("future or missing dates fall back to now", () => {
 });
 
 test("fallback brief lists the newest headlines with links", () => {
-  const brief = fallbackBrief(
-    [{ title: "A", url: "https://a", source: "X" }, { title: "B", url: "https://b", source: "Y" }],
-    "2026-11-20",
-  );
-  assert.equal(brief.headline, "2 new GTA VI stories today");
-  assert.deepEqual(brief.bullets[0], { text: "X: A", url: "https://a" });
+  const story = (title, url, publishedAt) => ({ title, url, publishedAt, source: "X" });
+  const brief = fallbackBrief([story("A", "https://a", "2026-11-20T06:00:00.000Z"), story("B", "https://b", "2026-11-20T07:00:00.000Z")], "2026-11-20");
+  assert.equal(brief.headline, "2 new stories today");
+  assert.deepEqual(brief.bullets[0], { text: "B", url: "https://b" }, "the outlet is shown from the link, so it isn't repeated in the text");
 });
 
 test("reads an approved submission's JSON block", () => {
@@ -101,4 +100,29 @@ test("reads an approved submission's JSON block", () => {
   assert.equal(parseSubmission("no json here"), null);
   assert.equal(parseSubmission('```json\n{"name": 1}\n```'), null);
   assert.equal(slugify("Neon Sign: Easter Egg!"), "neon-sign-easter-egg");
+});
+
+test("a passing mention of GTA VI isn't a GTA VI story", () => {
+  const story = (title, description = "") => isRelevant({ title, description });
+  assert.ok(story("What is the GTA 6 Apple Farm garage code?"));
+  assert.ok(story("Rockstar explains its next update", "The next GTA 6 patch lands in January."));
+  assert.ok(!story("Ken Levine: The Big Interview", "We talk Judas, BioShock and GTA 6."));
+  assert.ok(!story("Final Fantasy 7 Revelation will demand 250 GB", "That's more than Grand Theft Auto 6."));
+  assert.ok(!story("Rockstar tribunal: what happens next"), "needs the game somewhere");
+  assert.ok(!story("GTA 6 nude mod appears"), "kept off a site for all ages");
+});
+
+test("the plain brief leads with what helps players", () => {
+  const at = "2026-12-22T08:00:00.000Z";
+  const items = [
+    ["The Witcher 4 leads say they're in awe of GTA 6", "a"],
+    ["GTA 6 sales break another record", "b"],
+    ["All 1010 mural locations in GTA 6", "c"],
+    ["GTA 6: hidden Apple Farm garage code", "d"],
+  ].map(([title, id]) => ({ id, title, url: `https://x.test/${id}`, publishedAt: at }));
+  const brief = fallbackBrief(items, "2026-12-22");
+  assert.deepEqual(brief.bullets.map((b) => b.url.at(-1)), ["d", "c", "b", "a"]);
+  assert.equal(brief.headline, "2 new guides and 2 stories today");
+  assert.equal(fallbackBrief(items.slice(1, 2), "2026-12-22").headline, "1 new story today");
+  assert.equal(rankStories(items)[0].id, "d");
 });

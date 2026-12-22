@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import GeoMap from "./GeoMap";
+import MapLayers from "./MapLayers";
 import MapPanel from "./MapPanel";
 import SubmitFind from "./SubmitFind";
 import RouteCard from "./RouteCard";
 import VoiceGuide from "@/components/voice/VoiceGuide";
-import { locationById, regionById } from "@/lib/data";
+import { CATEGORIES, locationById, regionById } from "@/lib/data";
 import { mapStore, useCamera, useMapStore } from "@/lib/map-store";
+import { progress } from "@/lib/progress";
+import { peekProgress } from "@/lib/progress-all";
+import { FEATURES } from "@/lib/site";
+import type { CategoryId } from "@/lib/types";
 import { Icon } from "@/components/icons";
 
-/** Deep links: /?loc=<id> or /?region=<id> select on load; selection keeps the URL shareable. */
+/** Deep links: /?loc=<id>, /?region=<id> or /?cat=<type> on load; a selection keeps the URL shareable. */
 function useUrlSync() {
   const selectedId = useMapStore((s) => s.selectedId);
   const selectedRegion = useMapStore((s) => s.selectedRegion);
@@ -18,6 +23,11 @@ function useUrlSync() {
     const params = new URLSearchParams(window.location.search);
     const loc = params.get("loc");
     const region = params.get("region");
+    const cat = params.get("cat");
+    if (cat && cat in CATEGORIES) {
+      mapStore.setFilters({ categories: [cat as CategoryId] });
+      mapStore.setSheet(true);
+    }
     if (loc && locationById(loc)) mapStore.selectLocation(loc);
     else if (region && regionById(region)) mapStore.selectRegion(region as NonNullable<ReturnType<typeof regionById>>["id"]);
   }, []);
@@ -25,10 +35,49 @@ function useUrlSync() {
     const url = new URL(window.location.href);
     url.searchParams.delete("loc");
     url.searchParams.delete("region");
+    url.searchParams.delete("cat");
     if (selectedId) url.searchParams.set("loc", selectedId);
     else if (selectedRegion) url.searchParams.set("region", selectedRegion);
     if (url.toString() !== window.location.href) window.history.replaceState(null, "", url);
   }, [selectedId, selectedRegion]);
+}
+
+/** /?progress=CODE carries finds over from another device. Asks first: links get shared. */
+function ProgressImport() {
+  const [incoming, setIncoming] = useState<{ ids: string[]; fresh: number } | null>(null);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("progress");
+    if (!code) return;
+    url.searchParams.delete("progress");
+    window.history.replaceState(null, "", url);
+    const found = peekProgress(code);
+    if (found?.fresh) queueMicrotask(() => setIncoming(found));
+  }, []);
+  if (!incoming) return null;
+  return (
+    <div className="toast" role="alertdialog" aria-label="Add finds from another device">
+      <p>
+        <strong>
+          {incoming.fresh} {incoming.fresh === 1 ? "find" : "finds"} from another device.
+        </strong>{" "}
+        Add them to this one?
+      </p>
+      <button
+        type="button"
+        className="btn btn--sunset btn--sm"
+        onClick={() => {
+          progress.merge(incoming.ids);
+          setIncoming(null);
+        }}
+      >
+        Add them
+      </button>
+      <button type="button" className="text-btn" onClick={() => setIncoming(null)}>
+        No thanks
+      </button>
+    </div>
+  );
 }
 
 function PitchButton() {
@@ -85,6 +134,7 @@ export default function MapExplorer({
   ticker?: ReactNode;
 }) {
   useUrlSync();
+  useEffect(() => mapStore.restoreSettings(), []);
   return (
     <section className={`explorer explorer--${variant}`} id="map" aria-label="Interactive map">
       <GeoMap editMode={editMode} />
@@ -94,13 +144,17 @@ export default function MapExplorer({
           <Icon name="target" size={18} />
         </button>
         <PitchButton />
-        <button type="button" className="map-tool" onClick={() => mapStore.startPicking()} aria-label="Pin a find">
-          <Icon name="pinPlus" size={18} />
-        </button>
+        <MapLayers />
+        {FEATURES.submissions && (
+          <button type="button" className="map-tool" onClick={() => mapStore.startPicking()} aria-label="Pin a find" title="Pin a find">
+            <Icon name="pinPlus" size={18} />
+          </button>
+        )}
         <ZoomButtons />
         <Compass />
       </div>
       <RouteCard />
+      <ProgressImport />
       <p className="map-credit">Real-world Florida as Leonida&apos;s stand-in · in-game layout differs · zones approximate</p>
       {editMode && <p className="edit-flag">Curator mode: click the map to copy coordinates</p>}
       <VoiceGuide />

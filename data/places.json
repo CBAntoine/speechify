@@ -1,0 +1,4281 @@
+[
+ {
+  "id": "vice-dale-county",
+  "name": "Vice-Dale County",
+  "type": "county",
+  "parent": "Leonida",
+  "region": "vice-city",
+  "about": "Vice City's home county: beaches, the big airport and farm country down south.",
+  "lng": -80.45,
+  "lat": 25.62,
+  "radiusKm": 35
+ },
+ {
+  "id": "vice-city",
+  "name": "Vice City",
+  "type": "city",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "The big neon city: downtown towers, a cruise port and a couple of dozen neighbourhoods.",
+  "lng": -80.205,
+  "lat": 25.775,
+  "radiusKm": 10
+ },
+ {
+  "id": "vice-beach",
+  "name": "Vice Beach",
+  "type": "city",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "The beach city next door: art deco hotels, nightclubs and a long strip of sand.",
+  "lng": -80.1335,
+  "lat": 25.8055,
+  "radiusKm": 5
+ },
+ {
+  "id": "hamlet",
+  "name": "Hamlet",
+  "aliases": [
+   "Hamlet City"
+  ],
+  "type": "town",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "Farm town at the bottom of the mainland, with a big prison, a speedway and the road to the Keys.",
+  "lng": -80.4775,
+  "lat": 25.4687,
+  "radiusKm": 4.5
+ },
+ {
+  "id": "hamlet-correctional-facility",
+  "name": "Hamlet Correctional Facility",
+  "aliases": [
+   "Hamlet Correctional Institution",
+   "Hamlet Correctional"
+  ],
+  "type": "landmark",
+  "parent": "Hamlet",
+  "region": "vice-city",
+  "about": "The maximum-security prison where Jason picks Lucia up on her release.",
+  "lng": -80.487,
+  "lat": 25.505,
+  "radiusKm": 1
+ },
+ {
+  "id": "boone-speedway",
+  "name": "Boone Speedway",
+  "type": "landmark",
+  "parent": "Hamlet",
+  "region": "vice-city",
+  "about": "Race track that hosts two elimination races.",
+  "lng": -80.515,
+  "lat": 25.44,
+  "radiusKm": 1
+ },
+ {
+  "id": "nova-auto-junkyard",
+  "name": "Nova Auto Junkyard",
+  "type": "landmark",
+  "parent": "Hamlet",
+  "region": "vice-city",
+  "about": "M7 gang junkyard and Illegal Operation, with a lowrider parked in the garage.",
+  "lng": -80.459,
+  "lat": 25.477,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "cicada-avenue",
+  "name": "Cicada Avenue",
+  "aliases": [
+   "Cicada Ave"
+  ],
+  "type": "street",
+  "parent": "Hamlet",
+  "region": "vice-city",
+  "about": "Hamlet's main drag, running up into Bluegrass farm country.",
+  "lng": -80.4777,
+  "lat": 25.488,
+  "radiusKm": 2
+ },
+ {
+  "id": "southpoint-airfield",
+  "name": "Southpoint Airfield",
+  "aliases": [
+   "South Point Airfield"
+  ],
+  "type": "landmark",
+  "parent": "Hamlet",
+  "region": "vice-city",
+  "about": "Abandoned airfield south of Hamlet with a locked bunker that ties into the UFO mystery.",
+  "lng": -80.48,
+  "lat": 25.405,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "fuzzard-drain-canal",
+  "name": "Fuzzard Drain Canal",
+  "type": "river",
+  "parent": "Hamlet",
+  "region": "vice-city",
+  "about": "The canal that marks the top edge of Hamlet.",
+  "lng": -80.44,
+  "lat": 25.512,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "bluegrass",
+  "name": "Bluegrass",
+  "type": "region",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "Quiet farm country between Vice City and Hamlet, topped by a giant radio mast.",
+  "lng": -80.455,
+  "lat": 25.578,
+  "radiusKm": 5
+ },
+ {
+  "id": "bluegrass-antenna-mast",
+  "name": "Bluegrass Antenna Mast",
+  "aliases": [
+   "Bluegrass radio tower"
+  ],
+  "type": "landmark",
+  "parent": "Bluegrass",
+  "region": "vice-city",
+  "about": "Very tall radio mast you can BASE jump from. The literal Easter egg nest is at the top.",
+  "lng": -80.462,
+  "lat": 25.533,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "south-vice-dale-county",
+  "name": "South Vice-Dale County",
+  "aliases": [
+   "South Vice-Dale"
+  ],
+  "type": "region",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "The southern outskirts: a quarry, canals and a payday loan store.",
+  "lng": -80.345,
+  "lat": 25.555,
+  "radiusKm": 5
+ },
+ {
+  "id": "apollo-aggregates",
+  "name": "Apollo Aggregates",
+  "type": "landmark",
+  "parent": "South Vice-Dale County",
+  "region": "vice-city",
+  "about": "Quarry with a stunt jump over Calderone Avenue.",
+  "lng": -80.372,
+  "lat": 25.543,
+  "radiusKm": 1
+ },
+ {
+  "id": "t-h-power-station",
+  "name": "T.H. Power Station",
+  "aliases": [
+   "Turtle Head Power Station",
+   "Tortoise Head Power Station",
+   "Tortoise Head"
+  ],
+  "type": "landmark",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "Seaside power station with odd mutated wildlife and two drone courses.",
+  "lng": -80.331,
+  "lat": 25.435,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "west-vice-dale-county",
+  "name": "West Vice-Dale County",
+  "aliases": [
+   "West Vice-Dale"
+  ],
+  "type": "region",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "The western edge of the metro area: warehouses, a landfill and the highway out to Kelly County.",
+  "lng": -80.395,
+  "lat": 25.795,
+  "radiusKm": 5
+ },
+ {
+  "id": "west-vice-dale-county-landfill",
+  "name": "West Vice-Dale County Landfill",
+  "type": "landmark",
+  "parent": "West Vice-Dale County",
+  "region": "vice-city",
+  "about": "A hill of trash with a stunt jump down onto Cargo Road.",
+  "lng": -80.352,
+  "lat": 25.858,
+  "radiusKm": 1
+ },
+ {
+  "id": "three-toe-lake",
+  "name": "Three Toe Lake",
+  "type": "lake",
+  "parent": "West Vice-Dale County",
+  "region": "vice-city",
+  "about": "Small lake west of the airport, next to the giant Vice City sign.",
+  "lng": -80.358,
+  "lat": 25.783,
+  "radiusKm": 1
+ },
+ {
+  "id": "vice-city-sign",
+  "name": "Vice City Sign",
+  "type": "landmark",
+  "parent": "West Vice-Dale County",
+  "region": "vice-city",
+  "about": "The huge Vice City sign from the trailers. You can scan it as a landmark.",
+  "lng": -80.33,
+  "lat": 25.788,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "vice-city-international-airport",
+  "name": "Vice City International Airport",
+  "aliases": [
+   "VCIA",
+   "VCI Airport"
+  ],
+  "type": "landmark",
+  "parent": "Vice-Dale County",
+  "region": "vice-city",
+  "about": "The state's main airport, ringed by warehouses, parking garages and motels.",
+  "lng": -80.287,
+  "lat": 25.795,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "downtown",
+  "name": "Downtown",
+  "aliases": [
+   "Downtown Vice City"
+  ],
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "The business district: skyscrapers, big banks and the Sahara Arena.",
+  "lng": -80.1925,
+  "lat": 25.7748,
+  "radiusKm": 1
+ },
+ {
+  "id": "crosstown",
+  "name": "Crosstown",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Working-class district by the freeway junction, home to the abandoned Marbelle Hotel.",
+  "lng": -80.2005,
+  "lat": 25.7905,
+  "radiusKm": 0.9
+ },
+ {
+  "id": "marbelle-hotel",
+  "name": "Marbelle Hotel",
+  "type": "landmark",
+  "parent": "Crosstown",
+  "region": "vice-city",
+  "about": "Abandoned, haunted hotel with a Silent Hill nod and a safe on the ground floor.",
+  "lng": -80.2005,
+  "lat": 25.782,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "jack-of-hearts",
+  "name": "Jack of Hearts",
+  "type": "landmark",
+  "parent": "Crosstown",
+  "region": "vice-city",
+  "about": "Boobie Ike's strip club, near where Crosstown meets Bayside. Its dancers have their own card set.",
+  "lng": -80.1975,
+  "lat": 25.7962,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "stockyard",
+  "name": "Stockyard",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Street art, tattoo shops and converted warehouses. Raul works from here.",
+  "lng": -80.199,
+  "lat": 25.804,
+  "radiusKm": 0.9
+ },
+ {
+  "id": "vice-decor-district",
+  "name": "Vice Decor District",
+  "aliases": [
+   "Decor District"
+  ],
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Upmarket shopping streets full of jewellers and designer stores.",
+  "lng": -80.193,
+  "lat": 25.813,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "la-perle",
+  "name": "La Perle",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Haitian-Caribbean neighbourhood with a boatyard, bright shops and San4San gang spots.",
+  "lng": -80.1985,
+  "lat": 25.826,
+  "radiusKm": 1.1
+ },
+ {
+  "id": "janjaks-garage",
+  "name": "Janjak's Garage",
+  "type": "landmark",
+  "parent": "La Perle",
+  "region": "vice-city",
+  "about": "San4San garage and Illegal Operation. The safe code is on the office fridge.",
+  "lng": -80.2008,
+  "lat": 25.8195,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "drip-drops",
+  "name": "Drip Drops",
+  "aliases": [
+   "Illegal Sneaker Trade"
+  ],
+  "type": "landmark",
+  "parent": "La Perle",
+  "region": "vice-city",
+  "about": "Sneaker shop hiding San4San's Illegal Sneaker Trade operation.",
+  "lng": -80.1925,
+  "lat": 25.8315,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "del-rio-boulevard",
+  "name": "Del Rio Boulevard",
+  "aliases": [
+   "Del Rio Blvd"
+  ],
+  "type": "street",
+  "parent": "La Perle",
+  "region": "vice-city",
+  "about": "La Perle's main southern street, handy for finding Janjak's Garage.",
+  "lng": -80.1985,
+  "lat": 25.8222,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "bayside",
+  "name": "Bayside",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Bayfront flats near Stockyard, and your home base in Chapter 3.",
+  "lng": -80.188,
+  "lat": 25.7965,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "vice-city-heights-apartments",
+  "name": "Vice City Heights Apartments",
+  "aliases": [
+   "VC Heights Apts"
+  ],
+  "type": "landmark",
+  "parent": "Bayside",
+  "region": "vice-city",
+  "about": "Boobie Ike's building. Apartment 201 is the Chapter 3 safehouse.",
+  "lng": -80.1895,
+  "lat": 25.7995,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "panos-plaza",
+  "name": "Panos Plaza",
+  "type": "landmark",
+  "parent": "Bayside",
+  "region": "vice-city",
+  "about": "Huge plaza building off Catalan Boulevard with an art museum inside.",
+  "lng": -80.1877,
+  "lat": 25.7885,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "flam",
+  "name": "FLAM",
+  "aliases": [
+   "Future Leonida Art Museum"
+  ],
+  "type": "landmark",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Waterfront art museum next to the arena, printed on the map as FLAM.",
+  "lng": -80.1862,
+  "lat": 25.7859,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "sahara-arena",
+  "name": "Sahara Arena",
+  "type": "landmark",
+  "parent": "Downtown",
+  "region": "vice-city",
+  "about": "Downtown's big arena on the bay.",
+  "lng": -80.187,
+  "lat": 25.7814,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "catalan-boulevard",
+  "name": "Catalan Boulevard",
+  "aliases": [
+   "Catalan Blvd"
+  ],
+  "type": "street",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "The long bayfront road from Downtown up through Bayside.",
+  "lng": -80.1893,
+  "lat": 25.7915,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "tequesta",
+  "name": "Tequesta",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "High-rise district by the bay, with one of the city's biggest banks.",
+  "lng": -80.1935,
+  "lat": 25.761,
+  "radiusKm": 0.9
+ },
+ {
+  "id": "sinfrontera-national-bank",
+  "name": "Sinfrontera National Bank",
+  "type": "landmark",
+  "parent": "Tequesta",
+  "region": "vice-city",
+  "about": "Big bank in Tequesta that anchors one of the main heists.",
+  "lng": -80.1912,
+  "lat": 25.7645,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "tequesta-retreat",
+  "name": "Tequesta Retreat",
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Little high-rise island beside Tequesta, home to the Akio Hotel.",
+  "lng": -80.1855,
+  "lat": 25.769,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "little-cuba",
+  "name": "Little Cuba",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Cuban quarter with bakeries and busy streets, run by the Guardia Brothers.",
+  "lng": -80.2195,
+  "lat": 25.7655,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "casa-guardia",
+  "name": "Casa Guardia",
+  "type": "landmark",
+  "parent": "Little Cuba",
+  "region": "vice-city",
+  "about": "The Guardia Brothers' headquarters and one of the richest hideouts to raid.",
+  "lng": -80.206,
+  "lat": 25.7698,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "saber-shipping-yard",
+  "name": "Saber Shipping Yard",
+  "type": "landmark",
+  "parent": "Little Cuba",
+  "region": "vice-city",
+  "about": "Guardia Brothers dock yard. Don't mix it up with the Shipping Facility in Balsero.",
+  "lng": -80.2098,
+  "lat": 25.7738,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "rockridge",
+  "name": "Rockridge",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "River neighbourhood across from Balsero, and the home of Fleeca Field.",
+  "lng": -80.2125,
+  "lat": 25.7785,
+  "radiusKm": 0.9
+ },
+ {
+  "id": "fleeca-field",
+  "name": "Fleeca Field",
+  "type": "landmark",
+  "parent": "Rockridge",
+  "region": "vice-city",
+  "about": "The Vice City Manatees' football stadium.",
+  "lng": -80.2197,
+  "lat": 25.7783,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "balsero",
+  "name": "Balsero",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Industrial district by the airport: rail yard, warehouses, casino and gun runners.",
+  "lng": -80.279,
+  "lat": 25.8225,
+  "radiusKm": 1.8
+ },
+ {
+  "id": "balsero-rail-yard",
+  "name": "Balsero Rail Yard",
+  "type": "landmark",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Freight yard in the middle of Balsero's industry.",
+  "lng": -80.305,
+  "lat": 25.835,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "tisha-wocka-flea-market",
+  "name": "Tisha-Wocka Flea Market",
+  "aliases": [
+   "Tisha-Wocka"
+  ],
+  "type": "landmark",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Sprawling flea market with a pool table and stalls to poke around.",
+  "lng": -80.302,
+  "lat": 25.8245,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "merlins-palace-casino",
+  "name": "Merlin's Palace Casino",
+  "type": "landmark",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Balsero's casino.",
+  "lng": -80.263,
+  "lat": 25.812,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "westbrook-drive",
+  "name": "Westbrook Drive",
+  "type": "street",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Industrial road through Balsero, seen in a trailer street race.",
+  "lng": -80.273,
+  "lat": 25.8105,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "saber-shipping-facility",
+  "name": "Saber Shipping Facility",
+  "type": "landmark",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Guardia Brothers warehouse whose office holds the clue to three safe codes.",
+  "lng": -80.2705,
+  "lat": 25.808,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "black-eagle-warehouse",
+  "name": "Black Eagle Warehouse",
+  "type": "landmark",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Locked gun warehouse with a keypad office and a rare rifle in the safe.",
+  "lng": -80.2925,
+  "lat": 25.8155,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "leonida-carrier-warehouse",
+  "name": "Leonida Carrier Warehouse",
+  "type": "landmark",
+  "parent": "Balsero",
+  "region": "vice-city",
+  "about": "Arms dealers' warehouse and Illegal Operation. Drop in through the roof hatch.",
+  "lng": -80.2549,
+  "lat": 25.8046,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "salton",
+  "name": "Salton",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Motels, condos and street races in the airport's shadow.",
+  "lng": -80.29,
+  "lat": 25.766,
+  "radiusKm": 1.3
+ },
+ {
+  "id": "southside",
+  "name": "Southside",
+  "aliases": [
+   "Southside Vice City"
+  ],
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "PTT Youngin$ territory at the southern edge of the city.",
+  "lng": -80.357,
+  "lat": 25.607,
+  "radiusKm": 2
+ },
+ {
+  "id": "el-joven-boulevard",
+  "name": "El Joven Boulevard",
+  "aliases": [
+   "El Joven Blvd"
+  ],
+  "type": "street",
+  "parent": "Southside",
+  "region": "vice-city",
+  "about": "Southside's main street, where the gang garage sits.",
+  "lng": -80.3525,
+  "lat": 25.6165,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "kamar-devon-community-center",
+  "name": "Kamar Devon Community Center",
+  "type": "landmark",
+  "parent": "Southside",
+  "region": "vice-city",
+  "about": "Community centre used as a PTT Youngin$ hideout and Illegal Operation.",
+  "lng": -80.363,
+  "lat": 25.6,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "peacock-bay",
+  "name": "Peacock Bay",
+  "type": "neighborhood",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Bayfront neighbourhood with a marina and City Hall.",
+  "lng": -80.241,
+  "lat": 25.73,
+  "radiusKm": 1.3
+ },
+ {
+  "id": "peacock-estates",
+  "name": "Peacock Estates",
+  "type": "neighborhood",
+  "parent": "Peacock Bay",
+  "region": "vice-city",
+  "about": "Homes in Peacock Bay, with a couple of standout cars to scan.",
+  "lng": -80.2515,
+  "lat": 25.7195,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "vice-city-hall",
+  "name": "Vice City Hall",
+  "type": "landmark",
+  "parent": "Peacock Bay",
+  "region": "vice-city",
+  "about": "City Hall, in Peacock Bay.",
+  "lng": -80.2343,
+  "lat": 25.7278,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "port-vice-city",
+  "name": "Port Vice City",
+  "aliases": [
+   "VC Port",
+   "PortViceCity"
+  ],
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "The container port and cruise terminal, on its own island.",
+  "lng": -80.168,
+  "lat": 25.7735,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "catalan-bay",
+  "name": "Catalan Bay",
+  "type": "landmark",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "The bay between Vice City and Vice Beach, dotted with rich islands and bridges.",
+  "lng": -80.1535,
+  "lat": 25.7615,
+  "radiusKm": 2
+ },
+ {
+  "id": "catalan-key",
+  "name": "Catalan Key",
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Island with the Oceanarium at one end and a stadium in the middle.",
+  "lng": -80.157,
+  "lat": 25.6935,
+  "radiusKm": 1.6
+ },
+ {
+  "id": "vice-city-oceanarium",
+  "name": "Vice City Oceanarium",
+  "type": "landmark",
+  "parent": "Catalan Key",
+  "region": "vice-city",
+  "about": "Marine park with a mermaid display by the docks.",
+  "lng": -80.1655,
+  "lat": 25.7335,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "courtland-park-stadium",
+  "name": "Courtland Park Stadium",
+  "aliases": [
+   "Courtland Park"
+  ],
+  "type": "landmark",
+  "parent": "Catalan Key",
+  "region": "vice-city",
+  "about": "Stadium in the middle of Catalan Key. Its sign is a landmark scan.",
+  "lng": -80.158,
+  "lat": 25.709,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "gloriana-key",
+  "name": "Gloriana Key",
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Small bay island with a rowing club, a water plant and two street races.",
+  "lng": -80.1545,
+  "lat": 25.7475,
+  "radiusKm": 1
+ },
+ {
+  "id": "aqua-stadium",
+  "name": "Aqua Stadium",
+  "type": "landmark",
+  "parent": "Gloriana Key",
+  "region": "vice-city",
+  "about": "Old waterside stadium on Gloriana Key and a landmark scan.",
+  "lng": -80.1702,
+  "lat": 25.7427,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "dalton-island",
+  "name": "Dalton Island",
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Ferry island with the Ivory Towers apartments, a big sculpture and three drone courses.",
+  "lng": -80.143,
+  "lat": 25.7597,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "waxman-island",
+  "name": "Waxman Island",
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Bay island with a zoo, a Pay 'n' Spray and the Dalton Island ferry.",
+  "lng": -80.1765,
+  "lat": 25.7855,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "chatfield-storage-logistics",
+  "name": "Chatfield Storage & Logistics",
+  "aliases": [
+   "Chatfield Storage"
+  ],
+  "type": "landmark",
+  "parent": "Waxman Island",
+  "region": "vice-city",
+  "about": "Car thieves' storage yard and Illegal Operation on Waxman Island.",
+  "lng": -80.1775,
+  "lat": 25.7848,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "wildland-zoo",
+  "name": "Wildland Zoo",
+  "type": "landmark",
+  "parent": "Waxman Island",
+  "region": "vice-city",
+  "about": "Zoo on Waxman Island that you can walk around.",
+  "lng": -80.1747,
+  "lat": 25.7871,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "starfish-island",
+  "name": "Starfish Island",
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Mansion island, home to Dante's place and a rare Thrax.",
+  "lng": -80.1503,
+  "lat": 25.7773,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "rialto-islands",
+  "name": "Rialto Islands",
+  "aliases": [
+   "Venetian Islands"
+  ],
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "A string of smart residential islands in the middle of the bay.",
+  "lng": -80.1642,
+  "lat": 25.7903,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "catalan-island",
+  "name": "Catalan Island",
+  "type": "island",
+  "parent": "Rialto Islands",
+  "region": "vice-city",
+  "about": "The Rialto island closest to the city side.",
+  "lng": -80.1703,
+  "lat": 25.7902,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "vespucci-island",
+  "name": "Vespucci Island",
+  "type": "island",
+  "parent": "Rialto Islands",
+  "region": "vice-city",
+  "about": "Rialto island known for one heavily guarded mansion.",
+  "lng": -80.1568,
+  "lat": 25.791,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "vespucci-mansion",
+  "name": "Vespucci Mansion",
+  "type": "landmark",
+  "parent": "Vespucci Island",
+  "region": "vice-city",
+  "about": "Guarded mansion and Illegal Operation with rare cars and guns inside.",
+  "lng": -80.1588,
+  "lat": 25.7917,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "casanova-island",
+  "name": "Casanova Island",
+  "type": "island",
+  "parent": "Rialto Islands",
+  "region": "vice-city",
+  "about": "Rialto island of houses along Setaria Way. One has a locked garage worth opening.",
+  "lng": -80.1492,
+  "lat": 25.7916,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "salton-memorial-island",
+  "name": "Salton Memorial Island",
+  "aliases": [
+   "Salton Island"
+  ],
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Tiny island with the Blanco Memorial, part of the Four Horses puzzle.",
+  "lng": -80.1526,
+  "lat": 25.786,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "leaf-links",
+  "name": "Leaf Links",
+  "aliases": [
+   "Leaf Links Golf Club"
+  ],
+  "type": "island",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "Golf-course island ringed by huge mansions.",
+  "lng": -80.1415,
+  "lat": 25.8787,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "north-vice-city",
+  "name": "North Vice City",
+  "type": "region",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "The city's northern half, from Crosstown up to La Perle.",
+  "lng": -80.205,
+  "lat": 25.812,
+  "radiusKm": 3.5
+ },
+ {
+  "id": "south-vice-city",
+  "name": "South Vice City",
+  "type": "region",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "The city's southern half: Downtown, Little Cuba, the airport and Southside.",
+  "lng": -80.235,
+  "lat": 25.75,
+  "radiusKm": 8
+ },
+ {
+  "id": "friends-of-freedom-memorial",
+  "name": "Friends of Freedom Memorial",
+  "aliases": [
+   "Friends of Freedom"
+  ],
+  "type": "landmark",
+  "parent": "Downtown",
+  "region": "vice-city",
+  "about": "War memorial to President Joe Russo. An old man here starts the bunker mystery.",
+  "lng": -80.1875,
+  "lat": 25.7775,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "leonida-point",
+  "name": "Leonida Point",
+  "aliases": [
+   "Leonida Point Tower"
+  ],
+  "type": "landmark",
+  "parent": "Downtown",
+  "region": "vice-city",
+  "about": "Downtown tower with a rare helicopter on the roof.",
+  "lng": -80.1886,
+  "lat": 25.7725,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "akio-hotel",
+  "name": "Akio Hotel",
+  "type": "landmark",
+  "parent": "Tequesta Retreat",
+  "region": "vice-city",
+  "about": "Island hotel with a standout car parked out front.",
+  "lng": -80.1853,
+  "lat": 25.7662,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "neo-paloma",
+  "name": "Neo Paloma",
+  "aliases": [
+   "Neo Paloma Apartments"
+  ],
+  "type": "landmark",
+  "parent": "Tequesta",
+  "region": "vice-city",
+  "about": "Tequesta apartment tower. Check the roof for a helicopter.",
+  "lng": -80.1921,
+  "lat": 25.7578,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "big-entrance",
+  "name": "Big Entrance",
+  "type": "landmark",
+  "parent": "Dalton Island",
+  "region": "vice-city",
+  "about": "Big gold sculpture you can scan. There's a stunt jump here too.",
+  "lng": -80.1421,
+  "lat": 25.7612,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "ivory-towers",
+  "name": "Ivory Towers",
+  "aliases": [
+   "Ivory Towers Apartments"
+  ],
+  "type": "landmark",
+  "parent": "Dalton Island",
+  "region": "vice-city",
+  "about": "Island apartments with a pool opponent and a drone course.",
+  "lng": -80.1455,
+  "lat": 25.7615,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "blanco-memorial",
+  "name": "Blanco Memorial",
+  "type": "landmark",
+  "parent": "Salton Memorial Island",
+  "region": "vice-city",
+  "about": "Monument with four statues of the same founder. You can scan it.",
+  "lng": -80.1526,
+  "lat": 25.7848,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "banquet-bay-marina",
+  "name": "Banquet Bay Marina",
+  "type": "landmark",
+  "parent": "Peacock Bay",
+  "region": "vice-city",
+  "about": "The marina in Peacock Bay.",
+  "lng": -80.2352,
+  "lat": 25.7257,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "sound4sound-studio",
+  "name": "Sound4Sound Studio",
+  "aliases": [
+   "San4San Recording Studio"
+  ],
+  "type": "landmark",
+  "parent": "North Vice City",
+  "region": "vice-city",
+  "about": "San4San recording studio and Illegal Operation, with a rare Windsor inside.",
+  "lng": -80.211,
+  "lat": 25.8085,
+  "radiusKm": 2
+ },
+ {
+  "id": "la-perle-trap-house",
+  "name": "La Perle Trap House",
+  "type": "landmark",
+  "parent": "La Perle",
+  "region": "vice-city",
+  "about": "San4San Illegal Operation with a rare Toros parked outside.",
+  "lng": -80.1963,
+  "lat": 25.8212,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "cigar-import-front",
+  "name": "Cigar Import Front",
+  "aliases": [
+   "Palmis Liquor"
+  ],
+  "type": "landmark",
+  "parent": "La Perle",
+  "region": "vice-city",
+  "about": "Liquor store hiding a small Illegal Operation in the back room.",
+  "lng": -80.1995,
+  "lat": 25.817,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "zenons-pawn-shop",
+  "name": "Zenon's Pawn Shop",
+  "type": "landmark",
+  "parent": "La Perle",
+  "region": "vice-city",
+  "about": "Pawn shop that sells guns too. A Kitty Litter Lab is over the road.",
+  "lng": -80.2045,
+  "lat": 25.8235,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "parlor-apartments",
+  "name": "Parlor Apartments",
+  "type": "landmark",
+  "parent": "Vice City",
+  "region": "vice-city",
+  "about": "San4San apartment block and one of the richer Illegal Operations.",
+  "lng": -80.1862,
+  "lat": 25.8075,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "southside-trap-house",
+  "name": "Southside Trap House",
+  "type": "landmark",
+  "parent": "Southside",
+  "region": "vice-city",
+  "about": "PTT Youngin$ Illegal Operation. You need the Ultimate Edition.",
+  "lng": -80.349,
+  "lat": 25.603,
+  "radiusKm": 1
+ },
+ {
+  "id": "illegal-goods-store",
+  "name": "Illegal Goods Store",
+  "aliases": [
+   "PTT Youngin$ Compound",
+   "PTT Youngin$ Illegal Goods Store"
+  ],
+  "type": "landmark",
+  "parent": "Southside",
+  "region": "vice-city",
+  "about": "PTT Youngin$ Illegal Operation. You need the Ultimate Edition.",
+  "lng": -80.3505,
+  "lat": 25.6178,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "slator-towing-inc",
+  "name": "Slator Towing Inc",
+  "aliases": [
+   "Slator Towing",
+   "Slator Towing Inc."
+  ],
+  "type": "landmark",
+  "parent": "Salton",
+  "region": "vice-city",
+  "about": "Tow yard and Illegal Operation with a rare Phoenix to steal.",
+  "lng": -80.2895,
+  "lat": 25.7568,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "ocean-beach",
+  "name": "Ocean Beach",
+  "type": "neighborhood",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "Art deco hotels, nightclubs and banks along the southern beachfront.",
+  "lng": -80.1325,
+  "lat": 25.7785,
+  "radiusKm": 1.1
+ },
+ {
+  "id": "washington-beach",
+  "name": "Washington Beach",
+  "type": "neighborhood",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "The top half of Vice Beach, and your base in Chapter 4.",
+  "lng": -80.1255,
+  "lat": 25.8095,
+  "radiusKm": 1.1
+ },
+ {
+  "id": "y-hotel",
+  "name": "Y Hotel",
+  "aliases": [
+   "The Y Hotel"
+  ],
+  "type": "landmark",
+  "parent": "Washington Beach",
+  "region": "vice-city",
+  "about": "The hotel Jason and Lucia live in during Chapter 4.",
+  "lng": -80.1227,
+  "lat": 25.8135,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "dominion-hotel",
+  "name": "Dominion Hotel",
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Art deco hotel with red umbrellas, seen in the second trailer.",
+  "lng": -80.1296,
+  "lat": 25.7895,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "shore-drive",
+  "name": "Shore Drive",
+  "aliases": [
+   "Shore Dr"
+  ],
+  "type": "street",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "The beachfront drive through Ocean Beach.",
+  "lng": -80.1303,
+  "lat": 25.781,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "harborside-avenue",
+  "name": "Harborside Avenue",
+  "aliases": [
+   "Harborside Ave"
+  ],
+  "type": "street",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Bayside road in Ocean Beach, near the police headquarters.",
+  "lng": -80.1415,
+  "lat": 25.785,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "thompson-avenue",
+  "name": "Thompson Avenue",
+  "aliases": [
+   "Thompson Ave"
+  ],
+  "type": "street",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Ocean Beach street with a Fleeca bank on it.",
+  "lng": -80.1352,
+  "lat": 25.7888,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "penmarch-isle",
+  "name": "Penmarch Isle",
+  "type": "island",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "Bay island with a hospital, a big parking garage and a rooftop helicopter.",
+  "lng": -80.1395,
+  "lat": 25.8122,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "st-vitus-medical-center",
+  "name": "St. Vitus Medical Center",
+  "type": "landmark",
+  "parent": "Penmarch Isle",
+  "region": "vice-city",
+  "about": "The bay islands' hospital.",
+  "lng": -80.1411,
+  "lat": 25.8134,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "oldby-island",
+  "name": "Oldby Island",
+  "type": "island",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "Small bay island with a gym, a hotel and a graffiti tag to scan.",
+  "lng": -80.1438,
+  "lat": 25.8007,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "washington-island",
+  "name": "Washington Island",
+  "type": "island",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "Bay island where a certain forensic analyst keeps a flat, near a drone shop.",
+  "lng": -80.1335,
+  "lat": 25.8195,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "flamingo-island",
+  "name": "Flamingo Island",
+  "type": "island",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "One of the small islands that belong to Vice Beach.",
+  "lng": -80.1312,
+  "lat": 25.8262,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "atlantic-island",
+  "name": "Atlantic Island",
+  "type": "island",
+  "parent": "Vice Beach",
+  "region": "vice-city",
+  "about": "One of the small areas that belong to Vice Beach.",
+  "lng": -80.1245,
+  "lat": 25.8275,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "crimson-palms-condominiums",
+  "name": "Crimson Palms Condominiums",
+  "aliases": [
+   "Crimson Palms"
+  ],
+  "type": "landmark",
+  "parent": "Washington Beach",
+  "region": "vice-city",
+  "about": "Condos with the Gold Rush Tempesta parked round the back.",
+  "lng": -80.1222,
+  "lat": 25.8185,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "vice-beach-police-headquarters",
+  "name": "Vice Beach Police Headquarters",
+  "aliases": [
+   "Vice Beach Police Station",
+   "Vice Beach Police Department"
+  ],
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Where the Vice Beach cops are based.",
+  "lng": -80.1402,
+  "lat": 25.7815,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "atlantis-hotel",
+  "name": "Atlantis Hotel",
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Seafront hotel on Shore Drive.",
+  "lng": -80.1306,
+  "lat": 25.7795,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "zimmermann-parking-garage",
+  "name": "Zimmermann Parking Garage",
+  "aliases": [
+   "Dolly and Darrel Zimmermann Parking Garage"
+  ],
+  "type": "landmark",
+  "parent": "Penmarch Isle",
+  "region": "vice-city",
+  "about": "Parking garage with a stunt jump.",
+  "lng": -80.1428,
+  "lat": 25.8128,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "ocean-beach-lab",
+  "name": "Ocean Beach Lab",
+  "type": "landmark",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Illegal Operation with a safe and a one-off pistol.",
+  "lng": -80.1362,
+  "lat": 25.7758,
+  "radiusKm": 1
+ },
+ {
+  "id": "koko-boulevard",
+  "name": "Koko Boulevard",
+  "aliases": [
+   "Koko Blvd"
+  ],
+  "type": "street",
+  "parent": "Ocean Beach",
+  "region": "vice-city",
+  "about": "Ocean Beach street with a rare Growler parked on level two of its car park.",
+  "lng": -80.1392,
+  "lat": 25.7712,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "mariana-county",
+  "name": "Mariana County",
+  "type": "county",
+  "parent": "Leonida",
+  "region": "grassrivers",
+  "about": "Swamp, islands and rich beach towns. The story starts here.",
+  "lng": -81.08,
+  "lat": 25.47,
+  "radiusKm": 55
+ },
+ {
+  "id": "leonida-keys",
+  "name": "Leonida Keys",
+  "aliases": [
+   "The Keys"
+  ],
+  "type": "region",
+  "parent": "Mariana County",
+  "region": "leonida-keys",
+  "about": "Laid-back islands, bars and boats, with smugglers never far away.",
+  "lng": -80.9,
+  "lat": 24.8,
+  "radiusKm": 45
+ },
+ {
+  "id": "key-lento",
+  "name": "Key Lento",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Jason's home town in Chapter 1: bars, boatyards and dodgy cargo.",
+  "lng": -80.445,
+  "lat": 25.09,
+  "radiusKm": 5
+ },
+ {
+  "id": "jasons-house",
+  "name": "Jason's House",
+  "aliases": [
+   "Leonida Keys Safehouse"
+  ],
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Jason's stilt house and your first safehouse.",
+  "lng": -80.4165,
+  "lat": 25.1205,
+  "radiusKm": 1
+ },
+ {
+  "id": "rusty-anchor",
+  "name": "The Rusty Anchor",
+  "aliases": [
+   "Rusty Anchor"
+  ],
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Key Lento's go-to bar, with a pool table.",
+  "lng": -80.436,
+  "lat": 25.097,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "brians-boat-works-marina",
+  "name": "Brian's Boat Works & Marina",
+  "aliases": [
+   "Brian's Marina"
+  ],
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Brian Heder's boatyard, where Jason picks up early work.",
+  "lng": -80.424,
+  "lat": 25.11,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "sunbelt-highway",
+  "name": "Sunbelt Highway",
+  "type": "street",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Key Lento's main road, better known as US-1.",
+  "lng": -80.4745,
+  "lat": 25.0595,
+  "radiusKm": 2
+ },
+ {
+  "id": "lento-causeway",
+  "name": "Lento Causeway",
+  "aliases": [
+   "Keys Causeway"
+  ],
+  "type": "street",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "The toll road that links the mainland to the Keys.",
+  "lng": -80.395,
+  "lat": 25.195,
+  "radiusKm": 3
+ },
+ {
+  "id": "ocean-sound-road",
+  "name": "Ocean Sound Road",
+  "aliases": [
+   "State Route 1A"
+  ],
+  "type": "street",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Back road from Key Lento up to Corsair Key.",
+  "lng": -80.345,
+  "lat": 25.197,
+  "radiusKm": 3
+ },
+ {
+  "id": "keylime-causeway",
+  "name": "Keylime Causeway",
+  "type": "street",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "The long bridge between the upper and lower Keys.",
+  "lng": -81.16,
+  "lat": 24.703,
+  "radiusKm": 5
+ },
+ {
+  "id": "corsair-key",
+  "name": "Corsair Key",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Quiet, swampy key with real flamingos at its southern tip.",
+  "lng": -80.3095,
+  "lat": 25.2562,
+  "radiusKm": 3
+ },
+ {
+  "id": "peregrine-bay",
+  "name": "Peregrine Bay",
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "leonida-keys",
+  "about": "Sheltered bay between Hamlet and the first keys, with a sunken fighter jet nearby.",
+  "lng": -80.325,
+  "lat": 25.33,
+  "radiusKm": 3
+ },
+ {
+  "id": "gambit-bay",
+  "name": "Gambit Bay",
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "leonida-keys",
+  "about": "Bay by Key Lento, on the boat route to Cottonmouth Lake in Gone Fishing.",
+  "lng": -80.47,
+  "lat": 25.165,
+  "radiusKm": 3
+ },
+ {
+  "id": "shoeless-keys",
+  "name": "Shoeless Keys",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Tiny mangrove islands. One has a grand piano sitting in the middle of it.",
+  "lng": -80.64,
+  "lat": 25.01,
+  "radiusKm": 5
+ },
+ {
+  "id": "leonida-straits",
+  "name": "Leonida Straits",
+  "aliases": [
+   "Straits of Leonida"
+  ],
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "leonida-keys",
+  "about": "Open water off Key Lento, good for fishing and handy for smugglers.",
+  "lng": -80.3,
+  "lat": 24.95,
+  "radiusKm": 6
+ },
+ {
+  "id": "trawls-deep",
+  "name": "Trawls Deep",
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "A named patch of water that belongs to Key Lento.",
+  "lng": -80.36,
+  "lat": 25.02,
+  "radiusKm": 3
+ },
+ {
+  "id": "abismo-key",
+  "name": "Abismo Key",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Stepping-stone key with a strange carcass on its south shore and a galleon offshore.",
+  "lng": -81.41,
+  "lat": 24.658,
+  "radiusKm": 3
+ },
+ {
+  "id": "maroon-key",
+  "name": "Maroon Key",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Lower key with an off-limits military site.",
+  "lng": -81.49,
+  "lat": 24.6731,
+  "radiusKm": 2
+ },
+ {
+  "id": "maroon-key-air-force-station",
+  "name": "Maroon Key Air Force Station",
+  "type": "landmark",
+  "parent": "Maroon Key",
+  "region": "leonida-keys",
+  "about": "Restricted site on Maroon Key. Its rusty tower has a comic card at the top.",
+  "lng": -81.505,
+  "lat": 24.6984,
+  "radiusKm": 1
+ },
+ {
+  "id": "permit-keys",
+  "name": "Permit Keys",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Sandy islets with a beach party, a wrecked spy ship and a rare pistol.",
+  "lng": -81.588,
+  "lat": 24.635,
+  "radiusKm": 3
+ },
+ {
+  "id": "southwind",
+  "name": "Southwind",
+  "type": "town",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Small island town near the air base, with a seaplane strip and a gun shop.",
+  "lng": -81.657,
+  "lat": 24.598,
+  "radiusKm": 3
+ },
+ {
+  "id": "southwind-creek",
+  "name": "Southwind Creek",
+  "type": "river",
+  "parent": "Southwind",
+  "region": "leonida-keys",
+  "about": "Narrow channel separating the town from the air base.",
+  "lng": -81.67,
+  "lat": 24.588,
+  "radiusKm": 1
+ },
+ {
+  "id": "goose-key",
+  "name": "Goose Key",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "The key at the end of the line, shared with the air station.",
+  "lng": -81.7,
+  "lat": 24.592,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "mile-zero-air-station",
+  "name": "Mile Zero Air Station",
+  "aliases": [
+   "Mile Zero"
+  ],
+  "type": "landmark",
+  "parent": "Goose Key",
+  "region": "leonida-keys",
+  "about": "Military air base and the earliest place to grab a fighter jet.",
+  "lng": -81.689,
+  "lat": 24.576,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "saltrock-bridge",
+  "name": "Saltrock Bridge",
+  "type": "landmark",
+  "parent": "Mile Zero Air Station",
+  "region": "leonida-keys",
+  "about": "Bridge by the air station with a stunt jump.",
+  "lng": -81.726,
+  "lat": 24.572,
+  "radiusKm": 1
+ },
+ {
+  "id": "riquezas-keys",
+  "name": "Riquezas Keys",
+  "type": "island",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Remote islands with a radar dome, an old watchtower and a sunken ship.",
+  "lng": -81.93,
+  "lat": 24.565,
+  "radiusKm": 4
+ },
+ {
+  "id": "leonida-bay",
+  "name": "Leonida Bay",
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Wide, lonely bay with a lighthouse and mysterious ruins on the seabed.",
+  "lng": -81.5,
+  "lat": 25.4,
+  "radiusKm": 12
+ },
+ {
+  "id": "burg-facility-1",
+  "name": "BURG Facility 1",
+  "aliases": [
+   "BURG Industries Facility #1"
+  ],
+  "type": "landmark",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "Abandoned underwater lab with a safe and a meteorite inside.",
+  "lng": -81.848,
+  "lat": 24.578,
+  "radiusKm": 2
+ },
+ {
+  "id": "burg-facility-4",
+  "name": "BURG Facility 4",
+  "type": "landmark",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "One of five underwater BURG research stations.",
+  "lng": -81.7,
+  "lat": 24.69,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "burg-facility-5",
+  "name": "BURG Facility 5",
+  "type": "landmark",
+  "parent": "Leonida Keys",
+  "region": "leonida-keys",
+  "about": "One of five underwater BURG research stations.",
+  "lng": -80.26,
+  "lat": 25.09,
+  "radiusKm": 3
+ },
+ {
+  "id": "grassrivers",
+  "name": "Grassrivers",
+  "type": "region",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Airboats, mangroves and a lot of alligators.",
+  "lng": -80.9,
+  "lat": 25.6,
+  "radiusKm": 25
+ },
+ {
+  "id": "grassrivers-visitor-center",
+  "name": "Grassrivers Visitor Center",
+  "type": "landmark",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "Tourist stop with rental lockers, a rooftop card and a roadside sculpture.",
+  "lng": -80.77,
+  "lat": 25.755,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "pelican-valley",
+  "name": "Pelican Valley",
+  "type": "region",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "Prime Skunk Ape country, full of poachers and airboats.",
+  "lng": -80.73,
+  "lat": 25.42,
+  "radiusKm": 16
+ },
+ {
+  "id": "manatee-motel",
+  "name": "Manatee Motel",
+  "aliases": [
+   "Manatee Hotel"
+  ],
+  "type": "landmark",
+  "parent": "Pelican Valley",
+  "region": "grassrivers",
+  "about": "Rundown motel the Kingfishers use to move exotic animals.",
+  "lng": -80.62,
+  "lat": 25.48,
+  "radiusKm": 2
+ },
+ {
+  "id": "cottonmouth-lake",
+  "name": "Cottonmouth Lake",
+  "type": "lake",
+  "parent": "Pelican Valley",
+  "region": "grassrivers",
+  "about": "Lake with a Kingfishers camp on the north shore and a trailer safe to the south-west.",
+  "lng": -80.855,
+  "lat": 25.21,
+  "radiusKm": 3
+ },
+ {
+  "id": "sunrise-rv-park",
+  "name": "Sunrise RV Park",
+  "type": "landmark",
+  "parent": "Cottonmouth Lake",
+  "region": "grassrivers",
+  "about": "Kingfishers' trailer camp and Illegal Operation with a dockside safe.",
+  "lng": -80.8505,
+  "lat": 25.247,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "wetman-bay",
+  "name": "Wetman Bay",
+  "type": "landmark",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "Bay with fishing shacks run by poachers and odd carcasses to scan.",
+  "lng": -80.99,
+  "lat": 25.29,
+  "radiusKm": 3
+ },
+ {
+  "id": "gullet-marsh",
+  "name": "Gullet Marsh",
+  "type": "region",
+  "parent": "Pelican Valley",
+  "region": "grassrivers",
+  "about": "Swamp where Bigfoot sightings and giant crabs are a real problem.",
+  "lng": -80.8,
+  "lat": 25.345,
+  "radiusKm": 4
+ },
+ {
+  "id": "pelican-valley-research-outpost",
+  "name": "Pelican Valley Research Outpost",
+  "aliases": [
+   "Crab lab",
+   "Pelican Valley crab outpost"
+  ],
+  "type": "landmark",
+  "parent": "Gullet Marsh",
+  "region": "grassrivers",
+  "about": "Abandoned lab with mutant crabs, a coded safe and a locked boathouse.",
+  "lng": -80.803,
+  "lat": 25.322,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "pelican-river",
+  "name": "Pelican River",
+  "type": "river",
+  "parent": "Pelican Valley",
+  "region": "grassrivers",
+  "about": "River out of the swamp, and the place to look for the Skunk Ape.",
+  "lng": -80.595,
+  "lat": 25.505,
+  "radiusKm": 4
+ },
+ {
+  "id": "turkey-creek",
+  "name": "Turkey Creek",
+  "type": "river",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "A named creek somewhere in the Grassrivers.",
+  "lng": -80.93,
+  "lat": 25.42,
+  "radiusKm": 3
+ },
+ {
+  "id": "atlee-river",
+  "name": "Atlee River",
+  "type": "river",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "Swamp river on the Hamlet side of the Grassrivers.",
+  "lng": -80.6,
+  "lat": 25.4,
+  "radiusKm": 3
+ },
+ {
+  "id": "watson-bay",
+  "name": "Watson Bay",
+  "aliases": [
+   "Watson Bay City"
+  ],
+  "type": "town",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Stilt-house fishing town with a fracking site next door.",
+  "lng": -81.385,
+  "lat": 25.858,
+  "radiusKm": 3.5
+ },
+ {
+  "id": "seabell-avenue",
+  "name": "Seabell Avenue",
+  "aliases": [
+   "Seabell Ave"
+  ],
+  "type": "street",
+  "parent": "Watson Bay",
+  "region": "grassrivers",
+  "about": "Watson Bay street with a big motel on it.",
+  "lng": -81.375,
+  "lat": 25.862,
+  "radiusKm": 1
+ },
+ {
+  "id": "paradise-rv-park",
+  "name": "Paradise RV Park",
+  "type": "landmark",
+  "parent": "Watson Bay",
+  "region": "grassrivers",
+  "about": "Trailer park just outside town. A Dominator Buggy waits in its garage.",
+  "lng": -81.364,
+  "lat": 25.856,
+  "radiusKm": 1
+ },
+ {
+  "id": "royal-bay-marina",
+  "name": "Royal Bay Marina",
+  "type": "landmark",
+  "parent": "Watson Bay",
+  "region": "grassrivers",
+  "about": "Marina warehouse with a locked safe upstairs.",
+  "lng": -81.3935,
+  "lat": 25.8535,
+  "radiusKm": 1
+ },
+ {
+  "id": "pelican-valley-shale-extraction-facility",
+  "name": "Pelican Valley Shale Extraction Facility",
+  "type": "landmark",
+  "parent": "Watson Bay",
+  "region": "grassrivers",
+  "about": "Globe Oil's fracking site outside Watson Bay.",
+  "lng": -81.3,
+  "lat": 25.8,
+  "radiusKm": 2
+ },
+ {
+  "id": "mill-station-radar-base",
+  "name": "Mill Station Radar Base",
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Old radar base used as an Illegal Operation, with a stat boost inside.",
+  "lng": -81.35,
+  "lat": 25.92,
+  "radiusKm": 3
+ },
+ {
+  "id": "bobcat-key",
+  "name": "Bobcat Key",
+  "type": "island",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Fishing island next to Watson Bay, with a runway and a cartel warehouse.",
+  "lng": -81.465,
+  "lat": 25.892,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "henry-j-edwards-airport",
+  "name": "Henry J Edwards Airport",
+  "aliases": [
+   "Bobcat Key airport"
+  ],
+  "type": "landmark",
+  "parent": "Bobcat Key",
+  "region": "grassrivers",
+  "about": "Small island airport where planes and a few rare cars wait.",
+  "lng": -81.45,
+  "lat": 25.872,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "palmer-fishing-warehouse",
+  "name": "Palmer Fishing Warehouse",
+  "type": "landmark",
+  "parent": "Bobcat Key",
+  "region": "grassrivers",
+  "about": "Cartel-run fish warehouse and Illegal Operation with a safe upstairs.",
+  "lng": -81.472,
+  "lat": 25.902,
+  "radiusKm": 1
+ },
+ {
+  "id": "bobcat-bight",
+  "name": "Bobcat Bight",
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Bay on the Gulf coast, just below Capri.",
+  "lng": -81.835,
+  "lat": 26.07,
+  "radiusKm": 3
+ },
+ {
+  "id": "tola-bay",
+  "name": "Tola Bay",
+  "type": "landmark",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "Quiet western bay, not far from a hidden weed factory.",
+  "lng": -81.545,
+  "lat": 25.905,
+  "radiusKm": 3
+ },
+ {
+  "id": "industrial-weed-grow",
+  "name": "Industrial Weed Grow",
+  "type": "landmark",
+  "parent": "North Mariana County",
+  "region": "grassrivers",
+  "about": "Heavily guarded weed factory you can raid at any point in the story.",
+  "lng": -81.475,
+  "lat": 25.95,
+  "radiusKm": 2
+ },
+ {
+  "id": "north-mariana-county",
+  "name": "North Mariana County",
+  "type": "region",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Rural north of the county, with a quarry, a weed factory and plenty of collectibles.",
+  "lng": -81.15,
+  "lat": 25.98,
+  "radiusKm": 20
+ },
+ {
+  "id": "nehrling-river",
+  "name": "Nehrling River",
+  "type": "river",
+  "parent": "North Mariana County",
+  "region": "grassrivers",
+  "about": "River along the Kelly County line. Good for fishing and flying under bridges.",
+  "lng": -81.35,
+  "lat": 26.04,
+  "radiusKm": 5
+ },
+ {
+  "id": "big-pine",
+  "name": "Big Pine",
+  "type": "region",
+  "parent": "North Mariana County",
+  "region": "grassrivers",
+  "about": "Pine woods hiding a coded government bunker with a tank in it.",
+  "lng": -80.99,
+  "lat": 25.79,
+  "radiusKm": 4
+ },
+ {
+  "id": "sahara-network-data-center",
+  "name": "Sahara Network Data Center",
+  "type": "landmark",
+  "parent": "North Mariana County",
+  "region": "grassrivers",
+  "about": "Lonely server farm at the edge of the swamp.",
+  "lng": -80.59,
+  "lat": 25.712,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "breakwater-quarry",
+  "name": "Breakwater Quarry",
+  "type": "landmark",
+  "parent": "North Mariana County",
+  "region": "grassrivers",
+  "about": "Quarry full of stunt jumps, with cards from four different sets.",
+  "lng": -80.625,
+  "lat": 25.775,
+  "radiusKm": 2
+ },
+ {
+  "id": "capri",
+  "name": "Capri",
+  "aliases": [
+   "City of Capri"
+  ],
+  "type": "city",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Gulf-side city with a long pier, a country club and the Grand Turkey curiosity.",
+  "lng": -81.795,
+  "lat": 26.142,
+  "radiusKm": 5
+ },
+ {
+  "id": "beacon-circle",
+  "name": "Beacon Circle",
+  "type": "landmark",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "The round park and shopping streets in the middle of town.",
+  "lng": -81.789,
+  "lat": 26.147,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "rusty-town",
+  "name": "Rusty Town",
+  "type": "neighborhood",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "Old riverside industry turned trendy.",
+  "lng": -81.788,
+  "lat": 26.177,
+  "radiusKm": 0.9
+ },
+ {
+  "id": "capri-pier",
+  "name": "Capri Pier",
+  "type": "landmark",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "Long pier off the hotel strip.",
+  "lng": -81.8056,
+  "lat": 26.1315,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "tortoise-lake",
+  "name": "Tortoise Lake",
+  "type": "lake",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "City lake with collectible cards around its edge.",
+  "lng": -81.762,
+  "lat": 26.153,
+  "radiusKm": 1
+ },
+ {
+  "id": "muspachee-river",
+  "name": "Muspachee River",
+  "type": "river",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "River that marks the top of Capri, with Rusty Town on its bank.",
+  "lng": -81.785,
+  "lat": 26.215,
+  "radiusKm": 4
+ },
+ {
+  "id": "capri-sound",
+  "name": "Capri Sound",
+  "type": "landmark",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "The bay in front of Capri. Belpoint is on the far side.",
+  "lng": -81.87,
+  "lat": 26.14,
+  "radiusKm": 4
+ },
+ {
+  "id": "belpoint",
+  "name": "Belpoint",
+  "aliases": [
+   "Belpoint Island"
+  ],
+  "type": "island",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "Gulf island with a lighthouse, flamingos and a wrecked yacht with a safe.",
+  "lng": -82.08,
+  "lat": 26.438,
+  "radiusKm": 6
+ },
+ {
+  "id": "belpoint-lighthouse",
+  "name": "Belpoint Lighthouse",
+  "type": "landmark",
+  "parent": "Belpoint",
+  "region": "grassrivers",
+  "about": "Metal lighthouse at the bottom of Belpoint.",
+  "lng": -82.0145,
+  "lat": 26.453,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "belpoint-strait",
+  "name": "Belpoint Strait",
+  "type": "landmark",
+  "parent": "Belpoint",
+  "region": "grassrivers",
+  "about": "One of the last dives in Kenton's treasure hunt is here.",
+  "lng": -82,
+  "lat": 26.33,
+  "radiusKm": 3
+ },
+ {
+  "id": "gulf-of-leonida",
+  "name": "Gulf of Leonida",
+  "type": "landmark",
+  "parent": "Mariana County",
+  "region": "grassrivers",
+  "about": "The big stretch of sea along the state's west side.",
+  "lng": -82.3,
+  "lat": 25.95,
+  "radiusKm": 20
+ },
+ {
+  "id": "sunset-drive",
+  "name": "Sunset Drive",
+  "aliases": [
+   "Sunset Dr"
+  ],
+  "type": "street",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Key Lento street with a few things to scan and collect.",
+  "lng": -80.4515,
+  "lat": 25.0835,
+  "radiusKm": 1
+ },
+ {
+  "id": "christmas-house",
+  "name": "Christmas House",
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "House you can't miss, thanks to its festive lights. Scan it for a curiosity.",
+  "lng": -80.4532,
+  "lat": 25.0818,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "plunge-masters-dive-center",
+  "name": "Plunge Masters Dive Center",
+  "aliases": [
+   "Plunge Masters",
+   "Plunge Masters Deep Sea Chalet"
+  ],
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Dive center with a scannable mural round the back.",
+  "lng": -80.4492,
+  "lat": 25.0852,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "wonder-whale",
+  "name": "The Wonder Whale",
+  "aliases": [
+   "Wonder Whale"
+  ],
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Shop and whale statue in Key Lento.",
+  "lng": -80.4562,
+  "lat": 25.0775,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "dolphin-drive",
+  "name": "Dolphin Drive",
+  "aliases": [
+   "Dolphin Dr"
+  ],
+  "type": "street",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Street with a party house. Its garage hides the Spiderweb Coquette.",
+  "lng": -80.4115,
+  "lat": 25.1235,
+  "radiusKm": 1
+ },
+ {
+  "id": "exotic-animals-front",
+  "name": "Exotic Animals Front",
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Illegal Operation behind a liquor store.",
+  "lng": -80.4205,
+  "lat": 25.1165,
+  "radiusKm": 1
+ },
+ {
+  "id": "barrage-gun-supply",
+  "name": "Barrage Gun Supply",
+  "aliases": [
+   "Barrage"
+  ],
+  "type": "landmark",
+  "parent": "Southwind",
+  "region": "leonida-keys",
+  "about": "The gun shop at the far end of the keys.",
+  "lng": -81.6461,
+  "lat": 24.6047,
+  "radiusKm": 1
+ },
+ {
+  "id": "sherwin-boatworks",
+  "name": "Sherwin Boatworks",
+  "type": "landmark",
+  "parent": "Southwind",
+  "region": "leonida-keys",
+  "about": "Boatyard with a little runway for seaplanes.",
+  "lng": -81.655,
+  "lat": 24.582,
+  "radiusKm": 1
+ },
+ {
+  "id": "fishing-shacks",
+  "name": "Fishing Shacks",
+  "aliases": [
+   "Kingfishers Fishing Shacks"
+  ],
+  "type": "landmark",
+  "parent": "Grassrivers",
+  "region": "grassrivers",
+  "about": "Kingfishers Illegal Operation at Wetman Bay.",
+  "lng": -80.9593,
+  "lat": 25.3191,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "watson-bay-safehouse",
+  "name": "Watson Bay Safehouse",
+  "type": "landmark",
+  "parent": "Watson Bay",
+  "region": "grassrivers",
+  "about": "La Polilla Negra hideout. The safe is under the upstairs microwave.",
+  "lng": -81.3845,
+  "lat": 25.872,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "sweetbay-road",
+  "name": "Sweetbay Road",
+  "aliases": [
+   "Sweetbay Rd"
+  ],
+  "type": "street",
+  "parent": "Watson Bay",
+  "region": "grassrivers",
+  "about": "Watson Bay road on the north bank.",
+  "lng": -81.3785,
+  "lat": 25.8665,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "vela-rota-drive",
+  "name": "Vela Rota Drive",
+  "aliases": [
+   "Vela Rota Dr"
+  ],
+  "type": "street",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "Capri street with a house and a car both covered in paint.",
+  "lng": -81.8064,
+  "lat": 26.1665,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "capri-city-jackals-stadium",
+  "name": "Capri City Jackals Stadium",
+  "aliases": [
+   "Jackals Stadium"
+  ],
+  "type": "landmark",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "Home of the Capri City Jackals.",
+  "lng": -81.742,
+  "lat": 26.135,
+  "radiusKm": 1
+ },
+ {
+  "id": "wymans-salvage-yard",
+  "name": "Wyman's Salvage Yard",
+  "type": "landmark",
+  "parent": "Capri",
+  "region": "grassrivers",
+  "about": "Scrapyard out past the highway.",
+  "lng": -81.735,
+  "lat": 26.122,
+  "radiusKm": 1
+ },
+ {
+  "id": "island-dreams",
+  "name": "Island Dreams",
+  "aliases": [
+   "Kenton's Shop",
+   "Kenton's Scuba Shop"
+  ],
+  "type": "landmark",
+  "parent": "Key Lento",
+  "region": "leonida-keys",
+  "about": "Kenton's dive shop. Borrow gear, take his boat and sell him what you find.",
+  "lng": -80.4335,
+  "lat": 25.0896,
+  "radiusKm": 1
+ },
+ {
+  "id": "kelly-county",
+  "name": "Kelly County",
+  "type": "county",
+  "parent": "Leonida",
+  "region": "port-gellhorn",
+  "about": "From a faded beach town to sugar fields, with biker gangs in between.",
+  "lng": -85.3,
+  "lat": 30.2,
+  "radiusKm": 45
+ },
+ {
+  "id": "port-gellhorn",
+  "name": "Port Gellhorn",
+  "type": "town",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Worn-out holiday town of motels and strip malls. Your base in Chapter 2.",
+  "lng": -85.6647,
+  "lat": 30.1744,
+  "radiusKm": 5
+ },
+ {
+  "id": "starlet-motel",
+  "name": "Starlet Motel",
+  "aliases": [
+   "The Starlet Motel"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Cheap motel that's home in Chapter 2. Grab the lobby flyer to start Kyle's farm jobs.",
+  "lng": -85.6,
+  "lat": 30.152,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "la-cascara-motel",
+  "name": "La Cascara Motel",
+  "aliases": [
+   "La Cascara Hotel",
+   "La Cascara"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Closed-down motel run by Kolt & Associates, with a safe in the gated top-floor room.",
+  "lng": -85.697,
+  "lat": 30.17,
+  "radiusKm": 1
+ },
+ {
+  "id": "brooks-boatworks",
+  "name": "Brooks Boatworks",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Gang-held boatyard. Its wall map gives you three safe codes.",
+  "lng": -85.697,
+  "lat": 30.207,
+  "radiusKm": 1
+ },
+ {
+  "id": "kingpin-bowling",
+  "name": "Kingpin Bowling",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Bowling alley and Kolt & Associates hideout with a safe in the back office.",
+  "lng": -85.645,
+  "lat": 30.148,
+  "radiusKm": 1
+ },
+ {
+  "id": "delights-cabaret-club",
+  "name": "Delights Cabaret Club",
+  "aliases": [
+   "Delights",
+   "Delights Cabaret"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "The town strip club, with a pool table and a safe job in Chapter 2.",
+  "lng": -85.662,
+  "lat": 30.156,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "june-warehouse",
+  "name": "June Warehouse",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Kolt & Associates warehouse and Illegal Operation.",
+  "lng": -85.6686,
+  "lat": 30.1584,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "gellhorn-avenue",
+  "name": "Gellhorn Avenue",
+  "aliases": [
+   "Gellhorn Ave"
+  ],
+  "type": "street",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Port Gellhorn street with the drive-in and the Pay 'n' Spray.",
+  "lng": -85.672,
+  "lat": 30.1945,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "mckittrick-farm",
+  "name": "McKittrick Farm",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Kyle's strawberry farm. His mission chain tests odd ways of growing giant fruit.",
+  "lng": -85.52,
+  "lat": 30.18,
+  "radiusKm": 2
+ },
+ {
+  "id": "rodgers-ranch-shooting-range",
+  "name": "Rodgers Ranch & Shooting Range",
+  "aliases": [
+   "Rodgers Ranch",
+   "Rodgers Ranch Shooting Range"
+  ],
+  "type": "landmark",
+  "parent": "Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Outdoor shooting range. Sign a $5 waiver and try six ranges.",
+  "lng": -85.5623,
+  "lat": 30.0907,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "bocamar-bridge",
+  "name": "Bocamar Bridge",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "The tall road bridge between town and the port.",
+  "lng": -85.738,
+  "lat": 30.188,
+  "radiusKm": 1
+ },
+ {
+  "id": "wild-hog-point",
+  "name": "Wild Hog Point",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Headland with a radar dome to scan and a small airfield.",
+  "lng": -85.745,
+  "lat": 30.132,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "wild-hog-airfield",
+  "name": "Wild Hog Airfield",
+  "type": "landmark",
+  "parent": "Wild Hog Point",
+  "region": "port-gellhorn",
+  "about": "Small airfield where the flying job The Last Mile: Backseat Pilot begins.",
+  "lng": -85.7503,
+  "lat": 30.1523,
+  "radiusKm": 1
+ },
+ {
+  "id": "borrachero-sound",
+  "name": "Borrachero Sound",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Inlet and open water just off Wild Hog Point.",
+  "lng": -85.7,
+  "lat": 30.09,
+  "radiusKm": 3
+ },
+ {
+  "id": "crude-islands",
+  "name": "Crude Islands",
+  "type": "island",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Small offshore islands with decent fishing to the south.",
+  "lng": -85.735,
+  "lat": 30.03,
+  "radiusKm": 3
+ },
+ {
+  "id": "sandbars",
+  "name": "Sandbars",
+  "type": "island",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Low sandy islets off the Port Gellhorn coast.",
+  "lng": -85.63,
+  "lat": 30.015,
+  "radiusKm": 3
+ },
+ {
+  "id": "burg-facility-3",
+  "name": "BURG Facility 3",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "One of five underwater BURG research stations.",
+  "lng": -85.84,
+  "lat": 30.085,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "draper-island",
+  "name": "Draper Island",
+  "type": "island",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Busy industrial island and home to Port Leonida, the west coast docks.",
+  "lng": -85.815,
+  "lat": 30.205,
+  "radiusKm": 4
+ },
+ {
+  "id": "draper-bay",
+  "name": "Draper Bay",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "The bay between Port Gellhorn and its port island.",
+  "lng": -85.735,
+  "lat": 30.2,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "saputka-river",
+  "name": "Saputka River",
+  "type": "river",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "River along the top edge of Port Gellhorn.",
+  "lng": -85.65,
+  "lat": 30.225,
+  "radiusKm": 2
+ },
+ {
+  "id": "gellhorn",
+  "name": "Gellhorn",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Rough country south of Port Gellhorn, between the raceway and the state prison.",
+  "lng": -85.555,
+  "lat": 30.075,
+  "radiusKm": 3
+ },
+ {
+  "id": "gellhorn-raceway",
+  "name": "Gellhorn Raceway",
+  "aliases": [
+   "Gellhorn International Raceway"
+  ],
+  "type": "landmark",
+  "parent": "Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Race circuit with its own drag strip, just outside Port Gellhorn.",
+  "lng": -85.6,
+  "lat": 30.088,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "leonida-state-prison",
+  "name": "Leonida State Prison",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "The other big prison, out in the scrub south of Port Gellhorn.",
+  "lng": -85.4786,
+  "lat": 30.0318,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "burial-creek",
+  "name": "Burial Creek",
+  "type": "river",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Small creek with a great name.",
+  "lng": -85.535,
+  "lat": 30.035,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "north-kelly-county",
+  "name": "North Kelly County",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Back roads, small airstrips and woods between the coast and the mountains.",
+  "lng": -85.25,
+  "lat": 30.4,
+  "radiusKm": 8
+ },
+ {
+  "id": "frogswater",
+  "name": "Frogswater",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Muddy countryside with a mud track and an abandoned dino mini golf course.",
+  "lng": -85.29,
+  "lat": 30.2,
+  "radiusKm": 6
+ },
+ {
+  "id": "thrillbilly-mud-club",
+  "name": "Thrillbilly Mud Club",
+  "type": "landmark",
+  "parent": "Frogswater",
+  "region": "port-gellhorn",
+  "about": "Mud, hill climbs, swamp runs and six of the game's racing challenges.",
+  "lng": -85.23,
+  "lat": 30.255,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "dino-golf",
+  "name": "Dino Golf",
+  "type": "landmark",
+  "parent": "Frogswater",
+  "region": "port-gellhorn",
+  "about": "Abandoned dinosaur mini golf. Eighteen holes and free to play.",
+  "lng": -85.31,
+  "lat": 30.18,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "walker-farm",
+  "name": "Walker Farm",
+  "type": "landmark",
+  "parent": "Frogswater",
+  "region": "port-gellhorn",
+  "about": "Farm that hides an Illegal Operation.",
+  "lng": -85.33,
+  "lat": 30.22,
+  "radiusKm": 2
+ },
+ {
+  "id": "avery-allen-co-aviation-services",
+  "name": "Avery Allen & Co. Aviation Services",
+  "aliases": [
+   "Avery Allen & Co."
+  ],
+  "type": "landmark",
+  "parent": "North Kelly County",
+  "region": "port-gellhorn",
+  "about": "Small airstrip from Pete's deliveries. After midnight, a plane may land to meet a van.",
+  "lng": -85.23,
+  "lat": 30.32,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "manifest-canyon",
+  "name": "Manifest Canyon",
+  "type": "park",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Canyon with a trail, back-to-back stunt jumps and a globe monument by the road.",
+  "lng": -85.49,
+  "lat": 30.38,
+  "radiusKm": 6
+ },
+ {
+  "id": "farmer-scrumpys-red-apple-orchard",
+  "name": "Farmer Scrumpy's Red Apple Orchard",
+  "aliases": [
+   "Red Apple Orchard",
+   "Apple Farm",
+   "Farmer Scrumpy's Apple Orchard"
+  ],
+  "type": "landmark",
+  "parent": "Manifest Canyon",
+  "region": "port-gellhorn",
+  "about": "Apple farm with a locked garage. Its door code is hidden nearby.",
+  "lng": -85.56,
+  "lat": 30.372,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "monument-to-leonidan-supremacy",
+  "name": "Monument to Leonidan Supremacy",
+  "aliases": [
+   "Monument of Leonidan Supremacy",
+   "Four Horses Monument",
+   "Four Horsemen Monument"
+  ],
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Four Horses statue at the heart of a multi-statue puzzle.",
+  "lng": -85.635,
+  "lat": 30.31,
+  "radiusKm": 2
+ },
+ {
+  "id": "three-needles",
+  "name": "Three Needles",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "Named spot in the hills past Manifest Canyon.",
+  "lng": -85.385,
+  "lat": 30.385,
+  "radiusKm": 2
+ },
+ {
+  "id": "south-kelly-county",
+  "name": "South Kelly County",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Wide open farm and swamp country in the county's south.",
+  "lng": -81.36,
+  "lat": 26.46,
+  "radiusKm": 8
+ },
+ {
+  "id": "ambrosia",
+  "name": "Ambrosia",
+  "type": "town",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Sugar town run by a refinery and the Final Chapter bikers.",
+  "lng": -80.934,
+  "lat": 26.754,
+  "radiusKm": 4
+ },
+ {
+  "id": "allied-crystal",
+  "name": "Allied Crystal",
+  "aliases": [
+   "Allied Crystal sugar refinery"
+  ],
+  "type": "landmark",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "The sugar refinery that keeps the whole town going.",
+  "lng": -80.94,
+  "lat": 26.738,
+  "radiusKm": 1
+ },
+ {
+  "id": "hog-stars-garage",
+  "name": "Hog Stars Garage",
+  "type": "landmark",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "Final Chapter biker garage and Illegal Operation.",
+  "lng": -80.928,
+  "lat": 26.7435,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "irons-building-supply",
+  "name": "Irons Building Supply",
+  "type": "landmark",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "Building yard used by the Final Chapter as an Illegal Operation.",
+  "lng": -80.9174,
+  "lat": 26.755,
+  "radiusKm": 1
+ },
+ {
+  "id": "big-day-motel",
+  "name": "Big Day Motel",
+  "type": "landmark",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "Motel where a man in the Room 115 bathtub mutters the safe code.",
+  "lng": -80.948,
+  "lat": 26.76,
+  "radiusKm": 1
+ },
+ {
+  "id": "ambrosia-raceway",
+  "name": "Ambrosia Raceway",
+  "type": "landmark",
+  "parent": "North Kelly County",
+  "region": "ambrosia",
+  "about": "Small track for demolition, oval and figure-8 races.",
+  "lng": -81.09,
+  "lat": 26.83,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "emerald-springs",
+  "name": "Emerald Springs",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Riverside area with the Sky Ride and the Camp Moonflower sign.",
+  "lng": -81.02,
+  "lat": 26.612,
+  "radiusKm": 4
+ },
+ {
+  "id": "emerald-river",
+  "name": "Emerald River",
+  "type": "river",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Clear river that's good for sunfish.",
+  "lng": -81.06,
+  "lat": 26.56,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "camp-moonflower",
+  "name": "Camp Moonflower",
+  "type": "landmark",
+  "parent": "Emerald Springs",
+  "region": "ambrosia",
+  "about": "Old summer camp with a sign worth finding.",
+  "lng": -81.045,
+  "lat": 26.592,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "tuckers-citrus-farms",
+  "name": "Tucker's Citrus Farms",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Orange groves with a water tower you can scan as a landmark.",
+  "lng": -81.07,
+  "lat": 26.685,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "howe-dairy",
+  "name": "Howe Dairy",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Dairy with the Big Udder, a cow-print silo you can scan.",
+  "lng": -81.2,
+  "lat": 26.695,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "buckskin-swamp",
+  "name": "Buckskin Swamp",
+  "type": "region",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Swamp with mini golf, a lookout tower and a wooden dock for meditating.",
+  "lng": -80.99,
+  "lat": 26.435,
+  "radiusKm": 6
+ },
+ {
+  "id": "kowaachobee-reservation",
+  "name": "Kowaachobee Reservation",
+  "aliases": [
+   "Buckskin"
+  ],
+  "type": "town",
+  "parent": "Buckskin Swamp",
+  "region": "ambrosia",
+  "about": "Settlement in Buckskin Swamp with a cafe where you can play pool.",
+  "lng": -80.965,
+  "lat": 26.412,
+  "radiusKm": 3
+ },
+ {
+  "id": "king-gator-adventure-golf",
+  "name": "King Gator Adventure Golf",
+  "type": "landmark",
+  "parent": "Buckskin Swamp",
+  "region": "ambrosia",
+  "about": "Alligator-themed mini golf course.",
+  "lng": -81.015,
+  "lat": 26.452,
+  "radiusKm": 2
+ },
+ {
+  "id": "crossroad-park-minimall",
+  "name": "Crossroad Park Minimall",
+  "aliases": [
+   "Crossroad Park"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Strip mall where several Chapter 2 jobs start.",
+  "lng": -85.625,
+  "lat": 30.16,
+  "radiusKm": 1
+ },
+ {
+  "id": "port-leonida",
+  "name": "Port Leonida",
+  "type": "landmark",
+  "parent": "Draper Island",
+  "region": "port-gellhorn",
+  "about": "The working port behind most of Port Gellhorn's truck traffic.",
+  "lng": -85.8,
+  "lat": 30.236,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "hanks-waffles",
+  "name": "Hank's Waffles",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Waffle spot that points the way to the first missing person.",
+  "lng": -85.6855,
+  "lat": 30.189,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "kolt-associates-stash-house",
+  "name": "Kolt & Associates Stash House",
+  "aliases": [
+   "Stash House"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Kolt & Associates Illegal Operation on the north side of town.",
+  "lng": -85.678,
+  "lat": 30.2005,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "backroom-weed-front",
+  "name": "Backroom Weed Front",
+  "aliases": [
+   "Pearl House Hair Salon"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Hair salon with a small Illegal Operation in the back.",
+  "lng": -85.6525,
+  "lat": 30.152,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "gellhorn-fun-fair",
+  "name": "Gellhorn Fun Fair",
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Seaside funfair, long abandoned.",
+  "lng": -85.7,
+  "lat": 30.179,
+  "radiusKm": 1
+ },
+ {
+  "id": "gellhorn-drive-in-theater",
+  "name": "Gellhorn Drive-In Theater",
+  "aliases": [
+   "Gellhorn Drive-In"
+  ],
+  "type": "landmark",
+  "parent": "Port Gellhorn",
+  "region": "port-gellhorn",
+  "about": "Old drive-in cinema. A missing person turns up in the junkyard opposite.",
+  "lng": -85.6655,
+  "lat": 30.1905,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "gas-station-meth-front",
+  "name": "Gas Station Meth Front",
+  "type": "landmark",
+  "parent": "Emerald Springs",
+  "region": "ambrosia",
+  "about": "Low-security Illegal Operation at a gas station.",
+  "lng": -81.003,
+  "lat": 26.622,
+  "radiusKm": 2
+ },
+ {
+  "id": "selkie-hole",
+  "name": "Selkie Hole",
+  "aliases": [
+   "Selkie Hole Caves"
+  ],
+  "type": "landmark",
+  "parent": "Emerald Springs",
+  "region": "ambrosia",
+  "about": "Deep, winding dive caves. Look for glowing meteorites inside.",
+  "lng": -81.012,
+  "lat": 26.598,
+  "radiusKm": 2
+ },
+ {
+  "id": "sky-ride",
+  "name": "Sky Ride",
+  "type": "landmark",
+  "parent": "Emerald Springs",
+  "region": "ambrosia",
+  "about": "Riverside ride worth a stop on a collectible run.",
+  "lng": -81.031,
+  "lat": 26.604,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "acacia-street",
+  "name": "Acacia Street",
+  "aliases": [
+   "Acacia St"
+  ],
+  "type": "street",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "Central street with the Hog Stars biker garage on it.",
+  "lng": -80.931,
+  "lat": 26.7478,
+  "radiusKm": 1
+ },
+ {
+  "id": "reservoir-street",
+  "name": "Reservoir Street",
+  "aliases": [
+   "Reservoir St"
+  ],
+  "type": "street",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "Street with three standout cars to find, one at each end and one at the tire shop.",
+  "lng": -80.9335,
+  "lat": 26.761,
+  "radiusKm": 1
+ },
+ {
+  "id": "anti-sugar-residence",
+  "name": "Anti Sugar Residence",
+  "type": "landmark",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "House with a grudge against sugar. There's a standout Sungrazer in the garage.",
+  "lng": -80.956,
+  "lat": 26.746,
+  "radiusKm": 1
+ },
+ {
+  "id": "spaceship-house",
+  "name": "Spaceship House",
+  "type": "landmark",
+  "parent": "Ambrosia",
+  "region": "ambrosia",
+  "about": "House with a spaceship on it. Scan it for a curiosity.",
+  "lng": -80.942,
+  "lat": 26.7488,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "ambrosia-aviators",
+  "name": "Ambrosia Aviators",
+  "type": "landmark",
+  "parent": "Kelly County",
+  "region": "ambrosia",
+  "about": "Small airfield listed under Kelly County.",
+  "lng": -81.05,
+  "lat": 26.742,
+  "radiusKm": 4
+ },
+ {
+  "id": "kelly-river",
+  "name": "Kelly River",
+  "type": "river",
+  "parent": "Kelly County",
+  "region": "port-gellhorn",
+  "about": "One of Kelly County's rivers.",
+  "lng": -85.48,
+  "lat": 30.24,
+  "radiusKm": 5
+ },
+ {
+  "id": "leonard-county",
+  "name": "Leonard County",
+  "type": "county",
+  "parent": "Leonida",
+  "region": "leonard-county",
+  "about": "Suburbs and beaches down south, with a huge lake and a state park up north.",
+  "lng": -80.3,
+  "lat": 26.2,
+  "radiusKm": 35
+ },
+ {
+  "id": "south-leonard-county",
+  "name": "South Leonard County",
+  "type": "region",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Landfill country between Vice City and Belville, with a stunt jump at each end of the dump.",
+  "lng": -80.5,
+  "lat": 26.12,
+  "radiusKm": 8
+ },
+ {
+  "id": "waning-sands",
+  "name": "Waning Sands",
+  "type": "town",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Planned suburb of villas, golf courses and one enormous mall.",
+  "lng": -80.18,
+  "lat": 26.01,
+  "radiusKm": 5
+ },
+ {
+  "id": "evergreen-mall",
+  "name": "Evergreen Mall",
+  "aliases": [
+   "Evergreen Mall of Waning Sands"
+  ],
+  "type": "landmark",
+  "parent": "Waning Sands",
+  "region": "leonard-county",
+  "about": "Huge mall with a Top Fun Drones course and a bridge to fly under.",
+  "lng": -80.143,
+  "lat": 25.981,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "vinewood-beach",
+  "name": "Vinewood Beach",
+  "type": "neighborhood",
+  "parent": "Waning Sands",
+  "region": "leonard-county",
+  "about": "The beachfront part of Waning Sands.",
+  "lng": -80.1168,
+  "lat": 26.015,
+  "radiusKm": 1
+ },
+ {
+  "id": "sabal-palms",
+  "name": "Sabal Palms",
+  "type": "neighborhood",
+  "parent": "Waning Sands",
+  "region": "leonard-county",
+  "about": "Housing estate in Waning Sands.",
+  "lng": -80.21,
+  "lat": 26.035,
+  "radiusKm": 1
+ },
+ {
+  "id": "lake-bonner",
+  "name": "Lake Bonner",
+  "type": "neighborhood",
+  "parent": "Waning Sands",
+  "region": "leonard-county",
+  "about": "Estate with a very strict homeowners' association and a killer on the loose.",
+  "lng": -80.15,
+  "lat": 26.045,
+  "radiusKm": 1
+ },
+ {
+  "id": "leith-river",
+  "name": "Leith River",
+  "type": "river",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "The river that winds through Waning Sands.",
+  "lng": -80.15,
+  "lat": 26.115,
+  "radiusKm": 2
+ },
+ {
+  "id": "sundown-private-airfield",
+  "name": "Sundown Private Airfield",
+  "type": "landmark",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Where Pilot Pete's plane waits in Chapter 4, with a safe in the hangar.",
+  "lng": -80.24,
+  "lat": 26.001,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "mount-hailes-country-club",
+  "name": "Mount Hailes Country Club",
+  "aliases": [
+   "Mount Hailes Golf Club"
+  ],
+  "type": "landmark",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Golf club with a safe in its office. The golf flags on the wall give away the code.",
+  "lng": -80.26,
+  "lat": 26.96,
+  "radiusKm": 2
+ },
+ {
+  "id": "richard-barebone-state-park",
+  "name": "Richard Barebone State Park",
+  "type": "park",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Coastal park with an unfinished freeway bridge begging to be jumped.",
+  "lng": -80.115,
+  "lat": 27.005,
+  "radiusKm": 4
+ },
+ {
+  "id": "little-hardin-island",
+  "name": "Little Hardin Island",
+  "aliases": [
+   "Little Hardin"
+  ],
+  "type": "island",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Barrier islands with a haunted lighthouse, a ghost ship and a door to a hidden tunnel.",
+  "lng": -80.1055,
+  "lat": 27.045,
+  "radiusKm": 6
+ },
+ {
+  "id": "little-hardin-lighthouse",
+  "name": "Little Hardin Lighthouse",
+  "type": "landmark",
+  "parent": "Little Hardin Island",
+  "region": "leonard-county",
+  "about": "Old lighthouse with a ghost story attached.",
+  "lng": -80.138,
+  "lat": 27.1088,
+  "radiusKm": 1
+ },
+ {
+  "id": "sharktooth-island",
+  "name": "Sharktooth Island",
+  "aliases": [
+   "Shark Tooth Island"
+  ],
+  "type": "island",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "Tiny island hiding President Russo's bunker.",
+  "lng": -80.0465,
+  "lat": 26.774,
+  "radiusKm": 1
+ },
+ {
+  "id": "burg-facility-2",
+  "name": "BURG Facility 2",
+  "type": "landmark",
+  "parent": "Leonard County",
+  "region": "leonard-county",
+  "about": "One of five underwater BURG research stations.",
+  "lng": -79.99,
+  "lat": 27.045,
+  "radiusKm": 3
+ },
+ {
+  "id": "belville",
+  "name": "Belville",
+  "type": "city",
+  "parent": "Leonard County",
+  "region": "ambrosia",
+  "about": "Lakeside suburb where the cult-like Cellerica company has its campus. Andy lives here too.",
+  "lng": -80.668,
+  "lat": 26.685,
+  "radiusKm": 4
+ },
+ {
+  "id": "chateau-cellerica",
+  "name": "Chateau Cellerica",
+  "aliases": [
+   "Chateau Celerica",
+   "Cellerica estate"
+  ],
+  "type": "landmark",
+  "parent": "Belville",
+  "region": "ambrosia",
+  "about": "Gated community with a private airstrip and Cellerica boss Cecilia's mansion.",
+  "lng": -80.655,
+  "lat": 26.722,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "farm-fix-meth-lab",
+  "name": "Farm Fix Meth Lab",
+  "type": "landmark",
+  "parent": "Belville",
+  "region": "ambrosia",
+  "about": "Final Chapter drug lab with a safe upstairs.",
+  "lng": -80.676,
+  "lat": 26.728,
+  "radiusKm": 1
+ },
+ {
+  "id": "thirsty-wolf",
+  "name": "The Thirsty Wolf",
+  "aliases": [
+   "Biker Hideout",
+   "Thirsty Wolf"
+  ],
+  "type": "landmark",
+  "parent": "Leonard County",
+  "region": "ambrosia",
+  "about": "Biker bar and Final Chapter clubhouse with a chopper and a safe in the back.",
+  "lng": -80.805,
+  "lat": 26.692,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "lake-leonida",
+  "name": "Lake Leonida",
+  "type": "lake",
+  "parent": "Leonard County",
+  "region": "ambrosia",
+  "about": "The big lake in the middle of the state, with canal locks to the north.",
+  "lng": -80.83,
+  "lat": 26.95,
+  "radiusKm": 20
+ },
+ {
+  "id": "north-leonard-county",
+  "name": "North Leonard County",
+  "type": "region",
+  "parent": "Leonard County",
+  "region": "ambrosia",
+  "about": "Lake country up north, with a farm called the Free State of Henry Perculay.",
+  "lng": -80.7,
+  "lat": 27.26,
+  "radiusKm": 12
+ },
+ {
+  "id": "one-eyed-willies",
+  "name": "One-Eyed Willie's",
+  "type": "landmark",
+  "parent": "North Leonard County",
+  "region": "ambrosia",
+  "about": "Backwoods mod shop by the lake, part of the Ultimate Edition.",
+  "lng": -80.76,
+  "lat": 27.22,
+  "radiusKm": 2
+ },
+ {
+  "id": "freddies-bunker",
+  "name": "Freddie's Bunker",
+  "type": "landmark",
+  "parent": "North Leonard County",
+  "region": "ambrosia",
+  "about": "A bunker a short drive from One-Eyed Willie's.",
+  "lng": -80.825,
+  "lat": 27.225,
+  "radiusKm": 2
+ },
+ {
+  "id": "dwindle-wood-retirement-community",
+  "name": "Dwindle Wood Retirement Community",
+  "aliases": [
+   "Dwindling Wood Retirement Community",
+   "Dwindle Wood"
+  ],
+  "type": "landmark",
+  "parent": "Waning Sands",
+  "region": "leonard-county",
+  "about": "Retirement village full of custom rides. You may spot a resident out cruising in one.",
+  "lng": -80.1385,
+  "lat": 26.0165,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "flamingo-parkway",
+  "name": "Flamingo Parkway",
+  "aliases": [
+   "Flamingo Pkwy"
+  ],
+  "type": "street",
+  "parent": "Waning Sands",
+  "region": "leonard-county",
+  "about": "Rich road with five standout vehicles along it.",
+  "lng": -80.135,
+  "lat": 26.0235,
+  "radiusKm": 1
+ },
+ {
+  "id": "sands-of-time",
+  "name": "Sands of Time",
+  "aliases": [
+   "Sands of Time Assisted Living & Memory Care",
+   "Sands of Time Assisted Living"
+  ],
+  "type": "landmark",
+  "parent": "Vinewood Beach",
+  "region": "leonard-county",
+  "about": "Care home where a meteorite landed. The residents feel oddly young.",
+  "lng": -80.1195,
+  "lat": 26.0228,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "discovery-street",
+  "name": "Discovery Street",
+  "aliases": [
+   "Discovery St"
+  ],
+  "type": "street",
+  "parent": "Belville",
+  "region": "ambrosia",
+  "about": "Belville's main street, with the strip mall and the bank.",
+  "lng": -80.6715,
+  "lat": 26.6865,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "chastity-avenue",
+  "name": "Chastity Avenue",
+  "aliases": [
+   "Chastity Ave"
+  ],
+  "type": "street",
+  "parent": "Belville",
+  "region": "ambrosia",
+  "about": "Belville's other main road. Follow it north to the meth lab.",
+  "lng": -80.665,
+  "lat": 26.695,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "druthers-state-bank",
+  "name": "Druthers State Bank",
+  "type": "landmark",
+  "parent": "Belville",
+  "region": "ambrosia",
+  "about": "Belville's bank. A job here pays $15,000 to $45,000.",
+  "lng": -80.6745,
+  "lat": 26.684,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "harmony-drive",
+  "name": "Harmony Drive",
+  "aliases": [
+   "Harmony Dr"
+  ],
+  "type": "street",
+  "parent": "Belville",
+  "region": "ambrosia",
+  "about": "Street with a snake-shaped topiary in one of the backyards.",
+  "lng": -80.667,
+  "lat": 26.676,
+  "radiusKm": 1
+ },
+ {
+  "id": "lummox-county",
+  "name": "Lummox County",
+  "type": "county",
+  "parent": "Leonida",
+  "region": "mount-kalaga",
+  "about": "Mountains, logging towns and old gold mines across the top of the map.",
+  "lng": -84.25,
+  "lat": 30.55,
+  "radiusKm": 60
+ },
+ {
+  "id": "mount-kalaga-national-park",
+  "name": "Mount Kalaga National Park",
+  "type": "park",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Forest, peaks and rivers for hunting, camping and off-road racing.",
+  "lng": -83.4,
+  "lat": 30.47,
+  "radiusKm": 28
+ },
+ {
+  "id": "mount-kalaga",
+  "name": "Mount Kalaga",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "The state's highest peak, with a watchtower and a final meditation spot on top.",
+  "lng": -83.35,
+  "lat": 30.56,
+  "radiusKm": 3
+ },
+ {
+  "id": "stone-hills",
+  "name": "Stone Hills",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Western peak with a watchtower, a sawmill and a logging camp.",
+  "lng": -83.65,
+  "lat": 30.55,
+  "radiusKm": 4
+ },
+ {
+  "id": "switchback-point",
+  "name": "Switchback Point",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Low eastern peak with an off-road resort and a fire lookout.",
+  "lng": -83.1,
+  "lat": 30.52,
+  "radiusKm": 4
+ },
+ {
+  "id": "brets-cabin",
+  "name": "Bret's Cabin",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Hunter Bret Vogel's cabin, where the hunting jobs start.",
+  "lng": -83.34,
+  "lat": 30.61,
+  "radiusKm": 3
+ },
+ {
+  "id": "kalaga-river",
+  "name": "Kalaga River",
+  "type": "river",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Mountain river with a waterfall.",
+  "lng": -83.22,
+  "lat": 30.53,
+  "radiusKm": 3
+ },
+ {
+  "id": "pike-river",
+  "name": "Pike River",
+  "type": "river",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Park river with a small cabin community on its banks.",
+  "lng": -83.5,
+  "lat": 30.54,
+  "radiusKm": 3
+ },
+ {
+  "id": "west-kalaga",
+  "name": "West Kalaga",
+  "type": "region",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Roadside stop with a gas station, a taco place and a junk yard.",
+  "lng": -84.3,
+  "lat": 30.5,
+  "radiusKm": 4
+ },
+ {
+  "id": "kalaga-reservoir",
+  "name": "Kalaga Reservoir",
+  "type": "lake",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Mountain reservoir with a sunken car and unique guns around its shores.",
+  "lng": -82.6,
+  "lat": 30.45,
+  "radiusKm": 4
+ },
+ {
+  "id": "dawson-dam",
+  "name": "Dawson Dam",
+  "type": "landmark",
+  "parent": "Kalaga Reservoir",
+  "region": "mount-kalaga",
+  "about": "The dam that goes with the reservoir.",
+  "lng": -82.565,
+  "lat": 30.422,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "land-of-plenty-farm",
+  "name": "Land of Plenty Farm",
+  "aliases": [
+   "Land of Plenty Farms"
+  ],
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Farm with the Flower Powered Rancher parked in its barn.",
+  "lng": -82.535,
+  "lat": 30.395,
+  "radiusKm": 2
+ },
+ {
+  "id": "rusty-willis-jr-hunting-supplies",
+  "name": "Rusty Willis Jr. Hunting Supplies",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Hunting store that sells its own one-off gun, the Firebreak SM-69.",
+  "lng": -82.665,
+  "lat": 30.485,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "south-west-lummox-county",
+  "name": "South West Lummox County",
+  "aliases": [
+   "Southwest Lummox County"
+  ],
+  "type": "region",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Forest and back roads below Grayson, with a red fairy house hidden in the trees.",
+  "lng": -85.95,
+  "lat": 30.5,
+  "radiusKm": 8
+ },
+ {
+  "id": "grayson",
+  "name": "Grayson",
+  "type": "town",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Hidden mountain town by the sea, with a pet cemetery and a train station.",
+  "lng": -86.48,
+  "lat": 30.53,
+  "radiusKm": 3
+ },
+ {
+  "id": "grayson-pet-cemetery",
+  "name": "Grayson Pet Cemetery",
+  "aliases": [
+   "Pet Cemetery"
+  ],
+  "type": "landmark",
+  "parent": "Grayson",
+  "region": "mount-kalaga",
+  "about": "Creepy pet cemetery tied to the black cat mystery.",
+  "lng": -86.468,
+  "lat": 30.513,
+  "radiusKm": 1
+ },
+ {
+  "id": "san-malo-bay",
+  "name": "San Malo Bay",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "The bay below Grayson.",
+  "lng": -86.36,
+  "lat": 30.44,
+  "radiusKm": 5
+ },
+ {
+  "id": "zephyr-islands",
+  "name": "Zephyr Islands",
+  "type": "island",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Small islands off the north-west coast.",
+  "lng": -86.53,
+  "lat": 30.355,
+  "radiusKm": 3
+ },
+ {
+  "id": "featherstone-islands",
+  "name": "Featherstone Islands",
+  "type": "island",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Remote islands with a giant shipwreck and bits of rocket debris.",
+  "lng": -86.95,
+  "lat": 30.362,
+  "radiusKm": 4
+ },
+ {
+  "id": "wreck-of-the-meerwunder",
+  "name": "Wreck of the Meerwunder",
+  "aliases": [
+   "Meerwunder"
+  ],
+  "type": "landmark",
+  "parent": "Featherstone Islands",
+  "region": "mount-kalaga",
+  "about": "Huge beached shipwreck you can scan as a curiosity.",
+  "lng": -86.925,
+  "lat": 30.368,
+  "radiusKm": 1
+ },
+ {
+  "id": "rockledge-road",
+  "name": "Rockledge Road",
+  "aliases": [
+   "Rockledge Rd"
+  ],
+  "type": "street",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Winding mountain road that links Grayson with the mining country.",
+  "lng": -86.34,
+  "lat": 30.72,
+  "radiusKm": 5
+ },
+ {
+  "id": "bonanza",
+  "name": "Bonanza",
+  "type": "town",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Old gold-rush town by the northern sea.",
+  "lng": -86.22,
+  "lat": 30.965,
+  "radiusKm": 3.5
+ },
+ {
+  "id": "bonanza-giant",
+  "name": "Bonanza Giant",
+  "type": "landmark",
+  "parent": "Bonanza",
+  "region": "mount-kalaga",
+  "about": "Giant wooden man on a hill, and a landmark scan.",
+  "lng": -86.21,
+  "lat": 30.935,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "okchiloha-bay",
+  "name": "Okchiloha Bay",
+  "aliases": [
+   "Okchioha",
+   "Okchioha Bay"
+  ],
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Northern bay beside Bonanza, with decent sea fishing.",
+  "lng": -86.33,
+  "lat": 30.985,
+  "radiusKm": 2
+ },
+ {
+  "id": "carter-mining-boathouse",
+  "name": "Carter Mining Boathouse",
+  "type": "landmark",
+  "parent": "Bonanza",
+  "region": "mount-kalaga",
+  "about": "Illegal Operation in the far north. The safe code changes, so read the yellow note nearby.",
+  "lng": -86.24,
+  "lat": 30.99,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "macalister-gold-mine",
+  "name": "MacAlister Gold Mine",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Old gold mine with a stunt jump, a drone race and buried rocket parts nearby.",
+  "lng": -86.22,
+  "lat": 30.885,
+  "radiusKm": 2
+ },
+ {
+  "id": "moreau",
+  "name": "Moreau",
+  "type": "region",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Old mining country with a lookout tower and lakeside woods.",
+  "lng": -85.98,
+  "lat": 30.88,
+  "radiusKm": 5
+ },
+ {
+  "id": "moreau-point",
+  "name": "Moreau Point",
+  "type": "landmark",
+  "parent": "Moreau",
+  "region": "mount-kalaga",
+  "about": "Leftover gold-rush buildings from a boom that ended long ago.",
+  "lng": -85.95,
+  "lat": 30.9,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "buck-creek",
+  "name": "Buck Creek",
+  "aliases": [
+   "Buck Creek Country Store"
+  ],
+  "type": "landmark",
+  "parent": "Moreau",
+  "region": "mount-kalaga",
+  "about": "Country store and gas pumps by the water in Moreau.",
+  "lng": -85.93,
+  "lat": 30.86,
+  "radiusKm": 2
+ },
+ {
+  "id": "moreau-river",
+  "name": "Moreau River",
+  "type": "river",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Northern river with docks where you catch a boat to Hyde Island.",
+  "lng": -81.497,
+  "lat": 30.8,
+  "radiusKm": 3
+ },
+ {
+  "id": "saint-attaway-islands",
+  "name": "Saint Attaway Islands",
+  "type": "island",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Northern islands with a cave full of flamingos.",
+  "lng": -81.53,
+  "lat": 30.87,
+  "radiusKm": 3
+ },
+ {
+  "id": "hyde-island",
+  "name": "Hyde Island",
+  "type": "island",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Lonely island where a hunter kidnaps you in the Manhunt side mission.",
+  "lng": -81.415,
+  "lat": 30.93,
+  "radiusKm": 3
+ },
+ {
+  "id": "partridge-bay",
+  "name": "Partridge Bay",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Bay in the far north-east corner, good for sea fishing.",
+  "lng": -81.32,
+  "lat": 30.9,
+  "radiusKm": 4
+ },
+ {
+  "id": "frampton-islands",
+  "name": "Frampton Islands",
+  "type": "island",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "North-eastern islands with a locked bunker.",
+  "lng": -81.46,
+  "lat": 30.76,
+  "radiusKm": 3
+ },
+ {
+  "id": "east-lummox-county",
+  "name": "East Lummox County",
+  "type": "region",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Lake country in the far north-east, with green ooze by a sewer in the south.",
+  "lng": -81.62,
+  "lat": 30.735,
+  "radiusKm": 10
+ },
+ {
+  "id": "lake-tallaloko",
+  "name": "Lake Tallaloko",
+  "aliases": [
+   "Tallaloko"
+  ],
+  "type": "lake",
+  "parent": "East Lummox County",
+  "region": "mount-kalaga",
+  "about": "Fishing lake ringed by cabins, a resort and a good few secrets.",
+  "lng": -81.65,
+  "lat": 30.695,
+  "radiusKm": 2.5
+ },
+ {
+  "id": "tallaloko-lakeside-resort",
+  "name": "Tallaloko Lakeside Resort",
+  "type": "landmark",
+  "parent": "Lake Tallaloko",
+  "region": "mount-kalaga",
+  "about": "Lakeside holiday resort with a drone race.",
+  "lng": -81.694,
+  "lat": 30.713,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "evergreen-cabin",
+  "name": "Evergreen Cabin",
+  "type": "landmark",
+  "parent": "Lake Tallaloko",
+  "region": "mount-kalaga",
+  "about": "Locked cabin with a cult room, jewellery and the Tallaloko Knife.",
+  "lng": -81.684,
+  "lat": 30.7,
+  "radiusKm": 1
+ },
+ {
+  "id": "m7-weed-grow",
+  "name": "M7 Weed Grow",
+  "aliases": [
+   "Weed Grow"
+  ],
+  "type": "landmark",
+  "parent": "Lake Tallaloko",
+  "region": "mount-kalaga",
+  "about": "M7 gang farm and Illegal Operation by the lake.",
+  "lng": -81.622,
+  "lat": 30.708,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "tallaloko-amphitheater",
+  "name": "Tallaloko Amphitheater",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Outdoor theatre in the woods, part of the Four Horses puzzle.",
+  "lng": -81.722,
+  "lat": 30.699,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "overkeel-boatyard-marina",
+  "name": "Overkeel Boatyard & Marina",
+  "aliases": [
+   "Overkeel Boatyard"
+  ],
+  "type": "landmark",
+  "parent": "East Lummox County",
+  "region": "mount-kalaga",
+  "about": "Boatyard on the north-east coast with a basketball hoop.",
+  "lng": -81.543,
+  "lat": 30.723,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "millport",
+  "name": "Millport",
+  "type": "town",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Harbour and logging town built around a massive paper mill.",
+  "lng": -81.4626,
+  "lat": 30.6697,
+  "radiusKm": 3
+ },
+ {
+  "id": "rushwood-logging-company-paper-mill",
+  "name": "Rushwood Logging Company Paper Mill",
+  "aliases": [
+   "Rushwood Logging Company"
+  ],
+  "type": "landmark",
+  "parent": "Millport",
+  "region": "mount-kalaga",
+  "about": "The paper mill that dominates Millport.",
+  "lng": -81.455,
+  "lat": 30.684,
+  "radiusKm": 1
+ },
+ {
+  "id": "jacobs-tavern",
+  "name": "Jacob's Tavern",
+  "type": "landmark",
+  "parent": "Millport",
+  "region": "mount-kalaga",
+  "about": "Millport bar with a pool table. A chopper is often parked at the side.",
+  "lng": -81.4535,
+  "lat": 30.6645,
+  "radiusKm": 1
+ },
+ {
+  "id": "millport-basin",
+  "name": "Millport Basin",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "The water off Millport's docks, popular for big-game fishing.",
+  "lng": -81.41,
+  "lat": 30.62,
+  "radiusKm": 3
+ },
+ {
+  "id": "tallaloko-river",
+  "name": "Tallaloko River",
+  "type": "river",
+  "parent": "Millport",
+  "region": "mount-kalaga",
+  "about": "The river between Millport's harbour and its paper mill.",
+  "lng": -81.47,
+  "lat": 30.678,
+  "radiusKm": 1
+ },
+ {
+  "id": "millport-harbor",
+  "name": "Millport Harbor",
+  "aliases": [
+   "Millport Docks",
+   "Port of Millport"
+  ],
+  "type": "landmark",
+  "parent": "Millport",
+  "region": "mount-kalaga",
+  "about": "Harbour that serves the paper mill, with a Scoop container hiding a car.",
+  "lng": -81.4655,
+  "lat": 30.6715,
+  "radiusKm": 1
+ },
+ {
+  "id": "broken-oak-ranch",
+  "name": "Broken Oak Ranch",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Ranch where the Broken Oak Bobcat is parked.",
+  "lng": -81.72,
+  "lat": 30.565,
+  "radiusKm": 4
+ },
+ {
+  "id": "grayson-assembly",
+  "name": "Grayson Assembly",
+  "type": "landmark",
+  "parent": "Grayson",
+  "region": "mount-kalaga",
+  "about": "A landmark in the middle of Grayson.",
+  "lng": -86.4785,
+  "lat": 30.5225,
+  "radiusKm": 0.8
+ },
+ {
+  "id": "lawton-co-paper-mill",
+  "name": "Lawton Co. Paper Mill",
+  "aliases": [
+   "Lawton Paper Mill"
+  ],
+  "type": "landmark",
+  "parent": "Moreau",
+  "region": "mount-kalaga",
+  "about": "Paper mill out in Moreau, and one of the county's landmarks.",
+  "lng": -85.995,
+  "lat": 30.872,
+  "radiusKm": 2
+ },
+ {
+  "id": "kalaga-watchtower",
+  "name": "Kalaga Watchtower",
+  "aliases": [
+   "Mount Kalaga Watchtower"
+  ],
+  "type": "landmark",
+  "parent": "Mount Kalaga",
+  "region": "mount-kalaga",
+  "about": "Fire lookout on top of the state's highest peak.",
+  "lng": -83.351,
+  "lat": 30.5625,
+  "radiusKm": 1
+ },
+ {
+  "id": "stone-hills-watchtower",
+  "name": "Stone Hills Watchtower",
+  "type": "landmark",
+  "parent": "Stone Hills",
+  "region": "mount-kalaga",
+  "about": "Fire lookout on the park's western peak.",
+  "lng": -83.651,
+  "lat": 30.553,
+  "radiusKm": 1
+ },
+ {
+  "id": "switchback-watchtower",
+  "name": "Switchback Watchtower",
+  "aliases": [
+   "Switchback Point Watchtower"
+  ],
+  "type": "landmark",
+  "parent": "Switchback Point",
+  "region": "mount-kalaga",
+  "about": "Fire lookout on the park's low eastern peak.",
+  "lng": -83.101,
+  "lat": 30.523,
+  "radiusKm": 1
+ },
+ {
+  "id": "switchback-point-off-road-resort",
+  "name": "Switchback Point Off-Road Resort",
+  "aliases": [
+   "Switchback Off-Road Resort"
+  ],
+  "type": "landmark",
+  "parent": "Switchback Point",
+  "region": "mount-kalaga",
+  "about": "Off-road playground on the park's gentler side.",
+  "lng": -83.115,
+  "lat": 30.505,
+  "radiusKm": 2
+ },
+ {
+  "id": "stone-hills-sawmill",
+  "name": "Stone Hills Sawmill",
+  "type": "landmark",
+  "parent": "Stone Hills",
+  "region": "mount-kalaga",
+  "about": "Sawmill with its own logging camp.",
+  "lng": -83.665,
+  "lat": 30.535,
+  "radiusKm": 2
+ },
+ {
+  "id": "woodland-cabins",
+  "name": "Woodland Cabins",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Cabin community in the woods by the river.",
+  "lng": -83.49,
+  "lat": 30.528,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "kalaga-lookout",
+  "name": "Kalaga Lookout",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Graffitied rock with old ruins around it. Scan it for a landmark.",
+  "lng": -83.4,
+  "lat": 30.52,
+  "radiusKm": 6
+ },
+ {
+  "id": "imperial-spanish-ruins",
+  "name": "Imperial Spanish Ruins",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Old Spanish ruins that count as a curiosity.",
+  "lng": -83.45,
+  "lat": 30.47,
+  "radiusKm": 8
+ },
+ {
+  "id": "grayson-cairns",
+  "name": "Grayson Cairns",
+  "type": "landmark",
+  "parent": "Mount Kalaga National Park",
+  "region": "mount-kalaga",
+  "about": "Stone cairns that count as a landmark scan.",
+  "lng": -83.75,
+  "lat": 30.5,
+  "radiusKm": 8
+ },
+ {
+  "id": "saunders-airfield",
+  "name": "Saunders Airfield",
+  "type": "landmark",
+  "parent": "Lummox County",
+  "region": "mount-kalaga",
+  "about": "Lummox County's only listed airfield.",
+  "lng": -84,
+  "lat": 30.62,
+  "radiusKm": 15
+ }
+]

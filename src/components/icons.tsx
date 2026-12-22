@@ -5,9 +5,14 @@ export const CATEGORY_GLYPHS: Record<CategoryId, string> = {
   "easter-egg":
     '<path d="M12 3c-3.6 0-6.5 5.2-6.5 9.4A6.5 6.5 0 0 0 12 19.5a6.5 6.5 0 0 0 6.5-7.1C18.5 8.2 15.6 3 12 3z"/><path d="M6 12l2.4 1.4 1.8-1.6 1.8 1.6 1.8-1.6 1.8 1.6L18 12"/>',
   secret: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="2.3"/><path d="M11.1 12.2 10 16.5h4l-1.1-4.3"/>',
+  safe: '<rect x="4" y="4.5" width="16" height="14.5" rx="2"/><circle cx="12" cy="11.7" r="3.4"/><path d="M12 8.3v1.6M12 13.5v1.6M8.6 11.7h1.6M13.8 11.7h1.6M7 19v1.8M17 19v1.8"/>',
   collectible: '<path d="M7 4.5h10l4 5L12 20 3 9.5z"/><path d="M3 9.5h18M12 20 8.6 9.5 12 4.5l3.4 5z"/>',
   wildlife:
     '<circle cx="6.8" cy="9.5" r="1.7"/><circle cx="10.6" cy="6.6" r="1.7"/><circle cx="15.2" cy="6.9" r="1.7"/><circle cx="18" cy="10.8" r="1.6"/><path d="M8.6 16.6c0-2.6 2-4.8 4.3-4.8s4 2.1 4 4.4c0 1.9-1.3 2.9-2.9 2.9-.9 0-1.4-.4-2.1-.4s-1.3.5-2.2.5c-1.6 0-1.1-1.3-1.1-2.6z"/>',
+  vehicle:
+    '<path d="M4 16.5v-3.6l1.9-1 1.7-4A2 2 0 0 1 9.4 6.7h5.2a2 2 0 0 1 1.8 1.2l1.7 4 1.9 1v3.6"/><path d="M6 11.9h12M4 16.5h16M8 14.2h.01M16 14.2h.01"/><path d="M5.5 16.5v2M18.5 16.5v2"/>',
+  mission: '<path d="M6 21V4"/><path d="M6 5h11l-2.4 3.7L17 12.4H6"/>',
+  money: '<rect x="3.5" y="6.5" width="17" height="11" rx="1.8"/><circle cx="12" cy="12" r="2.6"/><path d="M6.6 12h.01M17.4 12h.01"/>',
   story: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10.4 19.5v-5h3.2v5"/>',
   service: '<path d="M5 8.5h14l-1.2 11H6.2z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
   tip: '<path d="M9.2 17.5h5.6M10.2 20.5h3.6"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3.5z"/>',
@@ -39,6 +44,13 @@ const UI = {
   news: '<rect x="3.5" y="5" width="13" height="14" rx="1.5"/><path d="M16.5 9h3v8.5a1.5 1.5 0 0 1-3 0zM7 9h6M7 12.5h6M7 16h4"/>',
   map: '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
   bulb: CATEGORY_GLYPHS.tip,
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+  speakerOff: '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+  route: '<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.8V7A3.2 3.2 0 0 0 8 10.2M16 5.5h3.2V7a3.2 3.2 0 0 1-3.2 3.2M12 13v3.5M8.5 20h7M10 16.5h4l.6 3.5H9.4z"/>',
+  eyeOff: '<path d="M4 4l16 16M9.9 5.7A9.6 9.6 0 0 1 12 5.5c5 0 8.5 4.5 9.5 6.5a14 14 0 0 1-2.7 3.6M6.3 7.6A14.4 14.4 0 0 0 2.5 12c1 2 4.5 6.5 9.5 6.5 1.6 0 3-.4 4.2-1.1"/><path d="M10 10.1a2.8 2.8 0 0 0 3.9 3.9"/>',
+  clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
+  gift: '<rect x="4" y="9" width="16" height="4"/><path d="M5.5 13v7h13v-7M12 9v11"/><path d="M12 9C9 9 7.5 7.8 7.5 6.3S9 4 10 4.4 12 7 12 9zM12 9c3 0 4.5-1.2 4.5-2.7S15 4 14 4.4 12 7 12 9z"/>',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
 } as const;
 

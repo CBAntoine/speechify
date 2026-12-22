@@ -3,13 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MLMap, Marker as MLMarker, LngLatBoundsLike, Popup as MLPopup } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { CATEGORIES, GEO, LOCATIONS, REGIONS, isPlaced, locationById, regionById, regionBounds, searchLocations } from "@/lib/data";
-import { cameraStore, mapStore, type MapState } from "@/lib/map-store";
-import { CATEGORY_GLYPHS } from "@/components/icons";
-import { STREET_MAX_ZOOM, STREET_TILES_URL, addStreetLayers, buildStyle, removeStreetLayers } from "./map-style";
-import { locationPopup, placePopup, regionPopup } from "./popups";
+import { GEO, LOCATIONS, REGIONS, isPlaced, locationById, placeById, placedItems, regionById, regionBounds, searchLocations } from "@/lib/data";
+import { LOOKS, cameraStore, mapStore, type MapState } from "@/lib/map-store";
+import { clusterPoints, type Cluster } from "@/lib/cluster";
+import { pointKey } from "@/lib/point-key";
+import { progress } from "@/lib/progress";
+import type { MapLocation } from "@/lib/types";
+import {
+  GAME_NAME_LAYERS,
+  ITEM_LAYERS,
+  STREET_MAX_ZOOM,
+  STREET_TILES_URL,
+  addGameNames,
+  addItemDots,
+  addStreetLayers,
+  buildStyle,
+  removeStreetLayers,
+} from "./map-style";
+import { clusterElement, paintCluster, pinElement, pointElement, stopElement, paintRegion, regionElement } from "./pins";
+import { itemPopup, locationPopup, placePopup, regionPopup } from "./popups";
 import { bboxOf } from "@/lib/geo-utils";
-import { drawRoute, previousFocus, trackFocus } from "@/lib/spots";
+import { drawRoute, gamePlaceFocus, previousFocus, trackFocus } from "@/lib/spots";
 import { sharePage, shareTextFor } from "@/lib/share";
 
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
@@ -25,13 +39,20 @@ const HOME: LngLatBoundsLike = [
   [GEO.home.west, GEO.home.south],
   [GEO.home.east, GEO.home.north],
 ];
-// Phones: frame the peninsula, where most of the action is.
+// Phones: the whole state, with room on the right for the east coast's names.
 const HOME_NARROW: LngLatBoundsLike = [
-  [-83.3, 24.4],
-  [-79.85, 30.9],
+  [-86.6, 24.45],
+  [-77.95, 30.8],
 ];
+/** Finds spread over the whole map, or with no fixed spot, get a badge of their own out at sea. */
+const EVERYWHERE = { name: "All over Leonida", color: "#c9d2ff", label: [-84.35, 27.75] as [number, number], labelAnchor: "middle" };
 const MAX_BOUNDS: LngLatBoundsLike = [
   [-92.5, 21.5],
+  [-75.5, 33.8],
+];
+// Phones: the sheet covers the bottom of the map, so the state has to be able to sit above it.
+const MAX_BOUNDS_NARROW: LngLatBoundsLike = [
+  [-92.5, 17],
   [-75.5, 33.8],
 ];
 const SHEET_COLLAPSED = 128; // keep in sync with .map-panel height (mobile) in globals.css
@@ -61,6 +82,13 @@ function layoutInsets(container: HTMLElement, opts: { popup?: boolean } = {}) {
   );
 }
 
+/** The opening view. Phones: full width, clear of the sheet and the Talk to Sol button. */
+function homeView(container: HTMLElement) {
+  if (container.clientWidth >= 700) return { bounds: HOME, padding: layoutInsets(container) };
+  const { bottom, top } = layoutInsets(container);
+  return { bounds: HOME_NARROW, padding: clampInsets({ left: 6, right: 6, top: Math.min(top, 56), bottom: bottom + 52 }, container) };
+}
+
 /** Padding larger than the map makes MapLibre's camera maths fail: keep at least 120px of view. */
 function clampInsets(p: { left: number; right: number; top: number; bottom: number }, container: HTMLElement) {
   const fit = (a: number, b: number, room: number) => {
@@ -74,23 +102,28 @@ function clampInsets(p: { left: number; right: number; top: number; bottom: numb
   return { top, bottom, left, right };
 }
 
-function visibleIds(s: MapState): Set<string> {
-  return new Set(
-    searchLocations({ query: s.query, categories: s.categories, confidence: s.confidence, includeUnplaced: false }).map((l) => l.id),
-  );
+type Placed = MapLocation & { lng: number; lat: number };
+
+/** What the filters, the current list and "hide what I've found" leave to show. */
+function visibleFinds(s: MapState, found: ReadonlySet<string>): MapLocation[] {
+  const all = s.list
+    ? s.list.ids.map((id) => locationById(id)).filter((l): l is MapLocation => !!l)
+    : searchLocations({ query: s.query, categories: s.categories, confidence: s.confidence });
+  return all.filter((l) => !(s.hideFound && found.has(l.id)));
 }
 
-function pinElement(id: string): HTMLDivElement {
-  const loc = locationById(id)!;
-  const cat = CATEGORIES[loc.category];
-  const el = document.createElement("div");
-  el.className = "pin-icon";
-  el.setAttribute("role", "button");
-  el.setAttribute("tabindex", "0");
-  el.setAttribute("aria-label", `${loc.name}: ${cat.label}, ${loc.confidence}`);
-  el.innerHTML = `<span class="pin pin--${loc.confidence}" style="--c:${cat.color}"><span class="pin__halo"></span><span class="pin__body"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CATEGORY_GLYPHS[loc.category]}</svg></span></span><span class="pin-tip"><strong>${loc.name}</strong><span>${cat.label} · ${loc.confidence}</span></span>`;
-  return el;
+/** [west, south, east, north] around some points, with a little air for a single one. */
+function boundsOf(pts: { lng: number; lat: number }[], pad = 0): [[number, number], [number, number]] {
+  const lngs = pts.map((p) => p.lng);
+  const lats = pts.map((p) => p.lat);
+  return [
+    [Math.min(...lngs) - pad, Math.min(...lats) - pad],
+    [Math.max(...lngs) + pad, Math.max(...lats) + pad],
+  ];
 }
+const isSet = (loc: MapLocation | undefined) => !!loc && placedItems(loc).length > 1;
+/** What the open popup's "Found it" button ticks: one item, or the whole find. */
+const foundKey = (s: MapState) => (s.selectedId && s.selectedItem != null ? pointKey(s.selectedId, s.selectedItem) : s.selectedId);
 
 export default function GeoMap({ editMode = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -114,9 +147,9 @@ export default function GeoMap({ editMode = false }: Props) {
         map = new ml.Map({
           container,
           style: buildStyle() as never,
-          bounds: narrow ? HOME_NARROW : HOME,
-          fitBoundsOptions: { padding: layoutInsets(container) },
-          maxBounds: MAX_BOUNDS,
+          bounds: homeView(container).bounds,
+          fitBoundsOptions: { padding: homeView(container).padding },
+          maxBounds: narrow ? MAX_BOUNDS_NARROW : MAX_BOUNDS,
           minZoom: 4.4,
           maxZoom: STREET_TILES_URL ? STREET_MAX_ZOOM : 12.5,
           maxPitch: 68,
@@ -133,7 +166,14 @@ export default function GeoMap({ editMode = false }: Props) {
       // Dev builds only: lets browser tests read the camera.
       if (process.env.NODE_ENV !== "production") (window as unknown as { __neonMap?: MLMap }).__neonMap = map;
 
-      const markers = new Map<string, { marker: MLMarker; el: HTMLDivElement }>();
+      // Only pins standing on their own are attached to the map; the rest sit in groups.
+      const pins = new Map<string, { marker: MLMarker; el: HTMLDivElement; on: boolean }>();
+      const groups = new Map<string, { marker: MLMarker; el: HTMLDivElement; cluster: Cluster<Placed> }>();
+      const regionLabels: { el: HTMLButtonElement; r: { name: string; tag?: string }; id: string | null }[] = [];
+      /** Below this zoom each region is one badge. A little past the opening view, however big the screen. */
+      let regionalZoom = 6.8;
+      let zoomStep = NaN;
+      let pointMarkers: { marker: MLMarker; el: HTMLDivElement; i: number }[] = [];
       let streetsOn = false;
       let pickMarker: MLMarker | null = null;
       let placeMarker: MLMarker | null = null;
@@ -159,6 +199,136 @@ export default function GeoMap({ editMode = false }: Props) {
           if (moved <= 6) handler();
         });
         el.addEventListener("dblclick", (e) => e.stopPropagation());
+        if (el.tagName !== "BUTTON") {
+          el.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            handler();
+          });
+        }
+      };
+
+      /** Decides which pins stand alone and which are grouped at this zoom, then updates the markers. */
+      const layoutPins = (s: MapState, force: boolean) => {
+        const step = Math.round(map.getZoom() * 4) / 4;
+        if (!force && step === zoomStep) return;
+        zoomStep = step;
+        const found = progress.get().found;
+        const stops = new Set((s.route?.stops ?? []).map((p) => p.locationId));
+        // The open pin and a short list of answers are always worth seeing on their own.
+        const solo = new Set<string>(s.highlightIds.length <= 12 ? s.highlightIds : []);
+        if (s.selectedId) solo.add(s.selectedId);
+        if (s.list && s.list.ids.length <= 12) s.list.ids.forEach((id) => solo.add(id));
+        const finds = visibleFinds(s, found).filter((l) => !stops.has(l.id));
+        const visible = finds.filter(isPlaced);
+        const regional = step < regionalZoom;
+        container.classList.toggle("is-regional", regional);
+        if (regional) for (const { el, r, id } of regionLabels) paintRegion(el, r, finds.filter((l) => l.region === id && !solo.has(l.id)), found);
+        const { singles, clusters } = regional ? { singles: [], clusters: [] } : clusterPoints(visible.filter((l) => !solo.has(l.id)), step);
+        const alone = new Set(singles.map((l) => l.id));
+        for (const l of visible) if (solo.has(l.id)) alone.add(l.id);
+        if (s.selectedId && !stops.has(s.selectedId)) alone.add(s.selectedId);
+        const highlight = new Set(s.highlightIds);
+        pins.forEach((pin, id) => {
+          const on = alone.has(id);
+          if (on !== pin.on) {
+            pin.on = on;
+            if (on) pin.marker.addTo(map);
+            else pin.marker.remove();
+          }
+          if (!on) return;
+          pin.el.classList.toggle("is-selected", id === s.selectedId);
+          pin.el.classList.toggle("is-highlight", highlight.has(id));
+          pin.el.classList.toggle("is-found", found.has(id));
+        });
+        const keep = new Set<string>();
+        for (const c of clusters) {
+          keep.add(c.key);
+          const old = groups.get(c.key);
+          if (old) {
+            old.cluster = c;
+            old.marker.setLngLat([c.lng, c.lat]);
+            paintCluster(old.el, c, found);
+            continue;
+          }
+          const el = clusterElement(c, found);
+          const group = { el, cluster: c, marker: new ml.Marker({ element: el, anchor: "center" }).setLngLat([c.lng, c.lat]).addTo(map) };
+          onTap(el, () => {
+            if (mapStore.get().picking) return;
+            map.fitBounds(boundsOf(group.cluster.members, 0.0012), { ...fitOptions(), maxZoom: streetsOn ? 16.5 : 12, duration: 900 });
+          });
+          groups.set(c.key, group);
+        }
+        groups.forEach((g, key) => {
+          if (keep.has(key)) return;
+          g.marker.remove();
+          groups.delete(key);
+        });
+      };
+
+      /** The items of the open set (each mural, each magazine), numbered. */
+      const layoutPoints = (s: MapState) => {
+        pointMarkers.forEach((m) => m.marker.remove());
+        const loc = locationById(s.selectedId);
+        const found = progress.get().found;
+        container.classList.toggle("has-set", isSet(loc));
+        pointMarkers = (loc ? placedItems(loc) : []).map((p) => {
+          const el = pointElement(p.i + 1, p.name, found.has(pointKey(loc!.id, p.i)));
+          el.classList.toggle("is-selected", p.i === s.selectedItem);
+          onTap(el, () => mapStore.selectItem(loc!.id, p.i, { at: [p.lng, p.lat] }));
+          return { el, i: p.i, marker: new ml.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map) };
+        });
+      };
+
+      /** Which sets' dots to show. While a set is open its numbered markers have the map to themselves. */
+      const filterItems = (s: MapState) => {
+        const found = progress.get().found;
+        const sets = isSet(locationById(s.selectedId)) ? [] : visibleFinds(s, found).map((l) => l.id);
+        const parts: unknown[] = ["all", ["in", ["get", "set"], ["literal", sets]]];
+        if (s.hideFound) parts.push(["!", ["in", ["get", "key"], ["literal", [...found]]]]);
+        for (const id of ITEM_LAYERS) if (map.getLayer(id)) map.setFilter(id, parts as never);
+      };
+      /** Ticked items turn green, without rebuilding the layer. */
+      let paintedItems: ReadonlySet<string> = new Set();
+      const paintItems = () => {
+        const found = progress.get().found;
+        if (found === paintedItems || !map.getSource("items")) return;
+        for (const key of found) if (key.includes("/") && !paintedItems.has(key)) map.setFeatureState({ source: "items", id: key }, { found: true });
+        for (const key of paintedItems) if (key.includes("/") && !found.has(key)) map.setFeatureState({ source: "items", id: key }, { found: false });
+        paintedItems = found;
+      };
+
+      const layoutStops = (s: MapState) => {
+        routeMarkers.forEach((m) => m.remove());
+        routeMarkers = [];
+        const r = s.route;
+        container.classList.toggle("has-hunt", !!r?.stops);
+        if (!r) return;
+        if (r.stops) {
+          const found = progress.get().found;
+          r.stops.forEach((p, i) => {
+            const el = stopElement(i + 1, p.name, !!p.locationId && found.has(p.locationId));
+            el.classList.toggle("is-selected", !!p.locationId && p.locationId === s.selectedId);
+            onTap(el, () => p.locationId && mapStore.selectLocation(p.locationId, { fly: false }));
+            routeMarkers.push(new ml.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map));
+          });
+          return;
+        }
+        for (const [end, tag] of [
+          [r.from, "A"],
+          [r.to, "B"],
+        ] as const) {
+          const el = document.createElement("div");
+          el.className = `route-end route-end--${tag.toLowerCase()}`;
+          el.textContent = tag;
+          el.title = end.name;
+          if (end.locationId) {
+            const id = end.locationId;
+            el.style.cursor = "pointer";
+            onTap(el, () => mapStore.selectLocation(id, { fly: false }));
+          }
+          routeMarkers.push(new ml.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat([end.lng, end.lat]).addTo(map));
+        }
       };
 
       map.on("load", () => {
@@ -185,9 +355,12 @@ export default function GeoMap({ editMode = false }: Props) {
           );
         });
 
+        addItemDots(map);
+        addGameNames(map);
+
         // Route line (cyan → pink), drawn under street labels so names stay readable.
         map.addSource("route", { type: "geojson", data: EMPTY, lineMetrics: true });
-        const beforeLabels = map.getLayer("streets-water-name") ? "streets-water-name" : undefined;
+        const beforeLabels = ["streets-water-name", ...GAME_NAME_LAYERS].find((id) => map.getLayer(id));
         const round = { "line-cap": "round", "line-join": "round" } as const;
         map.addLayer(
           {
@@ -245,19 +418,25 @@ export default function GeoMap({ editMode = false }: Props) {
           beforeLabels,
         );
 
-        // Region labels.
-        for (const r of REGIONS) {
-          const pins = LOCATIONS.filter((l) => l.region === r.id).length;
-          const el = document.createElement("button");
-          el.type = "button";
-          el.className = `region-label region-label--${r.labelAnchor}`;
-          el.style.setProperty("--rc", r.color);
-          el.innerHTML = `<span class="region-label__name">${r.name.replace(" National Park", "")}</span><span class="region-label__tag">${r.id === "mount-kalaga" ? "National park · " : ""}${pins} ${pins === 1 ? "pin" : "pins"}</span>`;
-          onTap(el, () => mapStore.selectRegion(r.id));
-          new ml.Marker({ element: el, anchor: r.labelAnchor === "start" ? "left" : r.labelAnchor === "end" ? "right" : "center" })
-            .setLngLat(r.label)
-            .addTo(map);
-        }
+        // One badge per region for the zoomed-out view, its centre on the region's label point.
+        const half = narrow ? 19 : 23; // half of --size on .region-label__badge
+        const addRegion = (r: { name: string; tag?: string; color: string; label: [number, number]; labelAnchor: string }, id: string | null, open: () => void) => {
+          const el = regionElement(r);
+          onTap(el, open);
+          const [anchor, offset] =
+            r.labelAnchor === "start" ? (["left", [-half, 0]] as const) : r.labelAnchor === "end" ? (["right", [half, 0]] as const) : (["top", [0, -half]] as const);
+          new ml.Marker({ element: el, anchor, offset: [...offset] }).setLngLat(r.label).addTo(map);
+          regionLabels.push({ el, r, id });
+        };
+        for (const r of REGIONS) addRegion(r, r.id, () => mapStore.selectRegion(r.id));
+        addRegion(EVERYWHERE, null, () => {
+          const ids = visibleFinds(mapStore.get(), progress.get().found).filter((l) => !l.region).map((l) => l.id);
+          if (!ids.length) return;
+          mapStore.showList({ title: EVERYWHERE.name, ids }, { fit: false });
+          mapStore.setSheet(true);
+        });
+        const home = homeView(container);
+        regionalZoom = Math.max(6.8, (map.cameraForBounds(home.bounds, { padding: home.padding })?.zoom ?? 0) + 0.4);
 
         // Grid references along the chart edges (low zoom only; see CSS).
         const g = GEO.grid;
@@ -278,21 +457,52 @@ export default function GeoMap({ editMode = false }: Props) {
             .addTo(map);
         }
 
-        // Pins.
+        // Pins. layoutPins() attaches the ones that stand alone at this zoom.
         for (const loc of LOCATIONS) {
           if (!isPlaced(loc)) continue;
-          const el = pinElement(loc.id);
+          const el = pinElement(loc);
           onTap(el, () => {
             if (!mapStore.get().picking) mapStore.selectLocation(loc.id);
           });
-          el.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              mapStore.selectLocation(loc.id);
-            }
+          pins.set(loc.id, { marker: new ml.Marker({ element: el, anchor: "center" }).setLngLat([loc.lng, loc.lat]), el, on: false });
+        }
+        paintItems();
+
+        // Dots open that one item.
+        const dotAt = (point: { x: number; y: number }) =>
+          map.queryRenderedFeatures(
+            [
+              [point.x - 6, point.y - 6],
+              [point.x + 6, point.y + 6],
+            ],
+            { layers: ["items-dot"] },
+          )[0];
+        map.on("click", (e) => {
+          if (mapStore.get().picking || editMode) return;
+          const dot = dotAt(e.point);
+          if (dot?.geometry.type !== "Point") return;
+          mapStore.selectItem(String(dot.properties.set), Number(dot.properties.i), { at: dot.geometry.coordinates as [number, number] });
+        });
+        map.on("mouseenter", "items-dot", () => {
+          if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", "items-dot", () => {
+          if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = hoverRegion ? "pointer" : "";
+        });
+
+        // In-game place names open that place.
+        for (const layer of GAME_NAME_LAYERS) {
+          map.on("click", layer, (e) => {
+            if (dotAt(e.point)) return;
+            const p = placeById(e.features?.[0]?.properties?.id as string | undefined);
+            if (p && !mapStore.get().picking && !editMode) mapStore.focusPlace(gamePlaceFocus(p));
           });
-          const marker = new ml.Marker({ element: el, anchor: "center" }).setLngLat([loc.lng, loc.lat]).addTo(map);
-          markers.set(loc.id, { marker, el });
+          map.on("mouseenter", layer, () => {
+            if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = "pointer";
+          });
+          map.on("mouseleave", layer, () => {
+            if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = hoverRegion ? "pointer" : "";
+          });
         }
 
         // Region hover / click (feature-state driven styling).
@@ -328,6 +538,7 @@ export default function GeoMap({ editMode = false }: Props) {
           const id = e.features?.[0]?.id as (typeof REGIONS)[number]["id"] | undefined;
           const clickedAt = performance.now();
           if (!id || clickedAt - zoomedAt < 400 || clickedAt - doubleTapAt < 800) return;
+          if (dotAt(e.point) || map.queryRenderedFeatures(e.point, { layers: GAME_NAME_LAYERS.filter((l) => map.getLayer(l)) }).length) return; // a dot or a place name took it
           window.clearTimeout(regionClick);
           regionClick = window.setTimeout(() => {
             if (zoomedAt < clickedAt && doubleTapAt < clickedAt) mapStore.selectRegion(id);
@@ -367,12 +578,18 @@ export default function GeoMap({ editMode = false }: Props) {
 
       const fly = (req: NonNullable<MapState["fly"]>) => {
         if (req.kind === "home") {
-          map.fitBounds(container.clientWidth < 700 ? HOME_NARROW : HOME, { ...fitOptions(), pitch: map.getPitch() });
+          const { bounds, padding } = homeView(container);
+          map.fitBounds(bounds, { ...fitOptions(), padding, pitch: map.getPitch() });
           return;
         }
         if (req.kind === "location") {
           const loc = locationById(req.id);
           if (!loc || !isPlaced(loc)) return;
+          const items = placedItems(loc);
+          if (items.length > 1) {
+            map.fitBounds(boundsOf([loc, ...items], 0.004), { ...fitOptions(), padding: layoutInsets(container, { popup: true }), maxZoom: streetsOn ? 15 : 10.5 });
+            return;
+          }
           if (loc.placement === "exact" || !loc.radiusKm) {
             map.flyTo({ center: [loc.lng, loc.lat], zoom: streetsOn ? 16.5 : 10.5, padding: layoutInsets(container, { popup: true }), duration: 1600, essential: true });
             return;
@@ -421,7 +638,9 @@ export default function GeoMap({ editMode = false }: Props) {
           return;
         }
         if (req.kind === "point") {
-          map.flyTo({ center: req.center, zoom: Math.min(req.zoom, streetsOn ? 18 : 12), padding: layoutInsets(container), essential: true });
+          const to = { center: req.center, zoom: Math.min(req.zoom, streetsOn ? 18 : 12), padding: layoutInsets(container, { popup: req.popup }), essential: true };
+          if (Math.abs(to.zoom - map.getZoom()) < 0.3) map.easeTo({ ...to, duration: 500 });
+          else map.flyTo(to);
           return;
         }
         if (req.kind === "region") {
@@ -438,44 +657,47 @@ export default function GeoMap({ editMode = false }: Props) {
           return;
         }
         if (req.kind === "fit") {
-          const pts = req.ids.map((id) => locationById(id)).filter((l): l is NonNullable<typeof l> & { lng: number; lat: number } => !!l && isPlaced(l));
+          const pts = req.ids.map((id) => locationById(id)).filter((l): l is Placed => !!l && isPlaced(l));
           if (!pts.length) return;
-          const lngs = pts.map((p) => p.lng);
-          const lats = pts.map((p) => p.lat);
-          map.fitBounds(
-            [
-              [Math.min(...lngs) - 0.15, Math.min(...lats) - 0.12],
-              [Math.max(...lngs) + 0.15, Math.max(...lats) + 0.12],
-            ],
-            { ...fitOptions(), maxZoom: 10 },
-          );
+          // Closer in than a region, but never so close that the surroundings disappear.
+          map.fitBounds(boundsOf(pts, 0.02), { ...fitOptions(), maxZoom: streetsOn ? 13 : 10 });
         }
       };
 
       const apply = (s: MapState) => {
-        if (!map.isStyleLoaded() && !markers.size) {
+        if (!map.isStyleLoaded() && !pins.size) {
           prev = null;
           return;
         }
+        const routeChanged = !prev || prev.route !== s.route;
+        const pickChanged = !prev || prev.selectedId !== s.selectedId;
+        const itemChanged = !prev || prev.selectedItem !== s.selectedItem;
         if (
-          !prev ||
-          prev.categories !== s.categories ||
-          prev.confidence !== s.confidence ||
-          prev.query !== s.query ||
-          prev.selectedId !== s.selectedId ||
-          prev.highlightIds !== s.highlightIds
+          routeChanged ||
+          pickChanged ||
+          itemChanged ||
+          prev!.categories !== s.categories ||
+          prev!.confidence !== s.confidence ||
+          prev!.query !== s.query ||
+          prev!.list !== s.list ||
+          prev!.hideFound !== s.hideFound ||
+          prev!.highlightIds !== s.highlightIds
         ) {
-          const visible = visibleIds(s);
-          const highlight = new Set(s.highlightIds);
-          markers.forEach(({ el }, id) => {
-            el.classList.toggle("is-hidden", !(visible.has(id) || id === s.selectedId));
-            el.classList.toggle("is-selected", id === s.selectedId);
-            el.classList.toggle("is-highlight", highlight.has(id));
-          });
-          const shown = [...visible, ...(s.selectedId ? [s.selectedId] : [])];
-          const filter = ["in", ["get", "id"], ["literal", shown]] as never;
+          layoutPins(s, true);
+          filterItems(s);
+          // Search zones only for what's being looked at: a circle round every pin is just noise.
+          const zoned = [...(s.selectedId && s.selectedItem == null ? [s.selectedId] : []), ...(s.highlightIds.length <= 6 ? s.highlightIds : [])];
+          const filter = ["in", ["get", "id"], ["literal", zoned]] as never;
           if (map.getLayer("zones-fill")) map.setFilter("zones-fill", filter);
           if (map.getLayer("zones-edge")) map.setFilter("zones-edge", filter);
+        }
+        if (pickChanged) layoutPoints(s);
+        else if (itemChanged) pointMarkers.forEach((m) => m.el.classList.toggle("is-selected", m.i === s.selectedItem));
+        if (!prev || prev.look !== s.look) {
+          for (const l of LOOKS) container.classList.toggle(`look-${l.id}`, l.id === s.look);
+        }
+        if (!prev || prev.names !== s.names) {
+          for (const id of GAME_NAME_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", s.names ? "visible" : "none");
         }
         if (!prev || prev.selectedRegion !== s.selectedRegion) {
           if (activeRegion) map.setFeatureState({ source: "regions", id: activeRegion }, { active: false });
@@ -502,7 +724,8 @@ export default function GeoMap({ editMode = false }: Props) {
         }
         if (
           !prev ||
-          prev.selectedId !== s.selectedId ||
+          pickChanged ||
+          itemChanged ||
           prev.place !== s.place ||
           prev.selectedRegion !== s.selectedRegion ||
           prev.popupNonce !== s.popupNonce
@@ -520,7 +743,7 @@ export default function GeoMap({ editMode = false }: Props) {
             placeMarker = new ml.Marker({ element: el, anchor: "center" }).setLngLat([s.place.lng, s.place.lat]).addTo(map);
           }
         }
-        if (!prev || prev.route !== s.route) {
+        if (routeChanged) {
           const r = s.route;
           // The route card takes over from the popup.
           if (r) popup?.remove();
@@ -532,29 +755,8 @@ export default function GeoMap({ editMode = false }: Props) {
                 }
               : EMPTY,
           );
-          routeMarkers.forEach((m) => m.remove());
-          routeMarkers = [];
-          if (r) {
-            for (const [end, tag] of [
-              [r.from, "A"],
-              [r.to, "B"],
-            ] as const) {
-              const el = document.createElement("div");
-              el.className = `route-end route-end--${tag.toLowerCase()}`;
-              el.textContent = tag;
-              el.title = end.name;
-              if (end.locationId) {
-                const id = end.locationId;
-                el.style.cursor = "pointer";
-                el.addEventListener("click", (e) => {
-                  e.stopPropagation();
-                  mapStore.selectLocation(id, { fly: false });
-                });
-              }
-              routeMarkers.push(new ml.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat([end.lng, end.lat]).addTo(map));
-            }
-          }
         }
+        if (routeChanged || (pickChanged && s.route?.stops)) layoutStops(s);
         if (prev && prev.pitched !== s.pitched && !syncingPitch) {
           map.easeTo({ pitch: s.pitched ? 58 : 0, bearing: s.pitched ? -14 : 0, duration: 1100 });
         }
@@ -567,15 +769,40 @@ export default function GeoMap({ editMode = false }: Props) {
         prev = s;
       };
 
+      /**
+       * Phones: a popup sits above its spot, sliding sideways to stay on the screen and clear of
+       * the map buttons. Its tip keeps pointing at the spot.
+       */
+      let slid = 0;
+      const slidePopup = () => {
+        if (!popup || container.clientWidth >= 1024) return;
+        const el = popup.getElement();
+        const half = el.offsetWidth / 2;
+        const x = map.project(popup.getLngLat()).x;
+        const least = half + 8;
+        const most = Math.max(least, container.clientWidth - 64 - half);
+        const reach = half - 26; // the tip can't leave the popup's rounded corners
+        const dx = Math.round(Math.max(-reach, Math.min(reach, Math.max(least, Math.min(most, x)) - x)));
+        if (dx === slid) return;
+        slid = dx;
+        popup.setOffset([dx, -26]);
+        el.style.setProperty("--tip", `${-dx}px`);
+      };
+
       const showPopup = (s: MapState) => {
         popup?.remove();
         popup = null;
+        slid = 0;
         let at: [number, number] | null = null;
         let html = "";
         const loc = s.selectedId ? locationById(s.selectedId) : undefined;
-        if (loc && isPlaced(loc)) {
+        const item = loc && s.selectedItem != null ? placedItems(loc).find((p) => p.i === s.selectedItem) : undefined;
+        if (loc && item) {
+          at = [item.lng, item.lat];
+          html = itemPopup(loc, item, { narrow: container.clientWidth < 700, from: previousFocus(), found: progress.get().found.has(foundKey(s)!) });
+        } else if (loc && isPlaced(loc)) {
           at = [loc.lng, loc.lat];
-          html = locationPopup(loc, { narrow: container.clientWidth < 700, from: previousFocus() });
+          html = locationPopup(loc, { narrow: container.clientWidth < 700, from: previousFocus(), found: progress.get().found.has(loc.id) });
         } else if (s.place) {
           at = [s.place.lng, s.place.lat];
           html = placePopup(s.place, { narrow: container.clientWidth < 700, from: previousFocus() });
@@ -587,13 +814,27 @@ export default function GeoMap({ editMode = false }: Props) {
           }
         }
         if (!at) return;
-        const narrow = container.clientWidth < 1024;
-        const here = { name: loc?.name ?? s.place?.name ?? regionById(s.selectedRegion)?.name ?? "", lng: at[0], lat: at[1], locationId: loc?.id };
-        // Phones: always above the spot, clear of the bottom sheet and the Ask Sol button.
-        popup = new ml.Popup({ className: "na-popup na-popup--rich", offset: 26, maxWidth: "330px", focusAfterOpen: false, ...(narrow ? { anchor: "bottom" as const } : {}) })
+        const wide = container.clientWidth >= 1024;
+        const here = {
+          name: item?.name ?? loc?.name ?? s.place?.name ?? regionById(s.selectedRegion)?.name ?? "",
+          lng: at[0],
+          lat: at[1],
+          locationId: item ? undefined : loc?.id,
+        };
+        // Wide screens: on whichever side of the spot keeps it clear of the panels.
+        // Phones: always above the spot, clear of the bottom sheet and the Ask Sol button (see slidePopup).
+        const room = layoutInsets(container);
+        popup = new ml.Popup({
+          className: "na-popup na-popup--rich",
+          offset: 26,
+          maxWidth: "330px",
+          focusAfterOpen: false,
+          ...(wide ? { padding: { ...room, top: 12, right: Math.max(room.right, 72) } } : { anchor: "bottom" as const }),
+        })
           .setLngLat(at)
           .setHTML(html)
           .addTo(map);
+        slidePopup();
         popup.getElement().addEventListener("click", (e) => {
           const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
           if (!btn) return;
@@ -603,6 +844,9 @@ export default function GeoMap({ editMode = false }: Props) {
             if (container.clientWidth < 1024) popup?.remove();
           }
           else if (act === "pin" && btn.dataset.id) mapStore.selectLocation(btn.dataset.id);
+          else if (act === "found" && loc) progress.toggle(foundKey(mapStore.get()) ?? loc.id);
+          else if (act === "reveal") btn.closest(".pop")?.classList.remove("is-hiding");
+          else if (act === "all-near" && s.place) mapStore.showList({ title: s.place.inGame ? `In ${s.place.name}` : `Near ${s.place.name}`, ids: s.place.nearby });
           else if (act === "share" && loc) {
             void sharePage(`/locations/${loc.id}`, `${loc.name} (GTA 6)`, shareTextFor(loc.name)).then((r) => {
               if (r !== "copied" && r !== "failed") return;
@@ -618,14 +862,35 @@ export default function GeoMap({ editMode = false }: Props) {
       };
 
       const unsub = mapStore.subscribe(() => {
-        if (markers.size) apply(mapStore.get());
+        if (pins.size) apply(mapStore.get());
+      });
+      const unsubProgress = progress.subscribe(() => {
+        if (!pins.size) return;
+        const s = mapStore.get();
+        layoutPins(s, true);
+        layoutPoints(s);
+        paintItems();
+        if (s.hideFound) filterItems(s);
+        if (s.route?.stops) layoutStops(s);
+        // The open popup's button follows along.
+        const btn = popup?.getElement()?.querySelector<HTMLElement>('[data-act="found"]');
+        const key = foundKey(s);
+        if (btn && key) {
+          const done = progress.get().found.has(key);
+          btn.classList.toggle("is-on", done);
+          btn.setAttribute("aria-pressed", String(done));
+          btn.textContent = done ? "Found ✓" : "Found it";
+        }
       });
       const onZoom = () => {
         const z = map.getZoom();
         container.classList.toggle("is-zoomed", z > 7.2);
+        container.classList.toggle("is-local", z > 9);
         container.classList.toggle("is-street", z > 11.5);
+        if (pins.size) layoutPins(mapStore.get(), false);
       };
       map.on("zoom", onZoom);
+      map.on("move", slidePopup);
       map.on("moveend", () => {
         const c = map.getCenter();
         mapStore.setView({ center: [c.lng, c.lat], zoom: map.getZoom() });
@@ -650,6 +915,7 @@ export default function GeoMap({ editMode = false }: Props) {
 
       cleanup = () => {
         unsub();
+        unsubProgress();
         map.remove();
         mapRef.current = null;
       };

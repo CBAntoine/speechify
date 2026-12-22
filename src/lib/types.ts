@@ -1,7 +1,25 @@
 export type Confidence = "confirmed" | "reported" | "theory";
 export type Placement = "exact" | "approximate" | "unplaced";
-export type CategoryId = "easter-egg" | "secret" | "collectible" | "wildlife" | "story" | "service" | "tip";
-export type RegionId = "vice-city" | "leonida-keys" | "grassrivers" | "port-gellhorn" | "ambrosia" | "mount-kalaga";
+export type CategoryId =
+  | "secret"
+  | "easter-egg"
+  | "safe"
+  | "collectible"
+  | "wildlife"
+  | "vehicle"
+  | "mission"
+  | "money"
+  | "story"
+  | "service"
+  | "tip";
+export type RegionId =
+  | "vice-city"
+  | "leonida-keys"
+  | "grassrivers"
+  | "port-gellhorn"
+  | "ambrosia"
+  | "leonard-county"
+  | "mount-kalaga";
 export type TipTopic = "money" | "police" | "combat" | "exploration" | "vehicles" | "settings" | "story";
 
 export interface Source {
@@ -13,7 +31,11 @@ export interface Source {
 export interface Region {
   id: RegionId;
   name: string;
+  /** With its other big places, for headings: "Port Gellhorn and Kelly County". */
+  full: string;
   short: string;
+  /** Small caption under the name on the map. */
+  tag?: string;
   tagline: string;
   description: string[];
   color: string;
@@ -24,11 +46,30 @@ export interface Region {
   sources: Source[];
 }
 
+/** A keypad, safe or door code. */
+export interface SecretCode {
+  label: string;
+  code: string;
+  note?: string;
+}
+
+/** One item of a set (a mural, a magazine, an animal). Tracked on its own. */
+export interface SetPoint {
+  name: string;
+  /** In-game place name; matches data/places.json when we know where it is. */
+  place?: string;
+  area?: string;
+  lng?: number;
+  lat?: number;
+}
+
 export interface MapLocation {
   id: string;
   name: string;
   category: CategoryId;
   region: RegionId | null;
+  /** In-game place name, e.g. "Crosstown" (see data/places.json). */
+  place?: string;
   confidence: Confidence;
   placement: Placement;
   /** Position on the real-world stand-in map (WGS84). */
@@ -41,11 +82,35 @@ export interface MapLocation {
   details: string[];
   steps?: string[];
   requirements?: string[];
+  rewards?: string[];
+  codes?: SecretCode[];
+  points?: SetPoint[];
+  /** Story chapter it opens in, when a source says so. */
+  chapter?: number;
+  missable?: boolean;
   tags?: string[];
   spoiler?: boolean;
   sources: Source[];
   addedAt: string;
   updatedAt?: string;
+}
+
+/**
+ * An in-game place and its stand-in point on the real-world map. In-game
+ * geography comes from written descriptions, never from Rockstar's map image.
+ * Sources, and how each point was picked, are in data/place-notes.json.
+ */
+export interface GamePlace {
+  id: string;
+  name: string;
+  aliases?: string[];
+  type: "region" | "county" | "city" | "town" | "neighborhood" | "street" | "island" | "lake" | "river" | "park" | "landmark";
+  parent?: string;
+  region: RegionId | null;
+  about?: string;
+  lng: number;
+  lat: number;
+  radiusKm: number;
 }
 
 export interface Tip {

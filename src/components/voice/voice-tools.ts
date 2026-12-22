@@ -6,22 +6,27 @@
 import {
   CATEGORIES,
   CONFIDENCE,
+  LOCATIONS,
   NEWS,
   REGIONS,
   gridRef,
   isPlaced,
   latestNews,
   locationById,
+  placeByName,
   regionById,
-  resolveLocation,
   resolveRegion,
   searchLocations,
   searchTips,
+  whereIs,
 } from "@/lib/data";
 import { mapStore } from "@/lib/map-store";
 import { formatDistance, haversineM, type TravelMode } from "@/lib/geo-utils";
-import { planRoute, resolveSpot, showSpot, type Spot } from "@/lib/spots";
+import { progress } from "@/lib/progress";
+import { itemKey, itemTitle, itemsOf, type SetItem } from "@/lib/set-items.ts";
+import { gamePlaceFocus, planRoute, resolveFind, resolveSpot, setItems, showItem, showSpot, type Spot } from "@/lib/spots";
 import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
+import { answer } from "./instant-guide";
 
 export type ToolLog = (text: string) => void;
 
@@ -46,11 +51,52 @@ function brief(l: MapLocation) {
     id: l.id,
     name: l.name,
     category: CATEGORIES[l.category].label,
-    region: regionById(l.region)?.name ?? "not yet placed",
+    where: whereIs(l),
+    region: regionById(l.region)?.name ?? "all over Leonida",
     confidence: l.confidence,
     on_map: isPlaced(l),
     grid: gridRef(l.lng, l.lat),
     summary: l.summary,
+  };
+}
+
+const itemBrief = (x: SetItem) => ({ id: itemKey(x), name: x.point.name, place: x.point.place });
+
+/** Everything the guide page says, so the agent can answer follow-ups without another call. */
+function full(l: MapLocation) {
+  const items = itemsOf(l);
+  return {
+    ...brief(l),
+    area: l.area,
+    placement: l.placement,
+    codes: l.codes?.map((c) => ({ for: c.label, code: c.code, note: c.note })) ?? [],
+    details: l.details.slice(0, 6),
+    steps: l.steps ?? [],
+    requirements: [...(l.requirements ?? []), ...(l.chapter ? [`Chapter ${l.chapter} or later`] : [])],
+    missable: !!l.missable,
+    rewards: l.rewards ?? [],
+    ...(items.length > 1
+      ? { items_total: l.points!.length, items: items.slice(0, 12).map(itemBrief), items_note: "This is a set. Pass an item's id or name to show_location to open just that one." }
+      : {}),
+    spoiler: !!l.spoiler,
+    sources: l.sources.map((s) => s.label),
+    note: CONFIDENCE[l.confidence].help,
+  };
+}
+
+/** One item of a set: where to look, plus the set it belongs to. */
+function oneItem(x: SetItem) {
+  const { loc: l, point: p } = x;
+  return {
+    found: true,
+    type: "item",
+    id: itemKey(x),
+    name: itemTitle(x),
+    place: p.place,
+    where_to_look: p.area,
+    part_of: { id: l.id, name: l.name, items: l.points!.length, summary: l.summary, steps: l.steps ?? [], rewards: l.rewards ?? [], codes: l.codes?.map((c) => ({ for: c.label, code: c.code })) ?? [] },
+    confidence: l.confidence,
+    note: CONFIDENCE[l.confidence].help,
   };
 }
 
@@ -69,37 +115,33 @@ const asMode = (v: unknown): TravelMode => (v === "walking" || v === "cycling" ?
 export function makeVoiceTools(log: ToolLog) {
   return {
     show_location: (params: { location?: string; id?: string; name?: string }) => {
-      const key = params.location || params.id || params.name || "";
-      const loc = resolveLocation(String(key));
-      if (!loc) {
-        const near = searchLocations({ query: String(key) }).slice(0, 3).map((l) => l.name);
-        return json({ found: false, message: `No pin matches "${key}".`, suggestions: near });
+      const key = String(params.location || params.id || params.name || "");
+      const hit = key ? resolveFind(key) : null;
+      if (!hit) return json({ found: false, message: `Nothing on the map matches "${key}". Try search_map with fewer words.` });
+      const { loc, item } = hit;
+      if (item) {
+        showItem(item);
+        log(`📍 Showing ${itemTitle(item)}`);
+        return json(oneItem(item));
       }
       mapStore.selectLocation(loc.id);
       log(isPlaced(loc) ? `📍 Showing ${loc.name}` : `📌 Opened ${loc.name} (not on the map yet)`);
-      return json({
-        found: true,
-        ...brief(loc),
-        area: loc.area,
-        placement: loc.placement,
-        steps: loc.steps ?? [],
-        requirements: loc.requirements ?? [],
-        spoiler: !!loc.spoiler,
-        sources: loc.sources.map((s) => s.label),
-        note: CONFIDENCE[loc.confidence].help,
-      });
+      return json({ found: true, ...full(loc) });
     },
 
     search_map: (params: { query?: string; category?: string; region?: string; confidence?: string; limit?: number }) => {
       const category = asCategory(params.category);
-      const region = params.region ? resolveRegion(params.region) : undefined;
+      // "Little Cuba" is a place, not a region: look around it instead of searching everywhere.
+      const place = params.region ? placeByName(params.region) : undefined;
+      const region = params.region && (!place || place.type === "region" || place.type === "county" || resolveRegion(params.region)?.name === place.name) ? resolveRegion(params.region) : undefined;
+      const around = place && !region ? new Set(gamePlaceFocus(place).nearby) : null;
       const confidence = asConfidence(params.confidence);
       const results = searchLocations({
         query: params.query,
         categories: category ? [category] : undefined,
         regions: region ? [region.id] : undefined,
         confidence: confidence ?? "all",
-      });
+      }).filter((l) => !around || around.has(l.id));
       const limit = Math.min(Math.max(Number(params.limit) || 8, 1), 15);
       const top = results.slice(0, limit);
       mapStore.setFilters({ categories: category ? [category] : [], confidence: confidence ?? "all" });
@@ -109,7 +151,13 @@ export function makeVoiceTools(log: ToolLog) {
       );
       if (region) mapStore.selectRegion(region.id);
       log(`🔎 Found ${results.length} ${results.length === 1 ? "match" : "matches"}`);
-      return json({ total: results.length, results: top.map(brief) });
+      return json({
+        total: results.length,
+        results: top.map((l) => {
+          const items = params.query ? setItems.within(l.id, params.query, 3).map(itemBrief) : [];
+          return { ...brief(l), ...(l.codes?.length ? { has_code: true } : {}), ...(items.length ? { matching_items: items } : {}) };
+        }),
+      });
     },
 
     focus_region: (params: { region?: string; name?: string }) => {
@@ -118,12 +166,17 @@ export function makeVoiceTools(log: ToolLog) {
       mapStore.selectRegion(r.id);
       log(`🗺️ Flying to ${r.name}`);
       const pins = searchLocations({ regions: [r.id] });
+      const byCategory: Record<string, number> = {};
+      for (const l of pins) byCategory[CATEGORIES[l.category].plural] = (byCategory[CATEGORIES[l.category].plural] ?? 0) + 1;
       return json({
         found: true,
         name: r.name,
         tagline: r.tagline,
         description: r.description.join(" "),
-        pins: pins.map((l) => ({ id: l.id, name: l.name, category: CATEGORIES[l.category].label, confidence: l.confidence })),
+        pins_total: pins.length,
+        pins_by_category: byCategory,
+        // Vice City alone has 77, far more than anyone wants to hear. search_map has the rest.
+        some_pins: pins.slice(0, 10).map((l) => ({ id: l.id, name: l.name, category: CATEGORIES[l.category].label, confidence: l.confidence })),
       });
     },
 
@@ -154,7 +207,11 @@ export function makeVoiceTools(log: ToolLog) {
       showSpot(spot);
       if (spot.kind === "pin") {
         log(`📍 Showing ${spot.loc.name}`);
-        return json({ found: true, type: "pin", ...brief(spot.loc), steps: spot.loc.steps ?? [], note: CONFIDENCE[spot.loc.confidence].help });
+        return json({ found: true, type: "pin", ...full(spot.loc) });
+      }
+      if (spot.kind === "item") {
+        log(`📍 Showing ${itemTitle(spot.item)}`);
+        return json(oneItem(spot.item));
       }
       if (spot.kind === "region") {
         log(`🗺️ Flying to ${spot.region.name}`);
@@ -165,16 +222,19 @@ export function makeVoiceTools(log: ToolLog) {
         log(`📍 ${p.name}`);
         return json({
           found: true,
-          type: "real_world_place",
+          type: p.inGame ? "in_game_place" : "real_world_place",
           name: p.name,
           where: p.label,
           kind: p.kind,
+          about: p.about,
           leonida_region: regionById(p.region)?.name ?? null,
           nearby_pins: p.nearby.slice(0, 5).map((id) => {
             const l = locationById(id)!;
             return { id, name: l.name, distance: isPlaced(l) ? formatDistance(haversineM([p.lng, p.lat], [l.lng, l.lat])) : null };
           }),
-          note: "A real-world spot on the stand-in map; the in-game layout differs.",
+          note: p.inGame
+            ? "A place in the game. Its spot on this map is worked out from written descriptions, so it's approximate."
+            : "A real-world spot on the stand-in map; the in-game layout differs.",
         });
       }
       return json({ found: true, type: "current_view", name: spot.end.name });
@@ -191,6 +251,49 @@ export function makeVoiceTools(log: ToolLog) {
       }
       log(`🧭 ${res.summary.distance} to ${res.summary.to}`);
       return json({ ok: true, ...res.summary });
+    },
+
+    /** The free guide's own planner, so a hunt has the same rules and the same size either way. */
+    plan_hunt: async (params: { minutes?: number; area?: string; category?: string }) => {
+      const category = asCategory(params.category);
+      const minutes = Number(params.minutes) ? Math.min(Math.max(Math.round(Number(params.minutes)), 10), 240) : 0;
+      const before = progress.get().hunt;
+      const plan = await answer(
+        ["plan me a hunt", category && `for ${CATEGORIES[category].plural}`, params.area && `in ${params.area}`, minutes && `with ${minutes} minutes`].filter(Boolean).join(" "),
+      );
+      const hunt = progress.get().hunt;
+      if (!hunt || hunt === before) return json({ ok: false, message: plan.text });
+      log(`🧭 Hunt ready: ${hunt.ids.length} stops`);
+      return json({ ok: true, stops: hunt.ids.map((id) => locationById(id)!).map((l) => ({ id: l.id, name: l.name, where: whereIs(l), confidence: l.confidence })) });
+    },
+
+    mark_found: (params: { location?: string; found?: boolean }) => {
+      const open = mapStore.get();
+      const openKey = open.selectedId && (open.selectedItem != null ? `${open.selectedId}/${open.selectedItem}` : open.selectedId);
+      const hit = params.location || openKey ? resolveFind(String(params.location || openKey)) : null;
+      if (!hit) return json({ ok: false, message: "Ask which one they found." });
+      const { loc, item } = hit;
+      const found = params.found !== false;
+      progress.setFound([item ? itemKey(item) : loc.id], found);
+      const name = item ? itemTitle(item) : loc.name;
+      log(found ? `✅ Ticked off ${name}` : `↩︎ Back on the list: ${name}`);
+      const have = progress.get().found;
+      const items = itemsOf(loc);
+      const at = item?.point ?? (isPlaced(loc) ? loc : null);
+      const next = at
+        ? LOCATIONS.filter((l) => isPlaced(l) && !have.has(l.id) && l.id !== loc.id)
+            .map((l) => ({ l, m: haversineM([at.lng, at.lat], [l.lng!, l.lat!]) }))
+            .sort((a, b) => a.m - b.m)[0]
+        : null;
+      return json({
+        ok: true,
+        name,
+        found,
+        total_found: LOCATIONS.filter((l) => have.has(l.id)).length,
+        total: LOCATIONS.length,
+        ...(item && items.length ? { set: loc.name, items_found: items.filter((x) => have.has(itemKey(x))).length, items_total: items.length } : {}),
+        ...(next ? { closest_missing: { id: next.l.id, name: next.l.name, distance: formatDistance(next.m) } } : {}),
+      });
     },
 
     reset_map: () => {

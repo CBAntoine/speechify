@@ -6,6 +6,8 @@ import { SITE } from "@/lib/site";
 
 export default function Activate({ sessionId }: { sessionId: string }) {
   const [state, setState] = useState<"working" | "ok" | "error">(sessionId ? "working" : "error");
+  const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState(sessionId ? "" : "This page needs a checkout session. Did you arrive from Stripe?");
 
   useEffect(() => {
@@ -18,7 +20,10 @@ export default function Activate({ sessionId }: { sessionId: string }) {
         body: JSON.stringify({ sessionId }),
       }).catch(() => null);
       const data = await res?.json().catch(() => null);
-      if (res?.ok) return setState("ok");
+      if (res?.ok) {
+        setLink(data?.link ?? "");
+        return setState("ok");
+      }
       // Payment confirmation can lag a few seconds behind the redirect.
       if (++tries < 4 && res?.status === 400 && /confirm/i.test(data?.message ?? "")) {
         window.setTimeout(go, 2500);
@@ -40,11 +45,33 @@ export default function Activate({ sessionId }: { sessionId: string }) {
       {state === "ok" && (
         <>
           <p className="page__lede">
-            You&apos;re in. Ads are off and {SITE.guideName} has a lot more time for you. Thanks for keeping {SITE.name}{" "}
+            You&apos;re in. Ads are off, and your live chats, longer hunts and map looks are ready. Thanks for keeping {SITE.name}{" "}
             independent.
           </p>
+          {link && (
+            <div className="device-link">
+              <p>
+                <strong>Save this link.</strong> It unlocks your pass on your other devices. Keep it to yourself.
+              </p>
+              <div className="device-link__row">
+                <input readOnly value={link} aria-label="Private link for your other devices" onFocus={(e) => e.currentTarget.select()} />
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() =>
+                    void navigator.clipboard
+                      .writeText(link)
+                      .then(() => setCopied(true))
+                      .catch(() => setCopied(false))
+                  }
+                >
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+          )}
           <Link className="btn btn--sunset" href="/?guide=1#map">
-            Talk to {SITE.guideName}
+            Back to the map
           </Link>
         </>
       )}

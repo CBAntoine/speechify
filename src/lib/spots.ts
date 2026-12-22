@@ -1,23 +1,31 @@
 "use client";
 
 /**
- * Turns what a player says ("the egg nest", "Ocean Drive", "Grassrivers",
- * "here") into a spot on the map, and plans routes between spots.
- * Order: exact pin/region id → clear pin-name match → region name →
- * real-world street or landmark (geocoder) → loose pin match.
+ * Turns what a player says ("the egg nest", "Crosstown", "the nearest Pay 'n' Spray",
+ * "Ocean Drive", "here") into a spot on the map, and plans routes between spots.
+ * Order: exact pin id → region name → in-game place → clear pin-name match → one item of
+ * a set → real-world street or landmark (geocoder) → loose pin match.
  */
-import { LOCATIONS, REGIONS, isPlaced, locationById, searchLocations } from "./data";
+import { LOCATIONS, REGIONS, isPlaced, locationById, placeByName, regionById, searchLocations } from "./data";
+import { normalize } from "./find.ts";
 import { directRoute, formatDistance, formatDuration, haversineM, type GeocodeHit, type LngLat, type RouteResult, type TravelMode } from "./geo-utils";
+import { orderStops } from "./hunt.ts";
 import { mapStore, type MapState, type PlaceFocus, type RouteEnd } from "./map-store";
-import type { MapLocation, Region, RegionId } from "./types";
+import { pinsNear } from "./near";
+import { itemFinder, itemTitle, type SetItem } from "./set-items.ts";
+import type { GamePlace, MapLocation, Region, RegionId } from "./types";
 
 export type Spot =
   | { ok: true; kind: "pin"; loc: MapLocation & { lng: number; lat: number }; end: RouteEnd }
+  | { ok: true; kind: "item"; item: SetItem; end: RouteEnd }
   | { ok: true; kind: "region"; region: Region; end: RouteEnd }
   | { ok: true; kind: "place"; place: PlaceFocus; end: RouteEnd }
   | { ok: true; kind: "here"; end: RouteEnd }
   | { ok: false; reason: "unplaced"; loc: MapLocation }
   | { ok: false; reason: "not_found" | "unavailable"; query: string };
+
+/** Single items of the sets: one mural, one car, one shop. */
+export const setItems = itemFinder(LOCATIONS);
 
 const norm = (s: string) =>
   s
@@ -99,12 +107,25 @@ export async function regionAt(p: LngLat): Promise<RegionId | null> {
   return null;
 }
 
-export function pinsNear(p: LngLat, km = 12): string[] {
-  return LOCATIONS.filter(isPlaced)
-    .map((l) => ({ id: l.id, d: haversineM(p, [l.lng, l.lat]) }))
-    .filter((x) => x.d <= km * 1000)
-    .sort((a, b) => a.d - b.d)
-    .map((x) => x.id);
+/** An in-game place as something the map can fly to and explain. */
+export function gamePlaceFocus(p: GamePlace): PlaceFocus {
+  const dLat = p.radiusKm / 110.574;
+  const dLng = p.radiusKm / (111.32 * Math.cos((p.lat * Math.PI) / 180));
+  const name = normalize(p.name);
+  const here = LOCATIONS.filter((l) => l.place && normalize(l.place) === name).map((l) => l.id);
+  const near = pinsNear([p.lng, p.lat], Math.max(3, p.radiusKm * 1.5));
+  return {
+    name: p.name,
+    label: p.parent ?? regionById(p.region)?.name ?? "Leonida",
+    lng: p.lng,
+    lat: p.lat,
+    kind: p.type,
+    bbox: [p.lng - dLng, p.lat - dLat, p.lng + dLng, p.lat + dLat],
+    region: p.region,
+    nearby: [...new Set([...here, ...near])],
+    about: p.about,
+    inGame: true,
+  };
 }
 
 // ---------- Focus history (for "route from where I was") ----------
@@ -115,6 +136,8 @@ let previous: RouteEnd | null = null;
 function focusOf(s: MapState): RouteEnd | null {
   if (s.place) return { name: s.place.name, lng: s.place.lng, lat: s.place.lat };
   const loc = s.selectedId ? locationById(s.selectedId) : undefined;
+  const item = loc && s.selectedItem != null ? setItems.byKey(`${loc.id}/${s.selectedItem}`) : null;
+  if (item) return itemEnd(item);
   return loc && isPlaced(loc) ? { name: loc.name, lng: loc.lng, lat: loc.lat, locationId: loc.id } : null;
 }
 
@@ -141,6 +164,32 @@ async function geocode(q: string): Promise<GeocodeHit | null | "unavailable"> {
   }
 }
 
+const itemEnd = (x: SetItem): RouteEnd => ({ name: itemTitle(x), lng: x.point.lng, lat: x.point.lat });
+const itemSpot = (item: SetItem): Spot => ({ ok: true, kind: "item", item, end: itemEnd(item) });
+
+/** A find, or one item of a set, from an id, an item key or a spoken name. */
+export function resolveFind(raw: string): { loc: MapLocation; item?: SetItem } | null {
+  const q = raw.trim();
+  const direct = locationById(q);
+  if (direct) return { loc: direct };
+  const key = setItems.byKey(q);
+  if (key) return { loc: key.loc, item: key };
+  const words = q.replace(/[-_/]/g, " ");
+  const strong = strongPinMatch(words);
+  const item = setItems.named(words, { near: whereNow() });
+  if (item && (!strong || strong.id === item.loc.id)) return { loc: item.loc, item };
+  const loc = strong ?? searchLocations({ query: words })[0];
+  return loc ? { loc } : null;
+}
+
+/** What the player is looking at: the open spot, else the middle of the map once it shows a town or closer. */
+function whereNow(): LngLat | undefined {
+  const at = focusOf(mapStore.get());
+  if (at) return [at.lng, at.lat];
+  const v = mapStore.view();
+  return v.zoom >= 8 ? v.center : undefined;
+}
+
 const pinSpot = (loc: MapLocation & { lng: number; lat: number }): Spot => ({
   ok: true,
   kind: "pin",
@@ -158,12 +207,25 @@ export async function resolveSpot(raw: string): Promise<Spot> {
 
   const byId = locationById(q);
   if (byId) return isPlaced(byId) ? pinSpot(byId) : { ok: false, reason: "unplaced", loc: byId };
+  const byKey = setItems.byKey(q);
+  if (byKey) return itemSpot(byKey);
 
   const region = exactRegion(q);
   if (region) return { ok: true, kind: "region", region, end: { name: region.name, lng: region.label[0], lat: region.label[1] } };
 
+  const game = placeByName(q);
+  if (game) return { ok: true, kind: "place", place: gamePlaceFocus(game), end: { name: game.name, lng: game.lng, lat: game.lat } };
+
+  if (/\b(nearest|closest)\b/i.test(q)) {
+    const close = setItems.nearest(q.replace(/\b(the|nearest|closest)\b/gi, " "), whereNow() ?? v.center);
+    if (close) return itemSpot(close);
+  }
+
   const strong = strongPinMatch(q);
   if (strong) return isPlaced(strong) ? pinSpot(strong) : { ok: false, reason: "unplaced", loc: strong };
+
+  const item = setItems.named(q, { near: whereNow() });
+  if (item) return itemSpot(item);
 
   const hit = await geocode(stripRegionNames(q) || q);
   if (hit && hit !== "unavailable") {
@@ -186,9 +248,15 @@ export async function resolveSpot(raw: string): Promise<Spot> {
   return { ok: false, reason: hit === "unavailable" ? "unavailable" : "not_found", query: q };
 }
 
+/** Fly to one item of a set and open its card, with the set's list beside it. */
+export function showItem({ loc, i, point }: SetItem, opts: { fly?: boolean } = {}) {
+  mapStore.selectItem(loc.id, i, opts.fly === false ? undefined : { at: [point.lng, point.lat], zoom: 15.5 });
+}
+
 /** Fly to a spot and open its popup. */
 export function showSpot(spot: Spot & { ok: true }, opts: { fly?: boolean } = {}) {
   if (spot.kind === "pin") mapStore.selectLocation(spot.loc.id, opts);
+  else if (spot.kind === "item") showItem(spot.item, opts);
   else if (spot.kind === "region") mapStore.selectRegion(spot.region.id, opts);
   else if (spot.kind === "place") mapStore.focusPlace(spot.place, opts);
 }
@@ -209,6 +277,49 @@ export async function drawRoute(from: RouteEnd, to: RouteEnd, mode: TravelMode =
   const route = await fetchRoute(from, to, mode);
   mapStore.setRoute({ ...route, from, to });
   return route;
+}
+
+/** Pins as route stops, unplaced ones left out. */
+const asStops = (ids: string[]): RouteEnd[] =>
+  ids
+    .map((id) => locationById(id))
+    .filter((l): l is MapLocation & { lng: number; lat: number } => !!l && isPlaced(l))
+    .map((l) => ({ name: l.name, lng: l.lng, lat: l.lat, locationId: l.id }));
+
+/** Draws one route through every stop, in the order given. */
+export async function drawHunt(ids: string[], mode: TravelMode = "driving") {
+  const stops = asStops(ids);
+  if (!stops.length) return null;
+  if (stops.length === 1) {
+    mapStore.clearRoute();
+    mapStore.selectLocation(stops[0].locationId!);
+    return null;
+  }
+  const from = stops[0];
+  const to = stops[stops.length - 1];
+  let route: RouteResult | null = null;
+  try {
+    const res = await fetch(`/api/route?stops=${stops.map((p) => `${p.lng},${p.lat}`).join(";")}&mode=${mode}`);
+    if (res.ok) route = (await res.json()) as RouteResult;
+  } catch {
+    /* fall through to straight lines */
+  }
+  if (!route) {
+    const legs = stops.slice(1).map((p, i) => directRoute([stops[i].lng, stops[i].lat], [p.lng, p.lat], mode));
+    route = {
+      ...legs[0],
+      distanceM: legs.reduce((n, l) => n + l.distanceM, 0),
+      durationS: legs.reduce((n, l) => n + (l.durationS ?? 0), 0),
+      coords: legs.flatMap((l) => l.coords),
+    };
+  }
+  mapStore.setRoute({ ...route, from, to, stops });
+  return route;
+}
+
+/** The shortest sensible order for these pins, starting nearest to where the map is. */
+export function orderHunt(ids: string[]): string[] {
+  return orderStops(asStops(ids), mapStore.view().center).map((s) => s.locationId!);
 }
 
 export function describeRoute(route: RouteResult, from: RouteEnd, to: RouteEnd) {

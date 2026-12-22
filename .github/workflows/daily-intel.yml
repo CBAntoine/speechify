@@ -18,7 +18,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +37,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
 
       - name: Update news + daily brief
-        # If every feed is down this step fails (so you see it) but approved pins still get committed.
+        # If every feed is down, approved pins still get committed; the last step then reports the stale news.
         continue-on-error: true
         run: node scripts/update-intel.mjs
         env:
@@ -58,11 +58,29 @@ jobs:
           git push
           echo "pushed=1" >> "$GITHUB_OUTPUT"
 
-      - name: Tell search engines what changed (IndexNow)
-        if: steps.commit.outputs.pushed == '1'
-        run: |
-          sleep 90 # let the new deploy go live first
-          node scripts/indexnow.mjs
+      - name: Check the live site shows today's update
+        # A push that never deploys looks fine from here, so look at the site itself.
+        run: node scripts/check-live.mjs
         env:
           # Set a repository variable SITE_URL once you have your own domain.
           SITE_URL: ${{ vars.SITE_URL || 'https://neon-atlas-one.vercel.app' }}
+
+      - name: Tell search engines what changed (IndexNow)
+        if: steps.commit.outputs.pushed == '1'
+        run: node scripts/indexnow.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://neon-atlas-one.vercel.app' }}
+
+      - name: Raise the alarm
+        if: failure()
+        run: |
+          title="Daily update isn't reaching the live site"
+          body="Today's run failed: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          open=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&labels=site-health&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${open}/comments" -f body="$body"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$title" -f body="$body" -f "labels[]=site-health"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,131 @@
+/**
+ * Puts finds on the map. Gives a position to every find, and every item of a
+ * set, that has a `place` but no coordinates yet. Finds that already have a
+ * position are never moved.
+ *
+ *   node scripts/place-finds.mjs            fill in what's missing
+ *   node scripts/place-finds.mjs --check    only list what's missing (exit 1 if anything is)
+ *   node scripts/place-finds.mjs --redo id  forget those positions first (comma-separated ids, or "all")
+ *   --verbose                               say how each one was placed
+ *
+ * How a position is worked out: scripts/lib/place.mjs.
+ */
+import { readFile, writeFile } from "node:fs/promises";
+import { aim, isWet, norm, placeIndex, round5, settle, streetsIn } from "./lib/place.mjs";
+import { Ground, metresBetween } from "./lib/tiles.mjs";
+
+const arg = (name) => {
+  const i = process.argv.indexOf(name);
+  return i < 0 ? null : (process.argv[i + 1] ?? "");
+};
+const has = (name) => process.argv.includes(name);
+const dataDir = arg("--data") ?? new URL("../data/", import.meta.url).pathname;
+const read = async (f) => JSON.parse(await readFile(`${dataDir}/${f}`, "utf8"));
+
+const places = await read("places.json");
+const finds = await read("locations.json");
+/**
+ * Aims set by hand, for finds whose own words don't say enough:
+ * { "<find id>": …, "<find id>/<n>": …, "<find id>/*": every item of the set }, with any of
+ * place, area, at: [lng, lat], radiusKm, wet, wild, gap.
+ */
+const hints = JSON.parse(await readFile(new URL("place-hints.json", import.meta.url), "utf8"));
+const index = placeIndex(places);
+const ground = new Ground();
+
+const placed = (x) => typeof x.lng === "number" && typeof x.lat === "number";
+const redo = arg("--redo");
+if (redo) {
+  const ids = new Set(redo.split(","));
+  for (const f of finds) {
+    if (redo !== "all" && !ids.has(f.id)) continue;
+    for (const x of [f, ...(f.points ?? [])]) {
+      delete x.lng;
+      delete x.lat;
+    }
+    delete f.radiusKm;
+    f.placement = "unplaced";
+  }
+}
+
+const missing = finds.flatMap((f) => [
+  ...(f.place && !placed(f) ? [f.id] : []),
+  ...(f.points ?? []).flatMap((p, i) => (placed(p) || !index.find(p.place ?? f.place) ? [] : [`${f.id}/${i}`])),
+]);
+if (has("--check")) {
+  console.log(missing.length ? `${missing.length} without a position:\n${missing.join("\n")}` : "Everything with a known place is on the map.");
+  process.exit(missing.length ? 1 : 0);
+}
+
+const WILD = new Set(["region", "park", "lake", "river", "county"]);
+/** Animals roam; a wreck is under water; everything else stands beside a street if there is one. */
+async function locate(key, words, category, taken, gap) {
+  const hint = { ...hints[key.replace(/\/\d+$/, "/*")], ...hints[key] };
+  const target = aim({ ...words, ...hint }, index);
+  if (!target) return null;
+  if (hint.at) Object.assign(target, { at: hint.at, radiusKm: hint.radiusKm ?? target.radiusKm, how: "by hand" });
+  if (hint.radiusKm) target.radiusKm = hint.radiusKm;
+  const text = `${words.name}. ${words.area ?? ""}`;
+  const wet = hint.wet ?? isWet(text);
+  const wild = hint.wild ?? (category === "wildlife" || (WILD.has(target.anchor.type) && !/\b(house|building|store|shop|garage|motel|street|road|avenue)\b/i.test(text)));
+  const spot = await settle(key, target, ground, { gap: hint.gap ?? gap, wet, wild, streets: wet ? [] : streetsIn(words.area), taken });
+  return spot && { ...target, ...spot, wet };
+}
+
+const log = (key, words, r) => {
+  if (!has("--verbose")) return;
+  const moved = Math.round(metresBetween(r.at, r.p));
+  console.log([key, words.name, words.place, r.how, r.road ? `on ${r.road}` : "", r.ground, `${moved} m off`, `${r.p[0].toFixed(4)},${r.p[1].toFixed(4)}`, words.area ?? ""].join(" | "));
+};
+
+const taken = finds.filter(placed).map((f) => [f.lng, f.lat]);
+const failed = [];
+let done = 0;
+for (const f of finds) {
+  if (f.place && !placed(f)) {
+    // A set's description lists places all over; its items have their own. The set itself goes by its place alone.
+    const words = { name: f.name, area: (f.points?.length ?? 0) > 2 ? "" : f.area, place: f.place };
+    // Room to breathe: 130 m apart in a neighbourhood, up to 400 m in a big town.
+    const gap = Math.min(400, Math.max(130, index.find(f.place).radiusKm * 90));
+    const r = await locate(f.id, words, f.category, taken, gap);
+    if (!r) failed.push(f.id);
+    else {
+      taken.push(r.p);
+      Object.assign(f, round5(r.p), { placement: "approximate", radiusKm: Math.min(25, Math.round(r.radiusKm * 10) / 10), region: r.anchor.region ?? f.region });
+      log(f.id, words, r);
+      done++;
+    }
+  }
+  const siblings = (f.points ?? []).filter(placed).map((p) => [p.lng, p.lat]);
+  for (const [i, p] of (f.points ?? []).entries()) {
+    const place = p.place ?? f.place;
+    if (placed(p) || !index.find(place)) continue;
+    const words = { name: p.name, area: p.area, place };
+    const r = await locate(`${f.id}/${i}`, words, f.category, siblings, 60);
+    if (!r) {
+      failed.push(`${f.id}/${i}`);
+      continue;
+    }
+    siblings.push(r.p);
+    Object.assign(p, round5(r.p));
+    log(`${f.id}/${i}`, words, r);
+    done++;
+  }
+  const items = (f.points ?? []).filter(placed);
+  // A set that's all over the state has no place of its own: its pin goes next to its first item.
+  if (!f.place && !placed(f) && items.length) {
+    const at = [items[0].lng, items[0].lat];
+    const spot = await settle(f.id, { at, leash: 900 }, ground, { gap: 130, taken: [...taken, at] });
+    Object.assign(f, round5(spot?.p ?? at), { placement: "approximate" });
+    taken.push([f.lng, f.lat]);
+  }
+  // One search circle can't cover a set whose items lie outside it.
+  if (f.radiusKm && items.some((p) => metresBetween([f.lng, f.lat], [p.lng, p.lat]) > f.radiusKm * 1000)) delete f.radiusKm;
+}
+
+if (done) await writeFile(`${dataDir}/locations.json`, `${JSON.stringify(finds, null, 1)}\n`);
+console.log(`${done} placed, ${failed.length} not placed${failed.length ? `: ${failed.join(", ")}` : ""}. ${ground.downloaded} map tiles downloaded.`);
+const nowhere = finds.filter((f) => !placed(f));
+if (nowhere.length) console.log(`No single place, so not pinned: ${nowhere.map((f) => f.id).join(", ")}`);
+const unknown = [...new Set(finds.flatMap((f) => [f, ...(f.points ?? [])]).map((x) => x.place).filter((p) => p && !index.find(p)))];
+if (unknown.length) console.log(`Places that aren't in places.json: ${unknown.map((p) => `"${p}" (${norm(p)})`).join(", ")}`);

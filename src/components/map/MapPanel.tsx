@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   CATEGORIES,
@@ -10,26 +10,32 @@ import {
   REGIONS,
   STATS,
   TIPS,
-  gridRef,
   isPlaced,
   locationById,
+  placeByName,
   regionById,
   searchLocations,
+  spotLabel,
+  whereIs,
 } from "@/lib/data";
-import { relativeDay } from "@/lib/format";
+import { huntLimit } from "@/lib/crew-client";
+import { shortDate } from "@/lib/format";
 import { mapStore, useMapStore } from "@/lib/map-store";
+import { pinsNear } from "@/lib/near";
+import { pointKey } from "@/lib/point-key";
+import { progress, useProgress } from "@/lib/progress";
+import { overall, setTally } from "@/lib/progress-all";
+import { drawHunt, gamePlaceFocus, orderHunt } from "@/lib/spots";
 import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
 import { CategoryBadge, ConfidenceBadge } from "@/components/Badges";
+import AdSlot from "@/components/AdSlot";
+import { CodeList } from "@/components/CodeList";
 import { Icon } from "@/components/icons";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 import ShareButton from "@/components/ShareButton";
 import { shareTextFor } from "@/lib/share";
 
-const PLACEMENT_LABEL: Record<MapLocation["placement"], string> = {
-  exact: "Exact spot",
-  approximate: "Search zone (approximate)",
-  unplaced: "Not on the map yet",
-};
+const PAGE = 40;
 
 function ask(text: string) {
   window.dispatchEvent(new CustomEvent("na:ask", { detail: { text } }));
@@ -53,8 +59,21 @@ export default function MapPanel({ headingLevel = 1 }: { headingLevel?: 1 | 2 })
       >
         <span />
       </button>
-      {loc ? <LocationDetail loc={loc} /> : region ? <RegionDetail id={region.id} /> : <ListView headingLevel={headingLevel} />}
+      {loc ? <LocationDetail key={loc.id} loc={loc} /> : region ? <RegionDetail id={region.id} /> : <ListView headingLevel={headingLevel} />}
     </section>
+  );
+}
+
+/** Phones, with the sheet down: what's open, in one line. A tap opens the sheet to read it. */
+function Peek({ title, sub, children }: { title: string; sub: string; children?: ReactNode }) {
+  return (
+    <div className="peek">
+      <button type="button" className="peek__open" onClick={() => mapStore.setSheet(true)}>
+        <strong>{title}</strong>
+        <span>{sub}</span>
+      </button>
+      {children}
+    </div>
   );
 }
 
@@ -62,34 +81,40 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
   const categories = useMapStore((s) => s.categories);
   const confidence = useMapStore((s) => s.confidence);
   const query = useMapStore((s) => s.query);
+  const list = useMapStore((s) => s.list);
+  const hideFound = useMapStore((s) => s.hideFound);
   const highlightIds = useMapStore((s) => s.highlightIds);
+  const found = useProgress((s) => s.found);
+  const [limit, setLimit] = useState(PAGE);
   const H = headingLevel === 1 ? "h1" : "h2";
 
-  const results = useMemo(
-    () => searchLocations({ query, categories, confidence }),
-    [query, categories, confidence],
-  );
-  const placed = results.filter(isPlaced);
-  const unplaced = results.filter((l) => !isPlaced(l));
+  const filtered = !!list || categories.length > 0 || confidence !== "all" || query.trim() !== "";
+  const results = useMemo(() => {
+    const all = list ? list.ids.map((id) => locationById(id)).filter((l): l is MapLocation => !!l) : filtered ? searchLocations({ query, categories, confidence }) : newest(8);
+    return hideFound ? all.filter((l) => !found.has(l.id)) : all;
+  }, [list, filtered, query, categories, confidence, hideFound, found]);
   const counts = useMemo(() => {
-    const c: Partial<Record<CategoryId, number>> = {};
-    for (const l of LOCATIONS) c[l.category] = (c[l.category] ?? 0) + 1;
+    const c: Partial<Record<CategoryId, { all: number; found: number }>> = {};
+    for (const l of LOCATIONS) {
+      const n = (c[l.category] ??= { all: 0, found: 0 });
+      n.all++;
+      if (found.has(l.id)) n.found++;
+    }
     return c;
-  }, []);
-  const filtered = categories.length > 0 || confidence !== "all" || query.trim() !== "";
+  }, [found]);
+  const title = list?.title ?? (query.trim() ? `“${query.trim()}”` : categories.length === 1 ? CATEGORIES[categories[0]].plural : "Matching finds");
 
   return (
     <div className="map-panel__inner">
       <header className="map-panel__head">
         <p className="eyebrow">
-          <span className="live-dot" aria-hidden="true" /> Live map · updated {relativeDay(NEWS.updatedAt).toLowerCase()}
+          <span className="live-dot" aria-hidden="true" /> Updated {shortDate(NEWS.updatedAt)}
         </p>
         <H className="map-panel__title">
           The GTA 6 map <span className="grad-text">of secrets</span>
         </H>
         <p className="map-panel__sub">
-          {STATS.placed} on the map · {STATS.unplaced} awaiting coordinates · {STATS.tips} tips. Ask {SITE.guideName} out loud,
-          or dig in yourself.
+          {STATS.total} finds and {STATS.tips} tips, all sourced. Ask {SITE.guideName} out loud, or dig in yourself.
         </p>
       </header>
 
@@ -98,131 +123,165 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
         <input
           type="search"
           value={query}
-          onChange={(e) => mapStore.setFilters({ query: e.target.value })}
-          placeholder="Search secrets, places, tips…"
+          onChange={(e) => {
+            setLimit(PAGE);
+            mapStore.setFilters({ query: e.target.value });
+          }}
+          placeholder="Search secrets, codes, places…"
           aria-label="Search the map"
           onFocus={() => mapStore.setSheet(true)}
         />
       </label>
 
-      <div className="chips" role="group" aria-label="Filter by category">
-        {(Object.keys(CATEGORIES) as CategoryId[])
-          .filter((c) => counts[c])
-          .map((c) => {
-            const active = categories.includes(c);
-            return (
-              <button
-                key={c}
-                type="button"
-                className={`chip ${active ? "is-active" : ""}`}
-                style={{ "--cc": CATEGORIES[c].color } as React.CSSProperties}
-                onClick={() => mapStore.toggleCategory(c)}
-                aria-pressed={active}
-              >
-                <Icon name={c} size={14} strokeWidth={2} />
-                {CATEGORIES[c].plural}
-                <span className="chip__count">{counts[c]}</span>
-              </button>
-            );
-          })}
-      </div>
-
-      <div className="segmented" role="radiogroup" aria-label="Filter by confidence">
-        {(["all", "confirmed", "reported", "theory"] as const).map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="radio"
-            aria-checked={confidence === c}
-            className={confidence === c ? "is-active" : ""}
-            onClick={() => mapStore.setFilters({ confidence: c as Confidence | "all" })}
-            title={c === "all" ? "Show everything" : CONFIDENCE[c].help}
-          >
-            {c === "all" ? "All" : CONFIDENCE[c].short}
-          </button>
-        ))}
-      </div>
-
       <div className="map-panel__scroll">
-        {!filtered && (
-          <div className="region-grid" aria-label="Jump to a region">
-            {REGIONS.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className="region-chip"
-                style={{ "--rc": r.color } as React.CSSProperties}
-                onClick={() => mapStore.selectRegion(r.id)}
-              >
-                <span className="region-chip__name">{r.name.replace(" National Park", "")}</span>
-                <span className="region-chip__count">
-                  {LOCATIONS.filter((l) => l.region === r.id).length} pins
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
+        <HuntCard />
 
         {filtered && (
           <div className="results-head">
-            <span>
-              {results.length} {results.length === 1 ? "result" : "results"}
-            </span>
+            <h2 className="results-head__title">
+              {title} <span>{results.length}</span>
+            </h2>
             <button type="button" className="text-btn" onClick={() => mapStore.resetFilters()}>
-              Clear filters
+              Clear
             </button>
           </div>
         )}
 
+        {!list && (
+          <>
+            <div className="cat-grid" role="group" aria-label="Filter by type">
+              {(Object.keys(CATEGORIES) as CategoryId[])
+                .filter((c) => counts[c])
+                .map((c) => {
+                  const active = categories.includes(c);
+                  const n = counts[c]!;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      className={`cat ${active ? "is-active" : ""}`}
+                      style={{ "--cc": CATEGORIES[c].color } as React.CSSProperties}
+                      onClick={() => {
+                        setLimit(PAGE);
+                        mapStore.toggleCategory(c);
+                      }}
+                      aria-pressed={active}
+                    >
+                      <Icon name={c} size={16} strokeWidth={2} />
+                      <span className="cat__name">{CATEGORIES[c].plural}</span>
+                      <span className="cat__count">{n.found ? `${n.found}/${n.all}` : n.all}</span>
+                    </button>
+                  );
+                })}
+            </div>
+            <div className="segmented" role="radiogroup" aria-label="Filter by confidence">
+              {(["all", "confirmed", "reported", "theory"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={confidence === c}
+                  className={confidence === c ? "is-active" : ""}
+                  onClick={() => mapStore.setFilters({ confidence: c as Confidence | "all" })}
+                  title={c === "all" ? "Show everything" : CONFIDENCE[c].help}
+                >
+                  {c === "all" ? "All" : CONFIDENCE[c].short}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!filtered && (
+          <>
+            <ProgressCard />
+            <PlanHunt />
+            <h2 className="list-heading">Regions</h2>
+            <div className="region-grid" aria-label="Jump to a region">
+              {REGIONS.map((r) => {
+                const here = LOCATIONS.filter((l) => l.region === r.id);
+                const done = here.filter((l) => found.has(l.id)).length;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className="region-chip"
+                    style={{ "--rc": r.color } as React.CSSProperties}
+                    onClick={() => mapStore.selectRegion(r.id)}
+                  >
+                    <span className="region-chip__name">{r.name}</span>
+                    <span className="region-chip__count">{done ? `${done} of ${here.length} found` : `${here.length} finds`}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <h2 className="list-heading">Just added</h2>
+          </>
+        )}
+
+        {list && list.ids.filter((id) => !found.has(id)).length > 1 && <HuntThese ids={results.filter(isPlaced).map((l) => l.id)} />}
+
         <ul className="result-list">
-          {placed.map((l) => (
-            <ResultRow key={l.id} loc={l} highlighted={highlightIds.includes(l.id)} />
+          {results.slice(0, limit).map((l) => (
+            <ResultRow key={l.id} loc={l} highlighted={highlightIds.includes(l.id)} found={found.has(l.id)} />
           ))}
         </ul>
-
-        {unplaced.length > 0 && (
-          <>
-            <h3 className="list-heading">Found, not yet on the map</h3>
-            <ul className="result-list">
-              {unplaced.map((l) => (
-                <ResultRow key={l.id} loc={l} highlighted={false} />
-              ))}
-            </ul>
-          </>
+        {results.length > limit && (
+          <button type="button" className="btn btn--ghost btn--sm btn--block" onClick={() => setLimit(limit + PAGE)}>
+            Show {Math.min(PAGE, results.length - limit)} more
+          </button>
         )}
 
         {results.length === 0 && (
           <p className="empty">
-            Nothing matches yet. It&apos;s launch week, and new finds land daily. Know one?{" "}
-            <button type="button" className="text-btn" onClick={() => mapStore.startPicking()}>
-              Pin it
+            {hideFound && filtered ? "You've found everything here. " : "Nothing matches that. "}
+            <button
+              type="button"
+              className="text-btn"
+              onClick={() => {
+                mapStore.setHideFound(false);
+                mapStore.resetFilters();
+              }}
+            >
+              Show everything
             </button>
-            .
           </p>
         )}
 
-        <div className="pin-cta">
-          <div>
-            <strong>Found something?</strong>
-            <span>Drop a pin. Verified finds go live with your name.</span>
+        {FEATURES.submissions && (
+          <div className="pin-cta">
+            <div>
+              <strong>Found something new?</strong>
+              <span>Drop a pin. We check it, then add it.</span>
+            </div>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => mapStore.startPicking()}>
+              <Icon name="pinPlus" size={16} /> Pin it
+            </button>
           </div>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => mapStore.startPicking()}>
-            <Icon name="pinPlus" size={16} /> Pin a find
-          </button>
-        </div>
+        )}
+        <AdSlot variant="sidebar" />
       </div>
     </div>
   );
 }
 
-function ResultRow({ loc, highlighted }: { loc: MapLocation; highlighted: boolean }) {
+/** Latest additions first; headline-worthy types lead when a whole batch lands on one day. */
+const LEAD: CategoryId[] = ["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle"];
+function newest(n: number): MapLocation[] {
+  const rank = (l: MapLocation) => (LEAD.includes(l.category) ? LEAD.indexOf(l.category) : 9);
+  return [...LOCATIONS]
+    .filter((l) => l.confidence !== "theory")
+    .sort((a, b) => (b.updatedAt ?? b.addedAt).localeCompare(a.updatedAt ?? a.addedAt) || rank(a) - rank(b))
+    .slice(0, n);
+}
+
+function ResultRow({ loc, highlighted, found }: { loc: MapLocation; highlighted: boolean; found: boolean }) {
   const cat = CATEGORIES[loc.category];
-  const region = regionById(loc.region);
   return (
-    <li>
+    <li className="result-row">
       <button
         type="button"
-        className={`result ${highlighted ? "is-highlight" : ""}`}
+        className={`result ${highlighted ? "is-highlight" : ""} ${found ? "is-found" : ""}`}
         onClick={() => mapStore.selectLocation(loc.id)}
         style={{ "--cc": cat.color } as React.CSSProperties}
       >
@@ -232,20 +291,151 @@ function ResultRow({ loc, highlighted }: { loc: MapLocation; highlighted: boolea
         <span className="result__text">
           <span className="result__name">{loc.name}</span>
           <span className="result__meta">
-            {region ? region.name : "Location TBC"}
-            {isPlaced(loc) && <> · {gridRef(loc.lng, loc.lat)}</>}
+            {whereIs(loc)}
+            {loc.confidence !== "confirmed" && <> · {CONFIDENCE[loc.confidence].short}</>}
           </span>
         </span>
-        <ConfidenceBadge value={loc.confidence} />
+      </button>
+      <button
+        type="button"
+        className={`tick ${found ? "is-on" : ""}`}
+        onClick={() => progress.toggle(loc.id)}
+        aria-pressed={found}
+        aria-label={found ? `Unmark ${loc.name}` : `Mark ${loc.name} as found`}
+        title={found ? "Found" : "Mark as found"}
+      >
+        <Icon name="check" size={15} strokeWidth={2.6} />
       </button>
     </li>
   );
 }
 
+// ---------- Progress ----------
+
+function ProgressCard() {
+  const found = useProgress((s) => s.found);
+  const hideFound = useMapStore((s) => s.hideFound);
+  const [note, setNote] = useState("");
+  const all = overall(found);
+  return (
+    <div className="progress-card">
+      <div className="progress-card__top">
+        <strong>
+          {all.found} of {all.total} found
+        </strong>
+        <span>{all.pct}%</span>
+      </div>
+      <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={all.total} aria-valuenow={all.found} aria-label="Secrets found">
+        <span style={{ width: `${all.found ? Math.max(2, all.pct) : 0}%` }} />
+      </div>
+      {found.size > 0 ? (
+        <div className="progress-card__acts">
+          <label className="switch">
+            <input type="checkbox" checked={hideFound} onChange={(e) => mapStore.setHideFound(e.target.checked)} />
+            <span>Hide found</span>
+          </label>
+          <button
+            type="button"
+            className="text-btn"
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(progress.link(window.location.origin))
+                .then(() => setNote("Link copied. Open it on your other device."))
+                .catch(() => setNote("Your browser blocked copying."))
+            }
+          >
+            Move to another device
+          </button>
+        </div>
+      ) : (
+        <p>Tap the tick on anything you&apos;ve done. It saves in this browser, no account needed.</p>
+      )}
+      {note && <p role="status">{note}</p>}
+    </div>
+  );
+}
+
+// ---------- Hunts ----------
+
+function PlanHunt() {
+  const hunting = useProgress((s) => !!s.hunt);
+  if (hunting) return null;
+  return (
+    <div className="plan-hunt">
+      <div>
+        <strong>Plan me a hunt</strong>
+        <span>A route through secrets near where you&apos;re looking.</span>
+      </div>
+      <div className="plan-hunt__times">
+        {(["30 minutes", "1 hour", "2 hours"] as const).map((t) => (
+          <button key={t} type="button" onClick={() => ask(`Plan me a hunt, I've got ${t}`)}>
+            {t.replace("minutes", "min")}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HuntThese({ ids }: { ids: string[] }) {
+  const max = huntLimit();
+  if (ids.length < 2) return null;
+  return (
+    <button
+      type="button"
+      className="btn btn--ghost btn--sm btn--block hunt-these"
+      onClick={() => {
+        const stops = orderHunt(ids.filter((id) => !progress.get().found.has(id)).slice(0, max));
+        progress.startHunt(stops);
+        void drawHunt(stops);
+      }}
+    >
+      <Icon name="route" size={16} /> {ids.length > max ? `Route through the first ${max}` : "Route through these"}
+    </button>
+  );
+}
+
+/** The hunt in progress, when its route isn't already on the map. */
+function HuntCard() {
+  const hunt = useProgress((s) => s.hunt);
+  const found = useProgress((s) => s.found);
+  const onMap = useMapStore((s) => !!s.route?.stops);
+  if (!hunt?.ids.length || onMap) return null;
+  const done = hunt.ids.filter((id) => found.has(id)).length;
+  return (
+    <div className="hunt-card">
+      <div>
+        <strong>{done === hunt.ids.length ? "Hunt complete" : "Your hunt"}</strong>
+        <span>
+          {done} of {hunt.ids.length} stops found
+        </span>
+      </div>
+      {done < hunt.ids.length && (
+        <button type="button" className="btn btn--sunset btn--sm" onClick={() => void drawHunt(hunt.ids)}>
+          Show it
+        </button>
+      )}
+      <button type="button" className="text-btn" onClick={() => progress.endHunt()}>
+        End
+      </button>
+    </div>
+  );
+}
+
+// ---------- One find ----------
+
 function LocationDetail({ loc }: { loc: MapLocation }) {
   const [revealed, setRevealed] = useState(!loc.spoiler);
-  const region = regionById(loc.region);
+  const found = useProgress((s) => s.found);
   const tips = TIPS.filter((t) => t.locationId === loc.id);
+  const isFound = found.has(loc.id);
+  const set = setTally(loc, found);
+  const near = isPlaced(loc)
+    ? pinsNear([loc.lng, loc.lat], 25)
+        .filter((id) => id !== loc.id)
+        .slice(0, 3)
+        .map((id) => locationById(id)!)
+    : [];
 
   return (
     <div className="map-panel__inner">
@@ -254,32 +444,39 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
           <Icon name="back" size={16} /> All finds
         </button>
       </div>
+      <Peek title={loc.name} sub={`${whereIs(loc)} · ${set?.found ? `${set.found} of ${set.total} found` : spotLabel(loc)}`}>
+        <button type="button" className={`tick ${isFound ? "is-on" : ""}`} onClick={() => progress.toggle(loc.id)} aria-pressed={isFound} aria-label={isFound ? `Unmark ${loc.name}` : `Mark ${loc.name} as found`}>
+          <Icon name="check" size={14} strokeWidth={2.8} />
+        </button>
+      </Peek>
       <div className="map-panel__scroll detail">
         <div className="detail__badges">
           <CategoryBadge value={loc.category} />
           <ConfidenceBadge value={loc.confidence} withHelp />
+          {loc.missable && <span className="badge badge--missable">Missable</span>}
         </div>
         <h2 className="detail__title">{loc.name}</h2>
         <p className="detail__where">
-          {region ? (
-            <button type="button" className="text-btn" onClick={() => mapStore.selectRegion(region.id)}>
-              {region.name}
-            </button>
-          ) : (
-            "Region TBC"
-          )}
-          {isPlaced(loc) && <> · Grid {gridRef(loc.lng, loc.lat)}</>} · {PLACEMENT_LABEL[loc.placement]}
+          <Where loc={loc} /> · {spotLabel(loc)}
         </p>
-        {loc.area && <p className="detail__area">{loc.area}</p>}
+
+        <button type="button" className={`found-btn ${isFound ? "is-on" : ""}`} onClick={() => progress.toggle(loc.id)} aria-pressed={isFound}>
+          <span className="found-btn__box">
+            <Icon name="check" size={15} strokeWidth={3} />
+          </span>
+          {isFound ? "Found" : "Mark as found"}
+        </button>
 
         <div className={`detail__body ${revealed ? "" : "is-spoiler"}`}>
+          {loc.codes && <CodeList codes={loc.codes} />}
+          {loc.area && <p className="detail__area">{loc.area}</p>}
           <p className="detail__summary">{loc.summary}</p>
           {loc.details.map((d, i) => (
             <p key={i}>{d}</p>
           ))}
           {loc.steps && loc.steps.length > 0 && (
             <>
-              <h3 className="list-heading">How to find it</h3>
+              <h3 className="list-heading">How to do it</h3>
               <ol className="steps">
                 {loc.steps.map((s, i) => (
                   <li key={i}>{s}</li>
@@ -287,14 +484,35 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
               </ol>
             </>
           )}
-          {loc.requirements && loc.requirements.length > 0 && (
+          {loc.rewards && loc.rewards.length > 0 && (
+            <>
+              <h3 className="list-heading">What you get</h3>
+              <ul className="rewards">
+                {loc.rewards.map((r) => (
+                  <li key={r}>
+                    <Icon name="gift" size={16} /> {r}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {((loc.requirements && loc.requirements.length > 0) || loc.chapter) && (
             <div className="reqs">
-              {loc.requirements.map((r) => (
+              {loc.chapter && <span className="req">From chapter {loc.chapter}</span>}
+              {loc.requirements?.map((r) => (
                 <span key={r} className="req">
                   {r}
                 </span>
               ))}
             </div>
+          )}
+          {loc.points && loc.points.length > 0 && set && (
+            <>
+              <h3 className="list-heading">
+                The set · {set.found} of {set.total}
+              </h3>
+              <SetList loc={loc} points={loc.points} />
+            </>
           )}
           {!revealed && (
             <button type="button" className="spoiler-btn" onClick={() => setRevealed(true)}>
@@ -317,14 +535,22 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
         )}
 
         <div className="detail__actions">
-          <button type="button" className="btn btn--sunset btn--sm" onClick={() => ask(`Tell me about ${loc.name}.`)}>
+          <button type="button" className="btn btn--sunset btn--sm" onClick={() => ask(`Tell me about ${loc.name}`)}>
             <Icon name="mic" size={16} /> Ask {SITE.guideName}
           </button>
-          <Link className="btn btn--ghost btn--sm" href={`/locations/${loc.id}`}>
-            Full guide
-          </Link>
           <ShareButton path={`/locations/${loc.id}`} title={`${loc.name} (GTA 6)`} text={shareTextFor(loc.name)} />
         </div>
+
+        {near.length > 0 && (
+          <>
+            <h3 className="list-heading">While you&apos;re there</h3>
+            <ul className="result-list">
+              {near.map((l) => (
+                <ResultRow key={l.id} loc={l} highlighted={false} found={found.has(l.id)} />
+              ))}
+            </ul>
+          </>
+        )}
 
         {loc.sources.length > 0 ? (
           <div className="sources">
@@ -341,19 +567,92 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
             </ul>
           </div>
         ) : (
-          <p className="detail__note">
-            No source yet. This is a theory based on series history and the map&apos;s geography.
-          </p>
+          <p className="detail__note">No source yet. This is our own theory, from series history and the map&apos;s geography.</p>
         )}
-        <p className="detail__note">{CONFIDENCE[loc.confidence].help}</p>
+        <p className="detail__note">
+          {CONFIDENCE[loc.confidence].help}{" "}
+          <Link href={`/locations/${loc.id}`} className="text-btn">
+            Open the guide page
+          </Link>
+        </p>
       </div>
     </div>
   );
 }
 
+/** "Crosstown, Vice City", each part a button that takes you there. */
+function Where({ loc }: { loc: MapLocation }) {
+  const text = whereIs(loc);
+  const place = placeByName(loc.place);
+  if (!place || !text.startsWith(place.name)) return <>{text}</>;
+  const parent = text === place.name ? undefined : placeByName(place.parent);
+  return (
+    <>
+      <button type="button" className="text-btn" onClick={() => mapStore.focusPlace(gamePlaceFocus(place))}>
+        {place.name}
+      </button>
+      {text !== place.name && ", "}
+      {parent ? (
+        <button type="button" className="text-btn" onClick={() => mapStore.focusPlace(gamePlaceFocus(parent))}>
+          {parent.name}
+        </button>
+      ) : (
+        text.slice(place.name.length + 2)
+      )}
+    </>
+  );
+}
+
+/** Every item of a set, with its own tick. Tapping a name shows it on the map. */
+function SetList({ loc, points }: { loc: MapLocation; points: NonNullable<MapLocation["points"]> }) {
+  const found = useProgress((s) => s.found);
+  const open = useMapStore((s) => s.selectedItem);
+  const [all, setAll] = useState(points.length <= 30);
+  return (
+    <>
+      <ul className="set-list">
+        {(all ? points : points.slice(0, 24)).map((p, i) => {
+          const key = pointKey(loc.id, i);
+          const on = found.has(key);
+          const { lng, lat } = p;
+          return (
+            <li key={key} className={`${on ? "is-found" : ""} ${open === i ? "is-open" : ""}`}>
+              <button type="button" className={`tick ${on ? "is-on" : ""}`} onClick={() => progress.toggle(key)} aria-pressed={on} aria-label={on ? `Unmark ${p.name}` : `Mark ${p.name} as found`}>
+                {on ? <Icon name="check" size={14} strokeWidth={2.8} /> : <span aria-hidden="true">{i + 1}</span>}
+              </button>
+              <button
+                type="button"
+                className="set-list__name"
+                disabled={lng == null || lat == null}
+                onClick={() => {
+                  if (lng == null || lat == null) return;
+                  // Phones: the list covers the map, so make room to see it.
+                  if (window.matchMedia("(max-width: 1023px)").matches) mapStore.setSheet(false);
+                  mapStore.selectItem(loc.id, i, { at: [lng, lat], zoom: 15.5 });
+                }}
+              >
+                <strong>{p.name}</strong>
+                {(p.area || p.place) && <span>{p.area ?? p.place}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!all && (
+        <button type="button" className="btn btn--ghost btn--sm btn--block" onClick={() => setAll(true)}>
+          Show all {points.length}
+        </button>
+      )}
+    </>
+  );
+}
+
 function RegionDetail({ id }: { id: NonNullable<MapLocation["region"]> }) {
   const region = regionById(id)!;
+  const found = useProgress((s) => s.found);
   const pins = LOCATIONS.filter((l) => l.region === id);
+  const done = pins.filter((l) => found.has(l.id)).length;
+  const [limit, setLimit] = useState(PAGE);
   return (
     <div className="map-panel__inner">
       <div className="detail__top">
@@ -361,35 +660,37 @@ function RegionDetail({ id }: { id: NonNullable<MapLocation["region"]> }) {
           <Icon name="back" size={16} /> All regions
         </button>
       </div>
+      <Peek title={region.name} sub={done ? `${done} of ${pins.length} found` : `${pins.length} ${pins.length === 1 ? "find" : "finds"} here`} />
       <div className="map-panel__scroll detail">
         <p className="eyebrow" style={{ color: region.color }}>
-          Region · {region.short}
+          Region
         </p>
         <h2 className="detail__title">{region.name}</h2>
         <p className="detail__summary">{region.tagline}</p>
         {region.description.map((d, i) => (
           <p key={i}>{d}</p>
         ))}
-        <h3 className="list-heading">
-          {pins.length} {pins.length === 1 ? "pin" : "pins"} here
-        </h3>
-        <ul className="result-list">
-          {pins.map((l) => (
-            <ResultRow key={l.id} loc={l} highlighted={false} />
-          ))}
-        </ul>
         <div className="detail__actions">
-          <button
-            type="button"
-            className="btn btn--sunset btn--sm"
-            onClick={() => ask(`What should I know about ${region.name}?`)}
-          >
-            <Icon name="mic" size={16} /> Ask {SITE.guideName}
+          <button type="button" className="btn btn--sunset btn--sm" onClick={() => ask(`Plan a hunt in ${region.name}`)}>
+            <Icon name="route" size={16} /> Plan a hunt here
           </button>
           <Link className="btn btn--ghost btn--sm" href={`/regions/${region.id}`}>
             Region guide
           </Link>
         </div>
+        <h3 className="list-heading">
+          {done ? `${done} of ${pins.length} found` : `${pins.length} ${pins.length === 1 ? "find" : "finds"} here`}
+        </h3>
+        <ul className="result-list">
+          {pins.slice(0, limit).map((l) => (
+            <ResultRow key={l.id} loc={l} highlighted={false} found={found.has(l.id)} />
+          ))}
+        </ul>
+        {pins.length > limit && (
+          <button type="button" className="btn btn--ghost btn--sm btn--block" onClick={() => setLimit(limit + PAGE)}>
+            Show more
+          </button>
+        )}
         <div className="sources">
           <h3 className="list-heading">Sources</h3>
           <ul>

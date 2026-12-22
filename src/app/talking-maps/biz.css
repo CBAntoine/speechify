@@ -1,0 +1,484 @@
+/* The business page sells maps of real places, so it doesn't wear the game site's colours or header. */
+body:has(.biz) {
+  background: #eaf6f6;
+}
+body:has(.biz) > .site-header,
+body:has(.biz) > .site-footer {
+  display: none;
+}
+.biz {
+  --ink: #0b3b43;
+  --ink-2: #35606a;
+  --rule: #bcd9db;
+  --sun: #ffd23f;
+  --sea: #0b7285;
+  --head: "Bricolage Grotesque Variable", "Inter Variable", system-ui, sans-serif;
+  color-scheme: light;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+  color: var(--ink);
+}
+.biz h1,
+.biz h2,
+.biz h3 {
+  font-family: var(--head);
+  letter-spacing: -0.02em;
+}
+.biz :focus-visible {
+  outline-color: var(--sea);
+}
+.biz a:not(.biz-brand) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.biz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+}
+.biz-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 20px/1 var(--head);
+}
+.biz-top nav {
+  display: flex;
+  gap: 22px;
+  font-size: 15px;
+}
+.biz-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: end;
+  gap: 20px 56px;
+  padding: 44px 0 34px;
+}
+.biz-hero h1 {
+  font-size: clamp(42px, 6.6vw, 80px);
+  font-weight: 800;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.biz-hero p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+.biz-note,
+.biz-small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.biz-note {
+  margin-top: 12px;
+  max-width: 90ch;
+}
+
+/* ── the demo ── */
+.tour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  height: 600px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.tour__map {
+  position: relative;
+  background: #8bd6e4;
+}
+.tour__map .tour__canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.tour__walk {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--sea);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tour__down {
+  position: absolute;
+  inset: auto 20px 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+.tour .maplibregl-ctrl-group {
+  background: #fff;
+}
+.tour .maplibregl-ctrl-attrib {
+  color: var(--ink-2);
+}
+.tour-pin {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition: opacity 0.25s;
+}
+.tour-pin::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pc);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 5px rgba(11, 59, 67, 0.45);
+  transition: width 0.2s, height 0.2s;
+}
+.tour-pin::after {
+  content: attr(data-stop);
+  grid-area: 1 / 1;
+  color: #fff;
+  font: 700 13px/1 "Inter Variable", sans-serif;
+}
+.tour-pin:hover::before,
+.tour-pin.is-on::before,
+.tour-pin[data-stop]:not([data-stop=""])::before {
+  width: 28px;
+  height: 28px;
+}
+.tour-pin span {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ink, #0b3b43);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.tour-pin.is-on {
+  z-index: 1;
+}
+.tour-pin:hover,
+.tour-pin:focus-visible,
+.tour-pin.is-named {
+  z-index: 2;
+}
+.tour-pin:hover span,
+.tour-pin:focus-visible span,
+.tour-pin.is-named span {
+  opacity: 1;
+}
+.tour-pin.is-dim {
+  opacity: 0.55;
+}
+.tour__chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  gap: 14px;
+}
+.tour__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  font: 700 18px/1.2 var(--head);
+}
+.tour__mute {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font: 500 13px/1 "Inter Variable", sans-serif;
+  color: var(--ink-2);
+}
+.tour__mute:hover {
+  background: #eaf6f6;
+}
+.tour__log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overscroll-behavior: contain;
+}
+.tour__log::before {
+  content: "";
+  margin-top: auto;
+}
+.tour__line {
+  max-width: 92%;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.tour__line--you {
+  align-self: flex-end;
+  padding: 9px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: #d9f0f3;
+}
+.tour__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tour__chips button {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  font-size: 14px;
+  text-align: left;
+}
+.tour__chips button:hover {
+  border-color: var(--sea);
+  background: #f2fafa;
+}
+.tour__ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour__ask input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  font-size: 16px;
+  color: var(--ink);
+}
+.tour__ask input::placeholder {
+  color: #5f8188;
+}
+.tour__ask button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.tour__mic {
+  background: var(--sun);
+}
+.tour__mic.is-on {
+  background: #e8476a;
+  color: #fff;
+}
+.tour__send {
+  background: var(--sea);
+  color: #fff;
+}
+.tour__send:disabled {
+  background: #dcebec;
+  color: #6f9096;
+}
+
+/* ── price, questions, form ── */
+.biz-price {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 40px 64px;
+  padding: 92px 0 72px;
+}
+.biz h2 {
+  font-size: clamp(27px, 3.4vw, 38px);
+  font-weight: 750;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.biz-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 26px 0 10px;
+  font-size: 18px;
+}
+.biz-figures strong {
+  font: 800 52px/1 var(--head);
+  letter-spacing: -0.03em;
+}
+.biz-figures span {
+  color: var(--ink-2);
+}
+.biz-lists {
+  display: grid;
+  gap: 30px;
+}
+.biz-lists h3 {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
+}
+.biz-lists ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.biz-lists li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16.5px;
+}
+.biz-qa {
+  padding: 0 0 72px;
+}
+.biz-qa dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 64px;
+  margin: 28px 0 0;
+}
+.biz-qa dt {
+  font: 700 19px/1.3 var(--head);
+}
+.biz-qa dd {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+.biz-ask {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 32px 64px;
+  padding: 44px;
+  border-radius: 20px;
+  background: var(--sun);
+}
+.biz-ask p {
+  margin-top: 12px;
+  font-size: 17px;
+}
+.biz-ask > :only-child {
+  grid-column: 1 / -1;
+}
+.biz-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.biz-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.biz-form input:not(.hp),
+.biz-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #b38a00;
+  border-radius: 12px;
+  background: #fffdf4;
+  font-size: 16px;
+  font-weight: 400;
+  resize: vertical;
+}
+.biz-form__wide {
+  grid-column: 1 / -1;
+}
+.biz-form__send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.biz-form__send p {
+  margin: 0;
+  font-weight: 600;
+  color: #8f1230;
+}
+.biz-form__done {
+  align-self: center;
+  font: 700 22px/1.3 var(--head) !important;
+}
+.biz-btn {
+  height: 50px;
+  padding: 0 28px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.biz-btn:hover {
+  background: #07262b;
+}
+.biz-btn:disabled {
+  opacity: 0.6;
+}
+.biz-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 40px 0 56px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.biz-foot nav {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .biz-hero,
+  .biz-price,
+  .biz-ask {
+    grid-template-columns: 1fr;
+  }
+  .biz-hero {
+    padding: 22px 0 26px;
+  }
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 46svh auto;
+    height: auto;
+  }
+  .tour__log {
+    flex: none;
+    height: 190px;
+  }
+  .biz-price {
+    padding: 64px 0 52px;
+  }
+  .biz-qa dl {
+    grid-template-columns: 1fr;
+  }
+  .biz-ask {
+    padding: 28px 22px;
+  }
+}
+@media (max-width: 520px) {
+  .biz {
+    padding: 0 16px;
+  }
+  .biz-form {
+    grid-template-columns: 1fr;
+  }
+  .tour__chat {
+    padding: 14px;
+  }
+}

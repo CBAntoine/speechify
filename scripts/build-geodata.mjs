@@ -186,10 +186,11 @@ for (const road of roadsFC.features) {
 const lightsFC = turf.featureCollection(lights.filter((p) => turf.booleanPointInPolygon(p, floridaRaw)));
 
 // ── 4. Leonida regions, derived from real features ─────────────────────────
-// Each official region is matched to the real place it parodies and shaped from
-// real data: the Everglades/Big Cypress boundary, the Miami metro footprint, the
-// Keys islands, the sugar country around Lake Okeechobee. The two northern
-// regions use smoothed hand-drawn boundaries clipped to the real coast.
+// Each region is matched to the real place it parodies and shaped from real data:
+// the Everglades/Big Cypress boundary, the Miami metro footprint, the Keys islands,
+// the sugar country around Lake Okeechobee. Which county sits where follows written
+// descriptions of the game world (see data/places.json); the rest is smoothed
+// hand-drawn boundaries clipped to the real coast.
 const fc = (...features) => turf.featureCollection(features.filter(Boolean));
 const buffer = (f, km) => turf.buffer(f, km, { units: "kilometers" });
 const unionAll = (features) => features.reduce((acc, f) => (acc ? turf.union(fc(acc, f)) ?? acc : f), null);
@@ -215,7 +216,7 @@ const keysIslands = [
   ...turf.flatten(floridaRaw).features,
 ].filter((f) => {
   const [x, y] = centroidOf(f);
-  return y < 25.36 && x < -80.2 && x > -82.4 && turf.area(f) < 5e8;
+  return y > 24.3 && y < 25.36 && x < -80.2 && x > -82.4 && turf.area(f) < 5e8;
 });
 const land = unionAll([floridaRaw, ...keysIslands.map((f) => buffer(f, 0.2))]);
 
@@ -223,19 +224,41 @@ const viceUrban = urbanFC.features.filter((f) => {
   const [x, y] = centroidOf(f);
   return x > -80.55 && y > 25.38 && y < 26.4;
 });
-const viceCity = unionAll(viceUrban.map((f) => buffer(f, 2.2)));
+const metro = unionAll(viceUrban.map((f) => buffer(f, 2.2)));
+/** The Miami-Dade/Broward line: Vice-Dale County below it, Leonard County above. */
+const COUNTY_LINE = 25.972;
+const viceCity = intersect(
+  unionAll([metro, chaikin([[-80.6, 25.98], [-80.36, 25.99], [-80.08, 25.98], [-80.09, 25.7], [-80.16, 25.63], [-80.28, 25.38], [-80.56, 25.36]])]),
+  turf.bboxPolygon([-81, 25.3, -79.8, COUNTY_LINE]),
+);
 const keys = minus(unionAll(keysIslands.map((f) => buffer(f, 3.2))), viceCity);
 const glades = parksFC.features.filter((f) => /Everglades|Big Cypress/i.test(f.properties.name));
-const grassrivers = minus(intersect(unionAll(glades.map((f) => buffer(f, 7))), land), viceCity, keys);
+// Mariana County's mainland: the swamp, then the Gulf coast up past Capri to Belpoint.
+const gulfCoast = chaikin([[-82.4, 26.7], [-81.95, 26.62], [-81.62, 26.36], [-81.35, 26.15], [-81.3, 25.7], [-81.95, 25.75], [-82.45, 26.3]]);
+const grassrivers = minus(intersect(unionAll([...glades.map((f) => buffer(f, 7)), gulfCoast]), land), viceCity, keys);
 const okeechobee = lakesFC.features.find((f) => /Okeechobee/i.test(f.properties.name)) ?? lakesFC.features[0];
-const ambrosia = minus(intersect(buffer(okeechobee, 30), land), viceCity, grassrivers);
+const sugarCountry = chaikin([[-81.75, 26.85], [-81.1, 27.0], [-80.7, 26.75], [-80.75, 26.32], [-81.55, 26.36]]);
+const ambrosia = minus(intersect(unionAll([buffer(okeechobee, 30), sugarCountry]), land), viceCity, grassrivers);
+const leonardCounty = minus(
+  intersect(chaikin([[-80.95, 25.9], [-79.95, 25.9], [-79.85, 26.7], [-79.95, 27.35], [-80.45, 27.55], [-80.62, 27.1], [-80.6, 26.4], [-80.95, 26.3]]), land),
+  viceCity,
+  ambrosia,
+  grassrivers,
+);
 const portGellhorn = intersect(
-  chaikin([[-87.8, 31.25], [-85.1, 31.25], [-84.85, 30.92], [-84.98, 30.52], [-84.76, 30.12], [-84.92, 29.55], [-86.5, 29.7], [-87.8, 29.95]]),
+  chaikin([[-86.35, 30.42], [-85.95, 30.38], [-85.6, 30.5], [-85.15, 30.56], [-84.92, 30.5], [-84.76, 30.12], [-84.92, 29.5], [-85.7, 29.45], [-86.45, 30.1]]),
   land,
 );
-const mountKalaga = intersect(
-  chaikin([[-84.85, 31.25], [-82.25, 31.25], [-82.05, 30.62], [-82.32, 30.02], [-82.92, 29.48], [-83.62, 29.68], [-84.32, 29.9], [-84.76, 30.12], [-84.98, 30.52], [-84.85, 30.92]]),
-  land,
+// Lummox County runs right across the top of the state, coast to coast.
+const mountKalaga = minus(
+  intersect(
+    chaikin([
+      [-87.75, 31.25], [-81.2, 31.25], [-81.2, 30.45], [-81.75, 30.3], [-82.3, 29.98], [-82.92, 29.48], [-83.62, 29.68], [-84.32, 29.9],
+      [-84.76, 30.12], [-84.92, 30.5], [-85.15, 30.56], [-85.6, 30.5], [-85.95, 30.38], [-86.35, 30.42], [-86.6, 30.1], [-87.75, 30.1],
+    ]),
+    land,
+  ),
+  portGellhorn,
 );
 const REGION_SHAPES = {
   "vice-city": viceCity,
@@ -244,6 +267,7 @@ const REGION_SHAPES = {
   ambrosia,
   "port-gellhorn": portGellhorn,
   "mount-kalaga": mountKalaga,
+  "leonard-county": leonardCounty,
 };
 const regionsJson = JSON.parse(await readFile(resolve(root, "data/regions.json"), "utf8"));
 const regionFeatures = [];

@@ -2,147 +2,237 @@
   {
     "id": "vice-city",
     "name": "Vice City",
+    "full": "Vice City and Hamlet",
     "short": "VC",
-    "tagline": "The neon metropolis on Leonida's southeast coast.",
+    "tag": "Vice-Dale County",
+    "tagline": "Neon towers, art deco beaches and more secrets per street than anywhere else.",
     "description": [
-      "Leonida's biggest city and its nightlife and commercial core: a beachfront strip on the barrier islands, a downtown skyline, bayside neighborhoods and Washington Island.",
-      "It has the densest mix of shops, interiors and side activity in the state, so expect the most secrets per square mile. You can reach the city before the story sends you there."
+      "Vice-Dale County, in the south-east. Vice City sits on the mainland, from the towers of Downtown and Tequesta up through Crosstown to La Perle. Vice Beach is the strip of hotels and sand across Catalan Bay.",
+      "South of the city the towers give way to the farms of Bluegrass and then Hamlet, a farm town with a prison, a speedway and the only road to the Keys.",
+      "On this map the county is Miami-Dade, the place it parodies."
     ],
     "color": "#ff4f9a",
-    "label": [
-      -79.95,
-      26.06
-    ],
+    "label": [-80.12, 25.8],
     "labelAnchor": "start",
     "confidence": "confirmed",
     "sources": [
       {
-        "label": "GameSpot — GTA 6 Easter eggs and where to find them",
-        "url": "https://www.gamespot.com/articles/gta-6-easter-eggs-list-and-locations/",
-        "date": "2026-11-18"
+        "label": "GTA Wiki: Vice City",
+        "url": "https://gta.wiki/w/Vice_City",
+        "date": "2026-12-22"
       },
       {
-        "label": "Gfinity — Every confirmed location in Leonida",
-        "url": "https://www.gfinityesports.com/article/gta-6-map-guide-every-confirmed-location-in-leonida"
+        "label": "GTA Wiki: Vice Beach",
+        "url": "https://gta.wiki/w/Vice_Beach",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Map and regions",
+        "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+        "date": "2026-02-10"
       }
     ]
   },
   {
     "id": "leonida-keys",
     "name": "Leonida Keys",
+    "full": "Leonida Keys",
     "short": "LK",
-    "tagline": "An island chain trailing off the southern tip.",
+    "tagline": "Islands, bars and boats, with smugglers never far away.",
     "description": [
-      "A string of islands, bridges and shallow turquoise water hanging off the bottom of the state.",
-      "On this map the chain is drawn from the real Florida Keys it parodies; in-game island positions will differ. Boats beat roads out here."
+      "An island chain off the south coast. The Lento Causeway runs from Hamlet to Key Lento, Jason's home town, and the road carries on past Southwind to Mile Zero Air Station in the far south-west corner of the map.",
+      "The story starts here, so the first safes and side missions are close to Jason's house. Bring a boat: wrecks and undersea stations lie offshore.",
+      "On this map the chain is the real Florida Keys."
     ],
     "color": "#25e2d0",
-    "label": [
-      -81.2,
-      24.4
-    ],
-    "labelAnchor": "middle",
+    "label": [-81.1, 24.74],
+    "labelAnchor": "end",
     "confidence": "confirmed",
     "sources": [
       {
-        "label": "Gfinity — Every confirmed location in Leonida",
-        "url": "https://www.gfinityesports.com/article/gta-6-map-guide-every-confirmed-location-in-leonida"
+        "label": "GTA Wiki: Leonida Keys",
+        "url": "https://gta.wiki/w/Leonida_Keys",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "GTA Wiki: Key Lento",
+        "url": "https://gta.wiki/w/Key_Lento",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Map and regions",
+        "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+        "date": "2026-02-10"
       }
     ]
   },
   {
     "id": "grassrivers",
     "name": "Grassrivers",
+    "full": "Grassrivers, Capri and Watson Bay",
     "short": "GR",
-    "tagline": "Sawgrass, slow water and a lot of teeth.",
+    "tag": "Mariana County",
+    "tagline": "Airboats, alligators and Skunk Ape country, with rich Capri on the coast.",
     "description": [
-      "Wide wetlands south of the interior. Map guides report flamingos and alligators here, plus explorable underwater areas that hide loot.",
-      "Channels cut the region into pieces. Watch the water's edge before you wade in."
+      "The mainland half of Mariana County. Mangroves and sawgrass cover most of it: Pelican Valley and Gullet Marsh in the east, the pine woods of Big Pine in the middle.",
+      "Out west are the towns. Watson Bay is a fishing town turned fracking town, Bobcat Key has a runway and a cartel warehouse, and Capri is the wealthy city on the Gulf. Belpoint, an island with a lighthouse, sits offshore.",
+      "On this map it's the Everglades and the coast around Naples."
     ],
     "color": "#6dfc9b",
-    "label": [
-      -81.38,
-      26.02
-    ],
-    "labelAnchor": "middle",
+    "label": [-81.18, 25.98],
+    "labelAnchor": "end",
     "confidence": "confirmed",
     "sources": [
       {
-        "label": "allthings.how — Every confirmed region in Leonida",
-        "url": "https://allthings.how/gta-6-map-locations-every-confirmed-region-in-leonida/"
+        "label": "GTA Wiki: Mariana County",
+        "url": "https://gta.wiki/w/Mariana_County",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Mariana County",
+        "url": "https://thegameswiki.com/gta6/wiki/mariana-county",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "GTA Wiki: Capri",
+        "url": "https://gta.wiki/w/Capri",
+        "date": "2026-12-22"
       }
     ]
   },
   {
     "id": "port-gellhorn",
     "name": "Port Gellhorn",
+    "full": "Port Gellhorn and Kelly County",
     "short": "PG",
-    "tagline": "A worn-down industrial port on the northwest gulf.",
+    "tag": "Kelly County",
+    "tagline": "A worn-out beach town full of motels, safes and bad decisions.",
     "description": [
-      "Docks, rail yards and motels along the gulf coast of Leonida's northwest arm. Fan maps place it inside Kelly County, which is also where players report a nighttime UFO encounter.",
-      "Rockstar has not published its exact position. The placement here follows the most common community reading and is approximate."
+      "Kelly County's side of the Gulf coast. Port Gellhorn is a faded holiday town of motels and strip malls, and your base in Chapter 2.",
+      "Around it: the docks on Draper Island, the raceway and state prison to the south, muddy Frogswater inland and the stunt jumps of Manifest Canyon to the north.",
+      "On this map it's Panama City and the Florida Panhandle."
     ],
     "color": "#ffb347",
-    "label": [
-      -85.05,
-      30.82
-    ],
+    "label": [-85.62, 30.12],
     "labelAnchor": "middle",
     "confidence": "confirmed",
     "sources": [
       {
-        "label": "Gfinity — Every confirmed location in Leonida",
-        "url": "https://www.gfinityesports.com/article/gta-6-map-guide-every-confirmed-location-in-leonida"
+        "label": "GTA Wiki: Port Gellhorn",
+        "url": "https://gta.wiki/w/Port_Gellhorn",
+        "date": "2026-12-22"
       },
       {
-        "label": "thegameswiki — Map and regions",
-        "url": "https://thegameswiki.com/gta6/wiki/map-and-regions"
+        "label": "The Games Wiki: Kelly County",
+        "url": "https://thegameswiki.com/gta6/wiki/kelly-county",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Map and regions",
+        "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+        "date": "2026-02-10"
       }
     ]
   },
   {
     "id": "ambrosia",
     "name": "Ambrosia",
+    "full": "Ambrosia, Belville and Lake Leonida",
     "short": "AM",
-    "tagline": "Rural interior country around the big lake.",
+    "tag": "Lake Leonida",
+    "tagline": "Sugar fields, bikers and the big lake in the middle of the state.",
     "description": [
-      "A confirmed region, but Rockstar has shared few specifics. Expect farmland, small-town main streets and long empty roads.",
-      "Its placement in the interior here is our inference from the real-world geography Leonida riffs on, not an official map."
+      "The middle of the map. Ambrosia is a sugar town run by a refinery and the Final Chapter bikers. Belville is the quieter suburb over the county line, just below Lake Leonida.",
+      "South of Ambrosia, Emerald Springs has the Sky Ride, and Buckskin Swamp has mini golf and a lookout tower.",
+      "On this map the lake is Okeechobee and Ambrosia is Clewiston, the real sugar town on its shore."
     ],
     "color": "#ffd166",
-    "label": [
-      -80.9,
-      27.4
-    ],
-    "labelAnchor": "middle",
+    "label": [-80.98, 27.1],
+    "labelAnchor": "end",
     "confidence": "confirmed",
     "sources": [
       {
-        "label": "allthings.how — Every confirmed region in Leonida",
-        "url": "https://allthings.how/gta-6-map-locations-every-confirmed-region-in-leonida/"
+        "label": "GTABase: Leonida map locations",
+        "url": "https://www.gtabase.com/gta-6/map-locations/",
+        "date": "2026-11-17"
+      },
+      {
+        "label": "GTA Wiki: Belville",
+        "url": "https://gta.wiki/w/Belville",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Kelly County",
+        "url": "https://thegameswiki.com/gta6/wiki/kelly-county",
+        "date": "2026-12-22"
+      }
+    ]
+  },
+  {
+    "id": "leonard-county",
+    "name": "Leonard County",
+    "full": "Leonard County and Waning Sands",
+    "short": "LC",
+    "tag": "Waning Sands",
+    "tagline": "Suburbs, a giant mall and a president's bunker offshore.",
+    "description": [
+      "The east coast north of Vice City. Waning Sands is a planned suburb of villas, golf courses and one enormous mall, with Vinewood Beach on its ocean side.",
+      "Further up the coast are Sharktooth Island, which hides a president's bunker, Little Hardin Island and its haunted lighthouse, and a state park crossed by a half-built freeway bridge.",
+      "On this map it's the coast from Hollywood up to Jupiter."
+    ],
+    "color": "#c79bff",
+    "label": [-80.0, 26.86],
+    "labelAnchor": "start",
+    "confidence": "confirmed",
+    "sources": [
+      {
+        "label": "GTA Wiki: Leonard County",
+        "url": "https://gta.wiki/w/Leonard_County",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Leonard County",
+        "url": "https://thegameswiki.com/gta6/wiki/leonard-county",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Map and regions",
+        "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+        "date": "2026-02-10"
       }
     ]
   },
   {
     "id": "mount-kalaga",
-    "name": "Mount Kalaga National Park",
+    "name": "Mount Kalaga",
+    "full": "Mount Kalaga and Lummox County",
     "short": "MK",
-    "tagline": "High ground and deep woods on the northern border.",
+    "tag": "Lummox County",
+    "tagline": "Mountains, logging towns and old gold mines across the top of the map.",
     "description": [
-      "Leonida's wilderness: forest, trails and the state's highest ground. Community renderings put it along the northern border, which is where it sits on this map (approximate).",
-      "If the series' habit of hiding a mystery on its tallest peak holds, this is where to look."
+      "Lummox County runs across the whole north of the state, coast to coast. Mount Kalaga National Park is in the middle: three summits, hunting, camping and the highest ground in Leonida.",
+      "Grayson, a mountain town with a pet cemetery, is on the west coast, with the old gold-rush town of Bonanza to its north. Millport and its paper mill are on the east coast, next to Lake Tallaloko and a good few secrets.",
+      "Real Florida has no mountains, so on this map the county is spread along the state's northern border."
     ],
     "color": "#4db2ff",
-    "label": [
-      -82.85,
-      30.15
-    ],
+    "label": [-83.0, 30.32],
     "labelAnchor": "middle",
     "confidence": "confirmed",
     "sources": [
       {
-        "label": "allthings.how — Every confirmed region in Leonida",
-        "url": "https://allthings.how/gta-6-map-locations-every-confirmed-region-in-leonida/"
+        "label": "GTA Wiki: Mount Kalaga National Park",
+        "url": "https://gta.wiki/w/Mount_Kalaga_National_Park",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "GTA Wiki: Lummox County",
+        "url": "https://gta.wiki/w/Lummox_County",
+        "date": "2026-12-22"
+      },
+      {
+        "label": "The Games Wiki: Lummox County",
+        "url": "https://thegameswiki.com/gta6/wiki/lummox-county",
+        "date": "2026-12-22"
       }
     ]
   }

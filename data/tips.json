@@ -1,168 +1,942 @@
 [
-  {
-    "id": "floorboard-stash",
-    "title": "Stash early cash under the floorboards",
-    "body": "You don't get a bank account until the mission \"Buck Me\". Until then, hide cash under the loose floorboards in Jason's bedroom. Money you carry can be lost if you die or get arrested.",
-    "topic": "money",
-    "confidence": "confirmed",
-    "locationId": "jasons-house",
-    "sources": [{ "label": "VGC — GTA 6 beginner's guide", "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/", "date": "2026-11-18" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "night-shift",
-    "title": "Work the night shift",
-    "body": "Press up on the D-pad to check the time on your phone. Streets empty out at night, which can make police responses easier to deal with. Sleep at Jason's house to skip ahead.",
-    "topic": "police",
-    "confidence": "confirmed",
-    "locationId": "jasons-house",
-    "sources": [{ "label": "VGC — GTA 6 beginner's guide", "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/", "date": "2026-11-18" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "door-colors",
-    "title": "Focus on doors: white is open, red is alarmed",
-    "body": "Aim Focus Mode at a door to check it. White means you can walk in; red means it's alarmed. Doors at the back of shop floors often lead to hidden rooms and staircases, and the minimap shows whether a door is locked for good.",
-    "topic": "exploration",
-    "confidence": "confirmed",
-    "sources": [{ "label": "VGC — GTA 6 beginner's guide", "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/", "date": "2026-11-18" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "blue-buildings",
-    "title": "Read the blue buildings",
-    "body": "On the world map, darker blue buildings have an entrance or interior; lighter blue ones don't. Up close, the minimap marks doors you can use with a white line.",
-    "topic": "exploration",
-    "confidence": "confirmed",
-    "sources": [{ "label": "VGC — GTA 6 beginner's guide", "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/", "date": "2026-11-18" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "feed-dolores",
-    "title": "Early Focus buff: feed Dolores",
-    "body": "Feed Jason's pet snake, Dolores, and watch her eat her mouse. It's a quick boost to Focus Mode early in the game.",
-    "topic": "combat",
-    "confidence": "confirmed",
-    "locationId": "jasons-house",
-    "sources": [{ "label": "VGC — GTA 6 beginner's guide", "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/", "date": "2026-11-18" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "call-mechanic",
-    "title": "Call the mechanic to the roadside",
-    "body": "After the mission \"Just A Scratch\", you can usually call your mechanic from wherever you are to fix a damaged car for a fee. No more limping to a garage.",
-    "topic": "vehicles",
-    "confidence": "confirmed",
-    "sources": [{ "label": "VGC — GTA 6 beginner's guide", "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/", "date": "2026-11-18" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "early-suppressor",
-    "title": "Buy a suppressor early",
-    "body": "Launch guides report that Ammu-Nation sells suppressors for most guns and that they're affordable early on. Quieter work means fewer witnesses.",
-    "topic": "combat",
-    "confidence": "reported",
-    "sources": [
-      { "label": "GamerBolt — 20 things to know before you start", "url": "https://www.gamerbolt.com/gta-6-beginners-guide-tips/" },
-      { "label": "Red Bull — GTA 6 beginner's guide", "url": "https://www.redbull.com/int-en/gta-6-beginners-guide" }
-    ],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "change-your-look",
-    "title": "Change your clothes and your car",
-    "body": "Guides report that police remember your outfit and your vehicle. After a job, swap both and you'll be far harder to find.",
-    "topic": "police",
-    "confidence": "reported",
-    "sources": [
-      { "label": "GamerBolt — 20 things to know before you start", "url": "https://www.gamerbolt.com/gta-6-beginners-guide-tips/" },
-      { "label": "TalkEsport — Best GTA 6 tips for beginners", "url": "https://www.talkesport.com/gta-6/best-gta-6-tips-tricks-beginners/" }
-    ],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "manual-saves",
-    "title": "Save manually before big missions",
-    "body": "Launch guides say mission replay isn't available at launch, and players are confused about how auto-save behaves. Make a manual save before anything important.",
-    "topic": "story",
-    "confidence": "reported",
-    "sources": [
-      { "label": "GTA6Fans — Beginner checklist", "url": "https://gta6fans.net/gta-6/tips/gta-6-beginner-checklist-your-first-24-hours/" },
-      { "label": "TechRadar — Launch-day live: auto save confusion", "url": "https://www.techradar.com/live/news/gta-6-launch-day-november-19", "date": "2026-11-19" }
-    ],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "focus-mode",
-    "title": "Focus Mode slows the moment",
-    "body": "Click both sticks to trigger Focus Mode. With a gun out, it slows time briefly so you can line up shots.",
-    "topic": "combat",
-    "confidence": "reported",
-    "sources": [{ "label": "Red Bull — GTA 6 beginner's guide", "url": "https://www.redbull.com/int-en/gta-6-beginners-guide" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "settings-first",
-    "title": "Tune your settings before you roll",
-    "body": "Guides point to aim assist, subtitles and minimap options as worth setting first. This entry has more settings than any previous one.",
-    "topic": "settings",
-    "confidence": "reported",
-    "sources": [{ "label": "GamerBolt — 20 things to know before you start", "url": "https://www.gamerbolt.com/gta-6-beginners-guide-tips/" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "pet-the-cat",
-    "title": "Pet the cats",
-    "body": "Players report that petting a cat gives Jason a small Focus boost. Wholesome and useful.",
-    "topic": "combat",
-    "confidence": "reported",
-    "sources": [{ "label": "LibertyCity — Aliens and Dexter's apartment", "url": "https://libertycity.net/news/gta-6/10517-aliens-and-dexters-apartment-players.html", "date": "2026-11-19" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "storage-space",
-    "title": "Clear a lot of space",
-    "body": "Checklists put the download at up to 212 GB. If you're installing today, clear room first, or plan for an external drive.",
-    "topic": "settings",
-    "confidence": "reported",
-    "sources": [{ "label": "GTA6Fans — Beginner checklist", "url": "https://gta6fans.net/gta-6/tips/gta-6-beginner-checklist-your-first-24-hours/" }],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "dont-buy-cars",
-    "title": "Don't blow early money on cars",
-    "body": "Series wisdom: anything with wheels can be borrowed for free. Spend early cash on what you can't steal: gear, upgrades and anything that pays you back.",
-    "topic": "money",
-    "confidence": "theory",
-    "sources": [],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "boats-beat-traffic",
-    "title": "Boats beat Vice City traffic",
-    "body": "Inference from the geography: the city wraps around bays and barrier islands, and the Keys are mostly water. A boat often outruns a car, and cops on the water are scarcer.",
-    "topic": "vehicles",
-    "confidence": "theory",
-    "sources": [],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "legends-need-weather",
-    "title": "Hunt legends at night and in bad weather",
-    "body": "Series tradition: the strangest encounters depend on time and weather. Early UFO reports point to late nights, so revisit spooky spots after 2 a.m. and in storms.",
-    "topic": "exploration",
-    "confidence": "theory",
-    "locationId": "kalaga-summit-watch",
-    "sources": [],
-    "addedAt": "2026-11-19"
-  },
-  {
-    "id": "break-line-of-sight",
-    "title": "Break line of sight, then go quiet",
-    "body": "Series fundamentals: get out of sight first, then hide. Alleys, parking garages and tunnels are your friends. Pair it with an outfit and car swap.",
-    "topic": "police",
-    "confidence": "theory",
-    "sources": [],
-    "addedAt": "2026-11-19"
-  }
+ {
+  "id": "moves-while-aiming",
+  "title": "Learn three moves you can do while aiming",
+  "body": "With a gun raised, tap Triangle/Y to swap to your next weapon, hold left on the D-pad to switch shoulders, and tap X/A to roll. You never have to lower your aim, so a quiet job can turn loud without catching you out.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "quick-throw-grenades",
+  "title": "Throw grenades without opening the weapon wheel",
+  "body": "While you're aiming a gun, hold R1/RB to throw a grenade, Molotov or other explosive. Keep holding to cook it first, so it goes off sooner after it lands.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "whistle-from-cover",
+  "title": "Whistle to pull a guard out of place",
+  "body": "Crouch in cover, hold L2/LT to aim at someone, then press Triangle/Y to whistle. It grabs their attention, so you can split up a group and deal with them one at a time.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "silent-chokehold",
+  "title": "Choke guards out instead of shooting them",
+  "body": "Start a fight, grab the other person with R2/RT, then hold Square/X to get them in a chokehold. Press the D-pad button shown on screen to finish. It's slower than a bullet, but nobody hears it.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "save-gold-guns",
+  "title": "Pick up gold guns, then drop them again",
+  "body": "You don't need to carry every unique gun back to your car. Pick a gold-rarity weapon up once and it's saved for good, even if you drop it on the spot. Take it out of any gun locker later.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "dog-treats",
+  "title": "Carry dog treats for guard dogs",
+  "body": "Most convenience stores and small groceries sell them, though you may need to talk to the person at the counter. Give a guard dog a treat and it's too busy to bother you while you sneak past.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "work-out-together",
+  "title": "Go to the gym as a pair",
+  "body": "Take the other character with you when you train. You both get fitter in one visit and your relationship improves too, so you won't have to do it all again as Jason or Lucia.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "focus-mode",
+  "title": "Use Focus to find loot, not just to shoot",
+  "body": "Click both sticks to use Focus. In a fight it slows time, but outside combat you can use it as often as you like. Loot lights up, red door handles mean a car is locked, and a glowing trunk has something inside.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Which buildings you can enter",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-buildings-enter/",
+    "date": "2026-12-04"
+   },
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "break-line-of-sight",
+  "title": "Drive toward the clear side of your compass",
+  "body": "In a chase, the search zone is a red circle on the map and a red band on your compass. Head for the part that isn't red and you'll get out of the zone. Then get rid of any Heat icons before police spot you again.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Wanted levels and Heat explained",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wanted-levels-heat/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "star-colors",
+  "title": "Read the color of your wanted stars",
+  "body": "Black-and-white stars mean police are looking into a crime but don't know it was you, and gray means they know something about you. White means they can see you. Red means you got away, but they still have clues.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Wanted levels and Heat explained",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wanted-levels-heat/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "change-your-look",
+  "title": "Lose the exact clue police have on you",
+  "body": "Small icons show what police know: camera footage, your partner, clothes, face, weapon or vehicle. Change clothes, put the gun away or step out of the car, and that icon disappears right away.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Wanted levels and Heat explained",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wanted-levels-heat/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "split-up-heat",
+  "title": "Split up when police want a pair",
+  "body": "If the partner icon is lit, send Jason and Lucia in different directions and it goes away. Just don't use one of them as bait: if either gets caught while you're apart, you're both busted.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Wanted levels and Heat explained",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wanted-levels-heat/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "hot-districts",
+  "title": "Check the map for areas that remember you",
+  "body": "Districts where police still have clues about you are tinted red on the map. Hover over one to see which clues they have there. Most of these fade if you wait a while.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Wanted levels and Heat explained",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wanted-levels-heat/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "mask-and-cameras",
+  "title": "Cover your face and deal with the cameras",
+  "body": "Put on a mask before a job, and break the security cameras or wipe the recordings. Some systems send the footage to a cloud backup on a timer, so don't leave it until last.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: Wanted levels and Heat explained",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wanted-levels-heat/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "duck-in-your-car",
+  "title": "Slide down in your seat to hide",
+  "body": "Stop the car and hold Circle/B to duck out of sight. It works best in a freshly stolen car that police don't know about. If your vehicle has Heat, or officers get close, they'll still find you.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "wait-in-pay-n-spray",
+  "title": "Hide in a Pay 'n' Spray without buying anything",
+  "body": "Want to keep your paint job? Drive in and stay on the menu. You'll be sent back out after a while, and by then the police may have moved on or your Heat may have died down.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "locationId": "pay-n-spray-locations",
+  "sources": [
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "shoot-tail-rotors",
+  "title": "Aim for the tail of a police helicopter",
+  "body": "Don't waste bullets on the cabin. Hit the small rotor on the tail, and the helicopter has to land or it crashes.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "flip-and-push-cars",
+  "title": "Flip your car back over by hand",
+  "body": "Car on its roof? Run into it until your character starts pushing, then hold Square/X to flip it. The same move pushes a car that's out of fuel, or gets a beached boat back into the water.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "summon-car-from-police",
+  "title": "Call your car out of a police area",
+  "body": "Left your car behind in a chase? Get somewhere safe and call it with the Scooter Bros app before police find it and impound it. Loot you left inside comes too, so you don't have to carry the bags.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "leave-engine-running",
+  "title": "Leave the engine running for a quick getaway",
+  "body": "Double-tap Triangle/Y as you get out, and the engine and lights stay on. It's great for a small shop job, or to light up dark woods while you explore. Just don't go far, because a running car attracts thieves.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   },
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "boat-autopilot",
+  "title": "Walk around while your boat keeps going",
+  "body": "Double-tap Triangle/Y at the wheel and the boat keeps its course and speed while you walk the deck or shoot. Going for a dive? Hold left on the D-pad and use the right stick to choose Anchor, or it may drift off.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   },
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "guns-from-trunk",
+  "title": "Take guns from the trunk while you drive",
+  "body": "Hold L1/LB at the wheel to reach the weapons in your car's trunk, so you can turn up to a job with a big gun ready. You can't change outfits this way.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "partner-wheelman",
+  "title": "Put your partner behind the wheel",
+  "body": "When you're in a car together, hold right on the D-pad and they'll drive to the spot marked on your map. They can also follow you in a second car, which helps a lot when you steal one with an advanced tracker.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "cinematic-auto-drive",
+  "title": "Let the car drive itself on long trips",
+  "body": "While driving, hold down on the D-pad, press Start to turn on Cinematic Mode, then hold Circle/B for auto-drive. You can choose slow, normal or fast, then sit back and enjoy the view.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "car-control-menu",
+  "title": "Open the hidden car controls",
+  "body": "Hold left on the D-pad, then push the right stick up for windows, roof and hazard lights. Tap left or right to use your turn signals, and other drivers are more likely to let you in.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   },
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "gas-station-repairs",
+  "title": "Don't trust a gas station repair",
+  "body": "A gas station only fixes how the car looks. Engine damage stays. If your car is badly hurt, get a mobile repair through the Scooter Bros app instead of limping to a garage.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "scan-with-dpad",
+  "title": "Scan every new vehicle you see",
+  "body": "Hold up on the D-pad to jump straight to the WAiNK scanner. You need 200 of the 277 base models for 100%, and boats and aircraft count too, so start early and it mostly takes care of itself. The 280 one-off standout vehicles don't count, PowerPyx says.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   },
+   {
+    "label": "PowerPyx: 100% completion checklist",
+    "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+    "date": "2026-11-30"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "respawn-parked-cars",
+  "title": "Reload a save to change the parked cars",
+  "body": "Waiting for a rare car at a known spot? Save next to it, then load that save. You'll be back in about the same place with different vehicles nearby, so repeat until the one you want turns up.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "VGC: Where to find the SFB 1000",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-fastest-bike-nagasaki-sfb-1000-motorcycle-location/",
+    "date": "2026-12-15"
+   },
+   {
+    "label": "GamesRadar: How to get a Truffade Thrax",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-truffade-thrax/",
+    "date": "2026-12-18"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "register-your-car",
+  "title": "Register a car, don't just park it",
+  "body": "Leaving a stolen car in a garage you own doesn't always save it. Register it at a Pay 'n' Spray or with Moses, and you'll be able to get it back later.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "VGC: Property, garages and safehouses",
+    "url": "https://www.videogameschronicle.com/guide/can-you-buy-houses-in-gta-6-property-garages-and-safehouses-explained/",
+    "date": "2026-11-24"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "hold-to-loot",
+  "title": "Hold the button to grab everything",
+  "body": "In a bank, jewelry store or safe, hold Triangle/Y instead of tapping it, and you'll keep grabbing until it's all gone. Hands full? Give a bag to your partner and carry on.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "PowerPyx: 100% completion checklist",
+    "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+    "date": "2026-11-30"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "split-your-loot",
+  "title": "Sell each kind of loot to the right person",
+  "body": "From Chapter 3, Tyrone pays well for narcotics, and Yasmani pays well for jewelry and marked bills. In Chapter 1, sell to Donnie before the mission \"Swamped\", because you can't use him after that.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "where-to-sell-stolen-goods",
+  "sources": [
+   {
+    "label": "GamesRadar: All fence locations",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-fences/",
+    "date": "2026-11-25"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "sleep-resets-moses",
+  "title": "Sleep so you can sell Moses another car",
+  "body": "Moses buys cars without trackers from Chapter 2, usually for $1,000 to $5,000. He stops buying for a while after each sale, but sleeping at your safehouse ends the wait.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "moses-car-sales",
+  "sources": [
+   {
+    "label": "VGC: How to make money",
+    "url": "https://www.videogameschronicle.com/guide/how-to-make-money-in-gta-6/",
+    "date": "2026-11-19"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "sell-tracker-cars",
+  "title": "Sell tracked cars at a Pay 'n' Spray",
+  "body": "Partway through Chapter 3, any Pay 'n' Spray starts buying stolen cars that have a standard tracker. One in perfect condition usually brings in about $2,500 or more, so try not to scratch it on the way.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "pay-n-spray-locations",
+  "sources": [
+   {
+    "label": "PowerPyx: 100% completion checklist",
+    "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+    "date": "2026-11-30"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "let-hideouts-refill",
+  "title": "Give a robbed hideout time to fill up again",
+  "body": "Hover over a gang hideout on the map to see what it's worth and which key items are inside. After you clear it, guards and loot come back in a few in-game days. The longer you wait, the bigger the haul.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "hideouts-kolt-associates",
+  "sources": [
+   {
+    "label": "GamesRadar: All illegal operations",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-illegal-operations/",
+    "date": "2026-12-10"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "ask-for-the-safe-code",
+  "title": "Look for the safe code, or just ask for it",
+  "body": "Many shops have a safe in the back room. Look for a sticky note close by, and use Focus to make it stand out. If there isn't one, threaten the clerk until you get the option to ask for the code.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "VGC: How to make money",
+    "url": "https://www.videogameschronicle.com/guide/how-to-make-money-in-gta-6/",
+    "date": "2026-11-19"
+   },
+   {
+    "label": "GamesRadar: Safe codes and how to get them",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-safe-codes/",
+    "date": "2026-11-21"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "rob-jewelers-from-behind",
+  "title": "Go into jewelry stores from the back",
+  "body": "Many jewelry stores have a back way in that leads to the security system and camera footage. Shut those down first, and the police take longer to respond.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "pawn-and-jewelry-stores",
+  "sources": [
+   {
+    "label": "VGC: How to make money",
+    "url": "https://www.videogameschronicle.com/guide/how-to-make-money-in-gta-6/",
+    "date": "2026-11-19"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "bomb-the-truck",
+  "title": "Rob the armored truck, not the vault",
+  "body": "Getting caught in a bank vault means four stars straight away. For less money but a quicker, safer job, blow open the back of a Gruppe armored truck with a sticky bomb while it's out on the street.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "bank-vaults",
+  "sources": [
+   {
+    "label": "GamesRadar: How to open bank vaults",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-vaults/",
+    "date": "2026-12-02"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "simplified-minigames",
+  "title": "Turn on Simplified Minigames",
+  "body": "Go to Settings, then Gameplay. This switch removes most of the button mashing from the gym, lockpicking, safes and some big story moments. You can turn it on from the very start.",
+  "topic": "settings",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Insider Gaming: The secret easier setting",
+    "url": "https://insider-gaming.com/secret-gta-6-setting-make-game-much-easier/",
+    "date": "2026-12-02"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "radio-shortcuts",
+  "title": "Switch the radio off with a double tap",
+  "body": "Double-tap left on the D-pad to turn the radio off or on. Buy headphones in the game and it works on foot too. There are also two hidden stations, unlocked by scanning QR codes with WAiNK.",
+  "topic": "settings",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: 24 advanced GTA 6 tips",
+    "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+    "date": "2026-12-16"
+   },
+   {
+    "label": "GamesRadar: 19 hidden car tricks",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/",
+    "date": "2026-12-01"
+   },
+   {
+    "label": "GameSpot: Secret controls and features",
+    "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+    "date": "2026-11-23"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "save-before-cheats",
+  "title": "Make a save before you use cheats",
+  "body": "Cheats only appear after you finish the story, and each one has its own task to unlock it. Using one stops you saving or earning trophies in that session, so save first and load it when you're done playing around.",
+  "topic": "settings",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Kotaku: GTA 6 cheats and how to use them",
+    "url": "https://kotaku.com/the-most-helpful-gta-6-cheat-codes-and-how-to-access-them-2000758546",
+    "date": "2026-11-19"
+   },
+   {
+    "label": "AlcastHQ: All GTA 6 codes",
+    "url": "https://alcasthq.com/gta-6-codes/",
+    "date": "2026-12-11"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "nothing-is-missable",
+  "title": "Don't worry about missing 100%",
+  "body": "Everything the 100% checklist asks for can still be done after the story. It's more forgiving than it sounds, too: most side quests aren't needed, and many collectibles only have to be partly finished.",
+  "topic": "story",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "PowerPyx: 100% completion checklist",
+    "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+    "date": "2026-11-30"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "early-stamina-boost",
+  "title": "Raise your stamina for good, early on",
+  "body": "From Chapter 1, scan a \"Don't Flush\" poster in a public restroom and finish \"The Final Flush\". In Chapter 2, help the farmer Kyle and eat the giant strawberry he offers you. Each one raises your maximum stamina.",
+  "topic": "exploration",
+  "confidence": "confirmed",
+  "locationId": "the-final-flush",
+  "sources": [
+   {
+    "label": "VGC: Permanent stat boosts",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-permanent-stat-boosts-all-missions-and-activities-to-increase-health-stamina-and-focus/",
+    "date": "2026-12-01"
+   },
+   {
+    "label": "Insider Gaming: Permanent stat boosts",
+    "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/",
+    "date": "2026-12-04"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "raid-radar-base",
+  "title": "Raid the radar base for more health",
+  "body": "At Mill Station Radar Base in Grassrivers, climb onto the main roof and go in through the open hatch. The experimental drug in the lab raises your maximum health. Go in armed, because it's well guarded.",
+  "topic": "exploration",
+  "confidence": "confirmed",
+  "locationId": "mill-station-lab",
+  "sources": [
+   {
+    "label": "Insider Gaming: Permanent stat boosts",
+    "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/",
+    "date": "2026-12-04"
+   },
+   {
+    "label": "GamesRadar: All illegal operations",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-illegal-operations/",
+    "date": "2026-12-10"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "iguana-focus-boost",
+  "title": "Win the iguana bet for more Focus",
+  "body": "Listen for gunshots in the grass east of Port Gellhorn's main strip. Join the shooters, take the $500 bet and win it to raise your maximum Focus. It's a random event, so you may need a few visits.",
+  "topic": "exploration",
+  "confidence": "reported",
+  "locationId": "iguana-shooting-challenge",
+  "sources": [
+   {
+    "label": "Insider Gaming: Permanent stat boosts",
+    "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/",
+    "date": "2026-12-04"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "skip-the-taxi-ride",
+  "title": "Pay $100 to skip a taxi ride",
+  "body": "You can't fast travel by clicking the map. Call Paradise Taxi or book a RydeMe on your phone, choose a destination and pay $100 to skip the trip. It even works for places you haven't been to yet.",
+  "topic": "exploration",
+  "confidence": "confirmed",
+  "locationId": "skip-the-drive-by-taxi",
+  "sources": [
+   {
+    "label": "TheGamesWiki: Map and regions",
+    "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+    "date": "2026-12-17"
+   },
+   {
+    "label": "GamesRadar: How to get a Truffade Thrax",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-truffade-thrax/",
+    "date": "2026-12-18"
+   }
+  ],
+  "addedAt": "2026-12-22"
+ },
+ {
+  "id": "floorboard-stash",
+  "title": "Stash early cash under the floorboards",
+  "body": "You don't get a bank account until the mission \"Buck Me\". Until then, hide cash under the loose floorboards in Jason's bedroom. Money you carry can be lost if you die or get arrested.",
+  "topic": "money",
+  "confidence": "confirmed",
+  "locationId": "jasons-house",
+  "sources": [
+   {
+    "label": "VGC — GTA 6 beginner's guide",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/",
+    "date": "2026-11-18"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "night-shift",
+  "title": "Work the night shift",
+  "body": "Press up on the D-pad to check the time on your phone. Streets empty out at night, which can make police responses easier to deal with. Sleep at Jason's house to skip ahead.",
+  "topic": "police",
+  "confidence": "confirmed",
+  "locationId": "jasons-house",
+  "sources": [
+   {
+    "label": "VGC — GTA 6 beginner's guide",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/",
+    "date": "2026-11-18"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "door-colors",
+  "title": "Focus on doors: white is open, red is alarmed",
+  "body": "Aim Focus Mode at a door to check it. White means you can walk in; red means it's alarmed. Doors at the back of shop floors often lead to hidden rooms and staircases, and the minimap shows whether a door is locked for good.",
+  "topic": "exploration",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "VGC — GTA 6 beginner's guide",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/",
+    "date": "2026-11-18"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "blue-buildings",
+  "title": "Read the blue buildings",
+  "body": "On the world map, darker blue buildings have an entrance or interior; lighter blue ones don't. Up close, the minimap marks doors you can use with a white line.",
+  "topic": "exploration",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "VGC — GTA 6 beginner's guide",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/",
+    "date": "2026-11-18"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "feed-dolores",
+  "title": "Early Focus buff: feed Dolores",
+  "body": "Feed Jason's pet snake, Dolores, and watch her eat her mouse. It's a quick boost to Focus Mode early in the game.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "locationId": "jasons-house",
+  "sources": [
+   {
+    "label": "VGC — GTA 6 beginner's guide",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/",
+    "date": "2026-11-18"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "call-mechanic",
+  "title": "Call the mechanic to the roadside",
+  "body": "After the mission \"Just A Scratch\", you can usually call your mechanic from wherever you are to fix a damaged car for a fee. No more limping to a garage.",
+  "topic": "vehicles",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "VGC — GTA 6 beginner's guide",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-beginners-guide-6-tips-you-need-to-know-before-starting-gta-6/",
+    "date": "2026-11-18"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "early-suppressor",
+  "title": "Buy a suppressor early",
+  "body": "Launch guides report that Ammu-Nation sells suppressors for most guns and that they're affordable early on. Quieter work means fewer witnesses.",
+  "topic": "combat",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "GamerBolt — 20 things to know before you start",
+    "url": "https://www.gamerbolt.com/gta-6-beginners-guide-tips/"
+   },
+   {
+    "label": "Red Bull — GTA 6 beginner's guide",
+    "url": "https://www.redbull.com/int-en/gta-6-beginners-guide"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "manual-saves",
+  "title": "Save manually before big missions",
+  "body": "Launch guides say mission replay isn't available at launch, and players are confused about how auto-save behaves. Make a manual save before anything important.",
+  "topic": "story",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "GTA6Fans — Beginner checklist",
+    "url": "https://gta6fans.net/gta-6/tips/gta-6-beginner-checklist-your-first-24-hours/"
+   },
+   {
+    "label": "TechRadar — Launch-day live: auto save confusion",
+    "url": "https://www.techradar.com/live/news/gta-6-launch-day-november-19",
+    "date": "2026-11-19"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "pet-the-cat",
+  "title": "Pet the cats",
+  "body": "Players report that petting a cat gives Jason a small Focus boost. Wholesome and useful.",
+  "topic": "combat",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "LibertyCity — Aliens and Dexter's apartment",
+    "url": "https://libertycity.net/news/gta-6/10517-aliens-and-dexters-apartment-players.html",
+    "date": "2026-11-19"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ },
+ {
+  "id": "storage-space",
+  "title": "Clear a lot of space",
+  "body": "Checklists put the download at up to 212 GB. If you're installing today, clear room first, or plan for an external drive.",
+  "topic": "settings",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "GTA6Fans — Beginner checklist",
+    "url": "https://gta6fans.net/gta-6/tips/gta-6-beginner-checklist-your-first-24-hours/"
+   }
+  ],
+  "addedAt": "2026-11-19"
+ }
 ]

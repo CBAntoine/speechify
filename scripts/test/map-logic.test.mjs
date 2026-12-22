@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { clusterPoints } from "../../src/lib/cluster.ts";
+import { orderStops, pathKm } from "../../src/lib/hunt.ts";
+import { decodeFound, encodeFound, shortHash } from "../../src/lib/progress-code.ts";
+import { readFileSync } from "node:fs";
+
+const pin = (id, lng, lat) => ({ id, lng, lat });
+// Deterministic scatter, so a failure can be repeated.
+function scatter(n, seed = 7) {
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: n }, (_, i) => pin(`p${i}`, -82.8 + rnd() * 2.7, 24.6 + rnd() * 5.8));
+}
+
+test("every pin ends up exactly once, on its own or in one group", () => {
+  const pins = scatter(260);
+  for (const zoom of [5, 6.25, 8, 11, 15]) {
+    const { singles, clusters } = clusterPoints(pins, zoom);
+    const ids = [...singles, ...clusters.flatMap((c) => c.members)].map((p) => p.id).sort();
+    assert.deepEqual(ids, pins.map((p) => p.id).sort(), `zoom ${zoom}`);
+    assert.ok(clusters.every((c) => c.members.length > 1));
+  }
+});
+
+test("zooming in splits the groups apart; zooming out folds them together", () => {
+  const pins = scatter(260);
+  const marks = (z) => {
+    const r = clusterPoints(pins, z);
+    return r.singles.length + r.clusters.length;
+  };
+  assert.ok(marks(5) < 40, `${marks(5)} markers at state zoom is too many to read`);
+  assert.ok(marks(5) < marks(8) && marks(8) < marks(11));
+  assert.equal(clusterPoints(pins, 16).clusters.length, 0);
+});
+
+test("a group sits between its members and keeps its key when nothing changed", () => {
+  const pins = [pin("a", -80.2, 25.77), pin("b", -80.19, 25.78), pin("c", -81.8, 24.55)];
+  const one = clusterPoints(pins, 6);
+  assert.equal(one.clusters.length, 1);
+  assert.deepEqual(one.singles.map((s) => s.id), ["c"]);
+  const c = one.clusters[0];
+  assert.ok(c.lng > -80.2 && c.lng < -80.19 && c.lat > 25.77 && c.lat < 25.78);
+  assert.equal(clusterPoints([...pins].reverse(), 6).clusters[0].key, c.key);
+});
+
+test("a hunt visits every stop once and doesn't zigzag", () => {
+  const line = [3, 0, 4, 1, 2].map((i) => ({ id: i, lng: -80 - i * 0.1, lat: 26 }));
+  const ordered = orderStops(line, [-80, 26]);
+  assert.deepEqual(ordered.map((s) => s.id), [0, 1, 2, 3, 4]);
+  assert.ok(pathKm(ordered) < pathKm(line));
+  assert.deepEqual(orderStops([]), []);
+});
+
+test("a progress link round-trips, and survives pins being added or removed", () => {
+  const ids = ["alien-quest", "kingpin-safe", "murals", "murals/0", "murals/11"];
+  const code = encodeFound(ids);
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  assert.deepEqual(decodeFound(code, ids).sort(), [...ids].sort());
+  assert.deepEqual(decodeFound(code, ["brand-new-pin", ...ids.slice(1)]).sort(), ids.slice(1).sort());
+  for (const bad of ["", "abc", "<script>", "a".repeat(9000)]) assert.equal(decodeFound(bad, ids), null);
+});
+
+test("no two real pins share a progress code", () => {
+  const locations = JSON.parse(readFileSync(new URL("../../data/locations.json", import.meta.url), "utf8"));
+  const keys = locations.flatMap((l) => [l.id, ...(l.points ?? []).map((_, i) => `${l.id}/${i}`)]);
+  assert.equal(new Set(keys).size, keys.length, "duplicate ids");
+  const seen = new Map();
+  for (const k of keys) {
+    const h = shortHash(k);
+    assert.ok(!seen.has(h), `${k} and ${seen.get(h)} both hash to ${h}: rename one`);
+    seen.set(h, k);
+  }
+});

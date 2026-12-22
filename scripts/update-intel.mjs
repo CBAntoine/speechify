@@ -11,7 +11,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fallbackBrief, isRelevant, mergeNews, parseFeed, toNewsItem } from "./lib/intel.mjs";
+import { classify, fallbackBrief, isRelevant, mergeNews, parseFeed, rankStories, toNewsItem } from "./lib/intel.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Overridable for tests.
@@ -34,8 +34,8 @@ async function fetchFeed(src) {
 async function aiBrief(added, date) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic();
-  const listing = added
-    .slice(0, 25)
+  const stories = rankStories(added).slice(0, 25);
+  const listing = stories
     .map((i, n) => `${n + 1}. [${i.source}] ${i.title}\n   ${i.summary || ""}\n   ${i.url}`)
     .join("\n");
   const schema = {
@@ -46,7 +46,7 @@ async function aiBrief(added, date) {
       headline: { type: "string", description: "Punchy 3-7 word headline for today's GTA VI news" },
       bullets: {
         type: "array",
-        description: "3-5 bullets, most important first",
+        description: "3-5 bullets, most useful to players first: new secrets and guides, then patches, then news",
         items: {
           type: "object",
           additionalProperties: false,
@@ -74,7 +74,7 @@ async function aiBrief(added, date) {
     const textBlock = response.content.find((b) => b.type === "text");
     const parsed = JSON.parse(textBlock?.text ?? "{}");
     const bullets = (parsed.bullets ?? [])
-      .map((b) => ({ text: String(b.text).slice(0, 260), url: added[b.item - 1]?.url }))
+      .map((b) => ({ text: String(b.text).slice(0, 260), url: stories[b.item - 1]?.url }))
       .filter((b) => b.text && b.url);
     if (!parsed.headline || !bullets.length) throw new Error("empty brief");
     return { date, headline: String(parsed.headline).slice(0, 80), bullets: bullets.slice(0, 5), model: "ai" };
@@ -105,7 +105,9 @@ if (results.every((r) => r.status === "rejected")) {
   process.exit(1);
 }
 const relevant = fetched.filter(isRelevant).map((i) => toNewsItem(i, now));
-const { items, added } = mergeNews(news.items, relevant);
+// Older items are held to today's rules too, so tightening them cleans up the feed.
+const kept = news.items.filter(isRelevant).map((i) => ({ ...i, tags: classify(i) }));
+const { items, added } = mergeNews(kept, relevant);
 console.log(`[intel] ${fetched.length} feed items, ${relevant.length} about GTA VI, ${added.length} new`);
 
 let brief = news.brief;

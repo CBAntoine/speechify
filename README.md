@@ -2,7 +2,7 @@
 
 > **Also in this repo: [Rainmaker](rainmaker/README.md)**, a separate app in `rainmaker/`. It's an AI-first agency CRM (a simpler GoHighLevel alternative) that finds local-business clients, runs your pipeline with Claude agents and builds tailored ads. It has its own `package.json`; run it with `cd rainmaker && npm install && npm run dev`.
 
-An unofficial GTA VI companion site. Players talk to **Sol**, a voice guide built on ElevenLabs Agents. Sol flies the map to any secret, pin or street and opens a popup that explains it. It can also draw a route with turn-by-turn directions, give tips with confidence labels, and read out the day's news. The news and community pins update every day on their own.
+An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, wildlife and collectibles, each with sources and a confidence label. **Sol**, the voice guide, answers out loud, flies the map to the spot, plans hunts and draws routes. News refreshes every morning on its own.
 
 > GTA 6 Secrets Map is a fan site. It is not affiliated with Rockstar Games or Take-Two Interactive. The map is **real-world Florida** (the place Leonida parodies) standing in for the game world. It never copies Rockstar's in-game map.
 
@@ -10,32 +10,45 @@ An unofficial GTA VI companion site. Players talk to **Sol**, a voice guide buil
 
 | Area | How it works |
 | --- | --- |
-| Map | MapLibre GL (WebGL). The state view is built from Natural Earth plus AWS seafloor data, self-hosted in `public/geo`. From about zoom 10 it shows every street, building, shop and house number from OpenStreetMap through OpenFreeMap vector tiles, with 3D buildings when you tilt. Label fonts are self-hosted. |
-| Voice guide | ElevenLabs agent `agent_7001m7t6yy2fekkta6jf0fnq0t14` ("Sol"). It has 8 client tools that drive the map in the browser (`src/components/voice/voice-tools.ts`). |
-| Fly-to + popups | `show_location` (pins) and `go_to_place` (pins, regions, or any real street or landmark via `/api/geocode`) fly the camera in and open a popup. |
-| Routes | `plan_route` and the popup's "Route from…" button use `/api/route`, which proxies any OSRM server. The route card offers drive, walk or bike and lists every step. If routing is down, the site draws a straight line and says so. |
-| Daily updates | `.github/workflows/daily-intel.yml` runs at 10:17 UTC. It pulls RSS feeds (`data/sources.json`), dedupes, tags and writes `data/news.json`, plus an AI brief if `ANTHROPIC_API_KEY` is set. It also publishes community pins a curator approved. |
-| Money | AdSense slots (house ads until configured), Amazon affiliate links, the **Crew Pass** membership (Stripe Payment Link: more voice time, no ads), and a Resend newsletter. |
+| Map | MapLibre GL (WebGL). The state view is built from Natural Earth plus AWS seafloor data, self-hosted in `public/geo`. From about zoom 10 it shows every street, building, shop and house number from OpenStreetMap through OpenFreeMap vector tiles, with 3D buildings when you tilt. In-game place names (`data/places.json`) sit on top. |
+| Finds | `data/locations.json`. Each has a confidence label, sources, steps, codes, rewards and, for sets, every known spot. Nearby pins group together as you zoom out. |
+| Progress | Tick off what you've found. It lives in the browser, with a link that carries it to another device. No account. |
+| Guide pages | `/guides`, one page per topic (safe codes, secret missions, Easter eggs and so on, defined in `src/lib/hubs.ts`), and a page for every find. |
+| Sol, free | Runs in the browser: the browser's own speech recognition and voice, plus `src/lib/guide-brain.ts`, which answers only from this site's data. No key, no cost, no limit. |
+| Sol, live | Optional ElevenLabs agent (`agent_7001m7t6yy2fekkta6jf0fnq0t14`) with 8 client tools that drive the map (`src/components/voice/voice-tools.ts`). Paid by the minute, so it's capped: one chat a week for visitors, ten with a Crew Pass. |
+| Routes and hunts | `/api/route` proxies any OSRM server. A hunt strings up to 20 stops into one route. If routing is down, the site draws straight lines and says so. |
+| Daily updates | `.github/workflows/daily-intel.yml` runs at 10:17 UTC: headlines from `data/sources.json`, filtered to GTA 6, tagged, ranked and written to `data/news.json`. It then checks that the live site is showing them and opens an issue if it isn't. |
+
+## How it can earn
+
+Every stream stays hidden until its keys are set in Vercel (see `.env.example`), so nothing on the site offers something that doesn't work.
+
+| Stream | Switches on with | Where |
+| --- | --- | --- |
+| **Talking Maps**: the same talking map built for tours, festivals and towns | `RESEND_API_KEY` + `ENQUIRIES_TO` open the enquiry form | `/talking-maps`, prices in `src/lib/site.ts` |
+| **Crew Pass**: one payment, no subscription | `STRIPE_SECRET_KEY` | `/crew-pass` |
+| Shop links | `NEXT_PUBLIC_AMAZON_TAG` | home page gear section |
+| Ads | `NEXT_PUBLIC_ADSENSE_CLIENT` and slot ids | ad spaces (house promos until then) |
+
+The Talking Maps demo is a complete small example: places in `data/demo-miami-beach.json`, the guide in `src/lib/tour-brain.ts`, the screen in `src/components/tour/`. A new customer map is a new places file.
 
 ## Run it locally
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in what you have; everything optional degrades gracefully
+cp .env.example .env.local   # optional; everything works without keys
 npm run dev                  # http://localhost:3000
-npm test                     # pipeline + routing unit tests
+npm test                     # guide, map logic, data checks, daily pipeline
 ```
 
 ## Deploy (Vercel)
 
-1. Import the repo in Vercel (vercel.com/new) and add `ELEVENLABS_API_KEY`: an ElevenLabs key with **ElevenLabs Agents: Write** access. That is the only required variable; the agent ID, site URL and cookie secret have working defaults (setting `SESSION_SECRET` is still recommended). The agent is private, so the site mints short-lived conversation tokens server-side. Other variables in `.env.example` switch on each money feature.
-2. Merge to the default branch. Scheduled GitHub Actions only run there. Add `ANTHROPIC_API_KEY` as a repository secret if you want AI-written briefs. Run the workflow once by hand from the Actions tab to check it.
-3. Stripe: create a Payment Link for Crew Pass and set "After payment" to redirect to `https://YOUR-DOMAIN/crew-pass/success?session_id={CHECKOUT_SESSION_ID}`.
+1. Import the repo in Vercel (vercel.com/new) and deploy. No variable is required. Note that Vercel's free plan is for non-commercial use.
+2. Scheduled GitHub Actions only run on the default branch. Set the repository variable `SITE_URL` if you use your own domain, and the secret `ANTHROPIC_API_KEY` if you want AI-written briefs.
+3. Add keys from `.env.example` for the features you want, then redeploy. Yes/no switches are worked out at build time.
 4. Before heavy traffic, point `GEOCODER_URL` and `ROUTING_URL_*` at your own (or paid) Nominatim/OSRM. The public OpenStreetMap servers are for light use. Responses are cached in memory and at the CDN.
 
-## The voice agent
-
-Tools on the agent and the handlers that serve them:
+## The live voice agent
 
 | Tool | Does |
 | --- | --- |
@@ -44,11 +57,11 @@ Tools on the agent and the handlers that serve them:
 | `plan_route` | Draw a route with directions (origin optional) |
 | `search_map`, `focus_region`, `get_tips`, `get_latest_news`, `reset_map` | Search and highlight pins, region overviews, tips, today's news, reset |
 
-At connect time the page sends Sol the date, the player's tier, what they're viewing, and the live pin directory, so new pins work the same day. Five agent tests cover pin fly-to, street fly-to, routing, news and refusing piracy, and all five pass. Re-run them in the ElevenLabs dashboard after changing the prompt. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.
+At connect time the page sends the agent the date, the player's tier and what they're viewing. Five agent tests cover pin fly-to, street fly-to, routing, news and refusing piracy. Re-run them after changing the prompt. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.
 
-## Community pins
+## Adding finds
 
-"Pin a find" files a GitHub issue labelled `submission`. A curator edits its JSON block if needed and adds the `approved` label. The next daily run publishes the pin, comments and closes the issue.
+Add entries to `data/locations.json` (`npm test` checks ids, categories, sources and coordinates). Open the map with `?edit=1` to copy coordinates by clicking. With a submissions token set, "Pin a find" files a GitHub issue labelled `submission`; add the `approved` label and the next daily run publishes it.
 
 ## Data and credits
 

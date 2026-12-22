@@ -1,125 +1,120 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { sign, verify, secureCookie } from "@/lib/server/signing";
-import { CREW_COOKIE, crewCookieOptions, readCrew } from "@/lib/server/crew";
+import { CREW_COOKIE, crewCookieOptions, liveChatsUsed, readCrew, spendLiveChat } from "@/lib/server/crew";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
+import { CREW_PASS, FEATURES, FREE_LIVE_CHATS, FREE_LIVE_DAYS } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const QUOTA_COOKIE = "na_q";
+/**
+ * Live conversations use the premium ElevenLabs voice agent, which costs money every
+ * minute (about $0.08), so they're a taste for visitors and a perk for supporters.
+ * Everyone gets the free on-device guide without limits. Three things cap the bill:
+ * the allowances below, the per-network limit, and the agent's own daily and
+ * per-call limits in ElevenLabs.
+ */
+const LIVE_COOKIE = "na_live";
 const DEFAULT_AGENT_ID = "agent_7001m7t6yy2fekkta6jf0fnq0t14";
-const LIMITS = {
-  free: {
-    voice: Number(process.env.VOICE_FREE_SESSIONS_PER_DAY || 3),
-    text: Number(process.env.TEXT_FREE_SESSIONS_PER_DAY || 15),
-  },
-  crew: {
-    voice: Number(process.env.VOICE_CREW_SESSIONS_PER_DAY || 60),
-    text: Number(process.env.TEXT_CREW_SESSIONS_PER_DAY || 300),
-  },
-};
+const DAY = 86_400_000;
 
-interface Quota {
-  d: string; // UTC day
-  v: number; // voice sessions used
-  t: number; // text sessions used
+interface FreeUse {
+  /** When the current window started. */
+  s: number;
+  n: number;
 }
 
-const quotaCookieOptions = { httpOnly: true, sameSite: "lax" as const, secure: secureCookie, path: "/", maxAge: 2 * 86_400 };
+const config = () => {
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  return { apiKey, agentId: process.env.ELEVENLABS_AGENT_ID || (apiKey ? DEFAULT_AGENT_ID : undefined) };
+};
 
-/**
- * Issues a short-lived ElevenLabs credential for one conversation.
- * - Voice → WebRTC conversation token. Text → WebSocket signed URL.
- * - Enforces daily allowances per tier, so the API key never leaves the server
- *   and free traffic can't run up the bill.
- * - A session counts once the browser reports it connected ({ event: "connected" }),
- *   so a declined mic prompt or a failed connection doesn't use up an allowance.
- *   The per-network rate limit below is the hard cap either way.
- */
-export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { mode?: string; event?: string };
-  const mode: "voice" | "text" = body.mode === "text" ? "text" : "voice";
-
+async function allowance() {
   const jar = await cookies();
   const crew = await readCrew(jar.get(CREW_COOKIE)?.value);
-  const tier = crew.claims ? "crew" : "free";
-  const limit = LIMITS[tier][mode];
+  if (crew.claims) {
+    const used = await liveChatsUsed(crew.claims);
+    return { tier: "crew" as const, limit: CREW_PASS.liveChats, remaining: Math.max(0, CREW_PASS.liveChats - used), crew, free: null };
+  }
+  const saved = verify<FreeUse>(jar.get(LIVE_COOKIE)?.value);
+  const free: FreeUse = saved && Date.now() - saved.s < FREE_LIVE_DAYS * DAY ? saved : { s: Date.now(), n: 0 };
+  return { tier: "free" as const, limit: FREE_LIVE_CHATS, remaining: Math.max(0, FREE_LIVE_CHATS - free.n), crew, free };
+}
 
-  const today = new Date().toISOString().slice(0, 10);
-  const q = verify<Quota>(jar.get(QUOTA_COOKIE)?.value);
-  const used: Quota = q && q.d === today ? q : { d: today, v: 0, t: 0 };
-  const count = mode === "voice" ? used.v : used.t;
+/** A key that stops working shouldn't leave a dead button on the page: check it, but not on every visit. */
+let health: { ok: boolean; at: number } | null = null;
+async function requestToken(apiKey: string, agentId: string): Promise<string | null> {
+  const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/token?agent_id=${encodeURIComponent(agentId)}`, {
+    headers: { "xi-api-key": apiKey },
+    cache: "no-store",
+    signal: AbortSignal.timeout(6000),
+  }).catch(() => null);
+  const token = res?.ok ? ((await res.json()) as { token?: string }).token : undefined;
+  if (!token) console.error("[voice] ElevenLabs refused a conversation token:", res?.status ?? "no answer");
+  health = { ok: !!token, at: Date.now() };
+  return token ?? null;
+}
+
+/** Is a live conversation on offer, and how many are left? */
+export async function GET() {
+  const { apiKey, agentId } = config();
+  let live = false;
+  if (apiKey && agentId) {
+    if (health && Date.now() - health.at < (health.ok ? 10 : 3) * 60_000) live = health.ok;
+    else live = !!(await requestToken(apiKey, agentId));
+  }
+  const { tier, limit, remaining } = await allowance();
+  return NextResponse.json({ live, tier, limit, remaining }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * Starts one conversation with a short-lived token, so the API key never leaves the
+ * server. It only counts once the browser reports it connected ({ event: "connected" }):
+ * a declined mic prompt or a failed connection doesn't use anything up.
+ */
+export async function POST(req: Request) {
+  const body = (await req.json().catch(() => ({}))) as { event?: string };
+  const { tier, limit, remaining, crew, free } = await allowance();
 
   if (body.event === "connected") {
-    const next: Quota = { ...used, v: used.v + (mode === "voice" ? 1 : 0), t: used.t + (mode === "text" ? 1 : 0) };
-    const res = NextResponse.json({ ok: true, tier, limit, remaining: Math.max(0, limit - count - 1) });
-    res.cookies.set(QUOTA_COOKIE, sign(next), quotaCookieOptions);
+    const res = NextResponse.json({ ok: true, live: true, tier, limit, remaining: Math.max(0, remaining - 1) });
+    if (free) {
+      res.cookies.set(LIVE_COOKIE, sign({ s: free.s, n: free.n + 1 }), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: secureCookie,
+        path: "/",
+        maxAge: FREE_LIVE_DAYS * 86_400,
+      });
+    } else if (crew.claims) await spendLiveChat(crew.claims);
     if (crew.refreshed) res.cookies.set(CREW_COOKIE, crew.refreshed, crewCookieOptions);
     return res;
   }
 
-  if (!rateLimit(`voice:${clientIp(req)}`, 20, 60 * 60_000)) {
-    return NextResponse.json(
-      { ok: false, error: "quota", message: "Too many sessions from this network. Take a breather and try again later." },
-      { status: 429 },
-    );
+  const { apiKey, agentId } = config();
+  if (!apiKey || !agentId) {
+    return NextResponse.json({ ok: false, error: "unconfigured", message: "Live chat isn't switched on." }, { status: 503 });
   }
-
-  // The "Sol" agent built for this site is the default once a server key is set.
-  const apiKey = process.env.ELEVENLABS_API_KEY;
-  const agentId = process.env.ELEVENLABS_AGENT_ID || process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID || (apiKey ? DEFAULT_AGENT_ID : undefined);
-  if (!agentId) {
-    return NextResponse.json(
-      { ok: false, error: "unconfigured", message: "The voice guide isn't switched on yet. Check back soon." },
-      { status: 503 },
-    );
-  }
-
-  if (count >= limit) {
+  if (remaining <= 0) {
     return NextResponse.json(
       {
         ok: false,
         error: "quota",
-        tier,
-        limit,
         message:
           tier === "crew"
-            ? "You've reached today's Crew Pass allowance. It resets at midnight UTC."
-            : mode === "voice"
-              ? `That's your ${limit} free voice sessions for today. Crew Pass members get ${LIMITS.crew.voice} a day, or keep chatting by text.`
-              : `That's today's free text chats. Crew Pass members get ${LIMITS.crew.text} a day.`,
+            ? "You've used all the live chats that came with your pass. The instant guide is still free and unlimited."
+            : `That was this week's free live chat. ${FEATURES.pass ? `A ${CREW_PASS.name} comes with ${CREW_PASS.liveChats} more, and the` : "The"} instant guide stays free and unlimited.`,
       },
       { status: 429 },
     );
   }
-
-  let auth: { conversationToken: string } | { signedUrl: string } | { agentId: string };
-  if (apiKey) {
-    const endpoint = mode === "voice" ? "token" : "get-signed-url";
-    const upstream = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/${endpoint}?agent_id=${encodeURIComponent(agentId)}`,
-      { headers: { "xi-api-key": apiKey }, cache: "no-store" },
-    ).catch(() => null);
-    if (!upstream?.ok) {
-      console.error("[voice] ElevenLabs credential request failed", upstream?.status, await upstream?.text().catch(() => ""));
-      return NextResponse.json(
-        { ok: false, error: "upstream", message: "The voice guide is busy right now. Try again in a moment." },
-        { status: 502 },
-      );
-    }
-    const data = (await upstream.json()) as { token?: string; signed_url?: string };
-    if (mode === "voice" && data.token) auth = { conversationToken: data.token };
-    else if (mode === "text" && data.signed_url) auth = { signedUrl: data.signed_url };
-    else {
-      return NextResponse.json({ ok: false, error: "upstream", message: "Unexpected response from the voice service." }, { status: 502 });
-    }
-  } else {
-    // No server key: the agent must be public. Fine for development; set ELEVENLABS_API_KEY in production.
-    auth = { agentId };
+  if (!rateLimit(`voice:${clientIp(req)}`, tier === "crew" ? 12 : 4, DAY)) {
+    return NextResponse.json({ ok: false, error: "quota", message: "Too many live chats from this network today. The instant guide still works." }, { status: 429 });
   }
 
-  // Not counted yet: the browser confirms with { event: "connected" } once the conversation starts.
-  const res = NextResponse.json({ ok: true, tier, limit, remaining: Math.max(0, limit - count), auth });
+  const token = await requestToken(apiKey, agentId);
+  if (!token) return NextResponse.json({ ok: false, error: "upstream", message: "The live line isn't answering right now." }, { status: 502 });
+  const res = NextResponse.json({ ok: true, live: true, tier, limit, remaining, auth: { conversationToken: token } });
   if (crew.refreshed) res.cookies.set(CREW_COOKIE, crew.refreshed, crewCookieOptions);
   return res;
 }

@@ -5,6 +5,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/unbounded";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import "./explorer.css";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
 import { PUBLIC_CONFIG, SITE } from "@/lib/site";
 

@@ -12,6 +12,9 @@ export function relativeDay(iso: string, now: Date = new Date()): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
+/** "Dec 22". Unlike "today", it stays true however long a page is cached. */
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
 export function longDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
     weekday: "long",

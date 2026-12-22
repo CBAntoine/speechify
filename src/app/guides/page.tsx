@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import AdSlot from "@/components/AdSlot";
+import { SectionHead } from "@/components/sections";
+import { Icon } from "@/components/icons";
+import { LOCATIONS, REGIONS, STATS } from "@/lib/data";
+import { hubColor, hubFinds, hubLede, liveHubs } from "@/lib/hubs";
+
+export const metadata: Metadata = {
+  title: "GTA 6 Guides: Secrets, Codes and Every Location",
+  description: `Every GTA 6 guide on one page: safe codes, secret missions, Easter eggs, animals, rare cars and more. ${STATS.total} finds, all sourced and mapped.`,
+  alternates: { canonical: "/guides" },
+};
+
+export default function GuidesPage() {
+  return (
+    <div className="page page--wide">
+      <SectionHead
+        eyebrow={`${STATS.total} finds, all sourced`}
+        title={
+          <>
+            GTA 6 <span className="grad-text">guides</span>
+          </>
+        }
+        lede="Pick what you're after. Every guide doubles as a checklist, and what you tick off shows up on the map."
+      />
+      <div className="guide-grid">
+        {liveHubs().map((h) => (
+          <Link key={h.slug} href={`/${h.slug}`} className="guide-card" style={{ "--cc": hubColor(h) } as React.CSSProperties}>
+            <Icon name={h.category} size={24} />
+            <strong>{h.nav}</strong>
+            <span>{hubLede(h)}</span>
+            <b>{hubFinds(h).length}</b>
+          </Link>
+        ))}
+      </div>
+      <h2 className="guide-head">By region</h2>
+      <div className="guide-grid">
+        {REGIONS.map((r) => (
+          <Link key={r.id} href={`/regions/${r.id}`} className="guide-card" style={{ "--cc": r.color } as React.CSSProperties}>
+            <strong>{r.full}</strong>
+            <span>{r.tagline}</span>
+            <b>{LOCATIONS.filter((l) => l.region === r.id).length}</b>
+          </Link>
+        ))}
+      </div>
+      <div style={{ marginTop: 40 }}>
+        <AdSlot variant="inline" promo={1} />
+      </div>
+    </div>
+  );
+}

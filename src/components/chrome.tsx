@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { REGIONS } from "@/lib/data";
+import { NEWS, REGIONS, STATS } from "@/lib/data";
+import { shortDate } from "@/lib/format";
+import { liveHubs } from "@/lib/hubs";
 import AskButton from "./AskButton";
 
 export function Logo({ size = 30 }: { size?: number }) {
@@ -37,16 +39,16 @@ export function SiteHeader() {
         </Link>
         <nav className="site-nav" aria-label="Main">
           <Link href="/#map">Map</Link>
-          <Link href="/news">Intel</Link>
+          <Link href="/guides">Guides</Link>
           <Link href="/tips">Tips</Link>
-          <Link href="/regions/vice-city">Regions</Link>
+          <Link href="/news">News</Link>
           <Link href="/crew-pass" className="site-nav__crew">
             Crew Pass
           </Link>
         </nav>
-        <span className="launch-pill" title="GTA VI released November 19, 2026">
-          <span className="live-dot" aria-hidden="true" /> Launch week
-        </span>
+        <Link href="/news#new-finds" className="launch-pill">
+          <span className="live-dot" aria-hidden="true" /> {STATS.fresh ? `${STATS.fresh} new this week` : `Updated ${shortDate(NEWS.updatedAt)}`}
+        </Link>
         <AskButton />
       </div>
     </header>
@@ -66,11 +68,13 @@ export function SiteFooter() {
         </div>
         <nav className="site-footer__cols" aria-label="Footer">
           <div>
-            <h3>Explore</h3>
-            <Link href="/#map">Live map</Link>
-            <Link href="/news">Daily intel</Link>
+            <h3>Guides</h3>
+            {liveHubs().map((h) => (
+              <Link key={h.slug} href={`/${h.slug}`}>
+                {h.nav}
+              </Link>
+            ))}
             <Link href="/tips">Tips &amp; tricks</Link>
-            <Link href="/crew-pass">Crew Pass</Link>
           </div>
           <div>
             <h3>Regions</h3>
@@ -83,7 +87,9 @@ export function SiteFooter() {
           <div>
             <h3>About</h3>
             <Link href="/about">How we verify</Link>
-            <Link href="/about#advertise">Advertise</Link>
+            <Link href="/news">Daily news</Link>
+            <Link href="/crew-pass">Crew Pass</Link>
+            <Link href="/talking-maps">Talking maps for business</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
           </div>

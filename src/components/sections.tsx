@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CONFIDENCE, GEAR, NEWS, TIPS, TIP_TOPICS, latestNews, locationById } from "@/lib/data";
 import { hostOf, longDate, relativeDay } from "@/lib/format";
-import { PUBLIC_CONFIG, SITE, amazonSearchUrl } from "@/lib/site";
+import { CREW_PASS, FEATURES, FREE_HUNT_STOPS, LIVE_CHAT_MINUTES, PUBLIC_CONFIG, SITE, amazonSearchUrl } from "@/lib/site";
+import { crewConfigured } from "@/lib/server/crew";
 import type { Tip } from "@/lib/types";
 import { ConfidenceBadge } from "./Badges";
 import { Icon } from "./icons";
@@ -42,8 +43,8 @@ export function DailyIntel({ limit = 6, showAll = true }: { limit?: number; show
             ))}
           </ul>
           <p className="brief__foot">
-            Updated automatically every day. Sources linked, summaries in our own words.
-            {brief.model && brief.model !== "editor" ? " AI-drafted, editor-checked." : ""}
+            Updated automatically every morning. Every line links to the original story.
+            {brief.model === "ai" ? " Summaries drafted by AI from those stories." : ""}
           </p>
         </article>
       )}
@@ -132,12 +133,12 @@ export function HowItWorks() {
     {
       icon: "mic" as const,
       title: "Ask out loud",
-      body: `"Where's the egg nest?" "What's new today?" ${SITE.guideName} understands natural speech, or you can type.`,
+      body: `"Where's the nearest safe?" "How do I start the alien quest?" ${SITE.guideName} understands normal speech, or you can type.`,
     },
     {
       icon: "map" as const,
       title: "Watch the map move",
-      body: `${SITE.guideName} flies the map, filters the pins and opens the guide for you while it talks you through it.`,
+      body: `${SITE.guideName} flies you there, reads out the code or the steps, and draws the route. Say "found it" and it ticks the secret off.`,
     },
     {
       icon: "check" as const,
@@ -169,7 +170,7 @@ export function GearGrid() {
             className="gear-card"
             href={amazonSearchUrl(g.query)}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel={PUBLIC_CONFIG.amazonTag ? "sponsored noopener noreferrer" : "noopener noreferrer"}
           >
             {g.badge && <span className="tag">{g.badge}</span>}
             <strong>{g.name}</strong>
@@ -181,34 +182,33 @@ export function GearGrid() {
         ))}
       </div>
       <p className="fine center">
-        As an Amazon Associate {SITE.name} earns from qualifying purchases. Prices and availability change. Check before you buy.
+        {PUBLIC_CONFIG.amazonTag
+          ? `As an Amazon Associate ${SITE.name} earns from qualifying purchases. Prices and availability change. Check before you buy.`
+          : "Links go to Amazon search. We don't earn anything from them. Prices and availability change."}
       </p>
     </>
   );
 }
 
-const FREE_VOICE = Number(process.env.VOICE_FREE_SESSIONS_PER_DAY || 3);
-const CREW_VOICE = Number(process.env.VOICE_CREW_SESSIONS_PER_DAY || 60);
-
+/** Only things that exist today. */
 export const CREW_PERKS = [
-  `${CREW_VOICE} voice sessions a day with ${SITE.guideName} (free accounts get ${FREE_VOICE})`,
-  "No ads, anywhere on the site",
-  "Early access to fresh pins before they go public",
-  "Your finds get a Crew badge and fast-track verification",
-  "Support an independent, fact-checked guide",
+  `${CREW_PASS.liveChats} live voice chats with ${SITE.guideName}, up to ${LIVE_CHAT_MINUTES} minutes each`,
+  "No ads or promos, on up to 5 of your devices",
+  `Hunts of up to ${CREW_PASS.huntStops} stops on one route (${FREE_HUNT_STOPS} without)`,
+  "Extra map looks: Blueprint, Heatwave and Noir",
 ];
 
 export function CrewPassCard({ compact = false }: { compact?: boolean }) {
-  const link = PUBLIC_CONFIG.stripePaymentLink;
+  const open = crewConfigured();
   return (
     <div className={`crew-card ${compact ? "crew-card--compact" : ""}`}>
       <div className="crew-card__glow" aria-hidden="true" />
       <p className="eyebrow">
-        <Icon name="crown" size={14} /> Crew Pass
+        <Icon name="crown" size={14} /> {CREW_PASS.name}
       </p>
       <h3 className="crew-card__price">
-        {PUBLIC_CONFIG.crewPassPrice.split("/")[0]}
-        <small>/{PUBLIC_CONFIG.crewPassPrice.split("/")[1] || "mo"}</small>
+        {CREW_PASS.price}
+        <small>once</small>
       </h3>
       <ul className="crew-card__perks">
         {CREW_PERKS.map((p) => (
@@ -217,19 +217,25 @@ export function CrewPassCard({ compact = false }: { compact?: boolean }) {
           </li>
         ))}
       </ul>
-      {link ? (
-        <a className="btn btn--sunset btn--block" href={link} rel="noopener">
-          Join the crew
-        </a>
+      {open ? (
+        <form action="/api/crew-pass/checkout" method="post">
+          <button type="submit" className="btn btn--sunset btn--block">
+            Get {CREW_PASS.name}
+          </button>
+        </form>
       ) : (
-        <span className="btn btn--sunset btn--block is-disabled" aria-disabled="true">
-          Memberships open soon
+        <span className="btn btn--ghost btn--block is-disabled" aria-disabled="true">
+          Not on sale yet
         </span>
       )}
-      <p className="fine">Cancel anytime. Secure checkout by Stripe.</p>
-      {!compact && (
+      <p className="fine">
+        {open
+          ? "One payment, no subscription. Every pin, code and tip stays free for everyone. Secure checkout by Stripe."
+          : "Until it opens, longer hunts and the extra map looks are free for everyone. Every pin, code and tip stays free for good."}
+      </p>
+      {!compact && open && (
         <p className="fine">
-          Already a member on another device? <Link href="/crew-pass#restore">Restore your pass</Link>.
+          Bought it on another device? <Link href="/crew-pass#restore">Unlock this one</Link>.
         </p>
       )}
     </div>
@@ -248,11 +254,19 @@ export function Faq() {
     ],
     [
       `What can ${SITE.guideName} do?`,
-      `${SITE.guideName} is a real-time voice guide. Ask about secrets, tips or today's news, and it controls the map as it answers: flying to pins, filtering categories and opening guides. It only uses the data on this site, so if something isn't charted yet, it tells you.`,
+      `Ask out loud or type: where something is, what a safe code is, how to start a secret mission, what's new today. ${SITE.guideName} answers and flies the map there. It can plan a hunt, draw a route and tick off what you've found. It only uses the pins and sources on this site, so if something isn't charted yet, it says so.`,
     ],
     [
       "How often is it updated?",
-      "News and the daily brief refresh automatically every day. New pins go live as soon as they're verified, including community submissions.",
+      `The news refreshes automatically every morning. New pins go live as soon as we've checked them${FEATURES.submissions ? ", including ones players send in" : ""}.`,
+    ],
+    [
+      "Is it free?",
+      `Yes. Every pin, safe code, tip and guide is free, and so is talking to ${SITE.guideName}, as often as you like. The optional ${CREW_PASS.name} (${CREW_PASS.price}, one payment) removes ads and adds extras like live voice chats and longer hunts.`,
+    ],
+    [
+      "Is my progress saved?",
+      "Yes, in your browser, with no account. To carry it to another phone or computer, copy your progress link from the map and open it there.",
     ],
     ["Does it spoil the story?", "Story-related pins are marked as spoilers and stay blurred until you tap to reveal."],
   ];

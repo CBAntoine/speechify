@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/lib/site";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
-import { directRoute, fromOsrm, inFlorida, parseLngLat, type OsrmResponse, type RouteResult, type TravelMode } from "@/lib/geo-utils";
+import { directRoute, fromOsrm, inFlorida, parseLngLat, type LngLat, type OsrmResponse, type RouteResult, type TravelMode } from "@/lib/geo-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,21 +27,44 @@ function remember(key: string, value: RouteResult) {
   cache.set(key, value);
 }
 
+/** A hunt's worth of stops. Keeps one request from asking the public router for a huge job. */
+const MAX_STOPS = 25;
+
+/** ?from=lng,lat&to=lng,lat for a simple route, or ?stops=lng,lat;lng,lat;… for a hunt. */
+function readPoints(q: URLSearchParams): LngLat[] | null {
+  const stops = q.get("stops");
+  const raw = stops ? stops.split(";") : [q.get("from"), q.get("to")];
+  if (raw.length < 2 || raw.length > MAX_STOPS) return null;
+  const points = raw.map(parseLngLat);
+  return points.every((p) => p !== null) ? (points as LngLat[]) : null;
+}
+
+/** Straight lines between the stops, for when no router answers. */
+function directThrough(points: LngLat[], mode: TravelMode): RouteResult {
+  const legs = points.slice(1).map((p, i) => directRoute(points[i], p, mode));
+  return {
+    ...legs[0],
+    distanceM: legs.reduce((n, l) => n + l.distanceM, 0),
+    durationS: legs.reduce((n, l) => n + (l.durationS ?? 0), 0),
+    coords: legs.flatMap((l) => l.coords),
+  };
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const from = parseLngLat(url.searchParams.get("from"));
-  const to = parseLngLat(url.searchParams.get("to"));
+  const points = readPoints(url.searchParams);
   const modeParam = url.searchParams.get("mode");
   const mode: TravelMode = modeParam === "walking" || modeParam === "cycling" ? modeParam : "driving";
-  if (!from || !to) return NextResponse.json({ ok: false, error: "from and to must be lng,lat" }, { status: 400 });
-  if (!inFlorida(from) || !inFlorida(to)) {
+  if (!points) return NextResponse.json({ ok: false, error: `Send from and to, or 2 to ${MAX_STOPS} stops, as lng,lat` }, { status: 400 });
+  if (!points.every(inFlorida)) {
     return NextResponse.json({ ok: false, error: "Routes are limited to the Leonida map area." }, { status: 400 });
   }
   if (!rateLimit(`route:${clientIp(req)}`, 30, 60_000)) {
     return NextResponse.json({ ok: false, error: "Too many route requests. Try again in a minute." }, { status: 429 });
   }
 
-  const key = `${mode}:${from.join(",")};${to.join(",")}`;
+  const path = points.map((p) => p.join(",")).join(";");
+  const key = `${mode}:${path}`;
   const hit = cache.get(key);
   const headers = { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" };
   if (hit) return NextResponse.json(hit, { headers });
@@ -50,7 +73,7 @@ export async function GET(req: Request) {
   try {
     const ctrl = AbortSignal.timeout(8000);
     const res = await fetch(
-      `${ROUTERS[mode]}/route/v1/driving/${from.join(",")};${to.join(",")}?overview=full&geometries=geojson&steps=true&alternatives=false`,
+      `${ROUTERS[mode]}/route/v1/driving/${path}?overview=full&geometries=geojson&steps=true&alternatives=false`,
       { headers: { "User-Agent": `${SITE.name}/1.0 (+${SITE.url})`, Referer: SITE.url }, signal: ctrl },
     );
     if (res.ok) result = fromOsrm((await res.json()) as OsrmResponse, mode);
@@ -64,5 +87,5 @@ export async function GET(req: Request) {
     return NextResponse.json(result, { headers });
   }
   // Don't let the CDN pin a fallback: the router may be back in a minute.
-  return NextResponse.json(directRoute(from, to, mode), { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(directThrough(points, mode), { headers: { "Cache-Control": "no-store" } });
 }

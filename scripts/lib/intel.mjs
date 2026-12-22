@@ -12,7 +12,17 @@ const parser = new XMLParser({
   trimValues: true,
 });
 
-const RELEVANT = /\b(gta\s?(vi|6)|grand\s+theft\s+auto\s+(vi|6)|leonida|vice\s+city)\b/i;
+/** Unmistakably this game. */
+const GAME = /\b(gta\s?(vi|6)|grand\s+theft\s+auto\s+(vi|6)|leonida)\b/i;
+/** Close enough that it counts if the story itself mentions the game. */
+const SERIES = /\b(gta|grand\s+theft\s+auto|rockstar|vice\s+city|lucia\s+caminos|jason\s+duval)\b/i;
+const NOT_FOR_US = /\b(nudes?|nudity|naked|nsfw|porn\w*|topless|sex\s+(mods?|scenes?|glitch\w*|toys?|tapes?))\b/i;
+/** Another game or gadget is the real subject and GTA VI is the comparison. */
+const ELSEWHERE =
+  /\b(witcher|zelda|ocarina|bioshock|judas|final\s+fantasy|cyberpunk|cd\s+projekt|epic\s+games|playstation\s+portal|switch\s+2|capcom|(games|mobile\s+games)\s+like\s+gta|game\s+of\s+the\s+year|top\s+\d+\s+\w+\s+games|best\s+games)\b/i;
+const GUIDE =
+  /\b(guide|tips?|how\s+to|where\s+to|where\s+is|locations?|codes?|walkthrough|cheats?|unlock(able)?|(all|every)\s+[\w\s'’-]*\b(in|for)\s+gta|map|solution)\b/i;
+const SECRET = /\b(secrets?|hidden|easter\s+eggs?|myster(y|ies)|ufos?|aliens?|bigfoot|skunk\s+ape|discover(ed|y|s)?|glitch|cheats?|codes?)\b/i;
 
 const asArray = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
@@ -94,25 +104,50 @@ export function parseFeed(xml, sourceName) {
   return items.filter((i) => i.title && /^https?:\/\//.test(i.url));
 }
 
-export const isRelevant = (item) => RELEVANT.test(`${item.title} ${stripHtml(item.description)}`);
+/**
+ * Is this story about GTA VI? The headline has to say so: a passing mention in the
+ * text ("the best game since GTA 6") isn't enough. Works on feed items and saved ones.
+ */
+export function isRelevant(item) {
+  const title = item.title ?? "";
+  if (NOT_FOR_US.test(title)) return false;
+  if (GAME.test(title)) return true;
+  return SERIES.test(title) && GAME.test(stripHtml(item.description ?? item.summary));
+}
 
+// Judged on the headline: an excerpt mentions "launch" or "price" in nearly every story.
 const TAG_RULES = [
-  ["patch", /\b(patch|update|hotfix|title update|bug fix)/i],
-  ["easter-egg", /\beaster egg/i],
-  ["secrets", /\b(secret|hidden|mystery|ufo|bigfoot|discover(ed|y))/i],
-  ["tips", /\b(guide|tips?|how to|best .* in gta|walkthrough)/i],
-  ["reviews", /\b(review|metacritic|opencritic|score)/i],
-  ["business", /\b(sales|sold|take-two|ttwo|revenue|stock|price|preorder|pre-order)/i],
-  ["online", /\bgta online|multiplayer/i],
-  ["pc", /\bpc (version|port|release)|steam\b/i],
-  ["launch", /\b(launch|release|out now|available now)/i],
+  ["guide", GUIDE],
+  ["easter-egg", /\beaster\s+eggs?\b/i],
+  ["secrets", SECRET],
+  ["patch", /\b(patch(es|ed)?|hotfix|title\s+update|update\s+\d|bug\s+fix(es)?|dlc|expansion)\b/i],
+  ["online", /\b(gta\s+online|multiplayer|roleplay|role-playing)\b/i],
+  ["pc", /\b(pc\s+(version|port|release)s?|steam|mods?|modding)\b/i],
+  ["reviews", /\b(review|metacritic|opencritic)\b/i],
+  ["business", /\b(sales|sold|best-selling|take-two|revenue|stock|price|record)\b/i],
 ];
 
 export function classify(item) {
-  const hay = `${item.title} ${stripHtml(item.description)}`;
-  const tags = TAG_RULES.filter(([, re]) => re.test(hay)).map(([t]) => t);
+  const tags = TAG_RULES.filter(([, re]) => re.test(item.title)).map(([t]) => t);
   return tags.length ? tags.slice(0, 3) : ["news"];
 }
+
+export const isGuide = (item) => GUIDE.test(item.title) && !ELSEWHERE.test(item.title);
+
+/** How useful a story is to someone playing tonight. Guides and secrets lead, industry chatter trails. */
+export function usefulness(item) {
+  const t = item.title;
+  let score = 0;
+  if (ELSEWHERE.test(t)) score -= 6;
+  else if (GUIDE.test(t)) score += 5;
+  if (SECRET.test(t)) score += 4;
+  if (/\b(patch|hotfix|title\s+update|update|dlc|expansion|gta\s+online)\b/i.test(t)) score += 4;
+  if (/\brockstar\b/i.test(t)) score += 2;
+  if (/\b(sales|sold|best-selling|record|stock|revenue|ceo|exec)\b/i.test(t)) score -= 2;
+  if (/\b(unofficial|leak(ed|s)?)\b/i.test(t)) score -= 3;
+  return score;
+}
+export const rankStories = (items) => [...items].sort((a, b) => usefulness(b) - usefulness(a) || b.publishedAt.localeCompare(a.publishedAt));
 
 export function toNewsItem(item, now = new Date()) {
   const date = new Date(item.publishedAt);
@@ -146,13 +181,19 @@ export function mergeNews(existing, incoming, cap = 200) {
   return { items, added };
 }
 
-/** Deterministic brief used when no AI key is configured. */
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Deterministic brief used when no AI key is configured: today's stories, most useful to players first. */
 export function fallbackBrief(added, date) {
-  const top = added.slice(0, 4);
+  const guides = added.filter(isGuide).length;
+  const rest = added.length - guides;
+  const parts = [guides ? count(guides, "new guide") : "", rest ? count(rest, guides ? "story" : "new story", guides ? "stories" : "new stories") : ""].filter(Boolean);
   return {
     date,
-    headline: added.length === 1 ? "One new GTA VI story today" : `${added.length} new GTA VI stories today`,
-    bullets: top.map((i) => ({ text: `${i.source}: ${i.title}`, url: i.url })),
+    headline: `${parts.join(" and ")} today`,
+    bullets: rankStories(added)
+      .slice(0, 5)
+      .map((i) => ({ text: i.title, url: i.url })),
     model: "auto",
   };
 }

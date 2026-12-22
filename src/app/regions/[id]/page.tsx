@@ -6,7 +6,7 @@ import { ConfidenceBadge } from "@/components/Badges";
 import MiniMap from "@/components/MiniMap";
 import AdSlot from "@/components/AdSlot";
 import { Icon } from "@/components/icons";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 
 export function generateStaticParams() {
   return REGIONS.map((r) => ({ id: r.id }));
@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const r = regionById(id);
   if (!r) return {};
   return {
-    title: `GTA 6 ${r.name} Map: Secrets & Easter Eggs`,
-    description: `${r.tagline} Every confirmed, reported and theorised secret in ${r.name}, mapped.`,
+    title: `GTA 6 ${r.full} Map: Secrets & Locations`,
+    description: `${r.tagline} ${LOCATIONS.filter((l) => l.region === r.id).length} secrets, safes and other finds in ${r.full}, sourced and mapped.`,
     alternates: { canonical: `/regions/${r.id}` },
   };
 }
@@ -37,7 +37,7 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
       <p className="eyebrow" style={{ color: region.color }}>
         Region of Leonida
       </p>
-      <h1 style={{ marginTop: 10 }}>{region.name}</h1>
+      <h1 style={{ marginTop: 10 }}>{region.full}</h1>
       <p className="page__lede">{region.tagline}</p>
       <div className="page__grid">
         <div className="prose">
@@ -49,8 +49,13 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
           </h2>
           {pins.length === 0 ? (
             <p>
-              Nothing charted here yet. It&apos;s launch week.{" "}
-              <Link href="/#map">Pin a find</Link> and help map it.
+              Nothing charted here yet.
+              {FEATURES.submissions && (
+                <>
+                  {" "}
+                  Know a spot? <Link href="/#map">Pin a find</Link> and help map it.
+                </>
+              )}
             </p>
           ) : (
             <div className="loc-list">

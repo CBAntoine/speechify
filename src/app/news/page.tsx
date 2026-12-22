@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { DailyIntel, SectionHead } from "@/components/sections";
 import AdSlot from "@/components/AdSlot";
 import NewsletterForm from "@/components/NewsletterForm";
-import { NEWS } from "@/lib/data";
-import { longDate } from "@/lib/format";
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { CATEGORIES, LOCATIONS, NEWS } from "@/lib/data";
+import { longDate, shortDate } from "@/lib/format";
+import { FEATURES } from "@/lib/site";
+import type { CategoryId } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "GTA 6 News Today: Daily Updates",
@@ -11,7 +15,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/news" },
 };
 
+/** The latest day pins were added, a few of each kind so one big batch doesn't read as a wall. */
+function newFinds() {
+  const day = LOCATIONS.reduce((d, l) => (l.addedAt > d ? l.addedAt : d), "");
+  const all = LOCATIONS.filter((l) => l.addedAt === day && l.confidence !== "theory");
+  const byCat = new Map<CategoryId, typeof all>();
+  for (const l of all) byCat.set(l.category, [...(byCat.get(l.category) ?? []), l]);
+  return { day, total: all.length, picks: [...byCat].flatMap(([, ls]) => ls.slice(0, Math.max(1, Math.round(12 / byCat.size)))).slice(0, 12) };
+}
+
 export default function NewsPage() {
+  const fresh = newFinds();
   return (
     <div className="page page--wide">
       <SectionHead
@@ -21,17 +35,44 @@ export default function NewsPage() {
             Daily <span className="grad-text">intel</span>
           </>
         }
-        lede="We scan the major gaming outlets every day for GTA VI stories, dedupe them, and write a short brief. Headlines link straight to the original reporting."
+        lede="We scan the major gaming outlets every morning for GTA VI stories, guides first. Headlines link straight to the original reporting."
       />
+      {fresh.total > 0 && (
+        <section className="new-finds" id="new-finds" aria-labelledby="new-finds-title">
+          <h2 id="new-finds-title">
+            New on the map <span>{shortDate(fresh.day)}</span>
+          </h2>
+          <ul>
+            {fresh.picks.map((l) => (
+              <li key={l.id}>
+                <Link href={`/locations/${l.id}`} style={{ "--cc": CATEGORIES[l.category].color } as React.CSSProperties}>
+                  <Icon name={l.category} size={18} />
+                  <span>
+                    <strong>{l.name}</strong>
+                    <small>{[CATEGORIES[l.category].label, l.place].filter(Boolean).join(" · ")}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {fresh.total > fresh.picks.length && (
+            <Link className="text-btn" href="/guides">
+              All {fresh.total} new finds
+            </Link>
+          )}
+        </section>
+      )}
       <DailyIntel limit={60} showAll={false} />
       <div style={{ marginTop: 40 }}>
         <AdSlot variant="inline" />
       </div>
-      <div className="newsletter-block" style={{ marginTop: 32, maxWidth: 640 }}>
-        <h3>Get it by email</h3>
-        <p>The daily brief, every morning. No spam, one-click unsubscribe.</p>
-        <NewsletterForm />
-      </div>
+      {FEATURES.newsletter && (
+        <div className="newsletter-block" style={{ marginTop: 32, maxWidth: 640 }}>
+          <h3>Get it by email</h3>
+          <p>The daily brief, every morning. No spam, one-click unsubscribe.</p>
+          <NewsletterForm />
+        </div>
+      )}
     </div>
   );
 }

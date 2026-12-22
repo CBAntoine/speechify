@@ -13,7 +13,8 @@ import {
   TipsGrid,
 } from "@/components/sections";
 import { STATS } from "@/lib/data";
-import { SITE } from "@/lib/site";
+import { hubFinds, liveHubs } from "@/lib/hubs";
+import { CREW_PASS, FEATURES, SITE } from "@/lib/site";
 import { Icon } from "@/components/icons";
 import Link from "next/link";
 
@@ -26,28 +27,16 @@ export default function Home() {
       </a>
       <GuideAutoOpen />
 
-      <div className="stats-bar" aria-label="Map statistics">
-        <div>
-          <strong>{STATS.confirmed}</strong>
-          <span>confirmed finds</span>
-        </div>
-        <div>
-          <strong>{STATS.reported}</strong>
-          <span>reports being verified</span>
-        </div>
-        <div>
-          <strong>{STATS.theory}</strong>
-          <span>theories to hunt</span>
-        </div>
-        <div>
-          <strong>{STATS.tips}</strong>
-          <span>tips &amp; tricks</span>
-        </div>
-        <div>
-          <strong>Daily</strong>
-          <span>auto-updated intel</span>
-        </div>
-      </div>
+      <nav className="stats-bar" aria-label="Guides">
+        {liveHubs()
+          .slice(0, 8)
+          .map((h) => (
+            <Link key={h.slug} href={`/${h.slug}`}>
+              <strong>{hubFinds(h).length}</strong>
+              <span>{h.nav}</span>
+            </Link>
+          ))}
+      </nav>
 
       <section className="section" aria-labelledby="intel-title">
         <SectionHead
@@ -58,7 +47,7 @@ export default function Home() {
               Today in <span className="grad-text">Leonida</span>
             </>
           }
-          lede="The day's GTA VI news in one place: patches, discoveries, deals and drama. Refreshed automatically every morning."
+          lede="The day's GTA VI news in one place, new guides and discoveries first. Refreshed automatically every morning."
         />
         <DailyIntel limit={6} />
       </section>
@@ -76,7 +65,7 @@ export default function Home() {
               A guide you can <span className="grad-text">talk to</span>
             </>
           }
-          lede={`${SITE.guideName} is a real-time voice AI wired into the map. Ask a question and watch it answer and fly you there.`}
+          lede={`Ask ${SITE.guideName} anything about the map, out loud or by typing. It answers straight away and flies you there. Free, no account.`}
         />
         <HowItWorks />
       </section>
@@ -114,19 +103,21 @@ export default function Home() {
         <div>
           <SectionHead
             id="crew-title"
-            eyebrow="Crew Pass"
+            eyebrow={CREW_PASS.name}
             title={
               <>
-                More {SITE.guideName}. <span className="grad-text">No ads.</span>
+                Free map. <span className="grad-text">Optional extras.</span>
               </>
             }
-            lede={`${SITE.name} is free and stays free. Crew Pass is for players who want more voice time, early pins and a cleaner site, and it keeps the lights on.`}
+            lede={`Every pin, code and guide on ${SITE.name} is free and stays free. ${CREW_PASS.name} is one payment for people who want the extras, and it keeps the lights on.`}
           />
-          <div className="newsletter-block">
-            <h3>Prefer email?</h3>
-            <p>Get the daily Leonida brief: new secrets, verified tips and the day&apos;s news.</p>
-            <NewsletterForm />
-          </div>
+          {FEATURES.newsletter && (
+            <div className="newsletter-block">
+              <h3>Prefer email?</h3>
+              <p>Get the daily Leonida brief: new secrets, verified tips and the day&apos;s news.</p>
+              <NewsletterForm />
+            </div>
+          )}
         </div>
         <CrewPassCard />
       </section>

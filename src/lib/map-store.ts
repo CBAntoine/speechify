@@ -11,7 +11,7 @@ export type FlyRequest =
   | { kind: "home"; nonce: number }
   | { kind: "place"; nonce: number }
   | { kind: "route"; nonce: number }
-  | { kind: "point"; center: LngLat; zoom: number; nonce: number };
+  | { kind: "point"; center: LngLat; zoom: number; popup?: boolean; nonce: number };
 
 /** A spot that isn't a pin: a real-world street, landmark or neighbourhood. */
 export interface PlaceFocus {
@@ -24,6 +24,15 @@ export interface PlaceFocus {
   region: RegionId | null;
   /** Nearby pins (ids), closest first. */
   nearby: string[];
+  /** Set for an in-game place (Crosstown, Lake Tallaloko) rather than a real street. */
+  about?: string;
+  inGame?: boolean;
+}
+
+/** An exact set of pins to show, in order: a voice answer or a saved search. */
+export interface PinList {
+  title: string;
+  ids: string[];
 }
 
 export interface RouteEnd {
@@ -36,16 +45,34 @@ export interface RouteEnd {
 export interface RouteState extends RouteResult {
   from: RouteEnd;
   to: RouteEnd;
+  /** All stops in order, when the route is a hunt with more than two. */
+  stops?: RouteEnd[];
 }
+
+export type LookId = "night" | "day" | "blueprint" | "heatwave" | "noir";
+/** Colour treatments of the same map, applied in CSS (see .look-* in globals.css). */
+export const LOOKS: { id: LookId; name: string; extra?: boolean }[] = [
+  { id: "night", name: "Night" },
+  { id: "day", name: "Daylight" },
+  { id: "blueprint", name: "Blueprint", extra: true },
+  { id: "heatwave", name: "Heatwave", extra: true },
+  { id: "noir", name: "Noir", extra: true },
+];
 
 export interface MapState {
   selectedId: string | null;
+  /** The open item of the selected set (its number in the set), if any. */
+  selectedItem: number | null;
   selectedRegion: RegionId | null;
   categories: CategoryId[]; // empty = all
   confidence: Confidence | "all";
   query: string;
   /** Ids the voice guide just surfaced; drawn with an extra halo. */
   highlightIds: string[];
+  /** When set, the map and the panel show exactly these pins. */
+  list: PinList | null;
+  /** Leave out what's already ticked off. */
+  hideFound: boolean;
   fly: FlyRequest | null;
   /** "Pin a find" mode: next map click drops a submission marker. */
   picking: boolean;
@@ -59,17 +86,23 @@ export interface MapState {
   route: RouteState | null;
   /** Bumped to reopen the popup for the current selection after it was closed. */
   popupNonce: number;
+  look: LookId;
+  /** In-game place names on the map. */
+  names: boolean;
   /** One-off camera commands from the zoom buttons and compass. */
   nudge: { kind: "in" | "out" | "north"; nonce: number } | null;
 }
 
 const initial: MapState = {
   selectedId: null,
+  selectedItem: null,
   selectedRegion: null,
   categories: [],
   confidence: "all",
   query: "",
   highlightIds: [],
+  list: null,
+  hideFound: false,
   fly: null,
   picking: false,
   picked: null,
@@ -79,8 +112,26 @@ const initial: MapState = {
   place: null,
   route: null,
   popupNonce: 0,
+  look: "night",
+  names: true,
   nudge: null,
 };
+
+/** Small per-browser settings. Private windows can refuse storage: then they last for the visit. */
+function remember(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* storage is off */
+  }
+}
+function recall(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
 let state: MapState = initial;
 /** Phones: a selected pin shows its popup and the sheet stays as it was (the popup links to the full guide). */
@@ -104,6 +155,7 @@ export const mapStore = {
   selectLocation(id: string | null, opts: { fly?: boolean } = {}) {
     set({
       selectedId: id,
+      selectedItem: null,
       selectedRegion: null,
       place: id ? null : state.place,
       popupNonce: ++nonce,
@@ -111,10 +163,23 @@ export const mapStore = {
       fly: id && opts.fly !== false ? { kind: "location", id, nonce: ++nonce } : state.fly,
     });
   },
+  /** One item of a set. Opens the set too. The camera only moves when told where to go. */
+  selectItem(id: string, item: number, go?: { at: LngLat; zoom?: number }) {
+    set({
+      selectedId: id,
+      selectedItem: item,
+      selectedRegion: null,
+      place: null,
+      popupNonce: ++nonce,
+      sheetOpen: isNarrow() ? state.sheetOpen : true,
+      fly: go ? { kind: "point", center: go.at, zoom: go.zoom ?? view.zoom, popup: true, nonce: ++nonce } : state.fly,
+    });
+  },
   selectRegion(id: RegionId | null, opts: { fly?: boolean } = {}) {
     set({
       selectedRegion: id,
       selectedId: null,
+      selectedItem: null,
       place: id ? null : state.place,
       popupNonce: ++nonce,
       sheetOpen: id && !isNarrow() ? true : state.sheetOpen,
@@ -122,12 +187,13 @@ export const mapStore = {
     });
   },
   back() {
-    set({ selectedId: null, selectedRegion: null, place: null });
+    set({ selectedId: null, selectedItem: null, selectedRegion: null, place: null });
   },
   focusPlace(place: PlaceFocus, opts: { fly?: boolean } = {}) {
     set({
       place,
       selectedId: null,
+      selectedItem: null,
       selectedRegion: null,
       popupNonce: ++nonce,
       fly: opts.fly !== false ? { kind: "place", nonce: ++nonce } : state.fly,
@@ -151,13 +217,31 @@ export const mapStore = {
   },
   toggleCategory(id: CategoryId) {
     const has = state.categories.includes(id);
-    set({ categories: has ? state.categories.filter((c) => c !== id) : [...state.categories, id] });
+    set({ categories: has ? state.categories.filter((c) => c !== id) : [...state.categories, id], list: null });
   },
   setFilters(patch: Partial<Pick<MapState, "categories" | "confidence" | "query">>) {
-    set(patch);
+    set({ ...patch, list: null });
   },
   resetFilters() {
-    set({ categories: [], confidence: "all", query: "", highlightIds: [] });
+    set({ categories: [], confidence: "all", query: "", highlightIds: [], list: null });
+  },
+  /** Show exactly these pins, in this order, and frame them. */
+  showList(list: PinList, opts: { fit?: boolean } = {}) {
+    set({
+      list,
+      categories: [],
+      confidence: "all",
+      query: "",
+      highlightIds: [],
+      selectedId: null,
+      selectedItem: null,
+      selectedRegion: null,
+      place: null,
+      fly: opts.fit !== false && list.ids.length ? { kind: "fit", ids: list.ids, nonce: ++nonce } : state.fly,
+    });
+  },
+  setHideFound(hideFound: boolean) {
+    set({ hideFound });
   },
   highlight(ids: string[], opts: { fit?: boolean } = {}) {
     set({ highlightIds: ids, fly: opts.fit && ids.length ? { kind: "fit", ids, nonce: ++nonce } : state.fly });
@@ -181,6 +265,19 @@ export const mapStore = {
   /** The user tilted the map by hand: keep the 3D button honest without moving the camera. */
   syncPitched(pitched: boolean) {
     if (pitched !== state.pitched) set({ pitched });
+  },
+  setLook(look: LookId) {
+    set({ look });
+    remember("g6_look", look);
+  },
+  setNames(names: boolean) {
+    set({ names });
+    remember("g6_names", names ? "1" : "0");
+  },
+  /** Bring back this browser's map settings. Called once the page is up. */
+  restoreSettings() {
+    const look = recall("g6_look") as LookId | null;
+    set({ look: LOOKS.some((l) => l.id === look) ? look! : "night", names: recall("g6_names") !== "0" });
   },
   startPicking() {
     set({ picking: true, picked: null, sheetOpen: false });

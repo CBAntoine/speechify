@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { CATEGORIES, CONFIDENCE, gridRef, isPlaced, locationById, regionById } from "@/lib/data";
+import { CATEGORIES, CONFIDENCE, locationById, placedItems, whereIs } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
 /** The preview card a shared secret gets on Reddit, Discord, X, iMessage... */
@@ -14,9 +14,9 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const loc = locationById(id);
   const cat = loc ? CATEGORIES[loc.category] : null;
   const conf = loc ? CONFIDENCE[loc.confidence] : null;
-  const region = loc ? regionById(loc.region) : undefined;
   const name = loc?.name ?? "GTA 6 secret";
-  const where = [region?.name, loc && isPlaced(loc) ? `Grid ${gridRef(loc.lng, loc.lat)}` : null].filter(Boolean).join(" · ");
+  const spots = loc ? placedItems(loc).length : 0;
+  const where = loc ? [whereIs(loc), spots > 1 ? `${spots} spots` : null].filter(Boolean).join(" · ") : "";
   const accent = cat?.color ?? "#ff4f9a";
 
   return new ImageResponse(

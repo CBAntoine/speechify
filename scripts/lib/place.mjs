@@ -1,0 +1,203 @@
+/**
+ * Turns the words a guide uses ("behind the gas station in north La Perle")
+ * into a point on the stand-in map. No guide publishes coordinates and we never
+ * copy them off Rockstar's map, so every result is approximate: right part of
+ * town, right side of the shore, next to a real street.
+ *
+ *   words → the most specific place they name → a step in the direction they
+ *   give → the closest free spot on land (or in the water, for a wreck)
+ */
+import { metresBetween, shift } from "./tiles.mjs";
+
+export const norm = (s) =>
+  (s ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^the /, "");
+
+const DIRS = {
+  north: [0, 1], south: [0, -1], east: [1, 0], west: [-1, 0],
+  northeast: [0.71, 0.71], northwest: [-0.71, 0.71], southeast: [0.71, -0.71], southwest: [-0.71, -0.71],
+};
+const D = "(north|south|east|west)(?:[- ]?(east|west))?(?:ern(?:most)?)?";
+const dirOf = (a, b) => DIRS[`${a}${b ?? ""}`] ?? DIRS[a];
+
+/** "north of X" is outside X; "the north end of X" is inside it. The text before a name has no trailing space. */
+const PART = "side|end|edge|tip|corner|part|shore|coast|bank|half";
+const OF = `(?: (${PART}))? of(?: the)?`;
+/** Words that mean a place is only mentioned as a heading, not as where the thing is. */
+const HEADING = /\b(towards?|from|than|like|not|leaves|called|mission|sells?|facing|via|until|unlike)( the)?$/;
+
+/** Place names and aliases, longest first, so "Key Lento Marina" wins over "Key Lento". */
+export function placeIndex(places) {
+  const byName = new Map();
+  const names = [];
+  for (const p of places) {
+    for (const n of [p.name, ...(p.aliases ?? [])]) {
+      const key = norm(n);
+      if (!key || byName.has(key)) continue;
+      byName.set(key, p);
+      names.push([key, p]);
+    }
+  }
+  names.sort((a, b) => b[0].length - a[0].length);
+  const find = (name) => byName.get(norm(name));
+  const chain = (p) => {
+    const out = [];
+    for (let q = p; q && !out.includes(q); q = find(q.parent)) out.push(q);
+    return out;
+  };
+  return { places, names, find, chain };
+}
+
+/** Is `p` inside `base` (by name), or right next to it? */
+function belongs(p, base, index) {
+  if (!base || index.chain(p).includes(base)) return true;
+  const m = metresBetween([p.lng, p.lat], [base.lng, base.lat]);
+  return m < base.radiusKm * 1500 + 800;
+}
+
+/** Places the text names, with how it relates to each: at it, or a direction from it. */
+export function mentions(text, base, index) {
+  let rest = ` ${norm(text)} `;
+  const out = [];
+  const around = base ? index.chain(base) : [];
+  for (const [key, p] of index.names) {
+    const at = rest.indexOf(` ${key} `);
+    if (at < 0) continue;
+    const before = rest.slice(0, at).trimEnd();
+    const after = rest.slice(at + key.length + 1);
+    // Blank it out so a shorter name inside this one doesn't match again.
+    rest = `${rest.slice(0, at + 1)}${"_".repeat(key.length)}${rest.slice(at + key.length + 1)}`;
+    // The town a building is in says less than the building does.
+    if (around.includes(p) || HEADING.test(before) || !belongs(p, base, index)) continue;
+    const from = before.match(new RegExp(`(?:\\b(just|directly|right|a little|slightly|short way|close) )?\\b${D}${OF}$`));
+    const to = after.match(new RegExp(`^ (?:is |sits )?(?:just )?(?:to|on) (?:its|the) ${D}\\b`));
+    const inside = before.match(new RegExp(`\\b${D}$`));
+    let dir = null;
+    let within = false;
+    if (from) [dir, within] = [dirOf(from[2], from[3]), !!from[4]];
+    else if (to) dir = dirOf(to[1], to[2]).map((v) => -v);
+    else if (inside) [dir, within] = [dirOf(inside[1], inside[2]), true];
+    out.push({ place: p, dir, within, close: !!from?.[1], at });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/** "in the north of town", "far southeast", "on the west side": a direction inside the place itself. */
+export function compassWithin(text, base) {
+  const t = norm(text);
+  const re = new RegExp(`\\b(far |very )?${D}(?: (side|end|edge|tip|corner|part|shore|coast|bank|half|outskirts|border))?(?: of (?:the )?([a-z ]+))?`, "g");
+  for (const m of t.matchAll(re)) {
+    const [, far, a, b, part, of] = m;
+    const before = t.slice(0, m.index).trimEnd();
+    // "northwest 8th street", "north beach avenue": a street name, not a direction.
+    if (/^ (?:\d|[a-z]+ (?:st|street|ave|avenue|blvd|dr|drive|rd|road)\b)/.test(t.slice(m.index + m[0].length)) && !part) continue;
+    const ofBase = of && base && norm(of).startsWith(norm(base.name));
+    // "north of the gas station" is measured from something we can't place.
+    if (of && !ofBase && !/^(town|the town|city|island|district|state|county|map|area|key|islands|valley|swamp)\b/.test(of)) continue;
+    if (!of && !part && !/\b(in|at|to|on|up|down)( the)?$/.test(before) && before) continue;
+    return { dir: dirOf(a, b), reach: far || /tip|edge|border|end|outskirts/.test(part ?? "") ? 0.8 : 0.5 };
+  }
+  return null;
+}
+
+const STREET =
+  /\b((?:(?:N|S|E|W|NW|NE|SW|SE|North|South|East|West|Northwest|Northeast|Southwest|Southeast)\.? )?(?:\d+(?:st|nd|rd|th)|[A-Z][\w'’]+(?: [A-Z][\w'’]+){0,2})) (St|Street|Ave|Avenue|Dr|Drive|Rd|Road|Blvd|Boulevard|Way|Ct|Court|Cir|Circle|Ln|Lane|Ter|Terrace)\b\.?/g;
+/** Street names in the text. Highway numbers don't count: the game's differ from the real ones. */
+export const streetsIn = (text) => [...new Set([...(text ?? "").matchAll(STREET)].map((m) => `${m[1]} ${m[2]}`))];
+
+const WET =
+  /\b(sea ?floor|seabed|sea bed|underwater|under water|sunken|sunk|shipwreck|wreck of|wrecked (?:ship|boat|plane|galleon|yacht)|reef|offshore|dive site|deep water|at sea|out in the (?:middle|water|lake|bay)|in the (?:sea|water|bay|lake|ocean|river|canal)|on the water|off the (?:[a-z]+ )?(?:coast|shore)|moored|docked)\b/i;
+const DRY = /\b(beach(?:ed)?|driveway|rocks|by the water|near the water|next to the water|water tower|water'?s edge|swimming pool|building|garage|house|roof|parking|boathouse|motel|shed|above|door|hillside|bunker|on an? (?:[a-z]+ )?island)\b/i;
+export const isWet = (text) => WET.test(text ?? "") && !DRY.test(text ?? "");
+
+/** Where the words point, before looking at the ground. Distances in metres. */
+export function aim({ name, area, place, placeParent }, index) {
+  const base = index.find(place) ?? index.find(placeParent);
+  if (!base) return null;
+  const text = `${name ?? ""}. ${area ?? ""}`;
+  const centre = [base.lng, base.lat];
+  const reach = base.radiusKm * 1000;
+  const named = mentions(text, base, index);
+  // Its own name beats anything in the description; "at" beats "north of".
+  const inName = mentions(name ?? "", base, index).find((m) => !m.dir);
+  const pick = inName ?? named.find((m) => !m.dir) ?? named[0];
+  const small = base.radiusKm <= 1.2 && !["neighborhood", "town", "city", "region"].includes(base.type);
+  if (pick && !(small && pick.place.radiusKm >= base.radiusKm)) {
+    const p = pick.place;
+    const r = p.radiusKm * 1000;
+    const step = !pick.dir ? 0 : pick.within ? r * 0.5 : r * (pick.close ? 0.7 : 1) + 250;
+    const at = pick.dir ? shift([p.lng, p.lat], pick.dir[0] * step, pick.dir[1] * step) : [p.lng, p.lat];
+    return { base, anchor: p, at, leash: Math.max(500, r * 1.1 + step * 0.4), radiusKm: Math.max(0.5, p.radiusKm * (pick.dir ? 1.2 : 1)), how: `${pick.dir ? (pick.within ? "part of" : "beside") : "at"} ${p.name}` };
+  }
+  // For a single building, "north" is where in town it stands, and its own position already says that.
+  const single = base.radiusKm <= 2 && ["landmark", "street"].includes(base.type);
+  const inner = single ? null : compassWithin(area, base);
+  if (inner) {
+    return { base, anchor: base, at: shift(centre, inner.dir[0] * reach * inner.reach, inner.dir[1] * reach * inner.reach), leash: reach * 0.6 + 300, radiusKm: Math.max(0.5, base.radiusKm * 0.6), how: `side of ${base.name}` };
+  }
+  return { base, anchor: base, at: centre, leash: reach * 1.05 + 200, radiusKm: base.radiusKm, how: `in ${base.name}` };
+}
+
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261);
+
+/**
+ * Closest free spot to `target.at`: right ground, `gap` metres from anything in
+ * `taken`, inside the leash. Spirals outwards, so the same words always land on
+ * the same point. A swamp with no mapped water, or an island that only exists
+ * in the game, gets the best ground there is.
+ */
+export async function settle(key, target, ground, opts = {}) {
+  return (
+    (await spiral(key, target, ground, opts)) ??
+    (opts.wet ? await spiral(key, target, ground, { ...opts, wet: false, wild: true }) : null) ??
+    (await spiral(key, { ...target, leash: target.leash * 2.5 }, ground, { ...opts, streets: [] })) ??
+    (await spiral(key, target, ground, { ...opts, wet: true, streets: [] }))
+  );
+}
+
+async function spiral(key, target, ground, { gap = 120, wet = false, wild = false, streets = [], taken = [] } = {}) {
+  let start = target.at;
+  let road = null;
+  for (const s of streets) {
+    const hit = await ground.nearestNamed(s, start, Math.min(2500, target.leash * 1.3));
+    if (!hit) continue;
+    road ??= s;
+    start = hit.at;
+  }
+  const phase = (hash(key) % 360) * (Math.PI / 180);
+  const free = (p) => taken.every((q) => metresBetween(p, q) >= gap);
+  let fallback = null;
+  // Dense near the target, then in ever wider steps out to the leash.
+  for (let k = 0; ; k++) {
+    const r = gap * 0.62 * Math.sqrt(k) * 1.012 ** Math.max(0, k - 160);
+    if (r > Math.max(target.leash, gap * 2)) break;
+    let p = shift(start, Math.cos(phase + k * GOLDEN) * r, Math.sin(phase + k * GOLDEN) * r);
+    if (wet) {
+      if (!free(p)) continue;
+      if (await ground.isOpenWater(p)) return { p, road, ground: "water" };
+      if (!fallback && (await ground.isWater(p))) fallback = { p, road, ground: "shallows" };
+      continue;
+    }
+    if (!wild) {
+      const street = road ? await ground.nearestNamed(road, p, gap * 1.5) : await ground.nearestStreet(p, 140);
+      if (street) {
+        // Stand on the kerb, not on the centre line, on the side we came from.
+        const [e, n] = street.along;
+        const side = (p[0] - street.at[0]) * -n + (p[1] - street.at[1]) * e >= 0 ? 1 : -1;
+        p = shift(street.at, -n * 16 * side, e * 16 * side);
+      } else if (road) continue;
+    }
+    if (!free(p) || (await ground.isWater(p))) continue;
+    return { p, road, ground: "land" };
+  }
+  return fallback;
+}
+
+export const round5 = ([lng, lat]) => ({ lng: Math.round(lng * 1e5) / 1e5, lat: Math.round(lat * 1e5) / 1e5 });

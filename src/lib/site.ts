@@ -18,9 +18,43 @@ export const PUBLIC_CONFIG = {
   adsenseSlotInline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE || "",
   adsenseSlotSidebar: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR || "",
   amazonTag: process.env.NEXT_PUBLIC_AMAZON_TAG || "",
-  stripePaymentLink: process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK || "",
-  stripePortalUrl: process.env.NEXT_PUBLIC_STRIPE_PORTAL_URL || "",
-  crewPassPrice: process.env.NEXT_PUBLIC_CREW_PASS_PRICE || "$4.99/mo",
+} as const;
+
+/** What's switched on in this deployment (see `env` in next.config.ts). */
+export const FEATURES = {
+  pass: process.env.NEXT_PUBLIC_PASS_ON_SALE === "1",
+  enquiries: process.env.NEXT_PUBLIC_ENQUIRIES_ON === "1",
+  newsletter: process.env.NEXT_PUBLIC_NEWSLETTER_ON === "1",
+  submissions: process.env.NEXT_PUBLIC_SUBMISSIONS_ON === "1",
+} as const;
+
+/**
+ * Live chats run on a paid voice agent at roughly $0.08 a minute, so both tiers are
+ * capped. LIVE_CHAT_MINUTES must match the agent's own limit in ElevenLabs.
+ */
+export const LIVE_CHAT_MINUTES = 3;
+export const FREE_LIVE_CHATS = 1;
+export const FREE_LIVE_DAYS = 7;
+
+/** One-time purchase. 10 chats x 3 minutes costs at most about $2.50 of the price. */
+export const CREW_PASS = {
+  name: "Crew Pass",
+  cents: 999,
+  currency: "usd",
+  price: "$9.99",
+  liveChats: 10,
+  /** Stops in one hunt. */
+  huntStops: 20,
+} as const;
+export const FREE_HUNT_STOPS = 6;
+
+/** The same talking map, built for someone else's real place. Sold under its own plain name. */
+export const TALKING_MAPS = {
+  name: "Talking Maps",
+  build: "$990",
+  monthly: "$99",
+  /** Places covered by the build price. */
+  places: 60,
 } as const;
 
 export function amazonSearchUrl(query: string): string {

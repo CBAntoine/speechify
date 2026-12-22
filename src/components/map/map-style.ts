@@ -1,6 +1,10 @@
 import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 import type { AddLayerObject, Map as MLMap } from "maplibre-gl";
-import { CATEGORIES, GEO, LOCATIONS, circleRing, isPlaced } from "@/lib/data";
+import { CATEGORIES, GEO, LOCATIONS, PLACES, circleRing, isPlaced, placedItems } from "@/lib/data";
+import { pointKey } from "@/lib/point-key";
+import { STREET_ATTRIBUTION, STREET_TILES_URL, fontFaces } from "./tiles";
+
+export { STREET_MAX_ZOOM, STREET_TILES_URL } from "./tiles";
 
 /**
  * GTA 6 Secrets Map style. Every source is self-hosted (public/geo), built from
@@ -29,7 +33,7 @@ export function buildStyle(): StyleSpecification {
     version: 8,
     name: "GTA 6 Secrets Map Night",
     // Label fonts are self-hosted and rasterised in the browser (no glyph server).
-    ...(STREET_TILES_URL ? { "font-faces": fontFaces() } : {}),
+    "font-faces": fontFaces(),
     // Horizon glow when the camera is tilted (3D view).
     sky: {
       "sky-color": "#0b1030",
@@ -266,35 +270,6 @@ export function buildStyle(): StyleSpecification {
       },
     ],
   };
-}
-
-/**
- * Street-level detail from an OpenMapTiles-schema vector source: every street,
- * building, park, shop and house number in real-world Florida
- * (default: OpenFreeMap — free, no key; data © OpenStreetMap contributors).
- * Set NEXT_PUBLIC_STREET_TILES_URL to your own TileJSON (or "off").
- */
-export const STREET_TILES_URL =
-  process.env.NEXT_PUBLIC_STREET_TILES_URL === "off"
-    ? ""
-    : process.env.NEXT_PUBLIC_STREET_TILES_URL || "https://tiles.openfreemap.org/planet";
-
-export const STREET_ATTRIBUTION =
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
-
-/** Deepest zoom with streets: house-number level. */
-export const STREET_MAX_ZOOM = 19;
-
-const LATIN = ["U+0000-00FF", "U+0131", "U+0152-0153", "U+02BB-02BC", "U+02C6", "U+02DA", "U+02DC", "U+0304", "U+0308", "U+0329", "U+2000-206F", "U+20AC", "U+2122", "U+2191", "U+2193", "U+2212", "U+2215", "U+FEFF", "U+FFFD"];
-const LATIN_EXT = ["U+0100-02BA", "U+02BD-02C5", "U+02C7-02CC", "U+02CE-02D7", "U+02DD-02FF", "U+1D00-1DBF", "U+1E00-1E9F", "U+1EF2-1EFF", "U+2020", "U+20A0-20AB", "U+20AD-20C0", "U+2113", "U+2C60-2C7F", "U+A720-A7FF"];
-
-function fontFaces() {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const face = (name: string) => [
-    { url: `${origin}/vendor/fonts/${name}-latin.woff2`, "unicode-range": LATIN },
-    { url: `${origin}/vendor/fonts/${name}-latin-ext.woff2`, "unicode-range": LATIN_EXT },
-  ];
-  return { Inter: face("inter"), Unbounded: face("unbounded") };
 }
 
 const NAME = ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]];
@@ -613,7 +588,7 @@ export function streetLabelLayers(): AddLayerObject[] {
         "text-letter-spacing": 0.16,
         "text-max-width": 8,
       },
-      paint: { "text-color": "#ffd6f0", "text-opacity": 0.85, "text-halo-color": "rgba(10,6,20,0.9)", "text-halo-width": 1.6 },
+      paint: { "text-color": "#98a1cb", "text-opacity": 0.8, "text-halo-color": "rgba(10,6,20,0.9)", "text-halo-width": 1.4 },
     },
     {
       id: "streets-place-city",
@@ -626,18 +601,149 @@ export function streetLabelLayers(): AddLayerObject[] {
       layout: {
         "text-field": NAME,
         "text-font": ["Unbounded"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 9, ["match", ["get", "class"], "city", 15, "town", 12, 10.5], 14, ["match", ["get", "class"], "city", 22, "town", 17, 14]],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 9, ["match", ["get", "class"], "city", 12, "town", 10, 9], 14, ["match", ["get", "class"], "city", 16, "town", 13, 11.5]],
         "text-max-width": 8,
       },
-      paint: { "text-color": "#ffffff", "text-halo-color": "rgba(255,79,154,0.35)", "text-halo-width": 2.2, "text-halo-blur": 1.2 },
+      paint: { "text-color": "#8f98c4", "text-halo-color": "rgba(5,8,18,0.9)", "text-halo-width": 1.5 },
     },
   ];
   return layers as unknown as AddLayerObject[];
 }
 
+/**
+ * Names from the game (Crosstown, Lake Tallaloko) at their stand-in spots. They glow;
+ * the real-world names underneath stay grey, so the two are never mixed up.
+ */
+export const GAME_NAME_LAYERS = ["game-nature", "game-spots", "game-towns"];
+export function addGameNames(map: MLMap) {
+  const NATURE = ["island", "lake", "river", "park"];
+  const TOWN = ["county", "city", "town"];
+  map.addSource("game-places", {
+    type: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: PLACES.filter((p) => p.type !== "region").map((p) => ({
+        type: "Feature" as const,
+        properties: { id: p.id, name: p.name, type: p.type, kind: NATURE.includes(p.type) ? "nature" : TOWN.includes(p.type) ? "town" : "spot" },
+        geometry: { type: "Point" as const, coordinates: [p.lng, p.lat] },
+      })),
+    },
+  });
+  const layers = [
+    {
+      id: "game-nature",
+      type: "symbol",
+      source: "game-places",
+      minzoom: 7.6,
+      filter: ["==", ["get", "kind"], "nature"],
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Inter"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 7.6, 11, 13, 14],
+        "text-letter-spacing": 0.08,
+        "text-max-width": 7,
+        "text-padding": 4,
+      },
+      paint: {
+        "text-color": ["match", ["get", "type"], ["lake", "river"], "#8fd8ff", "park", "#9dffbf", "#c9f7ff"],
+        "text-halo-color": "rgba(3,12,24,0.92)",
+        "text-halo-width": 1.6,
+      },
+    },
+    {
+      id: "game-spots",
+      type: "symbol",
+      source: "game-places",
+      minzoom: 9.4,
+      filter: ["==", ["get", "kind"], "spot"],
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Unbounded"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 9.4, ["match", ["get", "type"], "neighborhood", 10.5, 9.5], 14, ["match", ["get", "type"], "neighborhood", 15, 12.5]],
+        "text-max-width": 8,
+        "text-padding": 4,
+        "symbol-sort-key": ["match", ["get", "type"], "neighborhood", 0, "landmark", 1, 2],
+      },
+      paint: { "text-color": "#ffd9ea", "text-halo-color": "rgba(60,6,34,0.92)", "text-halo-width": 1.8, "text-halo-blur": 0.4 },
+    },
+    {
+      id: "game-towns",
+      type: "symbol",
+      source: "game-places",
+      minzoom: 6.8,
+      filter: ["==", ["get", "kind"], "town"],
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Unbounded"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 6.8, ["match", ["get", "type"], "city", 13, "county", 10.5, 11.5], 13, ["match", ["get", "type"], "city", 21, "county", 15, 17]],
+        "text-transform": ["match", ["get", "type"], "county", "uppercase", "none"],
+        "text-letter-spacing": ["match", ["get", "type"], "county", 0.14, 0.01],
+        "text-max-width": 8,
+        "text-padding": 4,
+        "symbol-sort-key": ["match", ["get", "type"], "city", 0, "town", 1, 2],
+      },
+      paint: { "text-color": "#ffffff", "text-halo-color": "rgba(255,79,154,0.5)", "text-halo-width": 2.2, "text-halo-blur": 1.2 },
+    },
+  ];
+  for (const l of layers) map.addLayer(l as unknown as AddLayerObject);
+}
+
 type PaintProp = Parameters<MLMap["setPaintProperty"]>[1];
 type PaintBackup = [layer: string, prop: PaintProp, value: unknown][];
 let backup: PaintBackup = [];
+
+export const ITEM_LAYERS = ["items-dot", "items-name"];
+
+/** Every item of every set (each magazine, mural, flamingo…) as a small dot once you're close enough to use it. */
+export function addItemDots(map: MLMap) {
+  map.addSource("items", {
+    type: "geojson",
+    promoteId: "key",
+    data: {
+      type: "FeatureCollection",
+      features: LOCATIONS.flatMap((l) =>
+        placedItems(l).map((p) => ({
+          type: "Feature" as const,
+          properties: { key: pointKey(l.id, p.i), set: l.id, i: p.i, name: p.name, color: CATEGORIES[l.category].color },
+          geometry: { type: "Point" as const, coordinates: [p.lng, p.lat] },
+        })),
+      ),
+    },
+  });
+  const isFound = ["boolean", ["feature-state", "found"], false];
+  const layers = [
+    {
+      id: "items-dot",
+      type: "circle",
+      source: "items",
+      minzoom: 9.6,
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 9.6, 2.4, 12, 4.2, 14, 6.5, 17, 9],
+        "circle-color": ["case", isFound, "#5cffb0", ["get", "color"]],
+        "circle-stroke-color": "#070914",
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9.6, 0.8, 14, 2],
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 9.6, 0.55, 11.5, ["case", isFound, 0.45, 0.95]],
+      },
+    },
+    {
+      id: "items-name",
+      type: "symbol",
+      source: "items",
+      minzoom: 14.4,
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Inter"],
+        "text-size": 11.5,
+        "text-offset": [0, 0.95],
+        "text-anchor": "top",
+        "text-max-width": 9,
+        "text-optional": true,
+      },
+      paint: { "text-color": ["get", "color"], "text-halo-color": "rgba(7,9,20,0.94)", "text-halo-width": 1.6 },
+    },
+  ];
+  for (const l of layers) map.addLayer(l as unknown as AddLayerObject);
+}
 
 /**
  * Adds the street source and layers. Below street zoom the self-hosted Natural
