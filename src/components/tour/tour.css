@@ -194,6 +194,9 @@
 .tour-pin.is-named span {
   opacity: 1;
 }
+.tour-pin.is-crowded:not(:hover, :focus-visible) span {
+  opacity: 0;
+}
 .tour-pin.is-past::before {
   background: #6d8c92;
 }

@@ -127,6 +127,9 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
   /** Following a route with stops still to come. */
   const [onRoute, setOnRoute] = useState(guide.tour.length > 1);
   const [handsFree, setHandsFree] = useState(false);
+  /** Times for the list of places. They depend on the moment, so they're worked out here and not on the server. */
+  const [times, setTimes] = useState<Record<string, string>>({});
+  useEffect(() => setTimes(guide.times()), [guide, listing]);
 
   useEffect(() => {
     setVoice({ in: canListen(), out: canSpeak() });
@@ -419,6 +422,18 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       // Pins that would sit on top of each other become one until you zoom in: "3" for three places,
       // "4–6" for those stops of a route.
       const badges = new Map<string, MLMarker>();
+      /** Name tags that would cover each other, like three classes on one stage: the best answer keeps its name. */
+      const uncrowd = () => {
+        const kept: DOMRect[] = [];
+        for (const id of shown.current?.ids ?? []) {
+          const pin = pins.get(id)?.el;
+          if (!pin?.classList.contains("is-named")) continue;
+          const r = pin.firstElementChild!.getBoundingClientRect();
+          const covers = kept.some((k) => r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom);
+          pin.classList.toggle("is-crowded", covers);
+          if (!covers) kept.push(r);
+        }
+      };
       regroup.current = () => {
         const a = shown.current;
         const { walk = [] } = ctx.current;
@@ -449,6 +464,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
           });
           badges.set(c.stops + c.key, new ml.Marker({ element: badge, anchor: "center" }).setLngLat([c.lng, c.lat]).addTo(m));
         }
+        uncrowd();
       };
       regroup.current();
       let last = m.getZoom();
@@ -458,6 +474,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
         regroup.current();
       });
       m.on("zoomend", () => regroup.current());
+      m.on("moveend", uncrowd);
     })();
     return () => {
       gone = true;
@@ -583,6 +600,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
                       {guide.tour.includes(p.id) ? <b>{guide.tour.indexOf(p.id) + 1}</b> : <i style={{ background: kinds.get(p.kind)?.color }} aria-hidden="true" />}
                       <span>
                         {p.name}
+                        {times[p.id] && <small>{times[p.id]}</small>}
                         {p.address && <small>{p.address}</small>}
                       </span>
                     </button>

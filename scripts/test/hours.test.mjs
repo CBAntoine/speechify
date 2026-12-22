@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clockIn, openUntil, parseHours, sayNow, sayTime, sayWeek, timeAsked, timesOn } from "../../src/lib/hours.ts";
+import { clockIn, dayAsked, dropIn, endOn, isEvent, nextStart, openFor, openUntil, parseHours, sayDates, sayNow, sayTime, sayWeek, startOn, timeAsked, timesOn } from "../../src/lib/hours.ts";
 
 const at = (day, h, m = 0) => ({ day, minute: h * 60 + m });
 
@@ -111,4 +111,66 @@ test("knows what's open at that time, over midnight too", () => {
   assert.equal(open("Mo-Su 07:30-14:00; Jan 9 off", "opens before 9"), "", "shut tomorrow");
   assert.equal(open("24/7", "open at 3 am"), "all day");
   assert.equal(open("24/7", "open all night"), "all day");
+});
+
+// June 11, 2027 is a Friday.
+const june = (d, h, m = 0, year = 2027) => ({ ...at(new Date(`${year}-06-${d}T00:00:00Z`).getUTCDay(), h, m), date: `${year}-06-${d}` });
+
+test("something at a festival has dates instead of a week", () => {
+  const market = parseHours("Jun 11 12:00-18:00; Jun 12-13 10:00-18:00");
+  assert.ok(isEvent(market));
+  assert.ok(!isEvent(parseHours("Mo-Su 10:00-18:00; Jun 12 off")), "a shop with a day off isn't an event");
+  assert.equal(sayNow(market, june("01", 9)), "It starts on Friday, June 11 at noon.");
+  assert.equal(sayNow(market, june("10", 9)), "It starts tomorrow at noon.");
+  assert.equal(sayNow(market, june("11", 9)), "It starts at noon.");
+  assert.equal(sayNow(market, june("11", 13)), "On now, until 6 pm.");
+  assert.equal(sayNow(market, june("11", 19)), "It starts again tomorrow at 10 am.");
+  assert.equal(sayNow(market, june("13", 19)), "It's over now.");
+  assert.equal(sayNow(market, june("28", 19)), "It's over now.", "and still over weeks later");
+  assert.equal(sayDates(market, june("01", 9)), "Friday, June 11, noon to 6 pm. Saturday and Sunday, June 12 and 13, 10 am to 6 pm.");
+  assert.equal(sayDates(market, june("11", 13)), "today, noon to 6 pm. Tomorrow and Sunday, 10 am to 6 pm.");
+  assert.equal(sayDates(market, june("13", 19)), "");
+  assert.equal(sayWeek(market), "June 11, noon to 6 pm. June 12 to 13, 10 am to 6 pm.");
+  assert.equal(timesOn(market, june("11", 9), dayAsked("on saturday", june("11", 9))), "10 am to 6 pm");
+  assert.equal(timesOn(market, june("01", 9), dayAsked("tomorrow", june("01", 9))), "");
+});
+
+test("an event can have a start and no known end, and a year of its own", () => {
+  const talk = parseHours("Jun 12 11:00+");
+  assert.equal(sayNow(talk, june("12", 11, 20)), "It started at 11 am.");
+  assert.equal(openFor(talk, june("12", 11, 20)), "since 11 am");
+  assert.equal(sayNow(talk, june("12", 12, 30)), "It's over now.");
+  assert.equal(sayDates(talk, june("12", 9)), "today, 11 am.");
+  assert.equal(sayWeek(talk), "June 12, 11 am.");
+  assert.equal(parseHours("Mo 11:00+"), null, "a shop needs a closing time");
+  // Without a year it comes round again. With one, it's gone for good.
+  const later = june("01", 9, 0, 2028);
+  assert.equal(nextStart(talk, later)?.days, 11);
+  assert.equal(nextStart(parseHours("2027 Jun 12 11:00+"), later), null);
+  const eve = parseHours("2026 Dec 30-Jan 2 20:00-23:00");
+  const jan = (year) => ({ day: new Date(`${year}-01-01T00:00:00Z`).getUTCDay(), minute: 21 * 60, date: `${year}-01-01` });
+  assert.equal(openFor(eve, jan(2027)), "until 11 pm", "the January end belongs to the winter that started in 2026");
+  assert.equal(openFor(eve, jan(2026)), "");
+});
+
+test("knows what's worth dropping in on, and when a day ends", () => {
+  const fair = parseHours("Jun 12-13 10:00-17:00");
+  const concert = parseHours("Jun 12 20:00-22:00");
+  assert.ok(dropIn(fair, june("12", 9), 0) && dropIn(fair, june("12", 12), 0) && dropIn(fair, june("11", 9), 1));
+  assert.ok(!dropIn(fair, june("12", 18), 0) && !dropIn(fair, june("11", 9), 0) && !dropIn(concert, june("12", 19), 0));
+  assert.equal(endOn(concert, june("12", 9), 0), 22 * 60);
+  assert.equal(endOn(concert, june("12", 9), 1), null);
+  assert.equal(startOn(fair, june("12", 9), 1), 10 * 60);
+  assert.equal(startOn(fair, june("12", 9), -9), null, "looking back over a week works too");
+});
+
+test("a night, a morning or an afternoon is part of a day", () => {
+  const now = june("09", 12);
+  const label = (t) => dayAsked(t, now)?.label;
+  assert.equal(label("whats on friday night"), "on Friday evening");
+  assert.equal(label("anything tomorrow morning"), "tomorrow morning");
+  assert.equal(label("whats on this afternoon"), "this afternoon");
+  assert.equal(label("saturday afternoon"), "on Saturday afternoon");
+  assert.equal(label("june 12 in the evening"), "on the evening of June 12");
+  assert.equal(label("how late is it open"), undefined);
 });

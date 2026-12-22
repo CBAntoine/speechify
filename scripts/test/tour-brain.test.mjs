@@ -266,7 +266,7 @@ test("finds its way around a festival: numbered booths, gates and rows", () => {
   assert.deepEqual(ask("find booth 120").ids, ["b120"], "not booth 12");
   assert.deepEqual(ask("where's booth 12").ids, ["b12"]);
   assert.deepEqual(ask("what's in row C").ids, ["b12", "b14"]);
-  assert.match(ask("where are the gates").text, /I know 2 gates: Gate A, at Bayshore Drive\. Then there's Gate B/);
+  assert.match(ask("where are the gates").text, /I know 2 gates: Gate A, on Bayshore Drive\. Then there's Gate B/);
   assert.match(ask("where are the stages").text, /I know 2 stages: Main Stage, by the seawall/);
   assert.equal(ask("take me to the nearest toilet").needs, "location");
   assert.deepEqual(ask("take me to the nearest toilet", { me }).ids, ["south"]);
@@ -275,6 +275,113 @@ test("finds its way around a festival: numbered booths, gates and rows", () => {
   assert.equal(ask("I'm lost").needs, "location");
   assert.match(ask("next stop").text, /plan a walk first/);
   assert.match(ask("how far is it").text, /^Where to\?/);
+});
+
+// ---------- What's on: a made-up festival, June 11 to 13, 2027 (Friday to Sunday) ----------
+const event = (id, name, kind, address, hours, tags = [], more = {}) => ({ id, name, kind, address, tags, line: `${name} is worth the trip.`, lng: -70.5, lat: 41.6, hours, ...more });
+const harbourDays = {
+  town: "the harbour",
+  timezone: "America/New_York",
+  kinds: [
+    { id: "class", label: "workshops", one: "workshop", color: "#c2255c", words: ["workshop", "workshops", "class", "classes"] },
+    { id: "talk", label: "talks", one: "talk", color: "#7a4cc9", words: ["talk", "talks"] },
+  ],
+  places: [
+    event("stage", "Pier Stage", "music", "next to the pier", undefined, ["music"], { lng: -70.501, says: ["the stage"] }),
+    event("sisters", "The Salt Sisters", "music", "Pier Stage", "2027 Jun 12 20:00-22:00", ["folk", "free"], { lng: -70.5011 }),
+    event("brass", "Brass on the Beach", "music", "Pier Stage", "2027 Jun 12 16:00-18:00", ["brass", "free"], { lng: -70.5012 }),
+    event("fiddle", "Fiddle workshop", "class", "Pier Stage", "2027 Jun 12 13:00-14:00; 2027 Jun 13 13:00+", ["free", "kids"], { lng: -70.5013 }),
+    event("knots", "Knots workshop", "class", "3 Quay Street", "2027 Jun 13 11:00-12:00", ["kids"], { lng: -70.503 }),
+    event("market", "Makers' Market", "shopping", "Quay Street", "2027 Jun 11 12:00-18:00; 2027 Jun 12-13 10:00-18:00", ["crafts"], { lng: -70.504 }),
+    event("parade", "Boat parade", "sight", "Harbour Road", "2027 Jun 13 15:00+", ["boats"], { lng: -70.506 }),
+    event("nets", "Mending the nets", "talk", "The Boathouse Museum", "2027 Jun 12 11:00+", ["history"], { lng: -70.5071 }),
+    event("museum", "The Boathouse Museum", "museum", "9 Harbour Road", undefined, ["history"], { lng: -70.507 }),
+    event("cafe", "Anchor Café", "food", "5 Quay Street", "Mo-Su 08:00-17:00", ["coffee"], { lng: -70.508 }),
+    event("parking", "Harbour car park", "help", "Mill Lane", undefined, ["parking"], { lng: -70.512 }),
+    event("light", "Old Lighthouse", "sight", "12 Mill Lane", undefined, ["view"], { lng: -70.511 }),
+  ],
+};
+const askAt = (when) => {
+  const g = createTourGuide(harbourDays, () => new Date(`${when}-04:00`));
+  return (q, ctx) => g.answer(q, ctx);
+};
+const BEFORE = "2027-05-20T10:00:00"; // a Thursday, three weeks early
+const FRIDAY = "2027-06-11T19:00:00";
+const SATURDAY = "2027-06-12T13:30:00";
+const SUNDAY = "2027-06-13T15:20:00";
+
+test("weeks before a festival, a weekday means the festival's own", () => {
+  const ask = askAt(BEFORE);
+  assert.equal(ask("What's on Saturday evening?").text, "On the evening of Saturday, June 12: The Salt Sisters (8 pm to 10 pm).");
+  assert.equal(ask("what's on Friday night").text, "There's nothing on the evening of Friday, June 11. Next is Makers' Market, on Friday, June 11 at noon.");
+  assert.deepEqual(ask("What's on on Sunday?").ids, ["market", "knots", "fiddle", "parade"], "in the order they start");
+  assert.equal(ask("What's on now?").text, "There's nothing right now. Next is Makers' Market, on Friday, June 11 at noon.");
+  assert.match(ask("When is it?").text, /^It runs from Friday, June 11 to Sunday, June 13\. First up is Makers' Market, at noon\.$/);
+  assert.equal(ask("Show me the schedule").text, "It runs from Friday, June 11 to Sunday, June 13. Friday has 1 thing on, Saturday 5 and Sunday 4. Which day would you like?");
+  assert.deepEqual(ask("Show me the schedule").chips, ["What's on Friday?", "What's on Saturday?", "What's on Sunday?"]);
+  assert.match(ask("what's on this weekend").text, /^On Saturday, June 12: .* Sunday has 4 more\.$/);
+  assert.match(ask("is it open on Sunday morning").text, /^On the morning of Sunday, June 13: Makers' Market .* and Knots workshop/);
+  assert.match(ask("plan me a walk on Saturday afternoon").text, /Makers' Market/, "the market is on by then");
+  assert.doesNotMatch(ask("plan me a one-hour walk").text, /Market|Sisters|workshop|car park/, "today it isn't, and a car park is never a sight");
+});
+
+test("says what's on now, later and next", () => {
+  const ask = askAt(SATURDAY);
+  assert.equal(ask("What's on now?").text, "On now: Fiddle workshop (until 2 pm) and Makers' Market (until 6 pm).");
+  assert.equal(ask("What's next?").text, "Next is Brass on the Beach, at 4 pm. Then The Salt Sisters at 8 pm.");
+  assert.equal(ask("what's on tonight").text, "This evening: The Salt Sisters (8 pm to 10 pm).");
+  assert.equal(ask("what's on at 5 pm").text, "At 5 pm: Makers' Market (until 6 pm) and Brass on the Beach (until 6 pm).");
+  assert.equal(ask("what's on at the stage?").text, "On now at Pier Stage: Fiddle workshop (until 2 pm).");
+  assert.deepEqual(ask("who's playing tomorrow").ids, ["brass"], "nobody is, so the next band");
+  assert.match(ask("who's playing tonight").text, /The Salt Sisters/);
+  assert.match(ask("is the parade on now").text, /^Boat parade, on Harbour Road: not right now\. Tomorrow, 3 pm\.$/);
+  assert.match(ask("is the market still open").text, /^Makers' Market, on Quay Street: on now, until 6 pm\. Then tomorrow, 10 am to 6 pm\.$/);
+  assert.match(ask("Tell me about the stage").text, /On there now: Fiddle workshop\.$/);
+  assert.match(ask("Tell me about the museum").text, /worth the trip\.$/, "the talk there is over");
+  assert.match(askAt(FRIDAY)("what's on tomorrow morning").text, /^Tomorrow morning: Makers' Market \(10 am to 6 pm\) and Mending the nets \(11 am\)\.$/);
+});
+
+test("lists classes, bands and talks with their times", () => {
+  const ask = askAt(SATURDAY);
+  assert.equal(ask("any workshops?").text, "I know 2 workshops: Fiddle workshop (on now, until 2 pm) and Knots workshop (tomorrow at 11 am).");
+  assert.equal(ask("any workshops tomorrow?").text, "Tomorrow: Knots workshop (11 am to noon) and Fiddle workshop (1 pm).");
+  assert.match(ask("any live music?").text, /^I know 2 .*, all at Pier Stage: Brass on the Beach \(4 pm\) and The Salt Sisters \(8 pm\)\.$/, "the bands, not the stage they're on");
+  assert.match(ask("what time do the bands start").text, /Brass on the Beach \(4 pm\)/);
+  assert.match(ask("any talks left?").text, /^I know one talk, but it's over now: Mending the nets\.$|It's over now\.$/);
+  assert.match(ask("what's on for kids").text, /^On now: Fiddle workshop/);
+  assert.match(ask("is the Boathouse Museum open on Saturday").text, /^I don't have opening times for The Boathouse Museum\./);
+  assert.match(ask("what's open now").text, /Anchor Café until 5 pm/);
+});
+
+test("knows when it's nearly over, and when it is", () => {
+  const ask = askAt(SUNDAY);
+  assert.equal(ask("What's on now?").text, "On now: Boat parade (since 3 pm) and Makers' Market (until 6 pm).");
+  assert.match(ask("What's next?").text, /^Nothing else starts after this\. Still on: Boat parade \(since 3 pm\) and Makers' Market \(until 6 pm\)\.$/);
+  assert.equal(ask("what's on tomorrow").text, "There's nothing tomorrow. Today is the last day.");
+  assert.match(ask("any workshops now?").text, /^There's nothing else like that to come\. Still on: /);
+  assert.match(ask("what time does it finish").text, /^It's on until the end of today\. Today's last one is Makers' Market, 10 am to 6 pm\.$/);
+  const after = askAt("2027-06-14T12:00:00");
+  for (const q of ["What's on now?", "What's next?", "When is it?", "what's on tomorrow"]) assert.match(after(q).text, /^It's over now\./, q);
+  assert.match(after("tell me about the parade").text, /It's over now\.$/);
+  assert.match(after("where can I eat").text, /Anchor Café/, "the café is still there");
+  assert.match(askAt("2028-06-01T12:00:00")("What's on now?").text, /^It's over now\./, "last year's dates don't come round again");
+});
+
+test("event questions leave everything else alone", () => {
+  const ask = askAt(SATURDAY);
+  assert.match(ask("where can I park?").text, /Harbour car park/);
+  assert.match(ask("how do I get to the lighthouse").text, /^Old Lighthouse is about/);
+  assert.match(ask("what's on Quay Street").text, /on Quay Street/, "the street, not the programme");
+  assert.match(ask("what's next to the museum").text, /^Closest to The Boathouse Museum/);
+  assert.match(ask("how much are tickets").text, /^I don't have prices\. What I do know is free: The Salt Sisters, Brass on the Beach and Fiddle workshop\.$/);
+  assert.match(ask("how long does it take to walk to the lighthouse").text, /minutes? on foot/);
+  // A town with ordinary hours never talks about a programme.
+  assert.doesNotMatch(guide.answer("what's on tonight").text, /nothing this evening|over now/);
+  const times = createTourGuide(harbourDays, () => new Date(`${SATURDAY}-04:00`)).times();
+  assert.equal(times.sisters, "Today, 8 pm to 10 pm");
+  assert.equal(times.market, "On now, until 6 pm");
+  assert.equal(times.nets, "Over now");
+  assert.equal(times.cafe, undefined);
 });
 
 // ---------- The owner's own tour: a set route, stop by stop ----------
@@ -429,19 +536,19 @@ test("picks the tour up again after the page is reloaded", () => {
 test("never breaks, whatever it's asked", () => {
   let seed = 7;
   const pick = (xs) => xs[(seed = (seed * 48271) % 2147483647) % xs.length];
-  const guides = [guide, drive, car, touring];
-  const words = "stop 2 stops tour start left skip back hands-free last where's take me to the from near how far is it what where open on sunday tomorrow kids beach coffee museum plan an hour two and a half next free park pool there here in at between Wynwood pier Vizcaya lighthouse Harbour Town Lincoln Road tonight january 5 close it's 24/7 ? , ' é 99 minutes".split(" ");
-  for (let i = 0; i < 8000; i++) {
+  const guides = [guide, drive, car, touring, ...[BEFORE, FRIDAY, SATURDAY, SUNDAY, "2027-07-01T09:00:00"].map((t) => createTourGuide(harbourDays, () => new Date(`${t}-04:00`)))];
+  const words = "on's now what's who's playing schedule any workshops talks band stage market museum over yet last weekend morning afternoon night june 12 stop 2 stops tour start left skip back hands-free last where's take me to the from near how far is it what where open on sunday tomorrow kids beach coffee museum plan an hour two and a half next free park pool there here in at between Wynwood pier Vizcaya lighthouse Harbour Town Lincoln Road tonight january 5 close it's 24/7 ? , ' é 99 minutes".split(" ");
+  for (let i = 0; i < 16000; i++) {
     const g = pick(guides);
     const q = Array.from({ length: 1 + (i % 9) }, () => pick(words)).join(" ");
     const known = (id) => !!g.place(id);
-    const at = pick([null, "lincoln-road", "lighthouse", "venetian-pool"]);
+    const at = pick([null, "lincoln-road", "lighthouse", "venetian-pool", "stage", "fiddle", "cafe"]);
     const walk = pick([[], g.tour, g.answer("plan me a day").ids]);
     const ctx = { at: at && known(at) ? at : null, walk, stop: walk.length ? pick([-1, 0, 1, walk.length - 1]) : -1, me: pick([null, { lng: -80.13, lat: 25.78 }, { lng: 0, lat: 0 }]) };
     const a = g.answer(q, ctx);
     const then = nextContext(ctx, a);
     assert.ok(then.stop < 0 || then.stop < then.walk.length, `${q} -> stop ${then.stop} of ${then.walk.length}`);
-    assert.ok(a.text && !/undefined|NaN|null|\[object/.test(a.text), `${q} -> ${a.text}`);
+    assert.ok(a.text && !/undefined|NaN|null|\[object|\(\)|  |\.\.|: \.|, ,/.test(a.text), `${q} -> ${a.text}`);
     assert.ok(a.ids.every(known), q);
     assert.equal(new Set(a.ids).size, a.ids.length, `${q} -> ${a.ids}`);
     if (a.route) assert.ok(a.ids.length > 1 || a.fromMe, `${q} -> ${a.ids}`);

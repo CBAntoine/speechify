@@ -116,6 +116,14 @@ test("a preview survives the trip through a link", async () => {
   const led = await unpackMap(await packMap({ ...map, stops: tour }));
   assert.deepEqual(led.stops.map((id) => led.places.find((p) => p.id === id).name), tour.map((id) => map.places.find((p) => p.id === id).name));
   assert.deepEqual(checkMap(led), []);
+  // A festival's own kinds and set dates come along too.
+  const talk = { id: "talk", label: "talks", one: "talk", color: "#7a4cc9", words: ["talk", "talks"] };
+  const fest = { ...map, timezone: "America/New_York", kinds: [talk], places: [{ ...map.places[0], kind: "talk", hours: "2027 Jun 12 11:00+" }, map.places[1]] };
+  const show = await unpackMap(await packMap(fest));
+  assert.deepEqual(show.kinds, [talk]);
+  assert.equal(show.places[0].kind, "talk");
+  assert.equal(show.places[0].hours, "2027 Jun 12 11:00+");
+  assert.deepEqual(checkMap(show), []);
 });
 
 test("a link somebody tampered with can't do harm", async () => {
@@ -138,6 +146,9 @@ test("a link somebody tampered with can't do harm", async () => {
   assert.deepEqual(odd.stops, ["c", "a"], "each stop once, in order, and only real ones");
   assert.deepEqual(checkMap({ ...odd, slug: "x", name: "x", town: "x" }), []);
   assert.ok(odd.start.length <= 3 && odd.start.every((q) => typeof q === "string" && q.length <= 60 && !/[\u0000-\u001f]/.test(q)));
+  const kinds = await unpackMap(await pack({ k: [["ok", "Fine\u0000", "fine", "#112233", ["Fine!", 5, {}]], ["bad colour", "x", "x", "red;", ["x"]], ["../up", "x", "x", "#112233", ["x"]], "nope", null, ["empty", "x", "x", "#112233", []]], p: [["A", "", "a", "ok", 1, 2]] }));
+  assert.deepEqual(kinds.kinds, [{ id: "ok", label: "Fine", one: "fine", color: "#112233", words: ["fine"] }], "only kinds that are whole and harmless");
+  assert.equal(kinds.places[0].kind, "ok");
   assert.equal((await unpackMap(await pack({ s: "nope", q: { a: 1 }, p: [["A", "", "a", "", 1, 2]] }))).stops, undefined);
 });
 

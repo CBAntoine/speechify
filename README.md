@@ -60,6 +60,8 @@ It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coo
 
 Opening hours are written like `Mo-Fr 10:00-18:00; Sa 10:00-16:00; Dec 24-25 off; PH off` (PH is public holidays). The guide then answers "what's open now?", "is it open on Sunday?" and "where can we eat at 10 pm?", and leaves closed places out of the walks and drives it plans.
 
+Anything with set dates goes in the same column: `2027 Jun 12 20:00-22:00` for a concert, `2027 Jun 12-13 10:00-18:00` for a market, `2027 Jun 12 11:00+` when nobody has said when it ends. Put the stage or hall in the address, with the same name as its own pin. The guide then answers "what's on now?", "any classes on Saturday?", "who's playing tonight?", "what's on at the main stage?" and "show me the schedule". With the year in front, a date never comes round again.
+
 The guide is `src/lib/tour-brain.ts`, the screen `src/components/tour/`, and the data format and its checks `src/lib/tour-map.ts`.
 
 ## Run it locally

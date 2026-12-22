@@ -8,6 +8,8 @@
  * stop number, kind, also called, tags, area, hours, website, button, lat, lng), a Google My Maps export
  * (KML) or GeoJSON. Places without coordinates are looked up on OpenStreetMap, one a second, and the answer is
  * printed so a person can see it's the right spot. Nothing is written while a place is missing or a check fails.
+ * Hours look like "Mo-Fr 10:00-18:00; Sa 10:00-16:00". A concert or a market has dates instead:
+ * "2027 Jun 12 20:00-22:00", "2027 Jun 12-13 10:00-18:00", or "2027 Jun 12 11:00+" with no known end.
  *
  * Options: --near "Savannah, Georgia"   only look there
  *          --travel driving             for places spread over a region (default: walking)

@@ -65,7 +65,7 @@ export const KINDS: readonly TourKind[] = [
   { id: "food", label: "places to eat", one: "place to eat", color: "#c75b00", words: ["eat", "eats", "eating", "food", "meal", "meals", "snack", "snacks", "dining", "restaurant", "restaurants", "lunch", "dinner", "breakfast", "brunch", "hungry", "burger", "burgers", "pizza", "tacos", "seafood", "diner", "cafe", "cafes", "coffee", "bakery", "ice cream", "bbq"] },
   { id: "drink", label: "places for a drink", one: "place for a drink", color: "#8a5a00", words: ["bar", "bars", "pub", "pubs", "beer", "wine", "cocktail", "cocktails", "drink", "drinks", "brewery", "tavern"] },
   { id: "museum", label: "museums", one: "museum", color: "#7a4cc9", words: ["museum", "museums", "gallery", "galleries", "exhibition", "exhibitions", "exhibit"] },
-  { id: "music", label: "places for live music", one: "place for live music", color: "#0b72b9", words: ["music", "concert", "concerts", "gig", "gigs", "show", "shows", "orchestra", "symphony", "theater", "theatre", "stage", "stages"] },
+  { id: "music", label: "places for live music", one: "place for live music", color: "#0b72b9", words: ["music", "concert", "concerts", "band", "bands", "gig", "gigs", "show", "shows", "orchestra", "symphony", "theater", "theatre", "stage", "stages"] },
   { id: "shopping", label: "places to shop", one: "place to shop", color: "#b5438f", words: ["shop", "shops", "shopping", "store", "stores", "boutique", "boutiques", "souvenir", "souvenirs", "gift", "gifts", "market"] },
   { id: "outdoors", label: "places outdoors", one: "place outdoors", color: "#1d8a4c", words: ["outdoor", "outdoors", "outside", "park", "parks", "garden", "gardens", "nature", "fresh air", "beach", "beaches", "green", "trail", "trails", "hike", "lake"] },
   { id: "stay", label: "places to stay", one: "place to stay", color: "#3b5bdb", words: ["hotel", "hotels", "stay", "sleep", "hostel", "motel", "inn", "camp", "camping", "campsite", "resort"] },
@@ -390,6 +390,7 @@ export const PREVIEW_PLACES = 20;
 const MAX_PACKED = 24_000;
 const MAX_UNPACKED = 120_000;
 
+type PackedKind = [id: string, label: string, one: string, color: string, words: string[]];
 type PackedPlace = [name: string, address: string, line: string, kind: string, lng: number, lat: number, says?: string[], area?: string, hours?: string, tags?: string[]];
 interface Packed {
   n: string;
@@ -401,6 +402,8 @@ interface Packed {
   s?: number[];
   /** Questions to offer first. */
   q?: string[];
+  /** Kinds of place this map adds. */
+  k?: PackedKind[];
   p: PackedPlace[];
 }
 
@@ -442,6 +445,7 @@ export async function packMap(map: TalkingMap, limit = PREVIEW_PLACES): Promise<
     ...(map.colors ? { c: [map.colors.main, map.colors.accent] } : {}),
     ...(stops.length > 1 ? { s: stops } : {}),
     ...(map.start?.length ? { q: map.start.slice(0, 3) } : {}),
+    ...(map.kinds?.length ? { k: map.kinds.map((k): PackedKind => [k.id, k.label, k.one, k.color, k.words]) } : {}),
     p: places.map((p) => [p.name, p.address, p.line, p.kind, p.lng, p.lat, p.says ?? [], p.area ?? "", p.hours ?? "", p.tags]),
   };
   const bytes = new TextEncoder().encode(JSON.stringify(small));
@@ -450,11 +454,15 @@ export async function packMap(map: TalkingMap, limit = PREVIEW_PLACES): Promise<
 }
 
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
-const wordList = (v: unknown) => (Array.isArray(v) ? v.slice(0, 12).map((x) => words(x, 60)).filter(Boolean) : []);
+const wordList = (v: unknown, most = 12) => (Array.isArray(v) ? v.slice(0, most).map((x) => words(x, 60)).filter(Boolean) : []);
+const kindList = (v: unknown): TourKind[] =>
+  (Array.isArray(v) ? v.slice(0, 12) : [])
+    .map((k) => ({ id: words(k?.[0], 20), label: words(k?.[1], 40), one: words(k?.[2], 40), color: words(k?.[3], 7), words: wordList(k?.[4], 40).map(normalize).filter(Boolean) }))
+    .filter((k) => /^[a-z0-9-]+$/.test(k.id) && k.label && k.one && HEX.test(k.color) && k.words.length);
 
 /**
  * The map in a link. Anyone can write such a link, so every field is rebuilt from scratch:
- * plain text only, known kinds only, no web links. Null if it can't be read.
+ * plain text only, no web links. Null if it can't be read.
  */
 export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<TalkingMap | null> {
   try {
@@ -478,9 +486,10 @@ export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<T
       tags: wordList(p?.[9]),
     }));
     const rows = all.filter((r) => r.name && Number.isFinite(r.lng) && Number.isFinite(r.lat) && Math.abs(r.lng!) <= 180 && Math.abs(r.lat!) <= 85);
-    const places = toPlaces(rows);
+    const kinds = kindList(m.k);
+    const places = toPlaces(rows, kindsOf({ kinds }));
     const stops = toStops(rows, places);
-    const start = wordList(m.q).slice(0, 3);
+    const start = wordList(m.q, 3);
     const zone = words(m.z, 60);
     const [main, accent] = Array.isArray(m.c) ? m.c : [];
     const map: TalkingMap = {
@@ -490,6 +499,7 @@ export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<T
       travel: m.v === "d" ? "driving" : "walking",
       ...(knownZone(zone) ? { timezone: zone } : {}),
       colors: { ...(main && HEX.test(main) ? { main } : {}), ...(accent && HEX.test(accent) ? { accent } : {}) },
+      ...(kinds.length ? { kinds } : {}),
       ...(start.length ? { start } : {}),
       ...(stops ? { stops } : {}),
       places,

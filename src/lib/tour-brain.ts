@@ -6,7 +6,7 @@
  * Pure on purpose (no aliases, no browser APIs) so Node's test runner can load it.
  */
 import { TextIndex, contentWords, nameInText, normalize, stem } from "./find.ts";
-import { clockIn, dayAsked, holidayNote, openUntil, parseHours, sayNow, sayTime, sayWeek, timeAsked, timesOn, type Asked, type Week } from "./hours.ts";
+import { clockIn, dayAsked, dropIn, endOn, holidayNote, isEvent, nextStart, openFor, parseHours, sayDates, sayDay, sayNow, sayStart, sayTime, sayWeek, startOn, timeAsked, timesOn, type Asked, type Clock, type Start, type Week } from "./hours.ts";
 import { orderStops } from "./hunt.ts";
 import { KINDS, kindsOf, type TalkingMap, type TourPlace } from "./tour-map.ts";
 
@@ -109,7 +109,7 @@ const PARK_THE_CAR = /\b(can|do|does|should|could|may|to|i|we|you) park(?=$| (th
 /** Words that mean a whole kind of place. Anything narrower ("beach", "pizza", "breakfast") goes to the places that mention it. */
 const BROAD = new Set([
   ...(
-    "eat eats eating food meal meals dining hungry restaurant restaurants lunch dinner drink drinks bar bars pub pubs museum museums music show shows concert concerts gig gigs " +
+    "eat eats eating food meal meals dining hungry restaurant restaurants lunch dinner drink drinks bar bars pub pubs museum museums music show shows concert concerts band bands gig gigs " +
     "shop shops shopping store stores outdoor outdoors outside nature green hotel hotels stay sleep fun activity activities sight sights sightseeing landmark landmarks attraction attractions"
   ).split(" "),
   "things to do",
@@ -142,9 +142,15 @@ const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} a
 /** An address that's already a phrase: "between 14th and 15th Streets". */
 const NOT_A_STREET = /^(between|near|next to|beside|by|at|on|off|behind|opposite|inside|corner of|just)\b/i;
 const ROW = /^(row|hall|level|floor|section|zone|block|aisle|room|building|tent|area|pavilion)\b/i;
-/** ", at 5 Market Square", or ", in row C". Nothing when the name says it already. */
-const whereIs = ({ name, address }: TourPlace) =>
-  !address || normalize(name) === normalize(address) ? "" : NOT_A_STREET.test(address) ? `, ${address[0].toLowerCase()}${address.slice(1)}` : `, ${ROW.test(address) ? "in" : "at"} ${address}`;
+const STREET = /\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|terrace|causeway|promenade|parkway)\.?$/i;
+/** ", at 5 Market Square", ", in row C" or ", on Ocean Drive". Nothing when the name says it already. */
+const whereIs = ({ name, address }: TourPlace) => {
+  if (!address || normalize(name) === normalize(address)) return "";
+  if (NOT_A_STREET.test(address)) return `, ${address[0].toLowerCase()}${address.slice(1)}`;
+  const street = address.split(",")[0];
+  const how = ROW.test(address) ? "in" : STREET.test(street) && !/\d|\b(at|by|near|and|of)\b/i.test(street) ? "on" : "at";
+  return `, ${how} ${address.replace(/^The\b/, "the")}`;
+};
 const inRange = (words: string[]) => new RegExp(`\\b(${words.map((w) => normalize(w).replace(/ /g, " ?")).join("|")})\\b`);
 
 /** Words that end plenty of names but mean something else in a question: "show me the way", "the center of town". */
@@ -180,6 +186,8 @@ const PRACTICAL = new Set(["food", "drink", "help", "stay"]);
 /** Tags that say nothing about what somebody is after. */
 const EMPTY = new Set("open new visit local popular famous place people".split(" "));
 
+const ALL_OVER = "It's over now. I can still help with everything else on the map.";
+
 const plural = (w: string) => (/s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : /(x|ch|sh)$/.test(w) ? `${w}es` : `${w}s`);
 /** Everything a place answers to. "Booth 12: Glass by Ana" is also just "Booth 12". */
 const namesOf = (p: TourPlace) => [...new Set([p.name, ...(p.says ?? []), ...p.name.split(/\s*[:|()–—]\s*|\s+-\s+/).filter((x) => x.length > 3)])];
@@ -209,6 +217,17 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   const week = new Map<string, Week>();
   if (map.timezone) for (const p of places) if (parseHours(p.hours)) week.set(p.id, parseHours(p.hours)!);
   const clock = () => clockIn(map.timezone!, now());
+  /** What's only on for its own dates: the concerts, classes and markets of a festival. */
+  const events = places.filter((p) => week.has(p.id) && isEvent(week.get(p.id)!));
+  const isOn = (p: TourPlace, at: Clock) => !events.includes(p) || !!openFor(week.get(p.id)!, at);
+  /** What's still to come, soonest first. */
+  const soon = (pool: readonly TourPlace[], at: Clock) =>
+    pool
+      .flatMap((p) => {
+        const next = events.includes(p) ? nextStart(week.get(p.id)!, at) : null;
+        return next ? [{ p, ...next }] : [];
+      })
+      .sort((a, b) => a.days - b.days || a.minute - b.minute);
   const areas = [...new Set(places.map((p) => p.area).filter((a): a is string => !!a))];
   const index = new TextIndex(places, (p) => [
     { text: `${p.name} ${(p.says ?? []).join(" ")}`, weight: 4, name: true },
@@ -249,7 +268,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (!there.includes(p)) there.push(p);
   }
   const inside = (zone: string | undefined) => (zone ? zones.get(zone)! : places);
-  const inZone = (zone: string) => `${/\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|hwy|highway|terrace|causeway|promenade|parkway)\.?$/i.test(zone) ? "on" : "in"} ${zone}`;
+  const inZone = (zone: string) => `${STREET.test(zone) ? "on" : "in"} ${zone}`;
   /** Where "take me to Little Havana" goes: the place that also goes by that name, or the first one there. */
   const zoneSpot = (zone: string) => inside(zone).find((p) => namesOf(p).some((n) => bare(n) === bare(zone))) ?? inside(zone)[0];
 
@@ -390,7 +409,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (narrow && !need?.re.test(narrow) && !subjects.some((x) => root(x) === root(narrow))) subjects.unshift(narrow);
     // "An Italian restaurant", "the science museum": worth saying if there isn't one.
     const kindOf = said ? (text.slice(0, text.indexOf(` ${said} `)).trim().split(" ").at(-1) ?? "") : "";
-    if (kindOf.length > 2 && contentWords(kindOf).length && !LOOSE.has(kindOf) && !need?.re.test(kindOf) && !kind!.re.test(kindOf) && !subjects.some((x) => x.split(" ").includes(kindOf))) subjects.push(kindOf);
+    if (kindOf.length > 2 && contentWords(kindOf).length && !LOOSE.has(kindOf) && !need?.re.test(kindOf) && !kind!.re.test(kindOf) && !kind!.label.split(" ").includes(kindOf) && !subjects.some((x) => x.split(" ").includes(kindOf))) subjects.push(kindOf);
     const asks: Ask[] = [];
     if (kind && !narrow) asks.push({ is: "kind", hits: isKind });
     for (const word of subjects) {
@@ -457,30 +476,90 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
         PLAN,
         ...(places.some((p) => p.kind === "food") ? ["Where can I eat?"] : []),
         ...(places.filter((p) => p.tags.includes("kids")).length > 1 ? ["Somewhere for the kids"] : []),
-        ...(week.size > 2 ? ["What's open now?"] : []),
+        ...(events.length > 1 ? ["What's on today?"] : week.size > 2 ? ["What's open now?"] : []),
         `Tell me about ${places[0]?.name}`,
       ].slice(0, 3);
 
-  const openLine = (p: TourPlace) => (week.has(p.id) ? ` ${sayNow(week.get(p.id)!, clock())}${holidayNote([week.get(p.id)!], clock())}` : "");
+  /** What happens at a place that's on the map too: an event's address is the stage's name. */
+  const bill = new Map<TourPlace, TourPlace[]>();
+  for (const e of events) {
+    const stage = places.find((p) => p !== e && namesOf(p).some((n) => bare(n) === bare(e.address.split(",")[0])));
+    if (stage) bill.set(stage, [...(bill.get(stage) ?? []), e]);
+  }
+  /** An event with its time, for a list: "Beginner Swing class (tomorrow at 1 pm)". Just the hour when it's the same day as the last one. */
+  const withTime = (p: TourPlace, at: Clock, lastDay?: number) => {
+    if (!events.includes(p)) return p.name;
+    const now = openFor(week.get(p.id)!, at);
+    const next = nextStart(week.get(p.id)!, at);
+    return `${p.name} (${now ? `on now${now.startsWith("until") ? `, ${now}` : ""}` : !next ? "over now" : next.days === lastDay ? sayTime(next.minute) : sayStart(at, next).replace(/^(on|at) /, "")})`;
+  };
+  const inOrder = (pool: readonly TourPlace[], at: Clock) => {
+    let day: number | undefined;
+    return pool.map((p) => {
+      const text = withTime(p, at, day);
+      if (events.includes(p)) day = isOn(p, at) ? 0 : nextStart(week.get(p.id)!, at)?.days;
+      return text;
+    });
+  };
+  const openLine = (p: TourPlace) => {
+    if (!week.has(p.id) && !bill.has(p)) return "";
+    const at = clock();
+    const own = week.has(p.id) ? ` ${sayNow(week.get(p.id)!, at)}${holidayNote([week.get(p.id)!], at)}` : "";
+    const acts = bill.get(p) ?? [];
+    const now = acts.filter((e) => isOn(e, at));
+    const next = soon(acts, at)[0];
+    return own + (now.length ? ` On there now: ${join(now.map((e) => e.name))}.` : next ? ` Next there: ${next.p.name}, ${sayStart(at, next)}.` : "");
+  };
+  /** Where to send somebody from a spot, nearest first: not the next act on the same stage, and nothing that isn't on. */
+  const suggest = (from: Spot, pool: readonly TourPlace[]) => {
+    const all = near(from, pool);
+    if (!events.length) return all;
+    const at = clock();
+    const fit = all.filter((p) => !events.includes(p) || (isOn(p, at) && flatM(from, p) > 40));
+    return fit.length ? fit : all;
+  };
   const about = (p: TourPlace): TourAnswer => {
-    const next = near(p, others(p))[0];
+    const next = suggest(p, others(p))[0];
     return {
-      text: `${p.name}. ${p.line}${openLine(p)}`,
+      text: `${p.name}${events.includes(p) ? whereIs(p) : ""}. ${p.line}${openLine(p)}`,
       ids: [p.id],
       chips: ["What's nearby?", ...(next ? [`${Go} me to ${next.name}`] : []), PLAN],
     };
   };
   /** "I know 4 places to eat. Nearest to the pier: ..." `pool` comes best first. */
-  const listOf = ({ many, one, lead }: Found, pool: TourPlace[], whereabouts?: string, anchor?: TourPlace): TourAnswer => {
+  const listOf = ({ many, one, lead }: Found, places: TourPlace[], whereabouts?: string, anchor?: TourPlace): TourAnswer => {
+    const at = places.some((p) => events.includes(p)) ? clock() : null;
+    // What's there now comes first, then what's still to come. What's over only counts if that's all there is.
+    // A stage only counts if nothing on it does: the concerts are the answer, and each one says where it is.
+    const stages = new Set(at ? places.filter((p) => bill.get(p)?.some((e) => places.includes(e))) : []);
+    const fit = places.filter((p) => !stages.has(p));
+    const mostly = fit.filter((p) => events.includes(p)).length * 2 > fit.length;
+    const now = at ? fit.filter((p) => isOn(p, at) && !(mostly && !events.includes(p))) : [];
+    const coming = at ? soon(fit.filter((p) => !isOn(p, at)), at).map((x) => x.p) : [];
+    const live = at ? [...now, ...coming, ...fit.filter((p) => mostly && !events.includes(p))] : places;
+    const gone = !!at && !live.length;
+    const pool = live.length ? live : fit;
     const isOne = !!anchor && pool.includes(anchor) && pool.length > 1;
     const found = (isOne ? pool.filter((p) => p !== anchor) : pool).slice(0, 4);
     const first = found[0];
-    const rest = found.slice(1).map((p) => p.name);
+    const chips = [`Tell me about ${first.name}`, `${Go} me to ${first.name}`, PLAN];
+    if (at && pool.every((p) => events.includes(p))) {
+      const thing = pool.length === 1 ? `one ${one.replace(/^place/, "thing")}` : `${pool.length} ${many.replace(/^places/, "things")}`;
+      const together = pool.length > 1 && new Set(pool.map((p) => p.address)).size === 1 ? `, all${whereIs(first).slice(1)}` : "";
+      const more = pool.length - found.length - Number(isOne);
+      const list = gone ? found.map((p) => p.name) : inOrder(found, at);
+      return {
+        text: `${lead}I know ${thing}${gone ? (pool.length > 1 ? ", but they're all over now" : ", but it's over now") : together}: ${join([...list, ...(more > 0 ? [`${more === 1 ? "one" : more} more`] : [])])}.`,
+        ids: found.map((p) => p.id),
+        chips,
+      };
+    }
+    const [head, ...rest] = at ? inOrder(found, at) : found.map((p) => p.name);
     const nearest = isOne ? `. ${anchor.name} is one, and the next closest is ` : whereabouts && pool.length > 1 ? `. Nearest to ${whereabouts}: ` : ": ";
     return {
-      text: `${lead}${pool.length === 1 ? `I know one ${one}` : `I know ${pool.length} ${many}`}${nearest}${first.name}${whereIs(first)}.${rest.length ? ` Then there's ${join(rest)}.` : ""}`,
+      text: `${lead}${pool.length === 1 ? `I know one ${one}` : `I know ${pool.length} ${many}`}${nearest}${events.includes(first) ? head : first.name}${whereIs(first)}.${rest.length ? ` Then there's ${join(rest)}.` : ""}`,
       ids: found.map((p) => p.id),
-      chips: [`Tell me about ${first.name}`, `${Go} me to ${first.name}`, PLAN],
+      chips,
     };
   };
   const askWhere: TourAnswer = { text: "Share your location and I'll work it out from where you're standing. Or tell me which place you're next to.", ids: [], needs: "location", chips: start };
@@ -500,12 +579,16 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   function plan(t: string, asked: string, spots: TourPlace[], here: TourPlace | undefined, me: Spot | null, parts: readonly string[]): TourAnswer {
     const minutes = minutesIn(t);
     const stay = driving ? 35 : 10;
-    const inArea = parts.length ? places.filter((p) => parts.some((z) => inside(z).includes(p))) : places;
+    const at = week.size ? clock() : null;
+    const said = at && dayAsked(t, at);
+    const day: Asked = said ? eventDay(said, at) : { days: 0, label: "today" };
+    const shut = (p: TourPlace) => !!at && week.has(p.id) && !timesOn(week.get(p.id)!, at, day.evening ? day : { days: day.days, label: "" });
+    const around = parts.length ? places.filter((p) => parts.some((z) => inside(z).includes(p))) : places;
+    // A car park isn't a stop on a walk, and nor is a concert that starts in four hours.
+    const worth = around.filter((p) => p.kind !== "help" && (!events.includes(p) || dropIn(week.get(p.id)!, at!, day.days)));
+    const inArea = worth.length > 1 ? worth : around;
     const theme = look(asked, inArea);
     const pool = theme && theme.pool.length > 1 ? theme.pool : inArea;
-    const at = week.size ? clock() : null;
-    const day: Asked = (at && dayAsked(t, at)) || { days: 0, label: "today" };
-    const shut = (p: TourPlace) => !!at && week.has(p.id) && !timesOn(week.get(p.id)!, at, day.evening ? day : { days: day.days, label: "" });
     // Add the closest stop to the last one until travel plus time at each stop fills the time.
     const route = (from: readonly TourPlace[]) => {
       const first = spots[0] ?? (here && from.includes(here) ? here : undefined) ?? (me ? near(me, from)[0] : from[0]);
@@ -721,8 +804,9 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     const at = week.size ? clock() : null;
     const day = at && (timeAsked(asked, at) ?? dayAsked(t, at));
     if (p) {
-      if (!at || !week.has(p.id)) return { ...about(p), text: `I don't have opening times for ${p.name}.${p.link ? " The link below should have them." : ""}` };
+      if (!at || !week.has(p.id)) return { ...about(p), text: `I don't have opening times for ${p.name}.${p.link ? " The link below should have them." : ""}${openLine(p)}` };
       const w = week.get(p.id)!;
+      if (isEvent(w)) return eventTimes(p, at, day && eventDay(day, at), t);
       const now = sayNow(w, at);
       const times = day ? timesOn(w, at, day) : "";
       const then = !day || day.label === "today" || now.startsWith("Open all") ? `${now[0].toLowerCase()}${now.slice(1)}` : times ? `usually open ${day.label}, ${times}.` : `${day.minute === undefined && (day.before || day.after) ? "not open" : "closed"} ${day.label}.`;
@@ -735,9 +819,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     const known = inside(area).filter((x) => week.has(x.id) && (!topic?.pool.length || topic.pool.includes(x)));
     const hours = (x: TourPlace) => {
       const w = week.get(x.id)!;
-      if (day) return timesOn(w, at, day);
-      const until = openUntil(w, at);
-      return until === null ? "" : / open all day|^Open all/.test(sayNow(w, at)) ? "all day" : `until ${sayTime(until)}`;
+      return day ? timesOn(w, at, day) : openFor(w, at);
     };
     const open = near(from, known.filter(hours));
     const what = topic?.pool.length ? topic.many : "places";
@@ -746,9 +828,186 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (!open.length) return { text: `None of the ${known.length > 1 ? `${known.length} ` : ""}${what}${within} I have opening times for is open ${day?.label ?? "right now"}.`, ids: [], chips: start };
     const found = open.slice(0, 4);
     return {
-      text: `Usually open ${day?.label ?? "now"}: ${join(found.map((x) => (day ? `${x.name} (${hours(x)})` : `${x.name} ${hours(x)}`)))}.${open.length > 4 ? ` ${open.length - 4} more ${open.length > 5 ? "are" : "is"} open too.` : ""}${holidayNote(open.map((x) => week.get(x.id)!), at, day?.days)}`,
+      text: `${found.some((x) => events.includes(x)) ? "Open" : "Usually open"} ${day?.label ?? "now"}: ${join(found.map((x) => (day ? `${x.name} (${hours(x)})` : `${x.name} ${hours(x)}`)))}.${open.length > 4 ? ` ${open.length - 4} more ${open.length > 5 ? "are" : "is"} open too.` : ""}${holidayNote(open.map((x) => week.get(x.id)!), at, day?.days)}`,
       ids: found.map((x) => x.id),
       chips: [`Tell me about ${found[0].name}`, `${Go} me to ${found[0].name}`, PLAN],
+    };
+  }
+
+  // ---------- What's on: a festival's concerts, classes and markets, each with its own dates ----------
+
+  const upper = (s: string) => s && s[0].toUpperCase() + s.slice(1);
+  /** Weeks before a festival, "Saturday" means the festival's Saturday. */
+  function eventDay(day: Asked, at: Clock): Asked {
+    const name = day.label.match(/\b\w+day\b(?<!today)/)?.[0];
+    const busy = (days: number) => events.some((p) => startOn(week.get(p.id)!, at, days) !== null);
+    if (!name || busy(day.days)) return day;
+    const part = day.label.match(/\b(morning|afternoon|evening)\b/)?.[0];
+    for (let days = day.days + 7; days < 300; days += 7) {
+      if (busy(days)) return { ...day, days, label: part ? `on the ${part} of ${sayDay(at, days)}` : day.label.replace(name, sayDay(at, days)) };
+    }
+    return day;
+  }
+  /** "Classic Car Show, on Ocean Drive: on now, until 3 pm. Then tomorrow, 10 am to 3 pm." */
+  function eventTimes(p: TourPlace, at: Clock, day: Asked | null, t: string): TourAnswer {
+    const w = week.get(p.id)!;
+    const dates = sayDates(w, at);
+    const now = sayNow(w, at);
+    const times = day ? timesOn(w, at, day) : "";
+    const then = sayDates(w, at, 1);
+    const say = !dates
+      ? now || "I don't know when it's on."
+      : day && day.label !== "today"
+        ? times
+          ? `${day.label}, ${times}.`
+          : `not ${day.label}. ${upper(dates)}`
+        : isOn(p, at)
+          ? `${now}${then && ` Then ${then}`}`
+          : /^(is|are|has|have|did|was|were)\b|\bstill\b|\bnow\b/.test(t)
+            ? `not right now. ${upper(dates)}`
+            : dates;
+    return { ...about(p), text: `${p.name}${whereIs(p)}: ${/^[A-Z][a-z]+day\b/.test(say) && !say.startsWith("Today") ? say : say[0].toLowerCase() + say.slice(1)}` };
+  }
+
+  /** "What's on now?", "any classes on Saturday evening?", "what's next?", "when is it?" Null if the question isn't about that. */
+  function whatsOn(t: string, asked: string, found: Mention[], here: TourPlace | undefined, following: boolean): TourAnswer | null {
+    if (!events.length) return null;
+    const at = clock();
+    const named = found.find((m) => !m.area)?.p ?? here;
+    const isEv = !!named && events.includes(named);
+    // Somewhere things happen, like a stage: its own pin, or the address of what's on there.
+    const zone = [...zones.keys()].find((z) => found.some((m) => m.area === z) || (!!named && namesOf(named).some((n) => bare(n) === bare(z))));
+    const venue = zone && inside(zone).some((p) => events.includes(p)) ? zone : undefined;
+    // "What's on Ocean Drive?" is about the street.
+    const street = found.some((m) => STREET.test(m.area ?? "") && /\bon( the)?$/.test(` ${t} `.slice(0, m.at)));
+
+    const weekend = /\bweekend\b/.test(t);
+    const said = timeAsked(asked, at) ?? dayAsked(weekend && at.day > 0 && at.day < 6 ? `${t} saturday` : weekend ? `${t} today` : t, at);
+    let day = said && eventDay(said, at);
+    /** A festival, rather than a town with the odd event. "What time does it open?" is then about the whole thing. */
+    const fair = events.length * 2 >= week.size;
+    const whole = !named && !venue && fair && /\b(it|this|everything|festival|fair|event|weekend)\b/.test(t);
+    const programme = /\b(schedule|programme|program|line ?up|timetable|agenda)\b/.test(t);
+    const on =
+      !street &&
+      (programme ||
+        /\b(whats?|what is|whos?|who is|anything|something|anyone) (else )?(all )?(on|happening|going on|playing|performing)\b/.test(t) ||
+        (/^(whats?|which|any|are there|is there)\b/.test(t) && /\b(now|right now|at the moment|currently)$/.test(t) && !/\b(open|closed?)\b/.test(t)));
+    const next =
+      !following &&
+      !/\bnext (to|year|time)\b/.test(t) &&
+      /\b(whats?|what is|which|whos?|who is|whens?|when is|when are|anything|show me)\b.*\b(next|later|soon|coming up|upcoming)\b|^(up next|next up|coming up)$/.test(t);
+    const when =
+      /\b(whens?|what time|what days?|which days?|what are the (dates|days|times|hours)|how long (is|does|do|will|are)\b.*\b(on|open|lasts?|runs?|go on))\b/.test(t) ||
+      (whole && /^(is|has|did|does|will)\b.*\b(on|open|started?|starts|begun|begins?|over|finished|finish|ended|ends?|still)\b/.test(t));
+    const aDay = !!day && ((/^(whats?|which|whos?|any|anything|something|show|list|are there|is there)\b/.test(t) && !/\b(open|opens|closed?|closes|shut|weather|forecast)\b/.test(t)) || (when && whole));
+    const all = on || next || aDay;
+
+    if (isEv && !(venue && all)) {
+      const yesNo = /^(is|are|has|have|did|does|will|was)\b/.test(t) && (!!day || /\b(on|now|yet)$/.test(t)); // "is the parade tomorrow?"
+      const start = /\b(starts?|started|begins?|begun|ends?|ended|finish(es|ed)?|over|still|playing)\b/.test(t) && !/^where\b/.test(t);
+      return all || when || yesNo || start ? eventTimes(named, at, day, t) : null;
+    }
+    if (named && !venue) return null;
+
+    // "Any classes on Saturday?" is about classes, and "who's playing?" about the bands. "Is there parking on Saturday?" isn't about what's on.
+    const band = /\b(whos?|who is|anyone|which|what) (bands? |acts? |artists? |singers? )?(is |are )?(playing|plays?|performing|performs?|on stage)\b/.test(t);
+    const subject = band ? "live music" : asked.replace(/\b(show|shows)$/, " ").trim();
+    const topic = look(subject, places) ?? (band ? look(asked, places) : null);
+    const there = venue ? inside(venue).filter((p) => p !== named) : places;
+    const chosen = there.filter((p) => events.includes(p) && (!topic || topic.pool.includes(p)));
+    const pool = chosen.length || !band ? chosen : there.filter((p) => events.includes(p));
+
+    // "When is it?", "what time does the festival start?", "show me the schedule"
+    const dates = when && !all && !venue && !/\b(tour|route|trail|stops?)\b/.test(t);
+    if (dates && topic && pool.length) return listOf(topic, pool);
+    if ((dates && !topic && (whole || /\b(show|starts?|begins?|ends?|finish|dates|days|times)\b/.test(t)) && (fair || !/\b(open|opens|close|closes)\b/.test(t))) || (programme && !day && !venue && !topic)) {
+      const busy = Array.from({ length: 330 }, (_, i) => i - 30).filter((d) => events.some((p) => startOn(week.get(p.id)!, at, d) !== null));
+      const [first, last] = [busy[0], busy.at(-1)!];
+      const coming = soon(events, at)[0];
+      if (!coming && !(last >= 0)) return { text: ALL_OVER, ids: [], chips: start };
+      const span = first <= 0 ? `It's on until ${last > 0 ? sayDay(at, last) : "the end of today"}.` : first === last ? `It's on ${sayDay(at, first)}.` : `It runs from ${sayDay(at, first)} to ${sayDay(at, last)}.`;
+      const ahead = busy.filter((d) => d >= 0);
+      const nameOf = (d: number) => (d === 0 ? "today" : d === 1 ? "tomorrow" : sayDay(at, d).split(",")[0]);
+      if (programme && ahead.length > 1) {
+        const counts = ahead.slice(0, 4).map((d, i) => {
+          const n = events.filter((p) => timesOn(week.get(p.id)!, at, { days: d, label: "", ...(d ? {} : { after: at.minute }) })).length;
+          return `${i ? nameOf(d) : upper(nameOf(d))} ${i ? n : `has ${n} ${n === 1 ? "thing" : "things"} on`}`;
+        });
+        return { text: `${span} ${join(counts)}. Which day would you like?`, ids: events.map((p) => p.id), overview: true, chips: ahead.slice(0, 3).map((d) => `What's on ${nameOf(d)}?`) };
+      }
+      // "What time does it finish?" on the day itself is about today.
+      const latest = first <= 0 && /\b(ends?|finish(es)?|close|closes|over|until|till?)\b/.test(t) ? events.filter((p) => endOn(week.get(p.id)!, at, 0) !== null).sort((a, b) => endOn(week.get(b.id)!, at, 0)! - endOn(week.get(a.id)!, at, 0)!)[0] : undefined;
+      if (!programme) {
+        return {
+          text: `${span}${latest ? ` Today's last one is ${latest.name}, ${timesOn(week.get(latest.id)!, at, { days: 0, label: "" })}.` : !coming ? "" : first > 0 ? ` First up is ${coming.p.name}, at ${sayTime(coming.minute)}.` : ` Next is ${coming.p.name}, ${sayStart(at, coming)}.`}`,
+          ids: latest ? [latest.id] : coming ? [coming.p.id] : [],
+          chips: first > 0 ? ["Show me the schedule", `What's on ${nameOf(first)}?`, `Tell me about ${coming.p.name}`] : ["What's on now?", "What's next?", "Show me the schedule"],
+        };
+      }
+      // Only one day to go: the schedule is that day.
+      day = { days: ahead[0], label: ahead[0] === 0 ? "today" : ahead[0] === 1 ? "tomorrow" : `on ${sayDay(at, ahead[0])}`, ...(ahead[0] ? {} : { after: at.minute }) };
+    }
+    if (!all || !pool.length) return null;
+    const like = topic ? " like that" : "";
+    const where = !venue ? "" : named && !isEv ? ` at ${named.name.replace(/^The\b/, "the")}` : ` ${inZone(venue)}`;
+    const coming = soon(pool, at);
+    /** The first of what's coming, and anything that starts at the same time. */
+    const together = (list: ({ p: TourPlace } & Start)[]) => list.filter((x) => x.days === list[0].days && x.minute === list[0].minute);
+    const sayNext = (list: typeof coming) => `${join(together(list).map((x) => x.p.name))}, ${sayStart(at, list[0])}`;
+    const now = pool.filter((p) => isOn(p, at)).sort((a, b) => (startOn(week.get(b.id)!, at, 0) ?? 0) - (startOn(week.get(a.id)!, at, 0) ?? 0)); // what has just begun first
+    const tell = (p: TourPlace) => [`Tell me about ${p.name}`, `${Go} me to ${p.name}`];
+    const stillOn = (list: TourPlace[]) => `Still on: ${join(list.map((p) => `${p.name} (${openFor(week.get(p.id)!, at)})`))}.`;
+    /** The last class is over. Is there anything else, or was that the festival? */
+    const nothingLeft = (): TourAnswer => {
+      const left = soon(events, at);
+      const still = events.filter((p) => isOn(p, at));
+      if (!left.length && !still.length) return { text: ALL_OVER, ids: [], chips: start };
+      const show = left.length ? together(left).map((x) => x.p) : still;
+      return { text: `There's nothing else${like}${where} to come. ${left.length ? `Next ${show.length > 1 ? "are" : "is"} ${sayNext(left)}.` : stillOn(still)}`, ids: show.map((p) => p.id), chips: ["What's on now?", ...tell(show[0])] };
+    };
+
+    if (next && !day) {
+      if (!coming.length && !now.length) return nothingLeft();
+      if (!coming.length) return { text: `Nothing else${like} starts after this${where}. ${stillOn(now)}`, ids: now.map((p) => p.id), chips: start };
+      const group = together(coming);
+      const rest = coming.slice(group.length, group.length + 3).filter((x) => x.days === coming[0].days);
+      return {
+        text: `Next${where} ${group.length > 1 ? "are" : "is"} ${sayNext(coming)}.${rest.length ? ` Then ${join(rest.map((x) => `${x.p.name} at ${sayTime(x.minute)}`))}.` : ""}`,
+        ids: [...group, ...rest].map((x) => x.p.id),
+        chips: ["What's on now?", ...tell(coming[0].p)],
+      };
+    }
+
+    const rows = day
+      ? pool
+          .map((p) => ({ p, times: timesOn(week.get(p.id)!, at, day), from: startOn(week.get(p.id)!, at, day.days) ?? 0 }))
+          .filter((r) => r.times)
+          .sort((a, b) => a.from - b.from)
+      : now.map((p) => ({ p, times: openFor(week.get(p.id)!, at) }));
+    const label = day?.label.replace(/\bpast\b/, "after") ?? "right now";
+    if (!rows.length) {
+      if (!coming.length && !now.length) return nothingLeft();
+      const lastDay = !topic && !venue && now.length && !coming.length ? " Today is the last day." : "";
+      return {
+        text: `There's nothing${like}${where} ${label}.${lastDay}${coming.length ? ` Next ${together(coming).length > 1 ? "are" : "is"} ${sayNext(coming)}.` : ""}`,
+        ids: coming.length ? together(coming).map((x) => x.p.id) : [],
+        chips: coming.length ? [...(coming[0].days ? [`What's on ${sayDay(at, coming[0].days).split(",")[0]}?`] : []), ...tell(coming[0].p)] : start,
+      };
+    }
+    const shown = rows.slice(0, rows.length > 6 ? 5 : 6);
+    const more = rows.length - shown.length;
+    /** A long day is easier in halves. */
+    const halves = (["afternoon", "evening"] as const).filter((part) => {
+      const time = part === "evening" ? { after: 1140, evening: true } : { after: 720, before: 1080 };
+      return day && more && !/morning|afternoon|evening/.test(day.label) && day.minute === undefined && !(part === "afternoon" && day.label === "today" && at.minute >= 720) && pool.some((p) => timesOn(week.get(p.id)!, at, { days: day.days, label: "", ...time }));
+    });
+    const dayName = day ? (day.label === "today" ? "this" : day.label === "tomorrow" ? "tomorrow" : sayDay(at, day.days).split(",")[0]) : "";
+    const sunday = weekend && day ? pool.filter((p) => startOn(week.get(p.id)!, at, day.days + 1) !== null).length : 0;
+    return {
+      text: `${day ? upper(label) : "On now"}${where}: ${join([...shown.map((r) => `${r.p.name} (${r.times})`), ...(more ? [`${more} more`] : [])])}.${sunday ? ` Sunday has ${sunday} more.` : ""}`,
+      ids: shown.map((r) => r.p.id),
+      chips: [...(sunday ? ["What's on Sunday?"] : []), ...halves.map((part) => `What's on ${dayName} ${part}?`), ...(day ? [] : ["What's next?"]), ...tell(shown[0].p)].slice(0, 3),
     };
   }
 
@@ -790,10 +1049,12 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
 
     const hello = tour.length
       ? `This tour has ${tour.length} stops around ${town}. Say "start the tour", or ask me about any place on the map.`
-      : `I know ${places.length} places around ${town}. Ask me where to eat, what's near somewhere, or for a ${driving ? "day out" : "walk that fits the time you have"}.`;
+      : `I know ${places.length} places around ${town}. Ask me ${events.length ? "what's on, where to eat, or how to get somewhere" : `where to eat, what's near somewhere, or for a ${driving ? "day out" : "walk that fits the time you have"}`}.`;
     if (!said || /^(hi|hey|hello|help|help me|good (morning|afternoon|evening))( there| guide)?$/.test(said) || /\bwhat can (you|i (ask|say))\b/.test(t)) return { text: `Hi! ${hello}`, ids: [], chips: start };
     if (/^(thanks?|thank you|cheers|great|perfect|cool|nice|awesome|lovely|brilliant)( (thanks?|thank you|you|that|so|very|much|a|lot|is|it|sounds|good|great|cool|perfect))*$/.test(said)) return { text: "You're welcome. Ask me anything else.", ids: [], chips: start };
     if (/\bwho (are you|(made|built|runs|owns) (this|the))\b|\bwhat are you\b/.test(t) && !spots.length) return { text: `${map.owner ? `This map belongs to ${map.owner.name}.` : "I'm the guide on this map."} I only know the ${places.length} places on it.`, ids: [], chips: start };
+    const program = whatsOn(t, asked, found, pointing ? here : undefined, (ctx.stop ?? -1) >= 0);
+    if (program) return program;
     const onRoute = follow(t, asked, spots, ctx, me);
     if (onRoute) return onRoute;
     if (/\b(show|see|list|what are|name) (me |us )?(all|everything|every)\b|\bhow many places\b/.test(t) && !spots.length && !look(asked, places)) {
@@ -827,6 +1088,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       return { ...about(one), text: `${free ? `${one.name} is down as free.` : `I don't have prices for ${one.name}${one.link ? ", but the link below should help" : ""}.`} ${one.line}` };
     }
 
+    if (!spots.length && !here && /\b(tickets?|prices?|how much|costs?|admission|entry fee)\b/.test(asked) && !/^how much (time|longer)\b/.test(t) && !look(asked, places)) {
+      const free = places.filter((p) => fits(p, /\bfree\b/));
+      return { text: `I don't have prices${map.owner ? `, but ${map.owner.name} can tell you` : ""}.${free.length ? ` What I do know is free: ${join(free.slice(0, 4).map((p) => p.name))}.` : ""}`, ids: free.slice(0, 4).map((p) => p.id), chips: start };
+    }
+
     // "Plan me an hour", "a 90 minute walk", "make it half a day"
     const planning = /\b(plan|tour|itinerary|a walk|a drive|road trip|day out|day trip|(half( a)?|whole|full|entire|one) day|(have|got|spend|for|in|make it) (a|an|the|one) (whole |full )?(day|morning|afternoon|evening)|walk that|(an|one|two|three|four|five|six|seven|eight|couple of|few) hours?|half an hour|\d+ ?(minutes?|mins?|hours?|hrs?))\b/.test(t);
     if (planning && !/^(what|which|any|are|is)\b.*\b(on|along|in) (the|this|your) (tour|route|trail)\b|^how (long|far|much)\b|\b(walk|take|get|drive|directions?|far|long|route) (me |is it )?(to|from)\b/.test(t)) return plan(t, asked, spots, here, me, parts);
@@ -845,7 +1111,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       const more = [`Tell me about ${to.name}`, "What's nearby?"];
       const say = (start: Spot) => `${trip(start, to).time} ${trip(start, to).how}`;
       if (!from && me) return { text: `${toName} is ${say(me)} from where you are. I've drawn the way.`, ids: [to.id], route: true, fromMe: true, chips: more };
-      const start = from ?? near(to, others(to))[0];
+      const start = from ?? suggest(to, others(to))[0];
       if (!start) return about(to);
       return {
         text: `${!from && farNote ? `${farNote}closest place on the map. ` : ""}${toName} is ${say(start)} from ${fromName ?? start.name}. I've drawn the way.`,
@@ -860,7 +1126,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       const source = aims.length > 1 ? aims.find((m) => m !== goal) : undefined;
       const backHere = aims.length === 1 && isStart(goal) && here && here !== goal.p; // "how far is it from the pier?"
       const to = there ?? (backHere ? here : goal.p);
-      const onScreen = here && here !== to && !fromMe && (!me || /\bfrom (there|it|this|that|here)\b/.test(t)) ? here : null;
+      const onScreen = here && here !== to && !bill.get(to)?.includes(here) && !fromMe && (!me || /\bfrom (there|it|this|that|here)\b/.test(t)) ? here : null;
       const from = backHere ? goal.p : (source?.p ?? onScreen);
       if (from === to) return { ...about(to), text: `${to.name} is in ${to.area ?? town}. ${to.line}` };
       if (!from && !ctx.me && (there || fromMe)) return askWhere;
@@ -891,8 +1157,8 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       const yesNo = pointing && /^(is|are|can|does|do|has|have|could|will) (?!there\b)/.test(t);
       if (!wantsNear && need && (spots[0] ?? (yesNo ? here : undefined))) {
         const p = spots[0] ?? here!;
-        const label = oneNeed(need);
-        return { ...about(p), text: fits(p, need.re) ? `${p.name} is a place ${label}. ${p.line}${openLine(p)}` : `I don't have ${p.name} down as a place ${label}, so check ${p.link ? "the link below" : "with them"} first.` };
+        const label = `${events.includes(p) ? "something" : "a place"} ${oneNeed(need)}`;
+        return { ...about(p), text: fits(p, need.re) ? `${p.name} is ${label}. ${p.line}${openLine(p)}` : `I don't have ${p.name} down as ${label}, so check ${p.link ? "the link below" : "with them"} first.` };
       }
       if (!wantsNear && spots[0]) return about(spots[0]);
       if (!wantsNear && pointing && wanted.subject && pool.includes(here!)) return about(here!);
@@ -927,7 +1193,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (wantsNear && (anchor || nearArea || nearMe)) {
       const middle = anchor ?? nearArea?.p;
       const from = base ?? centre;
-      const around = near(from, places.filter((p) => p !== middle && !(nearArea && inside(nearArea.area).includes(p)))).slice(0, 3);
+      const around = suggest(from, places.filter((p) => p !== middle && !(nearArea && inside(nearArea.area).includes(p)))).slice(0, 3);
       if (!around.length) return about(middle ?? places[0]);
       return say({
         text: `Closest to ${whereabouts ?? `the middle of ${town}`}: ${join(around.map((p) => `${p.name} (${trip(from, p).short})`))}.`,
@@ -950,10 +1216,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (here && /\b(this|it|here|more|there)\b/.test(t)) return about(here);
     // "What should we see?" Maps list their best places first.
     if (/\b(what|where|anything|something|things|much|places)\b.*\b(do|see|visit|go)\b|\b(recommend|recommendations?|suggest|suggestions?|highlights?|must see|best)\b/.test(asked)) {
-      const sights = places.filter((p) => !PRACTICAL.has(p.kind));
+      const at = events.length ? clock() : null;
+      const sights = places.filter((p) => !PRACTICAL.has(p.kind) && (!at || isOn(p, at) || soon([p], at).length));
       const picks = (sights.length > 1 ? sights : places).slice(0, 3);
       return {
-        text: `Start with ${join(picks.map((p) => p.name))}. Or tell me how long you have, and I'll plan a ${driving ? "drive" : "walk"}.`,
+        text: `Start with ${join(at ? inOrder(picks, at) : picks.map((p) => p.name))}. Or tell me how long you have, and I'll plan a ${driving ? "drive" : "walk"}.`,
         ids: picks.map((p) => p.id),
         chips: [PLAN, `Tell me about ${picks[0].name}`],
       };
@@ -965,5 +1232,12 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     return { text: `That isn't one of the ${places.length} places on this map, so I won't guess. Try one of these.`, ids: [], chips: start };
   }
 
-  return { answer, arrive, resume, start, tour, place: (id: string) => byId.get(id) };
+  /** Each event's times as they stand now, for a list: "On now, until 3 pm". */
+  function times(): Record<string, string> {
+    const at = events.length ? clock() : null;
+    const say = (w: Week, on: boolean) => upper((on ? sayNow(w, at!) : sayDates(w, at!) || "Over now").replace(/^It started/, "Started").replace(/\.$/, ""));
+    return Object.fromEntries(events.map((p) => [p.id, say(week.get(p.id)!, isOn(p, at!))]));
+  }
+
+  return { answer, arrive, resume, start, times, tour, place: (id: string) => byId.get(id) };
 }
