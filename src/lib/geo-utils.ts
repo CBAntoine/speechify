@@ -250,3 +250,26 @@ export function fromNominatim(raw: NominatimHit[]): GeocodeHit[] {
     bbox: h.boundingbox ? [Number(h.boundingbox[2]), Number(h.boundingbox[0]), Number(h.boundingbox[3]), Number(h.boundingbox[1])] : null,
   }));
 }
+
+/** One of the ways near a spot, from an OSRM router's "nearest" service. */
+export interface NearbyWay {
+  name: string;
+  /** Metres away. */
+  distance: number;
+  location: LngLat;
+}
+
+/**
+ * An address lookup answers with the middle of the building. This moves it most of the way to the
+ * street in its address, about where the front door is, so a walk goes past the entrance and not down
+ * the alley behind. Left alone if the street isn't there, or is too far off to be sure.
+ */
+export function frontDoor([lng, lat]: LngLat, road: string | undefined, ways: readonly NearbyWay[]): LngLat {
+  const street = road ? ways.find((w) => w.name === road) : undefined;
+  if (!street || street.distance < 8 || street.distance > 80) return [lng, lat];
+  return [lng + (street.location[0] - lng) * 0.7, lat + (street.location[1] - lat) * 0.7];
+}
+
+const WIDE = new Set(["highway", "place", "boundary", "natural", "landuse", "leisure", "waterway"]);
+/** The road a lookup says a building is on. Undefined for streets, towns, parks and the like. */
+export const roadOf = (h: NominatimHit) => (h.address?.house_number || !WIDE.has(h.category ?? h.class ?? "place") ? h.address?.road : undefined);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clockIn, openUntil, parseHours, sayNow, sayTime, sayWeek } from "../../src/lib/hours.ts";
+import { clockIn, openUntil, parseHours, sayNow, sayTime, sayWeek, timeAsked, timesOn } from "../../src/lib/hours.ts";
 
 const at = (day, h, m = 0) => ({ day, minute: h * 60 + m });
 
@@ -68,4 +68,47 @@ test("reads short days, seasons that cross the new year, and public holidays", (
   assert.equal(openUntil(club, on("2026-12-25", 2)), null, "Thursday night was never open");
   assert.equal(openUntil(club, on("2026-12-26", 2)), null, "nothing left over from a night it was shut");
   assert.equal(openUntil(club, on("2026-12-27", 2)), 4 * 60);
+});
+
+test("understands the time of day somebody asks about", () => {
+  const three = { ...at(2, 15), date: "2026-12-22" }; // a Tuesday, 3 pm
+  const label = (t, now = three) => timeAsked(t, now)?.label;
+  assert.equal(label("what open at 10pm"), "at 10 pm");
+  assert.equal(label("what open at 10 30 p m"), "at 10:30 pm");
+  assert.equal(label("what open at 22 00"), "at 10 pm");
+  assert.equal(label("is it open at 8"), "at 8 pm", "the next 8 o'clock");
+  assert.equal(label("is it open at 8", at(2, 7)), "at 8 am");
+  assert.equal(label("is it open at eight tomorrow"), "tomorrow at 8 am");
+  assert.equal(label("is it open at 2 on sunday"), "on Sunday at 2 pm");
+  assert.equal(label("open at 9 am"), "tomorrow at 9 am", "nine this morning has gone");
+  assert.equal(label("open at half past nine tonight"), "at 9:30 pm");
+  assert.equal(label("open at quarter to ten tonight"), "at 9:45 pm");
+  assert.equal(label("open at noon"), "tomorrow at noon");
+  assert.equal(label("open at 12 tonight"), "at midnight");
+  assert.equal(label("what opens before 9"), "tomorrow before 9 am");
+  assert.equal(label("what open until 8"), "until 8 pm");
+  assert.equal(label("anything open after midnight"), "past midnight");
+  assert.equal(label("what open late tonight"), "past 9 pm");
+  assert.equal(label("what open on december 25 at 10 am"), "on December 25 at 10 am");
+  for (const t of ["what open now", "open for 2 hours", "how late is it open", "a late lunch", "open on 5 january", "open after 5 january", "open 7 days a week", "stop 5", "open on friday"]) assert.equal(label(t), undefined, t);
+});
+
+test("knows what's open at that time, over midnight too", () => {
+  const three = { ...at(5, 15), date: "2027-01-08" }; // a Friday, 3 pm
+  const open = (hours, t, now = three) => timesOn(parseHours(hours), now, timeAsked(t, now));
+  const bar = "Fr-Sa 17:00-02:00; Su-Th 17:00-23:00";
+  assert.equal(open(bar, "open at 10 pm"), "until 2 am");
+  assert.equal(open(bar, "open at 1 am"), "until 2 am", "still Friday night");
+  assert.equal(open(bar, "open at 1 am on sunday"), "", "Sunday night ends at 11");
+  assert.equal(open(bar, "open after midnight"), "until 2 am");
+  assert.equal(open(bar, "open after midnight on monday"), "");
+  assert.equal(open(bar, "open until midnight"), "until 2 am");
+  assert.equal(open(bar, "open at 11 am"), "");
+  assert.equal(open(bar, "open at midnight"), "until 2 am");
+  assert.equal(open("Mo-Su 10:00-22:00", "open until 10 pm"), "until 10 pm");
+  assert.equal(open("Mo-Su 10:00-22:00", "open after 10 pm"), "");
+  assert.equal(open("Mo-Su 07:30-14:00", "opens before 9"), "from 7:30 am");
+  assert.equal(open("Mo-Su 07:30-14:00; Jan 9 off", "opens before 9"), "", "shut tomorrow");
+  assert.equal(open("24/7", "open at 3 am"), "all day");
+  assert.equal(open("24/7", "open all night"), "all day");
 });

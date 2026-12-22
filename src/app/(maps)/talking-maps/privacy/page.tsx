@@ -20,19 +20,24 @@ export default function MapsPrivacy() {
         </p>
         <h2>Your location</h2>
         <p>
-          The map only asks where you are when you ask what&apos;s near you or how to get somewhere. It&apos;s used in your browser to find the closest
-          places. To draw a route from where you&apos;re standing, that point is sent through our server to an OpenStreetMap-based route service. We
-          don&apos;t store it.
+          The map only asks where you are when you ask what&apos;s near you or how to get somewhere, or when you turn on hands-free. It&apos;s used in
+          your browser to find the closest places. To draw a route from where you&apos;re standing, that point is sent through our server to an
+          OpenStreetMap-based route service. We don&apos;t store it.
+        </p>
+        <p>
+          With hands-free on, your browser follows your location so the guide can speak when you reach a stop. We don&apos;t receive it. This
+          ends when you turn hands-free off, reach the last stop or close the page. The browser tab also remembers which stop you were at,
+          in case the page reloads, and forgets it when you close the tab.
         </p>
         <h2>Loading the map</h2>
         <p>
-          Map images come from OpenFreeMap, and our host is Vercel. Both see the IP address of the browser asking, as any website does. We
-          count page views with Vercel Web Analytics, which uses no cookies.
+          Map images come from OpenFreeMap, which can tell which part of the map is on your screen. Our host is Vercel. Both see the IP
+          address of the browser asking, as any website does. We count page views with Vercel Web Analytics, which uses no cookies.
         </p>
         <h2>Maps you make yourself</h2>
         <p>
           Your list is saved in your browser, and a preview link carries the whole map inside it, so we don&apos;t have a copy. Addresses you add are
-          sent through our server to OpenStreetMap&apos;s search to find them on the map.
+          sent through our server to OpenStreetMap&apos;s search and route services to find them on the map.
         </p>
         {FEATURES.enquiries && (
           <>

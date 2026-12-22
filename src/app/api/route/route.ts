@@ -1,23 +1,17 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/lib/site";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
+import { ROUTERS } from "@/lib/server/routers";
 import { directRoute, fromOsrm, haversineM, inFlorida, parseLngLat, type LngLat, type OsrmResponse, type RouteResult, type TravelMode } from "@/lib/geo-utils";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Street routing for the game map's stand-in Florida and for the talking maps (© OpenStreetMap).
- * Proxies any OSRM-compatible server so the browser never depends on one host:
- * set ROUTING_URL_DRIVING / _WALKING / _CYCLING to your own OSRM or a paid
- * provider. The defaults are the FOSSGIS public servers, which are meant for
- * light use; cache hits (CDN + memory) keep repeated pin-to-pin routes free.
+ * Proxies the router (see lib/server/routers.ts) so the browser never depends on one host.
+ * Cache hits (CDN + memory) keep repeated pin-to-pin routes free.
  * If routing fails, the answer is a clearly flagged straight line.
  */
-const ROUTERS: Record<TravelMode, string> = {
-  driving: process.env.ROUTING_URL_DRIVING || "https://routing.openstreetmap.de/routed-car",
-  walking: process.env.ROUTING_URL_WALKING || "https://routing.openstreetmap.de/routed-foot",
-  cycling: process.env.ROUTING_URL_CYCLING || "https://routing.openstreetmap.de/routed-bike",
-};
 
 const cache = new Map<string, RouteResult>();
 const CACHE_MAX = 500;
@@ -27,10 +21,10 @@ function remember(key: string, value: RouteResult) {
   cache.set(key, value);
 }
 
-/** A hunt's worth of stops. Keeps one request from asking the public router for a huge job. */
-const MAX_STOPS = 25;
+/** A whole talking map's tour, plus where the visitor is. Keeps one request from asking the public router for a huge job. */
+const MAX_STOPS = 61;
 
-/** ?from=lng,lat&to=lng,lat for a simple route, or ?stops=lng,lat;lng,lat;… for a hunt. */
+/** ?from=lng,lat&to=lng,lat for a simple route, or ?stops=lng,lat;lng,lat;… for a hunt or a tour. */
 function readPoints(q: URLSearchParams): LngLat[] | null {
   const stops = q.get("stops");
   const raw = stops ? stops.split(";") : [q.get("from"), q.get("to")];

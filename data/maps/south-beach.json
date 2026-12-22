@@ -30,8 +30,8 @@
     "art deco",
     "start"
    ],
-   "lng": -80.13034,
-   "lat": 25.78029
+   "lng": -80.13056,
+   "lat": 25.78033
   },
   {
    "id": "casa-casuarina",
@@ -49,8 +49,8 @@
     "restaurant",
     "photo"
    ],
-   "lng": -80.13063,
-   "lat": 25.78202
+   "lng": -80.1304,
+   "lat": 25.78198
   },
   {
    "id": "carlyle",
@@ -66,8 +66,8 @@
     "art deco",
     "photo"
    ],
-   "lng": -80.13027,
-   "lat": 25.7838
+   "lng": -80.13006,
+   "lat": 25.78377
   },
   {
    "id": "lummus-park",
@@ -114,8 +114,8 @@
     "late"
    ],
    "hours": "Su-Th 07:30-23:00; Fr-Sa 07:30-23:30",
-   "lng": -80.13233,
-   "lat": 25.7818
+   "lng": -80.13246,
+   "lat": 25.78182
   },
   {
    "id": "joes-stone-crab",
@@ -135,8 +135,8 @@
     "dinner",
     "lunch"
    ],
-   "lng": -80.13524,
-   "lat": 25.76841
+   "lng": -80.13537,
+   "lat": 25.76843
   },
   {
    "id": "espanola-way",
@@ -263,8 +263,8 @@
     "rain"
    ],
    "hours": "We-Su 10:00-16:00; Dec 25 off; Jan 01 off; PH off",
-   "lng": -80.13423,
-   "lat": 25.77252
+   "lng": -80.13444,
+   "lat": 25.77256
   },
   {
    "id": "holocaust-memorial",
@@ -307,7 +307,7 @@
     "free"
    ],
    "hours": "Tu-Su 09:00-17:00",
-   "lng": -80.13552,
+   "lng": -80.13519,
    "lat": 25.79567
   },
   {

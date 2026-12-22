@@ -39,7 +39,7 @@ The same map for anyone with places to show: a hotel, a walking tour, a festival
 | Page | What it is |
 | --- | --- |
 | `/talking-maps` | What it is, what it costs, and the enquiry form |
-| `/talking-maps/make` | Free maker: paste a list of places, get a working talking map of up to 20. It lives in the link itself; nothing is stored |
+| `/talking-maps/make` | Free maker: paste a list of places, get a working talking map or tour of up to 20. It lives in the link itself; nothing is stored |
 | `/m/<slug>` | One customer's map as a page, with its own share image |
 | `/embed/<slug>` | The same map to put inside their website (the only page that may be framed) |
 | `/m/<slug>/share` | Their link, embed code and a printable QR poster |
@@ -50,11 +50,13 @@ To add a customer's map:
 node --no-warnings scripts/build-map.mjs places.csv --slug old-town --name "Old Town guide" --town "Old Town"
 ```
 
-Add `--travel driving` when the places are a car ride apart. Two maps are up as demos: `/m/south-beach` on foot and `/m/miami-drive` by car.
+Add `--travel driving` when the places are a car ride apart. Three maps are up as demos: `/m/south-beach` on foot, `/m/miami-drive` by car and `/m/ocean-drive`, a tour.
 
-It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coordinates, shows what it found and writes `data/maps/old-town.json`. Check the pins, commit and deploy. The top of the script lists every option. Everything in `data/maps` is as public as the map itself, so keep customers' private details out of it.
+For a tour in a set order, number the stops in a column called `stop` and leave it empty for extras like cafés, or add `--tour` to use every row in order. The map then leads people from stop to stop. Hands-free mode follows their location and speaks up when they reach each one, for as long as the page stays open.
 
-Opening hours are written like `Mo-Fr 10:00-18:00; Sa 10:00-16:00; Dec 24-25 off; PH off` (PH is public holidays). The guide then answers "what's open now?" and "is it open on Sunday?", and leaves closed places out of the walks and drives it plans.
+It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coordinates (at the front door, not the middle of the building), shows what it found and writes `data/maps/old-town.json`. Check the pins, commit and deploy. The top of the script lists every option. Everything in `data/maps` is as public as the map itself, so keep customers' private details out of it.
+
+Opening hours are written like `Mo-Fr 10:00-18:00; Sa 10:00-16:00; Dec 24-25 off; PH off` (PH is public holidays). The guide then answers "what's open now?", "is it open on Sunday?" and "where can we eat at 10 pm?", and leaves closed places out of the walks and drives it plans.
 
 The guide is `src/lib/tour-brain.ts`, the screen `src/components/tour/`, and the data format and its checks `src/lib/tour-map.ts`.
 

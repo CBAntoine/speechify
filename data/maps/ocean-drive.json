@@ -1,0 +1,298 @@
+{
+ "slug": "ocean-drive",
+ "name": "Ocean Drive Art Deco walk",
+ "town": "South Beach",
+ "about": "A self-guided walk along Ocean Drive, Miami Beach. The map leads you from hotel to hotel and tells you about each one as you reach it.",
+ "travel": "walking",
+ "timezone": "America/New_York",
+ "credit": "A demo made from public data. These places aren't our customers.",
+ "listed": true,
+ "stops": [
+  "the-colony-hotel",
+  "hotel-breakwater",
+  "art-deco-welcome-center",
+  "clevelander-south-beach",
+  "villa-casa-casuarina",
+  "hotel-victor",
+  "the-tides",
+  "the-leslie-hotel",
+  "the-carlyle",
+  "the-cardozo"
+ ],
+ "places": [
+  {
+   "id": "the-colony-hotel",
+   "name": "The Colony Hotel",
+   "says": [
+    "colony",
+    "colony hotel"
+   ],
+   "kind": "sight",
+   "address": "736 Ocean Drive",
+   "line": "Henry Hohauser designed this one in 1935, and the City of Miami Beach lists it among its notable Art Deco buildings. Remember where it is: the sign on the front lights up blue after dark.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "neon",
+    "photo",
+    "night"
+   ],
+   "lng": -80.13138,
+   "lat": 25.77743
+  },
+  {
+   "id": "hotel-breakwater",
+   "name": "Hotel Breakwater",
+   "says": [
+    "the breakwater",
+    "breakwater hotel"
+   ],
+   "kind": "sight",
+   "address": "940 Ocean Drive",
+   "line": "Anton Skislewicz trained as a naval architect, and it shows. His hotel from 1939 has a tower like the front of a ship, with long stripes running off to either side.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "neon",
+    "photo",
+    "tower"
+   ],
+   "lng": -80.13083,
+   "lat": 25.77996
+  },
+  {
+   "id": "art-deco-welcome-center",
+   "name": "Art Deco Welcome Center",
+   "says": [
+    "welcome center",
+    "visitor center",
+    "art deco museum"
+   ],
+   "kind": "sight",
+   "address": "1001 Ocean Drive",
+   "line": "The home of the Miami Design Preservation League. Barbara Capitman and a group of locals started it in 1977 to protect the 1930s buildings around you, and two years later the neighborhood was on the National Register of Historic Places.",
+   "tags": [
+    "information",
+    "museum",
+    "history",
+    "art deco"
+   ],
+   "lng": -80.13056,
+   "lat": 25.78033
+  },
+  {
+   "id": "clevelander-south-beach",
+   "name": "Clevelander South Beach",
+   "says": [
+    "clevelander",
+    "the clevelander"
+   ],
+   "kind": "sight",
+   "address": "1020 Ocean Drive",
+   "line": "The hotel with the pool bar out front, right on the street and facing the beach.",
+   "tags": [
+    "hotel",
+    "bar",
+    "drinks",
+    "pool",
+    "music",
+    "night"
+   ],
+   "lng": -80.13074,
+   "lat": 25.7806
+  },
+  {
+   "id": "villa-casa-casuarina",
+   "name": "Villa Casa Casuarina",
+   "says": [
+    "versace mansion",
+    "versace house",
+    "casa casuarina",
+    "the villa"
+   ],
+   "kind": "sight",
+   "address": "1116 Ocean Drive",
+   "line": "Alden Freeman built this in 1930, inspired by the palace of Columbus's son in Santo Domingo. The designer Gianni Versace bought it in 1992, added the garden and the mosaic pool, and lived here until 1997. Today it's a hotel and restaurant.",
+   "tags": [
+    "mansion",
+    "hotel",
+    "restaurant",
+    "history",
+    "photo"
+   ],
+   "lng": -80.1304,
+   "lat": 25.78197
+  },
+  {
+   "id": "hotel-victor",
+   "name": "Hotel Victor",
+   "says": [
+    "the victor",
+    "victor hotel"
+   ],
+   "kind": "sight",
+   "address": "1144 Ocean Drive",
+   "line": "An Art Deco hotel from 1937. It looks straight out over Lummus Park to the sea.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "view"
+   ],
+   "lng": -80.13037,
+   "lat": 25.78225
+  },
+  {
+   "id": "the-tides",
+   "name": "The Tides",
+   "says": [
+    "tides hotel",
+    "the tides hotel"
+   ],
+   "kind": "sight",
+   "address": "1220 Ocean Drive",
+   "line": "L. Murray Dixon designed the Tides in 1936. Step back towards the park to see how far it stands above its neighbors.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "tall",
+    "photo"
+   ],
+   "lng": -80.13017,
+   "lat": 25.78306
+  },
+  {
+   "id": "the-leslie-hotel",
+   "name": "The Leslie Hotel",
+   "says": [
+    "leslie",
+    "the leslie"
+   ],
+   "kind": "sight",
+   "address": "1244 Ocean Drive",
+   "line": "Albert Anis designed the Leslie in 1937. While you're here, look for the ledges over the windows along this street. They're called eyebrows, and they shaded the rooms before air conditioning.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "eyebrows",
+    "photo"
+   ],
+   "lng": -80.1301,
+   "lat": 25.78354
+  },
+  {
+   "id": "the-carlyle",
+   "name": "The Carlyle",
+   "says": [
+    "carlyle hotel",
+    "birdcage",
+    "the birdcage"
+   ],
+   "kind": "sight",
+   "address": "1250 Ocean Drive",
+   "line": "You may have seen this one before. In the 1996 film The Birdcage, the Carlyle was the outside of the nightclub.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "film",
+    "movie",
+    "photo"
+   ],
+   "lng": -80.13006,
+   "lat": 25.78377
+  },
+  {
+   "id": "the-cardozo",
+   "name": "The Cardozo",
+   "says": [
+    "cardozo hotel",
+    "cardozo south beach"
+   ],
+   "kind": "sight",
+   "address": "1300 Ocean Drive",
+   "line": "Henry Hohauser again, four years after the Colony, and this time everything is rounded: soft corners and long, smooth lines. It was named after Benjamin Cardozo, a Supreme Court justice.",
+   "tags": [
+    "hotel",
+    "art deco",
+    "photo"
+   ],
+   "lng": -80.12998,
+   "lat": 25.78411
+  },
+  {
+   "id": "lummus-park",
+   "name": "Lummus Park",
+   "says": [
+    "the beach",
+    "beach park"
+   ],
+   "kind": "outdoors",
+   "address": "Ocean Drive",
+   "line": "The long park between Ocean Drive and the sand. It has a playground, picnic tables and toilets, dogs are welcome and it's wheelchair accessible.",
+   "tags": [
+    "beach",
+    "playground",
+    "kids",
+    "family",
+    "dogs",
+    "picnic",
+    "toilets",
+    "bathroom",
+    "restroom",
+    "wheelchair",
+    "free",
+    "shade",
+    "rest"
+   ],
+   "lng": -80.12989,
+   "lat": 25.78061
+  },
+  {
+   "id": "11th-street-diner",
+   "name": "11th Street Diner",
+   "says": [
+    "eleventh street diner",
+    "the diner"
+   ],
+   "kind": "food",
+   "address": "1065 Washington Avenue",
+   "line": "An American diner at 1065 Washington Avenue. Burgers, breakfast and late hours.",
+   "tags": [
+    "eat",
+    "food",
+    "diner",
+    "burger",
+    "breakfast",
+    "lunch",
+    "dinner",
+    "late"
+   ],
+   "hours": "Su-Th 07:30-23:00; Fr-Sa 07:30-23:30",
+   "lng": -80.13233,
+   "lat": 25.7818
+  },
+  {
+   "id": "espanola-way",
+   "name": "Española Way",
+   "says": [
+    "espanola way",
+    "spanish street"
+   ],
+   "kind": "food",
+   "address": "Between 14th and 15th Streets",
+   "line": "A pedestrian street lined with places to eat, a few minutes from the end of this walk.",
+   "tags": [
+    "street",
+    "eat",
+    "food",
+    "stroll",
+    "pedestrian",
+    "dinner",
+    "lunch",
+    "evening",
+    "free"
+   ],
+   "lng": -80.13241,
+   "lat": 25.78692
+  }
+ ]
+}

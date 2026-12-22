@@ -5,6 +5,8 @@ import EnquiryForm from "@/components/tour/EnquiryForm";
 import MapsHeader from "@/components/tour/MapsHeader";
 import TalkingMap from "@/components/tour/TalkingMap";
 import { mapBySlug } from "@/lib/server/maps";
+import arriving from "./arriving.webp";
+import asking from "./asking.webp";
 import { FEATURES, SITE, TALKING_MAPS } from "@/lib/site";
 
 const TITLE = "A map your visitors can talk to";
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 const INCLUDED = [
   `Up to ${TALKING_MAPS.places} of your places, in your own words. Send a spreadsheet or a Google My Maps link`,
   "A guide that listens and answers out loud, knows where the visitor is standing and what's open",
-  "Routes between places on real streets, and walks planned to fit the time people have",
+  "Routes on real streets: your own tour, stop by stop, or a walk planned to fit the time people have",
   "Your name, colors and logo, and a button on each place for tickets or bookings",
   "A page of its own, a poster with a QR code, and a version that sits inside your website",
 ];
@@ -30,6 +32,10 @@ const MONTHLY = ["Hosting and upkeep", "Changes to places, hours and wording"];
 const QA: [string, string][] = [
   ["Does it make things up?", "No. It answers from the list of places you approve. When something isn't on the list, it says so."],
   ["Do visitors need an app?", "No. It opens in the browser from a link or a QR code. Asking out loud works in Chrome, Edge and Safari; in any browser, people can type."],
+  [
+    "Does hands-free work with the phone locked?",
+    "No, the page has to stay open. The map keeps the screen awake, so it suits a phone in the hand or in a holder in the car. If somebody puts it away, the tour picks up at the same stop when they open it again.",
+  ],
   ["We already have a Google map.", "Good, that saves you time. In My Maps, export it as KML and we build from that, layers and descriptions included."],
   [
     "Can it hold a longer conversation?",
@@ -43,6 +49,7 @@ const QA: [string, string][] = [
 
 const demo = mapBySlug("south-beach")!;
 const byCar = mapBySlug("miami-drive")!;
+const tour = mapBySlug("ocean-drive")!;
 
 export default function TalkingMaps() {
   return (
@@ -71,6 +78,33 @@ export default function TalkingMaps() {
         website code</Link>. Places further apart? <Link href={`/m/${byCar.slug}`}>{byCar.name}</Link> plans the drive instead of the walk. Check
         opening times before you go.
       </p>
+
+      <section className="biz-lead">
+        <div>
+          <h2>Give it your route and it leads the tour</h2>
+          <p>
+            Put your stops in order and the map takes people from one to the next. With hands-free on, it speaks up by itself when they
+            reach a stop, tells your story about it, and says where to go next.
+          </p>
+          <p className="biz-cta">
+            <Link href={`/m/${tour.slug}`} className="biz-btn">
+              Try the Ocean Drive tour
+            </Link>
+            {tour.stops?.length} stops, and it works from your desk
+          </p>
+        </div>
+        <div className="biz-shots">
+          <figure>
+            <img src={arriving.src} width={arriving.width} height={arriving.height} loading="lazy" decoding="async" alt="The tour on a phone. The visitor's blue dot has reached stop 5 on Ocean Drive, and the guide is telling the story of Villa Casa Casuarina." />
+            <figcaption>They reach a stop, and it starts talking</figcaption>
+          </figure>
+          <figure>
+            <img src={asking.src} width={asking.width} height={asking.height} loading="lazy" decoding="async" alt="The same tour. The visitor has asked about breakfast and said “walk us there”, and the map shows the way from the blue dot to 11th Street Diner." />
+            <figcaption>They ask a question, and it answers</figcaption>
+          </figure>
+          <p className="biz-small">Pictures of the demo. Map © OpenMapTiles, data from OpenStreetMap.</p>
+        </div>
+      </section>
 
       <section className="biz-price" id="price">
         <div>

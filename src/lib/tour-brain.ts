@@ -6,7 +6,7 @@
  * Pure on purpose (no aliases, no browser APIs) so Node's test runner can load it.
  */
 import { TextIndex, contentWords, nameInText, normalize, stem } from "./find.ts";
-import { clockIn, dayAsked, holidayNote, openUntil, parseHours, sayNow, sayTime, sayWeek, timesOn, type Asked, type Week } from "./hours.ts";
+import { clockIn, dayAsked, holidayNote, openUntil, parseHours, sayNow, sayTime, sayWeek, timeAsked, timesOn, type Asked, type Week } from "./hours.ts";
 import { orderStops } from "./hunt.ts";
 import { KINDS, kindsOf, type TalkingMap, type TourPlace } from "./tour-map.ts";
 
@@ -30,23 +30,54 @@ export interface TourAnswer {
   chips?: string[];
   /** Ask the browser where they are, then put the same question again. */
   needs?: "location";
+  /** What to suggest instead if they'd rather not say. */
+  otherwise?: string;
+  /** Which stop of the route they're on now, from 0. -1 when they haven't started. */
+  stop?: number;
+  /** The route `stop` is about, when it isn't the one they were following. */
+  walk?: string[];
+  /** Turns "speak up when I get there" on or off. */
+  handsFree?: boolean;
+  /** Nothing to say: they asked for silence. */
+  quiet?: boolean;
 }
 export interface TourContext {
   /** The place on screen. */
   at?: string | null;
   /** The route being followed. */
   walk?: string[];
+  /** The stop they've got to on it, from 0. -1 when they haven't started. */
+  stop?: number;
   /** Where the visitor is, if they've shared it. */
   me?: Spot | null;
 }
 
-/** What the conversation is about once an answer has been given. */
+/** What the conversation is about once an answer has been given. A question along the way doesn't lose the route. */
 export function nextContext(ctx: TourContext, a: TourAnswer): TourContext {
+  if (a.plan) return { ...ctx, at: a.ids[0], walk: a.ids, stop: 0 };
+  if (a.stop !== undefined) return { ...ctx, at: a.ids[0] ?? ctx.at, walk: a.walk ?? ctx.walk, stop: a.stop };
   if (a.overview) return { ...ctx, at: null };
   if (!a.ids.length) return ctx;
-  if (a.plan) return { ...ctx, at: a.ids[0], walk: a.ids };
-  const at = a.route ? a.ids.at(-1)! : a.ids[0];
-  return { ...ctx, at, walk: a.ids.length === 1 && ctx.walk?.includes(at) ? ctx.walk : [] };
+  return { ...ctx, at: a.route ? a.ids.at(-1)! : a.ids[0] };
+}
+
+/**
+ * The stop somebody has just reached, or null: whichever they're nearest to, once it's close enough to see.
+ * Pins sit on buildings while people stand on the pavement, so it can't ask for a few metres.
+ * Only the next three count, so passing a later stop on the way doesn't skip half the tour.
+ */
+export function reached(stops: readonly Spot[], stop: number, me: Spot, accuracyM: number, driving: boolean): number | null {
+  let bestM = driving ? 150 : 50;
+  if (accuracyM > bestM) return null;
+  let best: number | null = null;
+  const at = stops[stop];
+  stops.forEach((s, i) => {
+    if (i <= stop || (at && i > stop + 3)) return;
+    const m = flatM(me, s);
+    // Next door to the last one? Then they're still there until they're clearly nearer to this one.
+    if (m < bestM && (!at || m <= flatM(me, at) - Math.min(5, flatM(at, s) / 2))) [best, bestM] = [i, m];
+  });
+  return best;
 }
 
 /** Needs people ask about that cut across kinds of place. A place counts if it's tagged with one of the words, or named after it. */
@@ -75,10 +106,10 @@ const fits = (p: TourPlace, re: RegExp) => p.tags.some((x) => re.test(normalize(
 /** "Where can I park?" is about the car. */
 const PARK_THE_CAR = /\b(can|do|does|should|could|may|to|i|we|you) park(?=$| (the|my|our|a|here|there|near|nearby|at|in|on|close|for|free|overnight|around|by)\b)|\bpark (the|my|our|a) (car|van|bike|truck|rv|motorbike|motorcycle)\b/g;
 
-/** Words that mean a whole kind of place. Anything narrower ("beach", "pizza", "coffee") goes to the places that mention it. */
+/** Words that mean a whole kind of place. Anything narrower ("beach", "pizza", "breakfast") goes to the places that mention it. */
 const BROAD = new Set([
   ...(
-    "eat eats eating food meal meals dining hungry restaurant restaurants lunch dinner breakfast brunch drink drinks bar bars pub pubs museum museums music show shows concert concerts gig gigs " +
+    "eat eats eating food meal meals dining hungry restaurant restaurants lunch dinner drink drinks bar bars pub pubs museum museums music show shows concert concerts gig gigs " +
     "shop shops shopping store stores outdoor outdoors outside nature green hotel hotels stay sleep fun activity activities sight sights sightseeing landmark landmarks attraction attractions"
   ).split(" "),
   "things to do",
@@ -128,7 +159,13 @@ const PLAIN = new Set(
 );
 /** A single word only counts as a name after one of these: "how far is Vizcaya", but not "something sweet". */
 const NAMING = new Set("the to at from near by about is are was does do has of and or visit see in inside around between past like called reach via for into outside opposite beside where tickets".split(" "));
-const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, couple: 2, few: 3 };
+const COUNT = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const NUMBERS: Record<string, number> = { ...Object.fromEntries(COUNT.map((w, i) => [w, i + 1])), couple: 2, few: 3 };
+const NTH = "first second third fourth fifth sixth seventh eighth ninth tenth".split(" ");
+/** "Stop 5", "stop number five", "the fifth stop", "the last stop". */
+const STOP_NO = new RegExp(`\\b(?:the )?(?:stop (?:number |no )?(\\d{1,2}|${COUNT.join("|")})|(${NTH.join("|")}|last|final) stop)\\b`);
+/** All that's left of "we're at the pier now" once the name is out. */
+const HERE_NOW = /^((im|i|am|were|we|are|weve|ive|have|just|now|right|got|get|to|at|the|in|by|outside|reached|arrived|here|there|ok) ?)+$/;
 /** The same subject in other words, so "historic places" finds what's tagged "history". */
 const SAME: Record<string, string> = { historic: "history", historical: "history", swimming: "swim", theatre: "theater", movie: "cinema", movies: "cinema", film: "cinema", painting: "art", graffiti: "street art", cafe: "coffee" };
 /** Words before a kind of place that don't narrow it down: "a nice restaurant". Others do: "an Italian restaurant". */
@@ -154,7 +191,7 @@ const shortName = (name: string) =>
     .split(" ")
     .at(-1) ?? "";
 
-type GuideMap = Pick<TalkingMap, "places" | "town"> & Partial<Pick<TalkingMap, "travel" | "kinds" | "timezone" | "start" | "owner">>;
+type GuideMap = Pick<TalkingMap, "places" | "town"> & Partial<Pick<TalkingMap, "travel" | "kinds" | "timezone" | "start" | "owner" | "stops">>;
 
 export function createTourGuide(map: GuideMap, now: () => Date = () => new Date()) {
   const { places, town } = map;
@@ -411,9 +448,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     };
   }
 
-  const PLAN = driving ? "Plan me a day out" : "Plan me a one-hour walk";
+  /** The owner's own tour, if this map has one. */
+  const tour = (map.stops ?? []).filter((id) => byId.has(id));
+  const PLAN = tour.length ? "Start the tour" : driving ? "Plan me a day out" : "Plan me a one-hour walk";
   const start: string[] = map.start?.length
-    ? map.start
+    ? (tour.length && !map.start.includes(PLAN) ? [PLAN, ...map.start] : map.start).slice(0, 3)
     : [
         PLAN,
         ...(places.some((p) => p.kind === "food") ? ["Where can I eat?"] : []),
@@ -505,23 +544,194 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     };
   }
 
+  // ---------- Following a route: the owner's tour, or one planned a moment ago ----------
+
+  const stopOf = (route: readonly string[], i: number) => byId.get(route[i])!;
+  /** From one stop to the next. On a driving tour that's by car, however close they are. */
+  const leg = (from: Spot, to: Spot) => {
+    if (!tour.length || !driving) return trip(from, to);
+    const minutes = driveMinutes(flatM(from, to));
+    return { minutes, time: `about ${sayMinutes(minutes)}`, how: "by car" };
+  };
+  const isTour = (route: readonly string[]) => tour.length > 0 && route.join() === tour.join();
+  const noun = (route: readonly string[]) => (isTour(route) ? "tour" : driving ? "drive" : "walk");
+
+  /** Moves them to stop `i`. `from` is where they're coming from, or nothing if they're standing there. */
+  function stopAt(route: readonly string[], i: number, from?: Spot | null): TourAnswer {
+    const p = stopOf(route, i);
+    const last = i === route.length - 1;
+    return {
+      text: `Stop ${i + 1} of ${route.length}${from && from !== p ? `, ${leg(from, p).time} ${leg(from, p).how}` : ""}: ${p.name}. ${p.line}${openLine(p)}${last ? " That's the last stop." : ""}`,
+      ids: [p.id],
+      walk: [...route],
+      stop: i,
+      chips: [last ? PLAN : "Next stop", "What's nearby?"],
+    };
+  }
+  function startTour(): TourAnswer {
+    const first = byId.get(tour[0])!;
+    return {
+      text: `The tour has ${tour.length} stops. Stop 1 is ${first.name}${whereIs(first)}. ${first.line}${openLine(first)} Say "next stop" to move on, or turn on Hands-free and I'll speak up as you reach each one.`,
+      ids: [...tour],
+      route: true,
+      plan: true,
+      chips: ["Next stop", "What are the stops?", ...(places.some((p) => p.kind === "food") ? ["Where can I eat?"] : [])],
+    };
+  }
+  /** What's on the route and how long it is, without setting off. */
+  function allStops(route: readonly string[]): TourAnswer {
+    const names = route.map((id) => byId.get(id)!.name);
+    const minutes = route.slice(1).reduce((n, _, i) => n + leg(stopOf(route, i), stopOf(route, i + 1)).minutes, 0);
+    return {
+      text: `The ${noun(route)} has ${route.length} stops, with about ${sayMinutes(minutes)} of ${driving ? "driving" : "walking"} between them: ${names.length > 6 ? `${names.slice(0, 5).join(", ")} and ${names.length - 5} more, ending at ${names.at(-1)}` : join(names)}.`,
+      ids: [...route],
+      overview: true,
+      chips: [PLAN, `Tell me about ${names[0]}`],
+    };
+  }
+  /** "How many stops are left?" and "how far is the next one?" */
+  function progress(route: readonly string[], i: number, me: Spot | null): TourAnswer {
+    const p = stopOf(route, i);
+    const left = route.length - 1 - i;
+    const next = left ? stopOf(route, i + 1) : undefined;
+    // Between two stops there's no telling whether they're coming or going, so say how far both are.
+    const between = me && flatM(me, p) > (driving ? 400 : 120) ? me : null;
+    const far = (to: TourPlace) => (between ? `, ${leg(between, to).time} ${leg(between, to).how} from here` : to === p ? "" : `, ${leg(p, to).time} ${leg(p, to).how}`);
+    return {
+      text: `You're on stop ${i + 1} of ${route.length}, ${p.name}${far(p)}. ${next ? `${left} to go. Next is ${next.name}${far(next)}.` : "It's the last one."}`,
+      ids: [p.id],
+      stop: i,
+      chips: [next ? "Next stop" : PLAN, "What's nearby?"],
+    };
+  }
+  function handsFree(t: string, route: readonly string[], i: number, ctx: TourContext, me: Spot | null): TourAnswer {
+    const chips = i < route.length - 1 ? ["Next stop"] : start;
+    if (/\b(off|stop|end|no|not|disable|cancel|quit)\b/.test(t)) return { text: `Hands-free is off.${chips[0] === "Next stop" ? ' Say "next stop" to move on.' : ""}`, ids: [], handsFree: false, chips };
+    if (!route.length) return { text: `Hands-free works along a route, so ask me to plan a ${driving ? "drive" : "walk"} first.`, ids: [], chips: start };
+    if (i >= route.length - 1) return { text: "This is the last stop, so there's nothing left to reach.", ids: [], chips };
+    if (!ctx.me) return { text: "Share your location and I'll tell you about each stop as you reach it.", ids: [], needs: "location", otherwise: 'Say "next stop" as you go instead.', chips };
+    if (!me) return { text: `You're a long way from ${town}, so there's nothing to reach from there. Say "next stop" to look through the stops.`, ids: [], chips };
+    const next = stopOf(route, i + 1);
+    return {
+      text: `Hands-free is on. Keep this page open and I'll tell you about each stop as you reach it. Next is ${next.name}, ${leg(me, next).time} ${leg(me, next).how}.`,
+      ids: [],
+      handsFree: true,
+      walk: [...route],
+      stop: i,
+      chips: ["Next stop", "Turn off hands-free"],
+    };
+  }
+
+  /** Anything about the route itself. Null if the question isn't. */
+  function follow(t: string, asked: string, spots: TourPlace[], ctx: TourContext, me: Spot | null): TourAnswer | null {
+    const going = !!ctx.walk?.length;
+    const route = going ? ctx.walk! : tour;
+    const i = going ? (ctx.stop ?? route.indexOf(ctx.at ?? "")) : -1;
+    const own = /\b(tour|route|trail)\b/.test(t);
+
+    if (/\bhands ?free\b|\b(tell|let|remind|talk to|speak to|speak up|speak) (me |us )?(know )?when (i|we|im|were)\b.*\b(there|arrive|near|close|reach|stop)\b/.test(t)) return handsFree(t, route, i, ctx, me);
+    const back = /\b(previous|go back)\b/.test(t);
+    const on = /\b(next|keep going|carry on|move on|skip|continue|resume)\b/.test(t) && !/\bnext to\b/.test(t);
+    if (!route.length) return (back || on) && t.split(" ").length < 4 ? { text: `Ask me to plan a ${driving ? "drive" : "walk"} first, then say "next stop" to move along it.`, ids: [], chips: start } : null;
+
+    if (i >= 0 && /\b(end|stop|quit|cancel|finish|leave|clear|exit) (the |this |my |our )?(tour|walk|drive|route|trip|ride)\b/.test(t)) {
+      return { text: tour.length ? 'OK, that\'s the tour stopped. Say "start the tour" to begin again.' : "OK, I've cleared that route.", ids: [], walk: tour, stop: -1, handsFree: false, chips: start };
+    }
+    if (own && !spots.length && /\b(what time|when|tickets?|costs?|prices?|how much|book|booking|reserve)\b/.test(t)) {
+      return { text: `I know the stops, not the times or prices.${map.owner ? ` ${map.owner.name} can tell you those.` : ""}`, ids: [], chips: start };
+    }
+    if (tour.length && !spots.length && /\bwhere\b.*\b(starts?|begins?|ends?|finish(es)?)\b/.test(t)) {
+      const [first, last] = [stopOf(tour, 0), stopOf(tour, tour.length - 1)];
+      return { text: `The tour starts at ${first.name}${whereIs(first)}, and ends at ${last.name}${whereIs(last)}.`, ids: [first.id, last.id], chips: [PLAN, `${Go} me to ${first.name}`] };
+    }
+    // "How many stops are left?", "how far is the next stop?", "are we nearly there?"
+    if (
+      !spots.length &&
+      (i >= 0 || /\bstops?\b/.test(t)) &&
+      /\bhow (many|much|far|long)\b.*\b(left|to go|remaining|longer|further|farther|next (stop|one))\b|\bstops? (left|to go|remaining)\b|^what( is)? (left|remaining)\b|\b(what|which) stop (is this|am i|are we)\b|\bwhere (are we|am i) up to\b|\bare we (nearly |almost )?(there|done|finished)\b/.test(t)
+    ) {
+      return i >= 0 ? progress(route, i, me) : allStops(route);
+    }
+    /** "A museum tour" and "which museums are on the route" are about museums. */
+    const themed = !!look(asked.replace(/\b(start|tour|route|trail|stops?)\b/g, " "), places);
+    if (!spots.length && !themed && (/\b(what|which|list|show|name|tell|see|all|many)\b.*\bstops\b/.test(t) || (own && /^(what|show|see|describe|tell|how (long|far|many)|where)\b/.test(t)))) return allStops(route);
+    if (i >= 0 && ctx.at === route[i] && /\b(repeat|say (that|it|this) again|come again|pardon|what did you say|one more time)\b/.test(t)) return stopAt(route, i);
+
+    const no = t.match(STOP_NO);
+    if (no) {
+      const k = no[1] ? (NUMBERS[no[1]] ?? Number(no[1])) - 1 : NTH.includes(no[2]) ? NTH.indexOf(no[2]) : route.length - 1;
+      if (k < 0 || k >= route.length) return { text: `The ${noun(route)} has ${route.length} stops, so there's no stop ${k + 1}.`, ids: [], chips: start };
+      // Everything else about it ("how far is stop 5?") has already been turned into a question about the place.
+      return stopAt(route, k, HERE_NOW.test(t.replace(STOP_NO, " ").trim()) ? null : (me ?? (i >= 0 ? stopOf(route, i) : null)));
+    }
+    const named = spots.length ? route.indexOf(spots[0].id) : -1;
+    if (HERE_NOW.test(asked) && /\b(im|am|were|are|weve|ive|got|at|reached|arrived|here|there)\b/.test(asked)) {
+      const k = spots.length ? named : /\b(here|arrived|there)\b/.test(asked) ? i : -1;
+      if (k >= 0) return stopAt(route, k);
+    }
+    if (named >= 0 && /\b(skip|jump)( \w+)? to\b/.test(t)) return stopAt(route, named, me ?? (i >= 0 ? stopOf(route, i) : null));
+
+    if ((back || on) && (!spots.length || /\bnext (stop|one)\b|\bskip\b/.test(t))) {
+      // Standing at the next stop already and they say "next", or "skip" it by name: they mean the one after.
+      const now = on && named === i + 1 ? named : (me && on && i >= 0 && reached(route.map((id) => byId.get(id)!), i, me, 0, driving)) || i;
+      const k = Math.max(-1, now + (back ? -1 : 1));
+      if (k < 0) return { text: "This is the first stop.", ids: [route[0]], walk: [...route], stop: 0, chips: ["Next stop"] };
+      if (k < route.length) return stopAt(route, k, me ?? (now >= 0 ? stopOf(route, now) : null));
+      return { text: `That was the last stop. ${tour.length ? "Ask me anything else, or start again from the top." : "Want another one?"}`, ids: [], walk: tour, stop: -1, handsFree: false, chips: start };
+    }
+
+    if (spots.length || /\b(minutes?|mins?|hours?|hrs?|day|morning|afternoon|evening)\b/.test(t)) return null;
+    const begins =
+      /^(start|begin|go|ready|lets (start|begin|go)|let go|(im|were|we are|i am) ready)( (now|please|it|again|over|here))*$|\b(start|begin) (over|again)\b|\brestart\b|\bfrom the (start|beginning|top)\b/.test(t) ||
+      /\b(start|begin|take|do|follow|join|run|play) (me on |us on )?(the |this |your |our )?(tour|route|trail|walk|drive|ride|trip)\b/.test(t);
+    if (!tour.length) return begins && going ? stopAt(route, 0) : null;
+    return begins || (own && !themed) ? startTour() : null;
+  }
+
+  /** The visitor has moved, in hands-free mode. What to say if that brought them to a stop. */
+  function arrive(ctx: TourContext, accuracyM = 0): TourAnswer | null {
+    const route = ctx.walk ?? [];
+    const i = ctx.me ? reached(route.map((id) => byId.get(id)!), ctx.stop ?? -1, ctx.me, accuracyM, driving) : null;
+    if (i === null) return null;
+    const a = stopAt(route, i);
+    if (i === route.length - 1) return { ...a, handsFree: false };
+    const [p, next] = [stopOf(route, i), stopOf(route, i + 1)];
+    return { ...a, text: `${a.text} Next is ${next.name}, ${leg(p, next).time} ${leg(p, next).how}.`, chips: ["Next stop", "Turn off hands-free"] };
+  }
+
+  /** Back on the route after the page was closed or reloaded. Null if what was saved doesn't fit this map. */
+  function resume(walk: unknown, stop: unknown): TourAnswer | null {
+    if (!Array.isArray(walk) || walk.length < 2 || !walk.every((id) => byId.has(id)) || !Number.isInteger(stop)) return null;
+    const p = byId.get(walk[stop as number]);
+    if (!p) return null;
+    const last = stop === walk.length - 1;
+    return {
+      text: `Welcome back. You were at stop ${(stop as number) + 1} of ${walk.length}, ${p.name}.${last ? "" : ' Say "next stop" to carry on.'}`,
+      ids: [p.id],
+      walk,
+      stop: stop as number,
+      chips: [last ? PLAN : "Next stop", "What are the stops?"],
+    };
+  }
+
   /** "When does the museum open?" and "what's open on Sunday?" Null if it isn't about opening times after all. */
   function askedHours(t: string, asked: string, spots: TourPlace[], here: TourPlace | undefined, from: Spot, area: string | undefined): TourAnswer | null {
-    const whole = /^(whats|what|which|where|anything|anywhere|somewhere|show|is any(thing|where))\b/.test(t) && !/^what (time|are the (hours|opening))\b/.test(t);
+    const whole = /^(whats|what|which|where|any|anything|anywhere|somewhere|show|is any(thing|where)?)\b/.test(t) && !/^what (time|are the (hours|opening))\b/.test(t);
     const p = spots[0] ?? (!whole && (/\b(it|this|here|there|they)\b/.test(t) || t.split(" ").length < 4) ? here : undefined);
     const at = week.size ? clock() : null;
-    const day = at && dayAsked(t, at);
+    const day = at && (timeAsked(asked, at) ?? dayAsked(t, at));
     if (p) {
       if (!at || !week.has(p.id)) return { ...about(p), text: `I don't have opening times for ${p.name}.${p.link ? " The link below should have them." : ""}` };
       const w = week.get(p.id)!;
       const now = sayNow(w, at);
       const times = day ? timesOn(w, at, day) : "";
-      const then = !day || day.label === "today" ? `${now[0].toLowerCase()}${now.slice(1)}` : times ? `usually open ${day.label}, ${times}.` : `closed ${day.label}.`;
+      const then = !day || day.label === "today" || now.startsWith("Open all") ? `${now[0].toLowerCase()}${now.slice(1)}` : times ? `usually open ${day.label}, ${times}.` : `${day.minute === undefined && (day.before || day.after) ? "not open" : "closed"} ${day.label}.`;
       return { ...about(p), text: `${p.name}: ${then}${now.startsWith("Open all") ? "" : ` ${sayWeek(w)}`}${holidayNote([w], at, day?.days)}` };
     }
-    if (!/\b(what|whats|which|where|anywhere|anything|somewhere|still|now)\b/.test(t)) return null;
-    if (!at) return { text: "I don't have opening times for this map yet.", ids: [], chips: start };
+    if (!/\b(what|whats|which|where|any|anywhere|anything|somewhere|still|now)\b/.test(t)) return null;
     const topic = look(asked, places);
+    // "Any place open late?" may still be answered by a place that says so.
+    if (!at) return topic?.subject || index.search(asked, { limit: 1, minCoverage: 0.5 }).length ? null : { text: "I don't have opening times for this map yet.", ids: [], chips: start };
     const known = inside(area).filter((x) => week.has(x.id) && (!topic?.pool.length || topic.pool.includes(x)));
     const hours = (x: TourPlace) => {
       const w = week.get(x.id)!;
@@ -543,8 +753,24 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   }
 
   function answer(question: string, ctx: TourContext = {}): TourAnswer {
+    const a = reply(question, ctx);
+    const { walk = [], stop = 0 } = nextContext(ctx, a);
+    // Part-way along a route, moving on is always one tap away.
+    if (!a.chips || a.handsFree || stop < 0 || stop >= walk.length - 1) return a;
+    return { ...a, chips: ["Next stop", ...a.chips.filter((c) => c !== "Next stop" && c !== PLAN)].slice(0, 3) };
+  }
+
+  function reply(question: string, ctx: TourContext): TourAnswer {
     const said = normalize(question.replace(/(\d)\.5\b/g, "$1 and a half"));
-    const t = said.replace(/^(?:(?:hi|hey|hello|ok|okay|so|um|please)(?: there| guide)?|good (?:morning|afternoon|evening)) (?=\S)/, "");
+    let t = said.replace(/^(?:(?:hi|hey|hello|ok|okay|so|um|please)(?: there| guide)?|good (?:morning|afternoon|evening)) (?=\S)/, "");
+    if (/^(stop|pause|quiet|be quiet|hush|silence|shh+|stop talking|shut up|thats enough|enough)( (it|please|now))*$/.test(t)) return { text: "OK.", ids: [], quiet: true, chips: start };
+    // "How far is stop 5?" is a question about the place that stop 5 is. "Stop 5" and "skip to stop 5" move them along.
+    const route = ctx.walk?.length ? ctx.walk : tour;
+    const no = route.length ? t.match(STOP_NO) : null;
+    if (no && /^(what|which|where|who|how|when|why|is|are|does|do|did|can|tell|describe|show|anything|any|whats)\b/.test(t)) {
+      const p = byId.get(route[no[1] ? (NUMBERS[no[1]] ?? Number(no[1])) - 1 : NTH.includes(no[2]) ? NTH.indexOf(no[2]) : route.length - 1]);
+      if (p) t = t.replace(STOP_NO, normalize(p.name));
+    }
     const here = ctx.at ? byId.get(ctx.at) : undefined;
     const away = !!ctx.me && farAway(ctx.me);
     const me = ctx.me && !away ? ctx.me : null;
@@ -562,10 +788,14 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     /** "It" or "here" means the place on screen, except in "it's raining". */
     const pointing = !!here && /\b(it|this|here)\b/.test(normalize(question.replace(/\bit['’]?s\b/gi, " ")));
 
-    const hello = `I know ${places.length} places around ${town}. Ask me where to eat, what's near somewhere, or for a ${driving ? "day out" : "walk that fits the time you have"}.`;
+    const hello = tour.length
+      ? `This tour has ${tour.length} stops around ${town}. Say "start the tour", or ask me about any place on the map.`
+      : `I know ${places.length} places around ${town}. Ask me where to eat, what's near somewhere, or for a ${driving ? "day out" : "walk that fits the time you have"}.`;
     if (!said || /^(hi|hey|hello|help|help me|good (morning|afternoon|evening))( there| guide)?$/.test(said) || /\bwhat can (you|i (ask|say))\b/.test(t)) return { text: `Hi! ${hello}`, ids: [], chips: start };
     if (/^(thanks?|thank you|cheers|great|perfect|cool|nice|awesome|lovely|brilliant)( (thanks?|thank you|you|that|so|very|much|a|lot|is|it|sounds|good|great|cool|perfect))*$/.test(said)) return { text: "You're welcome. Ask me anything else.", ids: [], chips: start };
     if (/\bwho (are you|(made|built|runs|owns) (this|the))\b|\bwhat are you\b/.test(t) && !spots.length) return { text: `${map.owner ? `This map belongs to ${map.owner.name}.` : "I'm the guide on this map."} I only know the ${places.length} places on it.`, ids: [], chips: start };
+    const onRoute = follow(t, asked, spots, ctx, me);
+    if (onRoute) return onRoute;
     if (/\b(show|see|list|what are|name) (me |us )?(all|everything|every)\b|\bhow many places\b/.test(t) && !spots.length && !look(asked, places)) {
       const pool = inside(area);
       return { text: `There are ${pool.length} places${area ? ` ${inZone(area)}` : ""}. Tap any pin, or ask me about one.`, ids: pool.map((p) => p.id), overview: true, chips: start };
@@ -578,22 +808,14 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       return { text: `I can't see the weather.${dry.length ? ` If it's wet, try ${join(dry.map((p) => p.name))}.` : ""}`, ids: dry.map((p) => p.id), chips: start };
     }
 
-    const step = /\b(previous|go back)\b/.test(t) ? -1 : /\b(next|keep going|carry on|move on|skip)\b/.test(t) && !/\bnext to\b/.test(t) ? 1 : 0;
-    if (step && ctx.walk?.length) {
-      const i = Math.max(-1, (ctx.at ? ctx.walk.indexOf(ctx.at) : -1) + step);
-      if (i < 0) return { text: "This is the first stop.", ids: [ctx.walk[0]], chips: ["Next stop"] };
-      const p = byId.get(ctx.walk[i]);
-      if (!p) return { text: "That was the last stop. Want another one?", ids: [], chips: start };
-      return { text: `Stop ${i + 1}: ${p.name}. ${p.line}${openLine(p)}`, ids: [p.id], chips: [i + 1 < ctx.walk.length ? "Next stop" : PLAN, "What's nearby?"] };
-    }
-
-    if (step && t.split(" ").length < 4) return { text: `Ask me to plan a ${driving ? "drive" : "walk"} first, then say "next stop" to move along it.`, ids: [], chips: start };
+    if (here && /\b(repeat|say (that|it|this) again|come again|pardon|what did you say|one more time)\b/.test(t)) return about(here);
 
     const nearMe = /\b(near|nearest to|closest to|close to|around|from) (me|here|us)\b|\bwhere (am i|are we)\b|\bmy location\b|\bwhere i am\b|\b(im|i am|we are) lost\b/.test(t) && !(here && /\bhere\b/.test(t) && !/\bme\b/.test(t));
 
     // Opening times come before directions and lists: "when does the museum open", "what's open now"
+    const aboutHours = /\b(open|opens|opening|close|closes|closed|closing|hours|shut|shuts)\b/g;
     const clockWords = t.replace(/\bclose (to|by)\b|\b(\d+|one|two|three|four|five|six|seven|eight|few|couple of|an?|half) hours?\b/g, " ");
-    if (/\b(open|opens|opening|close|closes|closed|closing|hours|shut|shuts)\b/.test(clockWords)) {
+    if (clockWords.search(aboutHours) >= 0) {
       if (nearMe && !ctx.me && !spots.length) return askWhere;
       const times = askedHours(t, asked, spots, here, here ?? me ?? centre, area);
       if (times) return times;
@@ -607,7 +829,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
 
     // "Plan me an hour", "a 90 minute walk", "make it half a day"
     const planning = /\b(plan|tour|itinerary|a walk|a drive|road trip|day out|day trip|(half( a)?|whole|full|entire|one) day|(have|got|spend|for|in|make it) (a|an|the|one) (whole |full )?(day|morning|afternoon|evening)|walk that|(an|one|two|three|four|five|six|seven|eight|couple of|few) hours?|half an hour|\d+ ?(minutes?|mins?|hours?|hrs?))\b/.test(t);
-    if (planning && !/^how (long|far|much)\b|\b(walk|take|get|drive|directions?|far|long|route) (me |is it )?(to|from)\b/.test(t)) return plan(t, asked, spots, here, me, parts);
+    if (planning && !/^(what|which|any|are|is)\b.*\b(on|along|in) (the|this|your) (tour|route|trail)\b|^how (long|far|much)\b|\b(walk|take|get|drive|directions?|far|long|route) (me |is it )?(to|from)\b/.test(t)) return plan(t, asked, spots, here, me, parts);
 
     const wantsNear = nearMe || /\b(near|nearby|nearest|close|closest|around|next to)\b/.test(t);
     const farNote = away ? `You're a long way from ${town}, so I'll start from the ` : "";
@@ -658,6 +880,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     const say = (a: TourAnswer): TourAnswer => (nearMe && farNote ? { ...a, text: `${farNote}middle of the map. ${a.text}` } : a);
 
     const wanted = look(asked, inside(within));
+    // "Where can we eat at 10 pm?" is about opening times too.
+    if (!spots.length && wanted?.pool.some((p) => week.has(p.id)) && timeAsked(asked, clock())) {
+      const times = askedHours(t, asked, spots, here, here ?? me ?? centre, area);
+      if (times) return times;
+    }
     if (wanted) {
       const { pool, need, kind } = wanted;
       // "Is it good for kids?" and "toilets at the pier" are about one place.
@@ -732,10 +959,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       };
     }
     if (!contentWords(asked).length) return { text: hello, ids: [], chips: start };
-    const best = index.search(asked, { limit: 1, minCoverage: 0.5 })[0];
+    // "Is Joe's open at 9 am?" mustn't find an "open-air market" when there's no Joe's.
+    const best = index.search(clockWords.search(aboutHours) >= 0 ? asked.replace(aboutHours, " ").replace(/\b(\d+|am|pm)\b/g, " ") : asked, { limit: 1, minCoverage: 0.5 })[0];
     if (best) return about(best.ref);
     return { text: `That isn't one of the ${places.length} places on this map, so I won't guess. Try one of these.`, ids: [], chips: start };
   }
 
-  return { answer, start, place: (id: string) => byId.get(id) };
+  return { answer, arrive, resume, start, tour, place: (id: string) => byId.get(id) };
 }

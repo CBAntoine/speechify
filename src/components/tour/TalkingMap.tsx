@@ -6,7 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./tour.css";
 import { STREET_TILES_URL } from "@/components/map/tiles";
 import { clusterPoints } from "@/lib/cluster";
-import { bboxOf, formatDistance, formatDuration, type LngLat, type RouteResult } from "@/lib/geo-utils";
+import { bboxOf, formatDistance, formatDuration, haversineM, type LngLat, type RouteResult } from "@/lib/geo-utils";
 import { keepFramed } from "@/lib/keep-framed";
 import { canListen, canSpeak, hush, listen, say, unlockSpeech } from "@/lib/speech";
 import { createTourGuide, nextContext, type Spot, type TourAnswer, type TourContext } from "@/lib/tour-brain";
@@ -21,8 +21,13 @@ const HEARING: Record<string, string> = {
   silence: "I didn't hear anything. Tap the microphone and try again.",
   unavailable: "This browser can't listen right now. You can type instead.",
 };
-/** Room kept clear around the places: less on a phone, where the map is small. A route has its length written across the top. */
-const pad = (el: HTMLElement | null, route = false) => (el && el.clientWidth < 600 ? { top: route ? 100 : 48, bottom: 28, left: 34, right: 56 } : { top: route ? 100 : 70, bottom: 50, left: 60, right: 60 });
+/** Where this tab remembers the stop somebody is on. Closing the tab forgets it. */
+const placeKept = (map: TalkingMapData) => `tour ${window.location.pathname} ${map.name}`;
+/** Room kept clear around the places: less on a phone, where the map is small. A route has its length written across the top, and names sit above their pins. */
+const pad = (el: HTMLElement | null, route = false, names = false) =>
+  el && el.clientWidth < 600
+    ? { top: !route ? 48 : names ? 136 : 100, bottom: 28, left: names ? 72 : 34, right: names ? 80 : 56 }
+    : { top: route ? 100 : 70, bottom: 50, left: names ? 90 : 60, right: names ? 90 : 60 };
 
 interface Line {
   who: "you" | "guide";
@@ -36,13 +41,28 @@ interface Props {
   credit?: React.ReactNode;
 }
 
+const spotOf = (p: Spot): LngLat => [p.lng, p.lat];
+/** 4, 6, 5 and 9 as "4–6, 9". */
+function ranges(numbers: number[]): string {
+  const out: number[][] = [];
+  for (const n of [...numbers].sort((a, b) => a - b)) {
+    const last = out.at(-1);
+    if (last && n === last.at(-1)! + 1) last.push(n);
+    else out.push([n]);
+  }
+  return out.map((r) => (r.length > 1 ? `${r[0]}–${r.at(-1)}` : r[0])).join(", ");
+}
+const EMPTY = { type: "FeatureCollection" as const, features: [] };
+/** Google Maps takes this many stops in one link. */
+const LINK_STOPS = 10;
+
 /** The place in Google Maps, for turn-by-turn directions on the street. */
 function directionsUrl(stops: TourPlace[], travel: TalkingMapData["travel"]): string {
   const at = (p: TourPlace) => `${p.lat},${p.lng}`;
   const q = new URLSearchParams({ api: "1", destination: at(stops.at(-1)!), travelmode: travel });
   if (stops.length > 2) {
     q.set("origin", at(stops[0]));
-    q.set("waypoints", stops.slice(1, -1).slice(0, 8).map(at).join("|"));
+    q.set("waypoints", stops.slice(1, -1).map(at).join("|"));
   }
   return `https://www.google.com/maps/dir/?${q}`;
 }
@@ -69,14 +89,26 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
   const framed = useRef<ReturnType<typeof keepFramed> | null>(null);
   const putMe = useRef<(at: Spot) => void>(() => {});
   const shown = useRef<TourAnswer | null>(null);
-  const ctx = useRef<TourContext>({ at: null, walk: [], me: null });
+  /** The line on the map, so the same route is never fetched or drawn twice. */
+  const drawn = useRef<{ key: string; coords: LngLat[] }>({ key: "", coords: [] });
+  const ctx = useRef<TourContext>({ at: null, walk: guide.tour, stop: -1, me: null });
   const askRef = useRef<(q: string) => void>(() => {});
   const stopListening = useRef<(() => void) | null>(null);
-  const turn = useRef(0);
   const asked = useRef(0);
+  /** Hands-free: what to do as they move, where they were last seen, whether anybody is talking, and whether the map may follow them. */
+  const moved = useRef<(me: Spot, accuracyM: number) => void>(() => {});
+  const seen = useRef<[Spot, number] | null>(null);
+  const talking = useRef({ guide: false, visitor: false, turn: 0 });
+  const tracking = useRef({ on: false, last: 0 });
+  const loud = useRef(true);
 
   const [lines, setLines] = useState<Line[]>([
-    { who: "guide", text: `Hi! I know ${data.places.length} places around ${data.town}. Tap the microphone and ask me something, or pick one of these.` },
+    {
+      who: "guide",
+      text: guide.tour.length
+        ? `Hi! This tour has ${guide.tour.length} stops around ${data.town}. Start it when you're ready, or ask me about any place on the map.`
+        : `Hi! I know ${data.places.length} places around ${data.town}. Tap the microphone and ask me something, or pick one of these.`,
+    },
   ]);
   const [chips, setChips] = useState<string[]>(guide.start);
   const [stops, setStops] = useState<TourPlace[]>([]);
@@ -84,9 +116,17 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
   const [hearing, setHearing] = useState(false);
   const [voice, setVoice] = useState({ in: false, out: false });
   const [aloud, setAloud] = useState(true);
+  const speakUp = (on: boolean) => {
+    loud.current = on;
+    setAloud(on);
+    if (!on) hush();
+  };
   const [listing, setListing] = useState(false);
   const [routeLabel, setRouteLabel] = useState("");
   const [mapDown, setMapDown] = useState(false);
+  /** Following a route with stops still to come. */
+  const [onRoute, setOnRoute] = useState(guide.tour.length > 1);
+  const [handsFree, setHandsFree] = useState(false);
 
   useEffect(() => {
     setVoice({ in: canListen(), out: canSpeak() });
@@ -96,58 +136,106 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
     };
   }, []);
 
-  /** Moves the map to match an answer. */
+  /** Moves the map to match an answer. Null for the map as it opens. */
   const show = useCallback(
-    async (a: TourAnswer) => {
+    async (a: TourAnswer | null) => {
       shown.current = a;
       const map = mapRef.current;
       if (!map?.getSource("walk")) return; // still loading: "load" replays the answer
-      const mine = ++turn.current;
-      const ids = a.ids;
-      const walk = ctx.current.walk ?? [];
+      const ids = a?.ids ?? [];
+      const { walk = [], stop = -1, me } = ctx.current;
       markers.current.forEach(({ el }, id) => {
-        const stop = walk.indexOf(id);
-        el.classList.toggle("is-on", ids.includes(id) && !a.overview);
+        const n = walk.indexOf(id);
+        el.classList.toggle("is-on", ids.includes(id) && !a?.overview);
         // Name tags on a handful of answers; on a planned walk the numbers do the job.
-        el.classList.toggle("is-named", !a.overview && !a.plan && (ids.indexOf(id) === 0 || (ids.length <= 3 && ids.includes(id))));
-        el.classList.toggle("is-dim", ids.length > 0 && !ids.includes(id) && stop < 0);
-        el.dataset.stop = stop >= 0 ? String(stop + 1) : "";
+        el.classList.toggle("is-named", !!a && !a.overview && !a.plan && (ids.indexOf(id) === 0 || (ids.length <= 3 && ids.includes(id))));
+        el.classList.toggle("is-dim", ids.length > 0 && !ids.includes(id) && n < 0);
+        el.classList.toggle("is-past", n >= 0 && n < stop);
+        el.dataset.stop = n >= 0 ? String(n + 1) : "";
       });
       regroup.current();
       box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       const source = map.getSource("walk") as GeoJSONSource;
       const spots = ids.map((id) => guide.place(id)!).filter(Boolean);
+      // Directions take the route's place while they're the answer. After that it comes back.
+      const path: Spot[] = a?.route && !a.plan ? [...(a.fromMe && me ? [me] : []), ...spots] : walk.map((id) => guide.place(id)!);
+      const straight = path.map(spotOf);
+      const whole = !!a?.route && path.length > 1;
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const flat = data.travel === "driving";
       const frame = (coords: LngLat[]) => {
         const [w, s, e, n] = bboxOf(coords);
-        framed.current?.frame((duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current, a.route), maxZoom: 16.4, pitch: flat ? 0 : 30, bearing: 0, duration }), still ? 0 : 1400);
+        framed.current?.frame(
+          (duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current, path.length > 1, !!a && !a.plan && !a.overview), maxZoom: 16.4, pitch: data.travel === "driving" ? 0 : 30, bearing: 0, duration }),
+          still ? 0 : 1400,
+        );
       };
-      const path = [...(a.fromMe && ctx.current.me ? [ctx.current.me] : []), ...spots];
-      if (a.route && path.length > 1) {
-        const straight = path.map((p) => [p.lng, p.lat] as LngLat);
-        frame(straight);
-        source.setData(line(straight));
-        setRouteLabel("");
-        const r = (await fetch(`/api/route?mode=${data.travel}&stops=${path.map((p) => `${p.lng},${p.lat}`).join(";")}`)
-          .then((res) => (res.ok ? res.json() : null))
-          .catch(() => null)) as RouteResult | null;
-        if (mine !== turn.current || !r?.coords?.length) return;
-        source.setData(line(r.coords));
-        frame(r.coords);
-        setRouteLabel(`${r.approximate ? "About " : ""}${formatDistance(r.distanceM)}${r.durationS ? `, ${formatDuration(r.durationS)}` : ""} ${data.travel === "driving" ? "by car" : "on foot"}`);
+      if (whole) frame(straight);
+      else if (spots.length === 1) {
+        framed.current?.release(); // a resize already keeps the middle of the map where it is
+        map.flyTo({ center: spotOf(spots[0]), zoom: 16.6, pitch: 50, bearing: -18, duration: still ? 0 : 1800, essential: true });
+      } else if (spots.length) frame(spots.map(spotOf));
+
+      const key = straight.join(" ");
+      if (key === drawn.current.key) {
+        if (whole) frame(drawn.current.coords);
         return;
       }
-      if (!walk.length) {
-        source.setData({ type: "FeatureCollection", features: [] });
-        setRouteLabel("");
+      drawn.current = { key, coords: straight };
+      source.setData(path.length > 1 ? line(straight) : EMPTY);
+      setRouteLabel("");
+      if (path.length < 2) return;
+      const r = (await fetch(`/api/route?mode=${data.travel}&stops=${straight.join(";")}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)) as RouteResult | null;
+      if (drawn.current.key !== key) return;
+      if (!r?.coords?.length) {
+        drawn.current = { key: "", coords: [] }; // try again next time
+        return;
       }
-      if (spots.length === 1) {
-        framed.current?.release(); // a resize already keeps the middle of the map where it is
-        map.flyTo({ center: [spots[0].lng, spots[0].lat], zoom: 16.6, pitch: 50, bearing: -18, duration: still ? 0 : 1800, essential: true });
-      } else if (spots.length) frame(spots.map((p) => [p.lng, p.lat]));
+      drawn.current.coords = r.coords;
+      source.setData(line(r.coords));
+      if (whole && shown.current === a) frame(r.coords);
+      setRouteLabel(`${r.approximate ? "About " : ""}${formatDistance(r.distanceM)}${r.durationS ? `, ${formatDuration(r.durationS)}` : ""} ${data.travel === "driving" ? "by car" : "on foot"}`);
     },
     [data, guide],
+  );
+
+  /** Once it's quiet again, looks at where they are: they may have reached a stop while somebody was talking. */
+  const lookAgain = useCallback(() => void window.setTimeout(() => seen.current && moved.current(...seen.current), 400), []);
+
+  /** Puts an answer on the screen, on the map and in the air. */
+  const give = useCallback(
+    (a: TourAnswer, silent = false) => {
+      ctx.current = nextContext(ctx.current, a);
+      const { walk = [], stop = -1 } = ctx.current;
+      setListing(false);
+      setLines((l) => [...l.slice(-7), { who: "guide", text: a.text }]);
+      setChips(a.chips ?? guide.start);
+      const spots = a.ids.map((id) => guide.place(id)!);
+      setStops(a.overview ? [] : a.plan ? spots.slice(0, spots.length > LINK_STOPS ? 1 : LINK_STOPS) : a.route ? spots.slice(-1) : spots.length === 1 ? spots : []);
+      setOnRoute(walk.length > 1 && stop < walk.length - 1);
+      if (a.handsFree !== undefined) setHandsFree(a.handsFree);
+      tracking.current = { on: a.stop !== undefined || !!a.plan || !!a.handsFree, last: 0 };
+      try {
+        if (stop >= 0) sessionStorage.setItem(placeKept(data), JSON.stringify([walk, stop]));
+        else sessionStorage.removeItem(placeKept(data));
+      } catch {
+        /* storage is off: a reload starts from the top */
+      }
+      if (a.quiet) hush();
+      const mine = ++talking.current.turn;
+      talking.current.guide = !a.quiet;
+      const done = () => {
+        if (talking.current.turn !== mine) return;
+        talking.current.guide = false;
+        lookAgain();
+      };
+      if (silent || a.quiet) done();
+      else if (loud.current) say(a.text, done);
+      else window.setTimeout(done, a.text.length * 50); // long enough to read it
+      void show(a);
+    },
+    [data, guide, lookAgain, show],
   );
 
   const ask = useCallback(
@@ -155,10 +243,9 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       const q = question.trim();
       if (!q) return;
       const mine = ++asked.current;
-      const add = (...more: Line[]) => setLines((l) => [...l.slice(-7), ...more]);
       setListing(false);
       setDraft("");
-      add({ who: "you", text: q });
+      setLines((l) => [...l.slice(-7), { who: "you", text: q }]);
       let a = guide.answer(q, ctx.current);
       if (a.needs === "location") {
         setChips([]);
@@ -168,21 +255,75 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
           ctx.current = { ...ctx.current, me };
           putMe.current(me);
           a = guide.answer(q, ctx.current);
-        } else a = { ...a, text: `I can't see your location. Tell me a place you're next to instead, like "what's near ${data.places[0].name}?"` };
+        } else a = { ...a, text: `I can't see your location. ${a.otherwise ?? `Tell me a place you're next to instead, like "what's near ${data.places[0].name}?"`}` };
       }
-      ctx.current = nextContext(ctx.current, a);
-      add({ who: "guide", text: a.text });
-      setChips(a.chips ?? guide.start);
-      const spots = a.ids.map((id) => guide.place(id)!);
-      setStops(a.overview ? [] : a.plan ? spots : a.route ? spots.slice(-1) : spots.length === 1 ? spots : []);
-      if (aloud) say(a.text);
-      void show(a);
+      give(a);
     },
-    [aloud, data, guide, show],
+    [data, give, guide],
   );
   useEffect(() => {
     askRef.current = (q) => void ask(q);
-  }, [ask]);
+    moved.current = (me, accuracyM) => {
+      ctx.current = { ...ctx.current, me };
+      putMe.current(me);
+      if (talking.current.guide || talking.current.visitor) return; // never over anybody's voice
+      const there = guide.arrive(ctx.current, accuracyM);
+      if (there) return give(there);
+      // Between stops, keep them and the next one in view, until they move the map themselves.
+      const { walk = [], stop = -1 } = ctx.current;
+      const [last, next] = [guide.place(walk[stop]), guide.place(walk[stop + 1])];
+      const map = mapRef.current;
+      if (!map || !next || !tracking.current.on || performance.now() - tracking.current.last < 5000) return;
+      if (last && haversineM(spotOf(me), spotOf(last)) < (data.travel === "driving" ? 200 : 60)) return;
+      tracking.current.last = performance.now();
+      const [w, s, e, n] = bboxOf([spotOf(me), spotOf(next)]);
+      framed.current?.frame((duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current, true), maxZoom: 16.4, pitch: 0, bearing: 0, duration }), 1000);
+    };
+  }, [ask, data, give, guide]);
+
+  // Hands-free: watch where they are and keep the screen on, because a phone that goes dark stops telling us.
+  useEffect(() => {
+    if (!handsFree) return;
+    let gone = false;
+    let lock: WakeLockSentinel | undefined;
+    const stayAwake = async () => {
+      if (document.visibilityState !== "visible") return;
+      const got = await navigator.wakeLock?.request("screen").catch(() => undefined);
+      if (gone) void got?.release();
+      else lock = got;
+    };
+    void stayAwake();
+    document.addEventListener("visibilitychange", stayAwake);
+    const watch = navigator.geolocation.watchPosition(
+      (p) => {
+        seen.current = [{ lng: p.coords.longitude, lat: p.coords.latitude }, p.coords.accuracy];
+        moved.current(...seen.current);
+      },
+      undefined,
+      { enableHighAccuracy: true, maximumAge: 3000 },
+    );
+    return () => {
+      gone = true;
+      seen.current = null;
+      navigator.geolocation.clearWatch(watch);
+      document.removeEventListener("visibilitychange", stayAwake);
+      void lock?.release();
+    };
+  }, [handsFree]);
+
+  // Phones drop pages they aren't showing. Coming back shouldn't mean starting the tour again.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    try {
+      const [walk, stop] = JSON.parse(sessionStorage.getItem(placeKept(data)) ?? "[]") as unknown[];
+      const back = guide.resume(walk, stop);
+      if (back) give(back, true);
+    } catch {
+      /* nothing kept, or it can't be read */
+    }
+  }, [data, give, guide]);
 
   // Keep the start of the newest answer in view: on a phone a long one doesn't fit.
   useEffect(() => {
@@ -204,14 +345,17 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       const ml = await import("maplibre-gl");
       if (gone) return;
       ml.setWorkerUrl(`/vendor/maplibre-gl-worker.mjs?v=${ml.getVersion()}`);
-      const [w, s, e, n] = bboxOf(data.places.map((p) => [p.lng, p.lat]));
+      const [w, s, e, n] = bboxOf(data.places.map(spotOf));
       const room = Math.max(0.12, (e - w) * 0.8, (n - s) * 0.8);
+      // A tour opens on its stops; its extras can be a pan away.
+      const [ow, os, oe, on] = guide.tour.length ? bboxOf(guide.tour.map((id) => spotOf(guide.place(id)!))) : [w, s, e, n];
+      const opening = { padding: pad(el, guide.tour.length > 0), maxZoom: 16 };
       try {
         map = new ml.Map({
           container: el,
           style: dayStyle(),
-          bounds: [w, s, e, n],
-          fitBoundsOptions: { padding: pad(el), maxZoom: 16 },
+          bounds: [ow, os, oe, on],
+          fitBoundsOptions: opening,
           maxZoom: 18.5,
           maxBounds: [
             [Math.max(-180, w - room), Math.max(-85, s - room)],
@@ -228,25 +372,29 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       }
       const m = map;
       framed.current = keepFramed(m);
-      framed.current.hold((duration) => m.fitBounds([w, s, e, n], { padding: pad(el), maxZoom: 16, duration }));
+      framed.current.hold((duration) => m.fitBounds([ow, os, oe, on], { ...opening, duration }));
       m.addControl(new ml.NavigationControl({ visualizePitch: true }), "top-right");
-      let meMarker: MLMarker | null = null;
+      const dot = document.createElement("div");
+      dot.className = "tour-me";
+      dot.setAttribute("role", "img");
+      dot.setAttribute("aria-label", "You are here");
+      const meMarker = new ml.Marker({ element: dot });
       putMe.current = (at) => {
-        meMarker?.remove();
-        const dot = document.createElement("div");
-        dot.className = "tour-me";
-        dot.setAttribute("role", "img");
-        dot.setAttribute("aria-label", "You are here");
         // Someone trying it from another city is off this map; the guide says so in words.
-        if (at.lng > w - room && at.lng < e + room && at.lat > s - room && at.lat < n + room) meMarker = new ml.Marker({ element: dot }).setLngLat([at.lng, at.lat]).addTo(m);
+        if (at.lng > w - room && at.lng < e + room && at.lat > s - room && at.lat < n + room) meMarker.setLngLat([at.lng, at.lat]).addTo(m);
+        else meMarker.remove();
       };
+      const letGo = () => (tracking.current.on = false);
+      m.on("dragstart", letGo);
+      m.on("wheel", letGo);
       m.on("load", () => {
-        m.addSource("walk", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        m.addSource("walk", { type: "geojson", data: EMPTY });
+        drawn.current = { key: "", coords: [] };
         const round = { "line-cap": "round", "line-join": "round" } as const;
         m.addLayer({ id: "walk-edge", type: "line", source: "walk", layout: round, paint: { "line-color": "#ffffff", "line-width": 9 } }, "street-names");
         m.addLayer({ id: "walk", type: "line", source: "walk", layout: round, paint: { "line-color": readable(data.colors?.main ?? "#0b7285"), "line-width": 5 } }, "street-names");
         mapRef.current = m;
-        if (shown.current) void show(shown.current);
+        void show(shown.current);
         // The credits stay open for a few seconds, then fold into their "i" button.
         window.setTimeout(() => el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 5000);
       });
@@ -268,33 +416,38 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
         pins.set(p.id, { el: pin, marker: new ml.Marker({ element: pin, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(m) });
       }
 
-      // Pins that would sit on top of each other become one numbered pin until you zoom in.
+      // Pins that would sit on top of each other become one until you zoom in: "3" for three places,
+      // "4–6" for those stops of a route.
       const badges = new Map<string, MLMarker>();
       regroup.current = () => {
         const a = shown.current;
-        const keep = new Set([...(a && !a.overview ? a.ids : []), ...(ctx.current.walk ?? [])]);
-        const { clusters } = clusterPoints(data.places.filter((p) => !keep.has(p.id)), m.getZoom(), 26);
+        const { walk = [] } = ctx.current;
+        const alone = new Set(a && !a.overview && !a.plan ? a.ids : []);
+        const loose = data.places.filter((p) => !alone.has(p.id));
+        const clusters = [loose.filter((p) => !walk.includes(p.id)), loose.filter((p) => walk.includes(p.id))].flatMap((group, i) =>
+          clusterPoints(group, m.getZoom(), i ? 30 : 26).clusters.map((c) => ({ ...c, stops: i ? ranges(c.members.map((x) => walk.indexOf(x.id) + 1)) : "" })),
+        );
         const grouped = new Set(clusters.flatMap((c) => c.members.map((x) => x.id)));
         pins.forEach(({ el: pin }, id) => pin.classList.toggle("is-grouped", grouped.has(id)));
-        const live = new Set(clusters.map((c) => c.key));
+        const live = new Set(clusters.map((c) => c.stops + c.key));
         for (const [key, marker] of badges)
           if (!live.has(key)) {
             marker.remove();
             badges.delete(key);
           }
         for (const c of clusters) {
-          if (badges.has(c.key)) continue;
+          if (badges.has(c.stops + c.key)) continue;
           const badge = document.createElement("button");
           badge.type = "button";
-          badge.className = "tour-group";
-          badge.textContent = String(c.members.length);
-          badge.setAttribute("aria-label", `${c.members.length} places here. Zoom in.`);
+          badge.className = `tour-group ${c.stops && "is-stops"}`;
+          badge.textContent = c.stops || String(c.members.length);
+          badge.setAttribute("aria-label", c.stops ? `Stops ${c.stops}. Zoom in.` : `${c.members.length} places here. Zoom in.`);
           badge.addEventListener("click", (ev) => {
             ev.stopPropagation();
             const [bw, bs, be, bn] = bboxOf(c.members.map((x) => [x.lng, x.lat]));
             m.fitBounds([bw, bs, be, bn], { padding: pad(el), maxZoom: 17 });
           });
-          badges.set(c.key, new ml.Marker({ element: badge, anchor: "center" }).setLngLat([c.lng, c.lat]).addTo(m));
+          badges.set(c.stops + c.key, new ml.Marker({ element: badge, anchor: "center" }).setLngLat([c.lng, c.lat]).addTo(m));
         }
       };
       regroup.current();
@@ -314,7 +467,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       pins.clear();
       map?.remove();
     };
-  }, [data, kinds, show, variant]);
+  }, [data, guide, kinds, show, variant]);
 
   const talk = () => {
     if (hearing) {
@@ -325,15 +478,21 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
     unlockSpeech();
     hush();
     setHearing(true);
+    talking.current.visitor = true;
     const problem = (kind: string) => setLines((l) => [...l.slice(-7), { who: "guide", text: HEARING[kind] ?? HEARING.unavailable }]);
     stopListening.current = listen({
       onPartial: setDraft,
       onHeard: (alternatives) => void ask(alternatives[0]),
       onError: problem,
-      onEnd: () => setHearing(false),
+      onEnd: () => {
+        setHearing(false);
+        talking.current.visitor = false;
+        lookAgain();
+      },
     });
     if (!stopListening.current) {
       setHearing(false);
+      talking.current.visitor = false;
       problem("unavailable");
     }
   };
@@ -344,12 +503,14 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
 
   const groups = useMemo(() => {
     const by = new Map<string, TourPlace[]>();
+    if (guide.tour.length) by.set("The tour", guide.tour.map((id) => guide.place(id)!));
     for (const p of data.places) {
+      if (guide.tour.includes(p.id)) continue;
       const key = p.area ?? kinds.get(p.kind)?.label ?? "places";
       by.set(key, [...(by.get(key) ?? []), p]);
     }
     return [...by].map(([label, places]) => ({ label: label[0].toUpperCase() + label.slice(1), places }));
-  }, [data, kinds]);
+  }, [data, guide, kinds]);
 
   const colors: Record<string, string> = {};
   if (data.colors?.main) colors["--sea"] = readable(data.colors.main);
@@ -362,7 +523,24 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
     <div className={`tour tour--${variant}`} style={colors as CSSProperties}>
       <div className="tour__map">
         <div ref={box} className="tour__canvas" role="application" aria-label={`Map of ${data.town}`} />
-        {routeLabel && <p className="tour__walk">{routeLabel}</p>}
+        <div className="tour__route">
+          {routeLabel && <p className="tour__walk">{routeLabel}</p>}
+          {onRoute && !mapDown && (
+            <button
+              type="button"
+              className="tour__free"
+              aria-pressed={handsFree}
+              title={handsFree ? "Speaking up as you reach each stop" : "Speak up when I reach a stop"}
+              onClick={() => {
+                if (!handsFree) speakUp(true);
+                press(handsFree ? "Turn off hands-free" : "Hands-free");
+              }}
+            >
+              <Icon name="speaker" size={17} />
+              Hands-free{handsFree ? " is on" : ""}
+            </button>
+          )}
+        </div>
         <button type="button" className="tour__locate" onClick={() => press("What's near me?")} aria-label="What's near me?" title="What's near me?">
           <Icon name="target" size={20} />
         </button>
@@ -386,10 +564,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
               aria-pressed={!aloud}
               aria-label={aloud ? "Voice on" : "Voice off"}
               title={aloud ? "Voice on" : "Voice off"}
-              onClick={() => {
-                if (aloud) hush();
-                setAloud(!aloud);
-              }}
+              onClick={() => speakUp(!aloud)}
             >
               <Icon name={aloud ? "speaker" : "speakerOff"} size={18} />
             </button>
@@ -405,7 +580,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
                 {g.places.map((p) => (
                   <li key={p.id}>
                     <button type="button" onClick={() => press(`Tell me about ${p.name}`)}>
-                      <i style={{ background: kinds.get(p.kind)?.color }} aria-hidden="true" />
+                      {guide.tour.includes(p.id) ? <b>{guide.tour.indexOf(p.id) + 1}</b> : <i style={{ background: kinds.get(p.kind)?.color }} aria-hidden="true" />}
                       <span>
                         {p.name}
                         {p.address && <small>{p.address}</small>}

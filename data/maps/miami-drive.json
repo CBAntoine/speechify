@@ -37,8 +37,8 @@
     "label": "Tours",
     "url": "https://mdpl.org/tours/"
    },
-   "lng": -80.13034,
-   "lat": 25.78029
+   "lng": -80.13056,
+   "lat": 25.78033
   },
   {
    "id": "south-pointe-park",
@@ -131,8 +131,8 @@
     "label": "Visit",
     "url": "https://freedomtower.mdc.edu/"
    },
-   "lng": -80.18971,
-   "lat": 25.78031
+   "lng": -80.18941,
+   "lat": 25.7804
   },
   {
    "id": "bayside-marketplace",
@@ -320,8 +320,8 @@
     "rain"
    ],
    "area": "Coconut Grove",
-   "lng": -80.24204,
-   "lat": 25.72864
+   "lng": -80.24202,
+   "lat": 25.72828
   },
   {
    "id": "venetian-pool",
@@ -344,8 +344,8 @@
     "label": "Tickets",
     "url": "https://www.coralgables.com/attractions/venetian-pool"
    },
-   "lng": -80.27316,
-   "lat": 25.74578
+   "lng": -80.27339,
+   "lat": 25.74602
   },
   {
    "id": "the-biltmore",

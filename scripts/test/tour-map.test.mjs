@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { checkMap, contrast, guessKind, hasHouseNumber, packMap, readRows, readable, spotIn, toPlaces, unpackMap } from "../../src/lib/tour-map.ts";
+import { checkMap, contrast, guessKind, hasHouseNumber, packMap, readRows, readable, spotIn, toPlaces, toStops, unpackMap } from "../../src/lib/tour-map.ts";
 
 const MAPS = new URL("../../data/maps/", import.meta.url);
 const load = (slug) => JSON.parse(readFileSync(new URL(`${slug}.json`, MAPS), "utf8"));
@@ -23,6 +23,29 @@ test("reads a spreadsheet with its own headings, quotes and commas", () => {
   assert.equal(rows.length, 2);
   assert.deepEqual(rows[0], { name: "The Old Mill, East", address: "1 River Rd, Oldtown", line: 'Built in 1840. "Haunted", they say.', kind: "sight", says: ["the mill"], url: "https://example.org" });
   assert.equal(rows[1].kind, undefined);
+});
+
+test("reads a tour out of a spreadsheet, however its columns are laid out", () => {
+  const order = (text) => {
+    const rows = readRows(text).map((r) => ({ lng: 1, lat: 2, ...r }));
+    return toStops(rows, toPlaces(rows));
+  };
+  assert.deepEqual(order("Stop number,Name,Address\n2,Pier,\"Pier Rd, Oldtown\"\n1,Mill,1 River Rd\n,Toilets,2 High St"), ["mill", "pier"], "no number, no stop");
+  assert.deepEqual(order("Stop,Name,Description\nStop 1,Mill,Old.\nStop 2,Pier,Long; windy."), ["mill", "pier"], "a stop with a name is a number");
+  assert.deepEqual(order("#\tplace\n10\tMill\n9.\tPier\n11\tInn"), ["pier", "mill", "inn"]);
+  assert.deepEqual(readRows("Order;Name;Address\n1;Mill;1 River Rd, Oldtown\n2;Pier;")[0], { name: "Mill", address: "1 River Rd, Oldtown", line: "", stop: 1 }, "what Excel saves in half of Europe");
+  assert.equal(readRows("Stop,Address\nMill,1 River Rd")[0].name, "Mill", "a stop on its own is a name");
+  assert.equal(order("Name,Address\nMill,1 River Rd\nPier,"), undefined);
+  assert.equal(order("Order,Name\n1,Mill\n,Pier"), undefined, "one stop isn't a tour");
+});
+
+test("checks the stops of a tour", () => {
+  const map = load("south-beach");
+  const [a, b] = map.places.map((p) => p.id);
+  assert.deepEqual(checkMap({ ...map, stops: [a, b] }), []);
+  assert.match(checkMap({ ...map, stops: [a] }).join(), /at least two stops/);
+  assert.match(checkMap({ ...map, stops: [a, "gone"] }).join(), /stops at "gone", which isn't on the map/);
+  assert.match(checkMap({ ...map, stops: [a, b, a] }).join(), /twice/);
 });
 
 test("reads rows pasted from a sheet, typed lines and a bare list of names", () => {
@@ -87,6 +110,12 @@ test("a preview survives the trip through a link", async () => {
   assert.equal(back.name, map.name);
   assert.equal(back.colors.main, "#123456");
   assert.deepEqual(back.places.map((p) => [p.name, p.line, p.kind, p.lng]), map.places.map((p) => [p.name, p.line, p.kind, p.lng]));
+  assert.equal(back.stops, undefined);
+  assert.deepEqual(back.start, map.start);
+  const tour = ["south-pointe-pier", "carlyle", "art-deco-center"];
+  const led = await unpackMap(await packMap({ ...map, stops: tour }));
+  assert.deepEqual(led.stops.map((id) => led.places.find((p) => p.id === id).name), tour.map((id) => map.places.find((p) => p.id === id).name));
+  assert.deepEqual(checkMap(led), []);
 });
 
 test("a link somebody tampered with can't do harm", async () => {
@@ -105,6 +134,11 @@ test("a link somebody tampered with can't do harm", async () => {
   assert.equal(m.places[0].hours, undefined, "no time zone, no opening hours");
   assert.deepEqual(m.colors, {});
   assert.equal(await unpackMap(await pack({ p: [["x", "", "a".repeat(200_000), "", 1, 2]] })), null, "a small link that unpacks into something huge");
+  const odd = await unpackMap(await pack({ s: [2, 2, 99, "1", -1, null, 0], q: ["Start\u0000 here", 5, "x".repeat(200), "c", "d"], p: [["A", "", "a", "", 1, 2], ["B", "", "b", "", 999, 2], ["C", "", "c", "", 1, 2]] }));
+  assert.deepEqual(odd.stops, ["c", "a"], "each stop once, in order, and only real ones");
+  assert.deepEqual(checkMap({ ...odd, slug: "x", name: "x", town: "x" }), []);
+  assert.ok(odd.start.length <= 3 && odd.start.every((q) => typeof q === "string" && q.length <= 60 && !/[\u0000-\u001f]/.test(q)));
+  assert.equal((await unpackMap(await pack({ s: "nope", q: { a: 1 }, p: [["A", "", "a", "", 1, 2]] }))).stops, undefined);
 });
 
 test("takes a spot from coordinates or a full map link", () => {

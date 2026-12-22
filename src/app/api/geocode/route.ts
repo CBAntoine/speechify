@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/lib/site";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
-import { FLORIDA_BBOX, fromNominatim, type GeocodeHit, type NominatimHit } from "@/lib/geo-utils";
+import { ROUTERS } from "@/lib/server/routers";
+import { FLORIDA_BBOX, fromNominatim, frontDoor, roadOf, type GeocodeHit, type NearbyWay, type NominatimHit } from "@/lib/geo-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,22 @@ async function politeFetch(url: string) {
     headers: { "User-Agent": `${SITE.name}/1.0 (+${SITE.url})`, Referer: SITE.url, "Accept-Language": "en" },
     signal: AbortSignal.timeout(7000),
   });
+}
+
+/** Moves a building's pin to its side of the street, for maps that send people there. Best effort. */
+async function atTheDoor(hit: GeocodeHit, road: string | undefined): Promise<GeocodeHit> {
+  if (!road) return hit;
+  try {
+    const res = await fetch(`${ROUTERS.walking}/nearest/v1/driving/${hit.lng},${hit.lat}?number=50`, {
+      headers: { "User-Agent": `${SITE.name}/1.0 (+${SITE.url})`, Referer: SITE.url },
+      signal: AbortSignal.timeout(3000),
+    });
+    const { waypoints = [] } = (res.ok ? await res.json() : {}) as { waypoints?: NearbyWay[] };
+    const [lng, lat] = frontDoor([hit.lng, hit.lat], road, waypoints);
+    return { ...hit, lng, lat };
+  } catch {
+    return hit;
+  }
 }
 
 export async function GET(req: Request) {
@@ -61,7 +78,8 @@ export async function GET(req: Request) {
     if (res.status >= 500) res = await politeFetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = (await res.json()) as NominatimHit[];
-    const results: GeocodeHit[] = fromNominatim(raw);
+    let results: GeocodeHit[] = fromNominatim(raw);
+    if (anywhere) results = await Promise.all(results.map((hit, i) => atTheDoor(hit, roadOf(raw[i]))));
     if (cache.size > 1000) cache.delete(cache.keys().next().value!);
     cache.set(key, results);
     return NextResponse.json({ ok: true, results }, { headers });

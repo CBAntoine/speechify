@@ -23,7 +23,7 @@ export default async function SharePage({ params }: Props) {
   const map = mapBySlug((await params).slug)!;
   const url = `${SITE.url}/m/${map.slug}`;
   const qr = qrPath(url);
-  const embed = `<iframe src="${SITE.url}/embed/${map.slug}" title="${map.name.replace(/"/g, "&quot;")}" width="100%" height="640" style="border:0;border-radius:16px" allow="microphone; geolocation" loading="lazy"></iframe>`;
+  const embed = `<iframe src="${SITE.url}/embed/${map.slug}" title="${map.name.replace(/"/g, "&quot;")}" width="100%" height="640" style="border:0;border-radius:16px" allow="microphone; geolocation; screen-wake-lock" loading="lazy"></iframe>`;
   return (
     <div className="kit">
       <header className="kit__top">

@@ -190,6 +190,10 @@ export interface Asked {
   label: string;
   /** Only spans that run past this minute count: "what's open tonight?" */
   after?: number;
+  /** Only spans that start before this minute count: "what opens before 9?" */
+  before?: number;
+  /** Open at this very minute: "what's open at 10 pm?" */
+  minute?: number;
   /** Asked about the evening, so closing time is all that matters. */
   evening?: boolean;
 }
@@ -198,10 +202,61 @@ const MONTH_WORD = MONTH_NAMES.map((m) => `${m.slice(0, 3)}(?:${m.slice(3)})?`.t
 /** The day a question is about, from plain lowercase words. Null when it's about right now. */
 export function dayAsked(t: string, at: Clock): Asked | null {
   const day = whichDay(t, at);
-  if (!/\b(tonight|evenings?|late|at night)\b/.test(t)) return day;
+  if (!/\b(tonight|evenings?|late|at night)\b/.test(t) || /\b(how|too) late\b/.test(t)) return day;
   const evening = { after: 19 * 60, evening: true };
   if (!day?.days) return { days: 0, label: "this evening", ...evening };
   return { days: day.days, label: /\d/.test(day.label) ? day.label.replace(/^on /, "on the evening of ") : `${day.label} evening`, ...evening };
+}
+
+const HOURS = "one two three four five six seven eight nine ten eleven twelve".split(" ");
+const HOUR = `(\\d{1,2}|${HOURS.join("|")})`;
+const NOT_A_TIME = `(?! ?(?:hours?|hrs?|minutes?|mins?|people|places|stops?|days?|miles?|km|blocks|of|${MONTH_WORD})\\b)`;
+const TIME_SAID = new RegExp(`\\b(?:(at|from|by|after|past|until|till?|before) )?(?:(noon|midday|midnight)|${HOUR}(?: ([0-5]\\d))?(?: ?oclock| o clock)?(?: ?(am|pm|a m|p m))?)\\b${NOT_A_TIME}`, "g");
+const hourOf = (h: string) => HOURS.indexOf(h) + 1 || Number(h);
+
+/** The time of day a question is about: "at 10 pm", "after midnight", "before 9", "open late". Null when it doesn't name one. */
+export function timeAsked(text: string, at: Clock): Asked | null {
+  const t = text
+    .replace(new RegExp(`(?:\\b(at|by|after|until|till|before) )?\\b(half|quarter) (past|to) ${HOUR}\\b`, "g"), (_, how = "at", part, side, h) => `${how} ${side === "to" ? hourOf(h) - 1 || 12 : hourOf(h)} ${part === "half" ? 30 : side === "to" ? 45 : 15}`)
+    .replace(/\b(\d{1,2})([0-5]\d) ?(am|pm|a m|p m)\b/g, "$1 $2 $3");
+  const day = whichDay(t, at);
+  const on = day?.days ? `${day.label} ` : "";
+  /** That day, or tomorrow if the time they mean has gone by. */
+  const next = (minute: number) => (day ? { days: day.days, on } : minute > at.minute ? { days: 0, on } : { days: 1, on: "tomorrow " });
+  const past = (minute: number, label: string): Asked => ({ days: day?.days ?? 0, label: on + label, after: day?.days ? minute : Math.max(minute, at.minute), evening: true });
+
+  if (/\b(24 hours|24 7|all night|round the clock|around the clock)\b/.test(t)) return past(MINUTES + 180, "all night");
+  for (const [, how = "", word, h, m = "0", half] of t.matchAll(TIME_SAID)) {
+    if (!word && ((!how && !half) || hourOf(h) > 24)) continue;
+    const morning = ((hourOf(h) || 0) % 12) * 60 + Number(m);
+    const afternoon = morning + 720;
+    const daytime = morning >= 480 ? morning : afternoon;
+    const minute = word
+      ? word === "midnight" ? MINUTES : 720
+      : half
+        ? half[0] === "a" ? morning : afternoon
+        : hourOf(h) > 12
+          ? hourOf(h) * 60 + Number(m)
+          : /\bmorning\b/.test(t) || (morning >= 360 && (how === "before" || /\bopens (at|by|before)\b/.test(t)))
+            ? morning
+            : /\b(afternoon|evening|tonight|night)\b/.test(t)
+              ? morning < 60 ? morning + MINUTES : afternoon
+              : day?.days
+                ? daytime
+                : ([morning, afternoon].find((x) => x >= 420 && x > at.minute) ?? daytime);
+    // The small hours belong to the night before.
+    const small = minute < 300 && (!!day || minute <= at.minute) ? minute + MINUTES : minute;
+    const time = sayTime(minute);
+    if (how === "after" || how === "past") return past(small, `past ${time}`);
+    if (/^til?l?$|^until$/.test(how)) return { ...past(small - 1, `until ${time}`), before: small };
+    if (how === "before") return { days: next(minute).days, label: `${next(minute).on}before ${time}`, before: minute };
+    const night = small >= MINUTES;
+    const when = night ? { days: (day?.days ?? 0) + 1, on } : next(minute);
+    return { days: when.days, label: `${when.on}${how === "by" ? "by" : "at"} ${time}`, minute: small % MINUTES };
+  }
+  if (/\blate\b(?! (?:lunch|breakfast|brunch|morning|afternoon|start|checkout|check out)\b)/.test(t) && !/\b(how|too) late\b/.test(t)) return past(21 * 60, "past 9 pm");
+  if (/\bopens? early\b|\bearly (?:opening|morning|in the morning)\b/.test(t)) return { days: next(540).days, label: `${next(540).on}before 9 am`, before: 540 };
+  return null;
 }
 
 function whichDay(t: string, at: Clock): Asked | null {
@@ -236,7 +291,15 @@ function whichDay(t: string, at: Clock): Asked | null {
 
 /** "10 am to 4:30 pm" on the day asked about, or "until 9 pm" for the evening. Empty when it's closed then. */
 export function timesOn(week: Week, at: Clock, asked: Asked): string {
-  const spans = hoursOn(week, at, asked.days).filter(([, b]) => b > (asked.after ?? 0));
-  if (spans.some(([a, b]) => a === 0 && b >= MINUTES)) return "all day";
-  return spans.length && asked.evening ? `until ${sayTime(spans.at(-1)![1])}` : sayTimes(spans);
+  const day = hoursOn(week, at, asked.days);
+  if (day.some(([a, b]) => a === 0 && b >= MINUTES)) return "all day";
+  if (asked.minute !== undefined) {
+    const date = at.date && new Date(Date.parse(at.date) + asked.days * 86_400_000).toISOString().slice(0, 10);
+    const until = openUntil(week, { day: (at.day + asked.days) % 7, minute: asked.minute, date });
+    return until === null ? "" : `until ${sayTime(until)}`;
+  }
+  const spans = day.filter(([a, b]) => b > (asked.after ?? 0) && a < (asked.before ?? Infinity));
+  if (!spans.length) return "";
+  if (asked.evening) return `until ${sayTime(spans.at(-1)![1])}`;
+  return asked.before ? `from ${sayTime(spans[0][0])}` : sayTimes(spans);
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createTourGuide, nextContext } from "../../src/lib/tour-brain.ts";
+import { createTourGuide, nextContext, reached } from "../../src/lib/tour-brain.ts";
 
 const map = JSON.parse(readFileSync(new URL("../../data/maps/south-beach.json", import.meta.url), "utf8"));
 const guide = createTourGuide(map);
@@ -82,6 +82,10 @@ test("answers questions about opening times, and only when it knows them", () =>
   assert.match(at("when does the noodle bar open").text, /don't have opening times for Noodle Bar/);
   assert.match(at("tell me about the lighthouse").text, /Usually open until 5 pm\.$/);
   assert.match(createTourGuide({ ...region, timezone: undefined }).answer("what's open now").text, /don't have opening times/);
+  assert.match(at("what's open at 10 pm?").text, /^None of the \d+ places I have opening times for is open at 10 pm/, "not what's open now");
+  assert.match(at("is the lighthouse open at 4:30?").text, /usually open at 4:30 pm, until 5 pm\. Usual hours/);
+  assert.match(at("is the lighthouse open until 8?").text, /not open until 8 pm\. Usual hours/);
+  assert.match(at("is Starbucks open at 9 am?").text, /isn't one of the/);
 });
 
 test("works from where the visitor is standing, once they've said so", () => {
@@ -273,17 +277,170 @@ test("finds its way around a festival: numbered booths, gates and rows", () => {
   assert.match(ask("how far is it").text, /^Where to\?/);
 });
 
+// ---------- The owner's own tour: a set route, stop by stop ----------
+const ROUTE = ["wynwood-walls", "freedom-tower", "bayside-marketplace", "domino-park", "vizcaya-museum-and-gardens"];
+const touring = createTourGuide({ ...miami, start: undefined, stops: ROUTE }, () => new Date("2026-12-23T18:00:00Z")); // a Wednesday, 1 pm
+/** Talks to the guide the way the page does: each answer sets the scene for the next question. */
+function talk(guide, more = {}) {
+  let ctx = { at: null, walk: guide.tour, stop: -1, me: null, ...more };
+  const take = (a) => {
+    if (a) ctx = nextContext(ctx, a);
+    return a;
+  };
+  return {
+    say: (q) => take(guide.answer(q, ctx)),
+    /** The visitor moves. */
+    go: (lng, lat, accuracy = 10) => {
+      ctx = { ...ctx, me: { lng, lat } };
+      return take(guide.arrive(ctx, accuracy));
+    },
+    get ctx() {
+      return ctx;
+    },
+  };
+}
+const SPOT = Object.fromEntries(miami.places.map((p) => [p.id, [p.lng, p.lat]]));
+
+test("leads people along the owner's own route", () => {
+  assert.equal(touring.start[0], "Start the tour");
+  assert.match(touring.answer("hello").text, /This tour has 5 stops around Miami\. Say "start the tour"/);
+  const { say } = talk(touring);
+  const first = say("start the tour");
+  assert.deepEqual([first.route, first.plan, first.ids], [true, true, ROUTE]);
+  assert.match(first.text, /^The tour has 5 stops\. Stop 1 is Wynwood Walls, at 2516 NW 2nd Avenue\./);
+  assert.match(say("next stop").text, /^Stop 2 of 5, about \d+ minutes by car: Freedom Tower\./);
+  assert.match(say("what's next?").text, /^Stop 3 of 5, about \d+ minutes? by car: Bayside Marketplace\./, "by car on a driving tour, even to next door");
+  assert.match(say("go back").text, /^Stop 2 of 5/);
+  assert.match(say("how many stops are left?").text, /You're on stop 2 of 5, Freedom Tower\. 3 to go\. Next is Bayside Marketplace, about/);
+  assert.match(say("skip to Vizcaya").text, /^Stop 5 of 5.*That's the last stop\.$/);
+  assert.match(say("next stop").text, /That was the last stop/);
+  assert.match(say("next stop").text, /^Stop 1 of 5: Wynwood/, "and round again");
+});
+
+test("starting the tour can be said in plenty of ways, and planning still works", () => {
+  for (const q of ["start", "let's go", "begin the walk", "take the tour", "Give me a tour", "start over", "OK, start the route", "follow the trail", "I'm ready"]) assert.deepEqual([touring.answer(q).plan, touring.answer(q).ids], [true, ROUTE], q);
+  for (const q of ["plan me two hours", "a two hour tour", "plan a museum tour"]) {
+    const a = touring.answer(q);
+    assert.ok(a.plan && a.ids.join() !== ROUTE.join(), q);
+  }
+  assert.ok(touring.answer("what museums are on the tour").ids.includes("freedom-tower"));
+  assert.equal(touring.answer("what museums are on the tour").route, undefined);
+  assert.deepEqual(touring.answer("show me the route to the lighthouse", { at: "wynwood-walls" }).ids, ["wynwood-walls", "cape-florida-lighthouse"]);
+});
+
+test("a question along the way doesn't lose anyone's place", () => {
+  const { say, ctx } = talk(touring);
+  assert.equal(ctx.stop, -1);
+  const t = talk(touring);
+  t.say("start the tour");
+  t.say("next stop");
+  const lunch = t.say("where can I eat?");
+  assert.equal(lunch.chips[0], "Next stop", "the way back is always offered");
+  t.say("tell me about Vizcaya");
+  t.say("take me from Vizcaya to Domino Park");
+  t.say("we want to go to a museum");
+  assert.match(t.say("next stop").text, /^Stop 3 of 5/);
+  assert.match(t.say("we're at Domino Park now").text, /^Stop 4 of 5: Domino Park\./, "so that's where they are");
+  assert.match(t.say("say that again").text, /^Stop 4 of 5: Domino Park\./);
+  assert.match(t.say("next stop").text, /^Stop 5 of 5/);
+  t.say("stop the tour");
+  assert.deepEqual([t.ctx.stop, t.ctx.walk], [-1, ROUTE]);
+  // The same goes for a walk the guide planned itself.
+  const walk = talk(guide);
+  const planned = walk.say("plan me a two hour walk");
+  walk.say("where can I eat?");
+  assert.deepEqual(walk.say("next stop").ids, [planned.ids[1]]);
+  walk.say("end the walk");
+  assert.deepEqual(walk.ctx.walk, []);
+  assert.match(say("next stop").text, /^Stop 1 of 5/);
+});
+
+test("knows the stops by number", () => {
+  const t = talk(touring);
+  t.say("start the tour");
+  assert.match(t.say("stop 4").text, /^Stop 4 of 5, about \d+ minutes by car: Domino Park/);
+  assert.equal(t.say("tell me about stop five").ids[0], "vizcaya-museum-and-gardens");
+  assert.equal(t.ctx.stop, 3, "asking about a stop isn't going there");
+  assert.match(t.say("is stop 5 open on Tuesday?").text, /Vizcaya Museum and Gardens: closed on Tuesday/);
+  assert.match(t.say("how far is the last stop from the first stop").text, /Vizcaya|Wynwood/);
+  assert.match(t.say("skip to the second stop").text, /^Stop 2 of 5/);
+  assert.match(t.say("stop 12").text, /5 stops, so there's no stop 12/);
+  assert.equal(t.ctx.stop, 1);
+  assert.match(t.say("what are the stops?").text, /^The tour has 5 stops, with about .* of driving between them: Wynwood Walls, Freedom Tower/);
+  assert.match(t.say("where does the tour start?").text, /starts at Wynwood Walls, at 2516 NW 2nd Avenue, and ends at Vizcaya/);
+  assert.match(t.say("what time does the tour start").text, /not the times or prices/);
+  assert.equal(t.say("stop").quiet, true);
+  assert.equal(t.ctx.stop, 1);
+});
+
+test("speaks up when somebody reaches a stop, and only then", () => {
+  const t = talk(touring);
+  t.say("start the tour");
+  assert.equal(t.say("hands-free").needs, "location");
+  assert.equal(t.go(...SPOT["wynwood-walls"]), null, "stop 1 has been told already");
+  const on = t.say("hands-free");
+  assert.equal(on.handsFree, true);
+  assert.match(on.text, /Next is Freedom Tower, about \d+ minutes by car/);
+  assert.equal(t.go(-80.195, 25.79), null, "on the way");
+  assert.match(t.say("how far is the next stop?").text, /on stop 1 of 5, Wynwood Walls, about \d+ minutes by car from here\. 4 to go\. Next is Freedom Tower, about \d+ minutes by car from here/);
+  const there = t.go(-80.1899, 25.7806);
+  assert.match(there.text, /^Stop 2 of 5: Freedom Tower\. .* Next is Bayside Marketplace, about \d+ minutes? by car\.$/);
+  assert.equal(t.go(-80.1898, 25.7805), null, "said once");
+  assert.equal(t.go(...SPOT["bayside-marketplace"], 900), null, "a wild guess at where they are doesn't count");
+  assert.match(t.go(...SPOT["domino-park"]).text, /^Stop 4 of 5/, "they skipped one");
+  const end = t.go(...SPOT["vizcaya-museum-and-gardens"]);
+  assert.match(end.text, /That's the last stop\.$/);
+  assert.equal(end.handsFree, false);
+  assert.equal(t.say("turn off hands-free").handsFree, false);
+  // Trying it from the other side of the continent
+  assert.match(talk(touring, { me: { lng: -113.5, lat: 53.5 } }).say("hands-free").text, /long way from Miami/);
+  assert.match(talk(car).say("tell me when I get there").text, /ask me to plan a drive first/);
+});
+
+test("stops close together don't claim each other's spot", () => {
+  const line = [0, 60, 120, 5000].map((m) => ({ lng: m / 100_000, lat: 0 }));
+  const at = (m) => ({ lng: m / 100_000, lat: 0 });
+  assert.equal(reached(line, 0, at(2), 5, false), null);
+  assert.equal(reached(line, 0, at(58), 5, false), 1);
+  assert.equal(reached(line, 1, at(62), 5, false), null, "still at the second");
+  assert.equal(reached(line, 1, at(118), 5, false), 2);
+  assert.equal(reached(line, 0, at(4970), 5, false), 3, "one of the next three");
+  assert.equal(reached([...line, at(9000)], 0, at(9000), 5, false), null, "but not the fourth");
+  assert.equal(reached(line, -1, at(4990), 5, false), 3, "before setting off, anywhere will do");
+  // Two hotels side by side, 26 m apart, with the pins 25 m back from where people walk.
+  const street = (x) => ({ lng: x / 100_000, lat: 25 / 111_195 });
+  const row = [-60, 0, 26].map((m) => ({ lng: m / 100_000, lat: 0 }));
+  assert.equal(reached(row, 0, street(-2), 8, false), 1);
+  assert.equal(reached(row, 1, street(8), 8, false), null);
+  assert.equal(reached(row, 1, street(22), 8, false), 2);
+  // Two stops in one building: the second can follow as soon as the first is told.
+  assert.equal(reached([at(0), at(0), at(900)], 0, at(3), 8, false), 1);
+  assert.equal(reached([at(0), at(0), at(900)], 1, at(3), 8, false), null);
+});
+
+test("picks the tour up again after the page is reloaded", () => {
+  const back = touring.resume(ROUTE, 2);
+  assert.match(back.text, /^Welcome back\. You were at stop 3 of 5, Bayside Marketplace\./);
+  const ctx = nextContext({}, back);
+  assert.match(touring.answer("next stop", ctx).text, /^Stop 4 of 5/);
+  for (const [walk, stop] of [[null, 0], [ROUTE, 9], [ROUTE, -1], [ROUTE, "2"], [["gone", "domino-park"], 0], [["domino-park"], 0]]) assert.equal(touring.resume(walk, stop), null);
+});
+
 test("never breaks, whatever it's asked", () => {
   let seed = 7;
   const pick = (xs) => xs[(seed = (seed * 48271) % 2147483647) % xs.length];
-  const guides = [guide, drive, car];
-  const words = "take me to the from near how far is it what where open on sunday tomorrow kids beach coffee museum plan an hour two and a half next free park pool there here in at between Wynwood pier Vizcaya lighthouse Harbour Town Lincoln Road tonight january 5 close it's 24/7 ? , ' é 99 minutes".split(" ");
-  for (let i = 0; i < 6000; i++) {
+  const guides = [guide, drive, car, touring];
+  const words = "stop 2 stops tour start left skip back hands-free last where's take me to the from near how far is it what where open on sunday tomorrow kids beach coffee museum plan an hour two and a half next free park pool there here in at between Wynwood pier Vizcaya lighthouse Harbour Town Lincoln Road tonight january 5 close it's 24/7 ? , ' é 99 minutes".split(" ");
+  for (let i = 0; i < 8000; i++) {
     const g = pick(guides);
     const q = Array.from({ length: 1 + (i % 9) }, () => pick(words)).join(" ");
     const known = (id) => !!g.place(id);
     const at = pick([null, "lincoln-road", "lighthouse", "venetian-pool"]);
-    const a = g.answer(q, { at: at && known(at) ? at : null, walk: [], me: pick([null, { lng: -80.13, lat: 25.78 }, { lng: 0, lat: 0 }]) });
+    const walk = pick([[], g.tour, g.answer("plan me a day").ids]);
+    const ctx = { at: at && known(at) ? at : null, walk, stop: walk.length ? pick([-1, 0, 1, walk.length - 1]) : -1, me: pick([null, { lng: -80.13, lat: 25.78 }, { lng: 0, lat: 0 }]) };
+    const a = g.answer(q, ctx);
+    const then = nextContext(ctx, a);
+    assert.ok(then.stop < 0 || then.stop < then.walk.length, `${q} -> stop ${then.stop} of ${then.walk.length}`);
     assert.ok(a.text && !/undefined|NaN|null|\[object/.test(a.text), `${q} -> ${a.text}`);
     assert.ok(a.ids.every(known), q);
     assert.equal(new Set(a.ids).size, a.ids.length, `${q} -> ${a.ids}`);

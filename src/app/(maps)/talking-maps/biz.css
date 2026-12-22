@@ -97,6 +97,46 @@
   margin-top: 12px;
 }
 
+/* ── a tour, hands-free ── */
+.biz-lead {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  align-items: center;
+  gap: 32px 64px;
+  padding: 92px 0 0;
+}
+.biz-lead > div:first-child > p:not(.biz-cta) {
+  margin-top: 16px;
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.biz-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+}
+.biz-shots figure {
+  margin: 0;
+}
+.biz-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+}
+.biz-shots figcaption {
+  margin-top: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.biz-shots .biz-small {
+  grid-column: 1 / -1;
+}
+
 /* ── price, questions, form ── */
 .biz-price {
   display: grid;
@@ -249,9 +289,13 @@
 
 @media (max-width: 900px) {
   .biz-hero,
+  .biz-lead,
   .biz-price,
   .biz-ask {
     grid-template-columns: 1fr;
+  }
+  .biz-lead {
+    padding-top: 64px;
   }
   .biz-hero {
     padding: 22px 0 26px;
@@ -269,6 +313,19 @@
 @media (max-width: 520px) {
   .biz {
     padding: 0 16px;
+  }
+  /* One picture fills the screen, with the next one showing at the edge. */
+  .biz-shots {
+    grid-template-columns: repeat(2, 78%);
+    gap: 14px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+  }
+  .biz-shots figure {
+    scroll-snap-align: start;
   }
   .biz-form {
     grid-template-columns: 1fr;

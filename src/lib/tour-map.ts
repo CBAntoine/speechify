@@ -53,6 +53,8 @@ export interface TalkingMap {
   kinds?: TourKind[];
   /** Questions to offer first. */
   start?: string[];
+  /** The owner's own tour: ids of places, in the order people visit them. */
+  stops?: string[];
   credit?: string;
   /** Put it in the sitemap. Off for customers: their map is theirs to promote. */
   listed?: boolean;
@@ -103,6 +105,8 @@ export interface Row {
   hours?: string;
   url?: string;
   button?: string;
+  /** Its number on the tour. Places without one are extras. */
+  stop?: number;
   lng?: number;
   lat?: number;
 }
@@ -119,6 +123,7 @@ const COLUMNS: [keyof Row, RegExp][] = [
   ["hours", /^(hours|opening hours|open|opening times)$/],
   ["url", /^(website|link|url|web|booking link)$/],
   ["button", /^(button|link text|link label)$/],
+  ["stop", /^(order|stop (number|no\.?|#)|number|no\.?|#)$/],
   ["lng", /^(lng|lon|long|longitude|x)$/],
   ["lat", /^(lat|latitude|y)$/],
 ];
@@ -157,8 +162,15 @@ export function readCells(text: string, separator: string): string[][] {
 const list = (s: string) => s.split(/[;,]/).map((x) => x.trim()).filter(Boolean);
 const number = (s: string) => (/^-?\d+(\.\d+)?$/.test(s.trim()) ? Number(s) : undefined);
 
+/** What each column holds, going by its heading. "Stop" is the place's name, unless another column has that: then it's the number. */
+function headings(cells: readonly string[]): (keyof Row | undefined)[] {
+  const head = cells.map((h) => COLUMNS.find(([, re]) => re.test(h.toLowerCase().trim()))?.[0]);
+  const twoNames = head.filter((h) => h === "name").length > 1;
+  return head.map((h, i) => (twoNames && /^stop$/i.test(cells[i].trim()) ? "stop" : h));
+}
+
 function fromTable(cells: string[][]): Row[] {
-  const head = cells[0].map((h) => COLUMNS.find(([, re]) => re.test(h.toLowerCase().trim()))?.[0]);
+  const head = headings(cells[0]);
   const hasHead = head.includes("name");
   const columns: (keyof Row | undefined)[] = hasHead ? head : ["name", "address", "line"];
   return cells
@@ -179,6 +191,7 @@ function fromTable(cells: string[][]): Row[] {
         ...(get("hours") ? { hours: get("hours") } : {}),
         ...(get("url") ? { url: get("url") } : {}),
         ...(get("button") ? { button: get("button") } : {}),
+        ...(/\d/.test(get("stop")) ? { stop: Number(get("stop").match(/\d+(\.\d+)?/)![0]) } : {}), // "3", "3." or "Stop 3"
         ...(number(get("lng")) !== undefined && number(get("lat")) !== undefined ? { lng: number(get("lng")), lat: number(get("lat")) } : {}),
       };
     })
@@ -258,10 +271,10 @@ export function readRows(text: string): Row[] {
     }
   } else if (t) {
     const first = t.split("\n")[0];
-    const separator = first.includes("\t") ? "\t" : first.includes("|") ? "|" : ",";
-    const cells = readCells(t, separator);
-    // Commas belong in addresses, so only a real table (with headings) is split on them.
-    rows = separator !== "," || fromTable(cells.slice(0, 1).concat([["x"]])).length === 1 ? fromTable(cells) : t.split("\n").map((name) => ({ name: name.trim(), address: "", line: "" })).filter((r) => r.name);
+    const clear = ["\t", "|"].find((s) => first.includes(s));
+    // Commas and semicolons belong in addresses too, so those only split a real table, one with headings.
+    const table = clear ? readCells(t, clear) : [",", ";"].map((s) => readCells(t, s)).find((cells) => headings(cells[0]).includes("name"));
+    rows = table ? fromTable(table) : t.split("\n").map((name) => ({ name: name.trim(), address: "", line: "" })).filter((r) => r.name);
   }
   if (!rows.length) throw new Error("I couldn't find any places in that. Each one needs at least a name.");
   return rows.map((r) => {
@@ -270,12 +283,14 @@ export function readRows(text: string): Row[] {
   });
 }
 
+const hasSpot = (r: Row) => r.lng !== undefined && r.lat !== undefined;
+
 /** Rows that have a spot on the map, as places. `before` keeps the ids of places that were already on it. */
 export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KINDS, before: readonly TourPlace[] = []): TourPlace[] {
   const used = new Set<string>();
   const kept = new Map(before.map((p) => [p.name, p.id]));
   return rows
-    .filter((r) => r.lng !== undefined && r.lat !== undefined)
+    .filter(hasSpot)
     .map((r) => {
       let id = kept.get(r.name) ?? slugify(r.name);
       for (let n = 2; used.has(id); n++) id = `${slugify(r.name)}-${n}`;
@@ -296,6 +311,16 @@ export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KIND
         lat: Math.round(r.lat! * 1e5) / 1e5,
       };
     });
+}
+
+/** The tour, when the rows number their stops. `places` are those same rows, from toPlaces. */
+export function toStops(rows: readonly Row[], places: readonly TourPlace[]): string[] | undefined {
+  const stops = rows
+    .filter(hasSpot)
+    .flatMap((r, i) => (r.stop === undefined || !places[i] ? [] : [{ n: r.stop, id: places[i].id }]))
+    .sort((a, b) => a.n - b.n)
+    .map((x) => x.id);
+  return stops.length > 1 ? stops : undefined;
 }
 
 // ---------- Colours ----------
@@ -345,6 +370,13 @@ export function checkMap(map: TalkingMap, limit = 60): string[] {
     if (p.hours && !map.timezone) say("has opening hours, but the map has no time zone");
     if (p.link && !/^https:\/\/[^\s]+\.[^\s]+$/.test(p.link.url)) say(`has a link that isn't a secure web address: "${p.link.url}"`);
   }
+  if (map.stops) {
+    if (map.stops.length < 2) bad.push("a tour needs at least two stops");
+    for (const id of new Set(map.stops)) {
+      if (!ids.has(id)) bad.push(`the tour stops at "${id}", which isn't on the map`);
+      else if (map.stops.filter((x) => x === id).length > 1) bad.push(`the tour stops at "${id}" twice`);
+    }
+  }
   return bad;
 }
 
@@ -362,6 +394,10 @@ interface Packed {
   v: "w" | "d";
   z?: string;
   c?: [string?, string?];
+  /** The tour, as positions in `p`. */
+  s?: number[];
+  /** Questions to offer first. */
+  q?: string[];
   p: PackedPlace[];
 }
 
@@ -393,13 +429,17 @@ async function squeeze(bytes: Uint8Array<ArrayBuffer>, stream: { readable: Reada
 
 /** The whole map as a short piece of text that can sit after the # in a link. */
 export async function packMap(map: TalkingMap): Promise<string> {
+  const places = map.places.slice(0, PREVIEW_PLACES);
+  const stops = (map.stops ?? []).map((id) => places.findIndex((p) => p.id === id)).filter((i) => i >= 0);
   const small: Packed = {
     n: map.name,
     t: map.town,
     v: map.travel === "driving" ? "d" : "w",
     ...(map.timezone ? { z: map.timezone } : {}),
     ...(map.colors ? { c: [map.colors.main, map.colors.accent] } : {}),
-    p: map.places.slice(0, PREVIEW_PLACES).map((p) => [p.name, p.address, p.line, p.kind, p.lng, p.lat, p.says ?? [], p.area ?? "", p.hours ?? "", p.tags]),
+    ...(stops.length > 1 ? { s: stops } : {}),
+    ...(map.start?.length ? { q: map.start.slice(0, 3) } : {}),
+    p: places.map((p) => [p.name, p.address, p.line, p.kind, p.lng, p.lat, p.says ?? [], p.area ?? "", p.hours ?? "", p.tags]),
   };
   const bytes = new TextEncoder().encode(JSON.stringify(small));
   const packed = await squeeze(bytes, new CompressionStream("deflate-raw") as never, MAX_PACKED);
@@ -420,7 +460,9 @@ export async function unpackMap(text: string): Promise<TalkingMap | null> {
     const json = await squeeze(raw, new DecompressionStream("deflate-raw") as never, MAX_UNPACKED);
     const m = JSON.parse(new TextDecoder().decode(json)) as Partial<Packed>;
     if (!Array.isArray(m.p)) return null;
-    const rows: Row[] = m.p.slice(0, PREVIEW_PLACES).map((p) => ({
+    const order = Array.isArray(m.s) ? m.s : [];
+    const all: Row[] = m.p.slice(0, PREVIEW_PLACES).map((p, i) => ({
+      ...(order.includes(i) ? { stop: order.indexOf(i) } : {}),
       name: words(p?.[0], 80),
       address: words(p?.[1], 140),
       line: words(p?.[2], 600),
@@ -432,6 +474,10 @@ export async function unpackMap(text: string): Promise<TalkingMap | null> {
       hours: parseHours(words(p?.[8], 160)) ? words(p?.[8], 160) : "",
       tags: wordList(p?.[9]),
     }));
+    const rows = all.filter((r) => r.name && Number.isFinite(r.lng) && Number.isFinite(r.lat) && Math.abs(r.lng!) <= 180 && Math.abs(r.lat!) <= 85);
+    const places = toPlaces(rows);
+    const stops = toStops(rows, places);
+    const start = wordList(m.q).slice(0, 3);
     const zone = words(m.z, 60);
     const [main, accent] = Array.isArray(m.c) ? m.c : [];
     const map: TalkingMap = {
@@ -441,7 +487,9 @@ export async function unpackMap(text: string): Promise<TalkingMap | null> {
       travel: m.v === "d" ? "driving" : "walking",
       ...(knownZone(zone) ? { timezone: zone } : {}),
       colors: { ...(main && HEX.test(main) ? { main } : {}), ...(accent && HEX.test(accent) ? { accent } : {}) },
-      places: toPlaces(rows.filter((r) => r.name && Number.isFinite(r.lng) && Number.isFinite(r.lat) && Math.abs(r.lng!) <= 180 && Math.abs(r.lat!) <= 85)),
+      ...(start.length ? { start } : {}),
+      ...(stops ? { stops } : {}),
+      places,
     };
     if (!map.timezone) for (const p of map.places) delete p.hours;
     return map.places.length ? map : null;

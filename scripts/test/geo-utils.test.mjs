@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { directRoute, formatDistance, formatDuration, fromNominatim, fromOsrm, haversineM, inFlorida, instruction, parseLngLat } from "../../src/lib/geo-utils.ts";
+import { directRoute, formatDistance, formatDuration, fromNominatim, fromOsrm, frontDoor, haversineM, inFlorida, instruction, parseLngLat, roadOf } from "../../src/lib/geo-utils.ts";
 
 // Shape of a real OSRM /route/v1 answer (overview=full, geometries=geojson, steps=true).
 const OSRM = {
@@ -139,4 +139,26 @@ test("reads a real place-search answer (Nominatim jsonv2)", () => {
   assert.equal(hit.kind, "tertiary");
   assert.deepEqual(hit.bbox, [-80.1330426, 25.7695918, -80.1327694, 25.7708183]);
   assert.ok(inFlorida([hit.lng, hit.lat]));
+});
+
+test("moves a building's pin to its own street, not the alley behind", () => {
+  // The Colony Hotel: the router's nearest ways, as it lists them.
+  const middle = [-80.13159, 25.77747];
+  const ways = [
+    { name: "Ocean Court", distance: 22, location: [-80.1318, 25.77751] },
+    { name: "", distance: 22, location: [-80.13137, 25.77743] },
+    { name: "Ocean Drive", distance: 30, location: [-80.13129, 25.77742] },
+  ];
+  const door = frontDoor(middle, "Ocean Drive", ways);
+  const away = (w) => haversineM(door, w.location);
+  assert.ok(away(ways[2]) < 12 && away(ways[1]) < 3, "on the pavement in front");
+  assert.ok(away(ways[0]) > 40, "well clear of the alley");
+  assert.deepEqual(frontDoor(middle, "Collins Avenue", ways), middle, "its street isn't there");
+  assert.deepEqual(frontDoor(middle, undefined, ways), middle);
+  assert.deepEqual(frontDoor(middle, "Ocean Drive", []), middle);
+  assert.deepEqual(frontDoor(middle, "Ocean Drive", [{ ...ways[2], distance: 300 }]), middle, "too far off to be sure");
+  assert.equal(roadOf({ category: "tourism", address: { road: "Ocean Drive" } }), "Ocean Drive");
+  assert.equal(roadOf({ category: "place", type: "house", address: { house_number: "736", road: "Ocean Drive" } }), "Ocean Drive");
+  for (const category of ["highway", "place", "leisure", "boundary"]) assert.equal(roadOf({ category, address: { road: "Ocean Drive" } }), undefined, category);
+  assert.equal(roadOf({ display_name: "Nowhere", lat: "1", lon: "2" }), undefined);
 });

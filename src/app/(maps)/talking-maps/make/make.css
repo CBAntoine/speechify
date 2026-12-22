@@ -90,6 +90,59 @@
   height: 18px;
   accent-color: var(--sea);
 }
+.make__tour {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.make__tour input,
+.make__stop input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sea);
+}
+.make__tour input {
+  margin-top: 3px;
+}
+.make__tour small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.make__stop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.make__stop strong {
+  margin-right: 6px;
+}
+.make__stop button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.make__stop button:hover:not(:disabled) {
+  background: #d3e8ea;
+}
+.make__stop button:disabled {
+  opacity: 0.35;
+}
+.make__stop label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-left: auto;
+  font-size: 14.5px;
+}
 #make-paste {
   margin-top: 12px;
 }

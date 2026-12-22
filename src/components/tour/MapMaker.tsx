@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { haversineM } from "@/lib/geo-utils";
 import { FEATURES, TALKING_MAPS } from "@/lib/site";
-import { KINDS, PREVIEW_PLACES, hasHouseNumber, packMap, readRows, spotIn, toPlaces, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
+import { KINDS, PREVIEW_PLACES, hasHouseNumber, packMap, readRows, spotIn, toPlaces, toStops, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
 import { Icon } from "../icons";
 import CopyBox from "./CopyBox";
 import EnquiryForm from "./EnquiryForm";
 import TalkingMap from "./TalkingMap";
 
-interface Entry extends Row {
+interface Entry extends Omit<Row, "stop"> {
   key: number;
   state: "new" | "finding" | "found" | "lost";
+  /** On a tour: somewhere useful along the way, but not one of its stops. */
+  extra?: boolean;
   /** What the address search matched, so a wrong match is easy to spot. */
   label?: string;
 }
@@ -20,11 +22,16 @@ interface Draft {
   town: string;
   name: string;
   travel: TalkingMapData["travel"];
+  /** The entries are the stops of a tour, in order. */
+  tour: boolean;
   main: string;
   accent: string;
   entries: Entry[];
+  /** Carried along from a link we made for somebody; there's nothing here to set them with. */
+  timezone?: string;
+  start?: string[];
 }
-const EMPTY: Draft = { town: "", name: "", travel: "walking", main: "#0b7285", accent: "#ffd23f", entries: [] };
+const EMPTY: Draft = { town: "", name: "", travel: "walking", tour: false, main: "#0b7285", accent: "#ffd23f", entries: [] };
 const SAVED = "talking-map-draft";
 const EXAMPLE = `Clock Tower | 5 Market Square | Built in 1840. Climb it for the best view in town.
 Corner Bakery | 12 High Street | Open from 7. Ask for the plum cake.
@@ -58,18 +65,31 @@ export default function MapMaker() {
   const set = (change: Partial<Draft>) => setDraft((d) => ({ ...d, ...change }));
   const edit = (key: number, change: Partial<Entry>) => setDraft((d) => ({ ...d, entries: d.entries.map((e) => (e.key === key ? { ...e, ...change } : e)) }));
 
+  const swap = (i: number, j: number) =>
+    setDraft((d) => {
+      const entries = [...d.entries];
+      [entries[i], entries[j]] = [entries[j], entries[i]];
+      return { ...d, entries };
+    });
+
   // Pick up a map from the link, or whatever was left here last time.
   useEffect(() => {
     void (async () => {
       const linked = await unpackMap(window.location.hash.slice(1));
       if (linked) {
+        const { stops = [], places } = linked;
+        const isStop = (p: { id: string }) => stops.includes(p.id);
+        const inOrder = stops.length ? [...stops.map((id) => places.find((p) => p.id === id)!), ...places.filter((p) => !isStop(p))] : places;
         setDraft({
           town: linked.town,
           name: linked.name,
           travel: linked.travel,
+          tour: stops.length > 0,
           main: linked.colors?.main ?? EMPTY.main,
           accent: linked.colors?.accent ?? EMPTY.accent,
-          entries: linked.places.map((p) => ({ ...p, key: nextKey.current++, state: "found" as const })),
+          entries: inOrder.map((p) => ({ ...p, key: nextKey.current++, state: "found" as const, extra: stops.length > 0 && !isStop(p) })),
+          timezone: linked.timezone,
+          start: linked.start,
         });
       } else {
         try {
@@ -98,7 +118,12 @@ export default function MapMaker() {
     try {
       const rows = readRows(raw);
       const room = PREVIEW_PLACES - draft.entries.length;
-      set({ entries: [...draft.entries, ...rows.slice(0, room).map((r): Entry => ({ ...r, key: nextKey.current++, state: r.lng === undefined ? "new" : "found" }))] });
+      const numbered = rows.some((r) => r.stop !== undefined);
+      if (numbered) rows.sort((a, b) => (a.stop ?? 1e6) - (b.stop ?? 1e6));
+      set({
+        ...(numbered ? { tour: true } : {}),
+        entries: [...draft.entries, ...rows.slice(0, room).map(({ stop: n, ...r }): Entry => ({ ...r, key: nextKey.current++, state: r.lng === undefined ? "new" : "found", extra: numbered && n === undefined }))],
+      });
       setText("");
       setNote(rows.length > room ? `A preview holds ${PREVIEW_PLACES} places, so ${rows.length - room} weren't added. The full map takes ${TALKING_MAPS.places}.` : "");
     } catch (e) {
@@ -143,15 +168,19 @@ export default function MapMaker() {
         }
         keep(e.key, hit ? { lng: hit.lng, lat: hit.lat, label: hit.label, state: "found" } : { state: "lost" });
       }
-      const placed = entries.filter((e) => e.state === "found");
+      const placed = entries.filter((e) => e.state === "found").map((e, i): Entry & Row => ({ ...e, ...(draft.tour && !e.extra ? { stop: i } : {}) }));
       if (!placed.length) throw new Error("None of those addresses could be found. Try fuller addresses, or paste a Google Maps link into the address box.");
+      const places = toPlaces(placed.map((e) => ({ ...e, line: e.line.trim() || (e.address && !spotIn(e.address) ? `It's at ${e.address}.` : "It's on the map.") })));
       const map: TalkingMapData = {
         slug: "preview",
         name: draft.name.trim() || `${draft.town.split(",")[0].trim()} guide`,
         town: draft.town.split(",")[0].trim(),
         travel: draft.travel,
         colors: { main: draft.main, accent: draft.accent },
-        places: toPlaces(placed.map((e) => ({ ...e, line: e.line.trim() || (e.address && !spotIn(e.address) ? `It's at ${e.address}.` : "It's on the map.") }))),
+        timezone: draft.timezone,
+        start: draft.start,
+        stops: toStops(placed, places),
+        places,
       };
       const link = `${window.location.origin}/talking-maps/preview#${await packMap(map)}`;
       setMade((m) => ({ map, link, version: (m?.version ?? 0) + 1 }));
@@ -189,13 +218,20 @@ export default function MapMaker() {
               </label>
             ))}
           </fieldset>
+          <label className="make__tour">
+            <input type="checkbox" checked={draft.tour} onChange={(e) => set({ tour: e.target.checked })} />
+            <span>
+              It&apos;s a tour
+              <small>The map leads people from stop to stop in your order, and can speak up by itself when they get to each one.</small>
+            </span>
+          </label>
         </section>
 
         <section>
           <h2>Add your places</h2>
           <p>
-            One per line: name, address, and what the guide should say, with a | between them. Or paste rows straight from a spreadsheet, or
-            upload a CSV or a Google My Maps file (KML).
+            One per line{draft.tour ? ", in the order people visit them" : ""}: name, address, and what the guide should say, with a | between them.
+            Or paste rows straight from a spreadsheet, or upload a CSV or a Google My Maps file (KML).
           </p>
           <label className="sr-only" htmlFor="make-paste">
             Places
@@ -224,8 +260,23 @@ export default function MapMaker() {
 
           {draft.entries.length > 0 && (
             <ol className="make__places">
-              {draft.entries.map((e) => (
+              {draft.entries.map((e, i) => (
                 <li key={e.key} className={`is-${e.state}`}>
+                  {draft.tour && (
+                    <div className="make__stop">
+                      <strong>{e.extra ? "Not a stop" : `Stop ${draft.entries.slice(0, i + 1).filter((x) => !x.extra).length}`}</strong>
+                      <button type="button" disabled={i === 0} aria-label={`Move ${e.name} up`} onClick={() => swap(i, i - 1)}>
+                        <Icon name="chevronUp" size={18} />
+                      </button>
+                      <button type="button" disabled={i === draft.entries.length - 1} aria-label={`Move ${e.name} down`} onClick={() => swap(i, i + 1)}>
+                        <Icon name="chevronDown" size={18} />
+                      </button>
+                      <label>
+                        <input type="checkbox" checked={!e.extra} onChange={(ev) => edit(e.key, { extra: !ev.target.checked })} />
+                        On the tour
+                      </label>
+                    </div>
+                  )}
                   <div className="make__place">
                     <input aria-label="Name" value={e.name} maxLength={80} placeholder="Name" onChange={(ev) => edit(e.key, { name: ev.target.value })} />
                     <select aria-label="Kind of place" value={e.kind ?? ""} onChange={(ev) => edit(e.key, { kind: ev.target.value || undefined })}>
