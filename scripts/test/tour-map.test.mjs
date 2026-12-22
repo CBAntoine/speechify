@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { checkMap, contrast, guessKind, hasHouseNumber, packMap, readRows, readable, spotIn, toPlaces, toStops, unpackMap } from "../../src/lib/tour-map.ts";
+import { checkMap, contrast, guessKind, hasHouseNumber, isAnswer, packMap, readRows, readable, spotIn, toAnswers, toPlaces, toStops, unpackMap } from "../../src/lib/tour-map.ts";
 
 const MAPS = new URL("../../data/maps/", import.meta.url);
 const load = (slug) => JSON.parse(readFileSync(new URL(`${slug}.json`, MAPS), "utf8"));
@@ -165,4 +165,24 @@ test("takes a spot from coordinates or a full map link", () => {
 test("tells an exact address from a whole street", () => {
   for (const yes of ["14 Pier Road", "1001 Ocean Drive, Miami Beach, FL 33139", "Hauptstraße 12, Berlin", "221b Baker Street"]) assert.ok(hasHouseNumber(yes), yes);
   for (const no of ["Grape Lane", "Between 14th and 15th Streets", "10th Street and Ocean Drive", "Ocean Drive, Miami Beach, FL 33139", "Abbey Lane, Whitby YO22 4JT", ""]) assert.ok(!hasHouseNumber(no), no);
+});
+
+test("carries the owner's answers in a link, and checks them", async () => {
+  const map = { slug: "x", name: "X", town: "X", travel: "walking", places: load("south-beach").places.slice(0, 3).map(({ hours, link, ...p }) => p) };
+  const answers = [{ ask: ["Can I bring my dog?", "leash"], say: "On a leash, yes." }];
+  const back = await unpackMap(await packMap({ ...map, answers }));
+  assert.deepEqual(back.answers, answers);
+  assert.equal((await unpackMap(await packMap(map))).answers, undefined);
+  assert.deepEqual(checkMap({ ...map, answers }), []);
+  assert.match(checkMap({ ...map, answers: [{ ask: ["Can I?"], say: "Yes." }] })[0], /what it's about/);
+  assert.match(checkMap({ ...map, answers: [{ ask: ["Dogs?"], say: "x".repeat(401) }] })[0], /too long/);
+});
+
+test("reads questions and answers out of a list of places", () => {
+  const rows = readRows("name,address,description,type,also called\nOld Mill,1 Mill Lane,A mill.,sight,\nCan I bring my dog?,,On a leash.,question,leash; pets\nIs it free?,,Yes.,,");
+  assert.deepEqual(rows.map(isAnswer), [false, true, true]);
+  assert.deepEqual(toAnswers(rows), [
+    { ask: ["Can I bring my dog?", "leash", "pets"], say: "On a leash." },
+    { ask: ["Is it free?"], say: "Yes." },
+  ]);
 });

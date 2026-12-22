@@ -58,6 +58,8 @@ To show somebody a finished sample first, run `node scripts/lock-map.mjs path/to
 
 It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coordinates (at the front door, not the middle of the building), shows what it found and writes `data/maps/old-town.json`. Check the pins, commit and deploy. The top of the script lists every option. Everything in `data/maps` is as public as the map itself, so keep customers' private details out of it.
 
+What people ask that isn't about one place (dogs, refunds, what to bring) goes in the same file, as a row whose kind is `question`: the question as the name, the answer as the description, and other ways to ask it under `also called`. The guide gives that answer however the question is put, and shows any place the answer names. A place called `Booths 301-340` answers for every number in between.
+
 Opening hours are written like `Mo-Fr 10:00-18:00; Sa 10:00-16:00; Dec 24-25 off; PH off` (PH is public holidays). The guide then answers "what's open now?", "is it open on Sunday?" and "where can we eat at 10 pm?", and leaves closed places out of the walks and drives it plans.
 
 Anything with set dates goes in the same column: `2027 Jun 12 20:00-22:00` for a concert, `2027 Jun 12-13 10:00-18:00` for a market, `2027 Jun 12 11:00+` when nobody has said when it ends. Put the stage or hall in the address, with the same name as its own pin. The guide then answers "what's on now?", "any classes on Saturday?", "who's playing tonight?", "what's on at the main stage?" and "show me the schedule". With the year in front, a date never comes round again.

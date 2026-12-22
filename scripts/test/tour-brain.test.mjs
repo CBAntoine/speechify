@@ -554,3 +554,83 @@ test("never breaks, whatever it's asked", () => {
     if (a.route) assert.ok(a.ids.length > 1 || a.fromMe, `${q} -> ${a.ids}`);
   }
 });
+
+// ---------- What the owner says about everything that isn't a place ----------
+const tourMap = {
+  ...map,
+  answers: [
+    { ask: ["Can I bring my dog?", "leash"], say: "Dogs are welcome on a leash, but not inside the museums." },
+    { ask: ["What happens if it rains?"], say: "We walk in light rain, and move you to another day if there's a storm." },
+    { ask: ["Can I cancel?", "Can I get a refund?"], say: "Cancel a day before and you get all your money back." },
+    { ask: ["How much is the tour?"], say: "It's $35, and $15 for children." },
+    { ask: ["How much is parking?", "Where can I park?"], say: "The garage on 7th Street is $2 an hour." },
+    { ask: ["Where does the tour start?"], say: "We meet in front of the Art Deco Welcome Center." },
+    { ask: ["What time does the tour start?"], say: "Every day at 10 am and 2 pm." },
+    { ask: ["How long is the tour?"], say: "About two hours." },
+    { ask: ["Is food included?"], say: "No, but we stop for coffee." },
+  ],
+};
+const owned = createTourGuide(tourMap);
+const said = (q, ctx) => owned.answer(q, ctx).text;
+
+test("gives the owner's answer, however the question is put", () => {
+  for (const q of ["Can I bring my dog?", "are pets allowed", "dogs?", "is it OK to take a puppy on the tour", "do they need a leash"]) assert.match(said(q), /on a leash/, q);
+  for (const q of ["what if it rains", "what happens when the weather is bad"]) assert.match(said(q), /light rain/, q);
+  for (const q of ["can I get my money back", "what's your refund policy", "how do I cancel"]) assert.match(said(q), /a day before/, q);
+  for (const q of ["how much is it", "what does the tour cost", "is it free?", "how much are tickets for students"]) assert.match(said(q), /\$35/, q);
+  for (const q of ["how long does it take", "how long does the tour last"]) assert.match(said(q), /two hours/, q);
+});
+
+test("keeps where, when and how much apart", () => {
+  assert.match(said("where does it start"), /Welcome Center/);
+  assert.match(said("when does it start"), /10 am/);
+  assert.match(said("tour start time"), /10 am/);
+  assert.match(said("how much is parking"), /7th Street/);
+  assert.match(said("where can I park"), /7th Street/);
+  assert.equal(said("how much is the tour and is food included"), "It's $35, and $15 for children. No, but we stop for coffee.");
+});
+
+test("tells what to bring from what's banned, and a rule from a place", () => {
+  const g = createTourGuide({ ...map, answers: [{ ask: ["What should I bring?"], say: "Water and a hat." }, { ask: ["What can't I bring?"], say: "No glass." }, { ask: ["Can I drink on the beach?"], say: "No alcohol on the beach." }] });
+  for (const q of ["what should we wear", "do I need to bring anything", "what to pack"]) assert.equal(g.answer(q).text, "Water and a hat.", q);
+  for (const q of ["what's not allowed", "what is prohibited"]) assert.equal(g.answer(q).text, "No glass.", q);
+  assert.equal(g.answer("can we drink on the beach").text, "No alcohol on the beach.");
+  assert.doesNotMatch(g.answer("drinks").text, /alcohol/, "somebody looking for a bar");
+  assert.match(g.answer("take me to the beach").text, /Lummus Park is about/);
+});
+
+test("shows the places an answer names, and only those", () => {
+  assert.deepEqual(owned.answer("where do we start").ids, ["art-deco-center"]);
+  assert.deepEqual(owned.answer("can I bring my dog").ids, [], "\"dogs are welcome\" isn't the Welcome Center");
+});
+
+test("leaves questions about places to the places", () => {
+  assert.match(said("how much is the Jewish Museum"), /don't have prices for Jewish Museum/);
+  assert.match(said("how much is it", { at: "jewish-museum" }), /don't have prices for Jewish Museum/);
+  assert.match(said("how much is the tour", { at: "jewish-museum" }), /\$35/);
+  assert.match(said("can I take my dog to Lummus Park"), /Lummus Park is a place where dogs are welcome/);
+  assert.match(said("where can I have lunch"), /places to eat/);
+  assert.match(said("somewhere for the kids"), /places for kids/);
+  assert.match(said("what's free"), /places that are free/);
+  assert.match(said("start the tour"), /Here's a walk/, "a command, not a question");
+  assert.doesNotMatch(said("when does the parade start"), /10 am/);
+  assert.match(said("is there wifi"), /won't guess/);
+});
+
+test("knows which row a booth is in", () => {
+  const p = (name, kind, address, lng, lat, line) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kind, address, line, tags: [], lng, lat });
+  const fair = createTourGuide({
+    town: "the Harvest Fair",
+    places: [
+      p("Booths 101–126", "shopping", "Mill Lane", -2, 54, "Pottery and glass."),
+      p("Booths 201–248", "shopping", "River Road", -2.001, 54.001, "Paintings and prints."),
+      p("Booth 130: Honey by Lou", "shopping", "Mill Lane", -2.0005, 54.0002, "Three kinds of honey."),
+      p("Main Stage", "music", "Market Square", -2.0022, 54.0001, "Bands all day."),
+    ],
+  });
+  assert.match(fair.answer("where's booth 215?").text, /^Booth 215 is in Booths 201–248, on River Road\. Paintings/);
+  assert.deepEqual(fair.answer("where is 104").ids, ["booths-101-126"]);
+  assert.deepEqual(fair.answer("booth 130").ids, ["booth-130-honey-by-lou"], "a booth of its own comes before a row");
+  assert.match(fair.answer("walk me from the main stage to booth 104").text, /^Booth 104 is about .* from Main Stage/);
+  assert.match(fair.answer("booth 300").text, /don't have booth 300.*101 to 248/);
+});

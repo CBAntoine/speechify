@@ -10,6 +10,8 @@
  * printed so a person can see it's the right spot. Nothing is written while a place is missing or a check fails.
  * Hours look like "Mo-Fr 10:00-18:00; Sa 10:00-16:00". A concert or a market has dates instead:
  * "2027 Jun 12 20:00-22:00", "2027 Jun 12-13 10:00-18:00", or "2027 Jun 12 11:00+" with no known end.
+ * What people ask that isn't about a place goes in the same file: the question as the name, the answer as
+ * what to say, "question" as the kind, and other ways to ask it under "also called".
  *
  * Options: --near "Savannah, Georgia"   only look there
  *          --travel driving             for places spread over a region (default: walking)
@@ -28,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { frontDoor, roadOf } from "../src/lib/geo-utils.ts";
 import { parseHours } from "../src/lib/hours.ts";
-import { checkMap, hasHouseNumber, kindsOf, readRows, toPlaces, toStops } from "../src/lib/tour-map.ts";
+import { checkMap, hasHouseNumber, isAnswer, kindsOf, readRows, toAnswers, toPlaces, toStops } from "../src/lib/tour-map.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MAPS = join(root, "data/maps");
@@ -109,7 +111,9 @@ async function atTheDoor(hit) {
   return { ...hit, lng, lat };
 }
 
-const rows = readRows(readFileSync(file, "utf8"));
+const everything = readRows(readFileSync(file, "utf8"));
+const rows = everything.filter((r) => !isAnswer(r));
+const answers = toAnswers(everything);
 let area = {};
 if (o.near) {
   const [hit] = await lookup({ q: o.near, format: "jsonv2", limit: "1" });
@@ -167,10 +171,11 @@ const map = {
   credit: o.credit ?? before?.credit,
   listed: before?.listed,
   stops,
+  answers: answers.length ? answers : before?.answers,
   places,
 };
 const problems = checkMap(JSON.parse(JSON.stringify(map)), Number(o.limit ?? 60));
 if (problems.length) stop(`\nNot ready yet:\n${problems.map((p) => `  - ${p}`).join("\n")}\nNothing was written.`);
 writeFileSync(target, `${JSON.stringify(map, null, 1)}\n`);
 writeIndex();
-console.log(`\n${before ? "Updated" : "Made"} data/maps/${o.slug}.json: ${places.length} places${stops ? `, ${stops.length} of them stops on the tour` : ""}. See it at /m/${o.slug}, put it on a site from /m/${o.slug}/share.`);
+console.log(`\n${before ? "Updated" : "Made"} data/maps/${o.slug}.json: ${places.length} places${stops ? `, ${stops.length} of them stops on the tour` : ""}${map.answers ? `, and ${map.answers.length} answers` : ""}. See it at /m/${o.slug}, put it on a site from /m/${o.slug}/share.`);

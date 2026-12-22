@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 const INCLUDED = [
   `Up to ${TALKING_MAPS.places} of your places, in your own words. Send a spreadsheet or a Google My Maps link`,
   "A guide that listens and answers out loud, and knows where the visitor is standing, what's open and what's on",
+  "Your answers to what people ask all day: dogs, parking, refunds, what to bring",
   "Routes on real streets: your own tour, stop by stop, or a walk planned to fit the time people have",
   "Your name, colors and logo, and a button on each place for tickets or bookings",
   "A page of its own, a poster with a QR code, and a version that sits inside your website",
@@ -34,6 +35,10 @@ const QA: [string, string][] = [
   [
     "We run an event. Does it know the schedule?",
     "Yes. Give it the times and people can ask “what's on now?”, “any classes on Saturday?” or “when does the market close?”. The answer is right for the minute they ask, and it can walk them to the stage.",
+  ],
+  [
+    "Can it take the questions we get by email?",
+    "Yes. Give it your answers once, and it uses them however people ask: “can I bring my dog?”, “are pets OK?” or just “dogs?”.",
   ],
   ["Do visitors need an app?", "No. It opens in the browser from a link or a QR code. Asking out loud works in Chrome, Edge and Safari; in any browser, people can type."],
   [

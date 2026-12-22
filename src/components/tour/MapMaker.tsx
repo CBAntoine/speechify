@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { haversineM } from "@/lib/geo-utils";
 import { FEATURES, TALKING_MAPS } from "@/lib/site";
-import { KINDS, PREVIEW_PLACES, hasHouseNumber, packMap, readRows, spotIn, toPlaces, toStops, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
+import { askWords } from "@/lib/own-answers";
+import { KINDS, PREVIEW_PLACES, hasHouseNumber, isAnswer, packMap, readRows, spotIn, toAnswers, toPlaces, toStops, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
 import { Icon } from "../icons";
 import CopyBox from "./CopyBox";
 import EnquiryForm from "./EnquiryForm";
@@ -27,11 +28,14 @@ interface Draft {
   main: string;
   accent: string;
   entries: Entry[];
+  /** What people ask that isn't about one place. The first way of asking is the one shown. */
+  answers: { key: number; ask: string[]; say: string }[];
   /** Carried along from a link we made for somebody; there's nothing here to set them with. */
   timezone?: string;
   start?: string[];
 }
-const EMPTY: Draft = { town: "", name: "", travel: "walking", tour: false, main: "#0b7285", accent: "#ffd23f", entries: [] };
+const EMPTY: Draft = { town: "", name: "", travel: "walking", tour: false, main: "#0b7285", accent: "#ffd23f", entries: [], answers: [] };
+const MOST_ANSWERS = 12;
 const SAVED = "talking-map-draft";
 const EXAMPLE = `Clock Tower | 5 Market Square | Built in 1840. Climb it for the best view in town.
 Corner Bakery | 12 High Street | Open from 7. Ask for the plum cake.
@@ -88,13 +92,14 @@ export default function MapMaker() {
           main: linked.colors?.main ?? EMPTY.main,
           accent: linked.colors?.accent ?? EMPTY.accent,
           entries: inOrder.map((p) => ({ ...p, key: nextKey.current++, state: "found" as const, extra: stops.length > 0 && !isStop(p) })),
+          answers: (linked.answers ?? []).map((a) => ({ ...a, key: nextKey.current++ })),
           timezone: linked.timezone,
           start: linked.start,
         });
       } else {
         try {
           const saved = JSON.parse(localStorage.getItem(SAVED) ?? "null") as Draft | null;
-          if (saved?.entries) setDraft({ ...EMPTY, ...saved, entries: saved.entries.map((e) => ({ ...e, key: nextKey.current++, state: e.state === "finding" ? "new" : e.state })) });
+          if (saved?.entries) setDraft({ ...EMPTY, ...saved, entries: saved.entries.map((e) => ({ ...e, key: nextKey.current++, state: e.state === "finding" ? "new" : e.state })), answers: (saved.answers ?? []).map((a) => ({ ...a, key: nextKey.current++ })) });
         } catch {
           /* private window, or an old draft that can't be read */
         }
@@ -116,13 +121,15 @@ export default function MapMaker() {
 
   const add = (raw: string) => {
     try {
-      const rows = readRows(raw);
+      const all = readRows(raw);
+      const rows = all.filter((r) => !isAnswer(r));
       const room = PREVIEW_PLACES - draft.entries.length;
       const numbered = rows.some((r) => r.stop !== undefined);
       if (numbered) rows.sort((a, b) => (a.stop ?? 1e6) - (b.stop ?? 1e6));
       set({
         ...(numbered ? { tour: true } : {}),
         entries: [...draft.entries, ...rows.slice(0, room).map(({ stop: n, ...r }): Entry => ({ ...r, key: nextKey.current++, state: r.lng === undefined ? "new" : "found", extra: numbered && n === undefined }))],
+        answers: [...draft.answers, ...toAnswers(all).map((a) => ({ ...a, key: nextKey.current++ }))].slice(0, MOST_ANSWERS),
       });
       setText("");
       setNote(rows.length > room ? `A preview holds ${PREVIEW_PLACES} places, so ${rows.length - room} weren't added. The full map takes ${TALKING_MAPS.places}.` : "");
@@ -135,6 +142,9 @@ export default function MapMaker() {
     setNote("");
     if (!draft.town.trim()) return setNote("Say which town or place this is first, so the addresses can be found.");
     if (!draft.entries.length) return setNote("Add at least one place first.");
+    const answers = draft.answers.map((a) => ({ ask: a.ask.map((q) => q.trim()).filter(Boolean), say: a.say.trim() })).filter((a) => a.ask.length && a.say);
+    const vague = answers.find((a) => a.ask.some((q) => !askWords(q).length));
+    if (vague) return setNote(`“${vague.ask[0]}” could be about anything. Add a word that says what it's about, like “dog” or “refund”.`);
     stop.current = false;
     let entries = draft.entries;
     const keep = (key: number, change: Partial<Entry>) => {
@@ -180,6 +190,7 @@ export default function MapMaker() {
         timezone: draft.timezone,
         start: draft.start,
         stops: toStops(placed, places),
+        ...(answers.length ? { answers } : {}),
         places,
       };
       const link = `${window.location.origin}/talking-maps/preview#${await packMap(map)}`;
@@ -308,6 +319,36 @@ export default function MapMaker() {
                 </li>
               ))}
             </ol>
+          )}
+        </section>
+
+        <section>
+          <h2>Questions people ask you</h2>
+          <p>Dogs, refunds, what to bring. The guide gives your answer, however they put the question.</p>
+          {draft.answers.length > 0 && (
+            <ol className="make__places">
+              {draft.answers.map((a, i) => {
+                const change = (to: Partial<Draft["answers"][number]>) => set({ answers: draft.answers.map((x) => (x.key === a.key ? { ...x, ...to } : x)) });
+                return (
+                  <li key={a.key}>
+                    <div className="make__place make__place--ask">
+                      <input aria-label={`Question ${i + 1}`} value={a.ask[0] ?? ""} maxLength={100} placeholder="Can I bring my dog?" onChange={(e) => change({ ask: [e.target.value, ...a.ask.slice(1)] })} />
+                      <button type="button" aria-label={`Remove question ${i + 1}`} onClick={() => set({ answers: draft.answers.filter((x) => x.key !== a.key) })}>
+                        <Icon name="close" size={18} />
+                      </button>
+                    </div>
+                    <textarea aria-label={`Answer to question ${i + 1}`} rows={2} value={a.say} maxLength={400} placeholder="Yes, on a leash. The museum is the only place that doesn't let dogs in." onChange={(e) => change({ say: e.target.value })} />
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {draft.answers.length < MOST_ANSWERS && (
+            <div className="make__row">
+              <button type="button" className="make__add" onClick={() => set({ answers: [...draft.answers, { key: nextKey.current++, ask: [""], say: "" }] })}>
+                Add a question
+              </button>
+            </div>
           )}
         </section>
 

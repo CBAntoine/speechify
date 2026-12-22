@@ -529,6 +529,8 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
     return [...by].map(([label, places]) => ({ label: label[0].toUpperCase() + label.slice(1), places }));
   }, [data, guide, kinds]);
 
+  const questions = useMemo(() => (data.answers ?? []).flatMap((a) => a.ask.find((q) => q.trim().endsWith("?")) ?? []), [data]);
+
   const colors: Record<string, string> = {};
   if (data.colors?.main) colors["--sea"] = readable(data.colors.main);
   if (data.colors?.accent) colors["--sun"] = data.colors.accent;
@@ -609,6 +611,21 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
               </ul>
             </section>
           ))}
+          {questions.length > 0 && (
+            <section>
+              <h3>Good to know</h3>
+              <ul>
+                {questions.map((q) => (
+                  <li key={q}>
+                    <button type="button" onClick={() => press(q)}>
+                      <b aria-hidden="true">?</b>
+                      <span>{q}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
         {!showList && (

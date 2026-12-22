@@ -220,6 +220,9 @@
   grid-template-columns: minmax(0, 1fr) 150px 40px;
   gap: 8px;
 }
+.make__place--ask {
+  grid-template-columns: minmax(0, 1fr) 40px;
+}
 .make__place input {
   font-weight: 600 !important;
 }

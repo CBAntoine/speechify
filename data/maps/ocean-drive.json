@@ -19,6 +19,33 @@
   "the-carlyle",
   "the-cardozo"
  ],
+ "answers": [
+  {
+   "ask": [
+    "Is there a free bus?",
+    "How do I get around without a car?",
+    "trolley"
+   ],
+   "say": "Yes, the city trolley is free. It runs every day from 8 am to 11 pm, about every 20 minutes."
+  },
+  {
+   "ask": [
+    "Can I drink on the beach?",
+    "What can't I take to the beach?",
+    "Can I smoke on the beach?",
+    "alcohol",
+    "cooler",
+    "glass bottles"
+   ],
+   "say": "Alcohol and smoking aren't allowed on the beach, and nor are coolers, glass, tents, tables or inflatables."
+  },
+  {
+   "ask": [
+    "Can I bring my dog on the beach?"
+   ],
+   "say": "The city's beach for dogs is in North Beach, between 80th and 81st Streets. Everywhere else, keep dogs on a leash and off the sand."
+  }
+ ],
  "places": [
   {
    "id": "the-colony-hotel",

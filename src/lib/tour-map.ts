@@ -6,6 +6,7 @@
  */
 import { normalize } from "./find.ts";
 import { parseHours } from "./hours.ts";
+import { askWords, type OwnAnswer } from "./own-answers.ts";
 
 export interface TourKind {
   id: string;
@@ -55,6 +56,8 @@ export interface TalkingMap {
   start?: string[];
   /** The owner's own tour: ids of places, in the order people visit them. */
   stops?: string[];
+  /** The owner's answers to what people ask them all day. */
+  answers?: OwnAnswer[];
   credit?: string;
   /** Put it in the sitemap. Off for customers: their map is theirs to promote. */
   listed?: boolean;
@@ -285,6 +288,10 @@ export function readRows(text: string): Row[] {
 
 const hasSpot = (r: Row) => r.lng !== undefined && r.lat !== undefined;
 
+/** A row can hold a question and its answer instead of a place: its kind says so, or it ends in "?" and has no address. */
+export const isAnswer = (r: Row) => /^(question|answer|faq|q ?& ?a)s?$/i.test(r.kind ?? "") || (/\?$/.test(r.name) && !!r.line && !r.address && !hasSpot(r));
+export const toAnswers = (rows: readonly Row[]): OwnAnswer[] => rows.filter(isAnswer).map((r) => ({ ask: [r.name, ...(r.says ?? [])], say: r.line }));
+
 /** Rows that have a spot on the map, as places. `before` keeps the ids of places that were already on it. */
 export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KINDS, before: readonly TourPlace[] = []): TourPlace[] {
   const used = new Set<string>();
@@ -344,6 +351,9 @@ export function readable(hex: string): string {
 
 /** Places on a finished map. */
 export const MOST_PLACES = 60;
+/** Longer than this and nobody listens to the end. */
+const MOST_SAID = 400;
+export const MOST_ANSWERS = 40;
 
 /** Everything wrong with a map, in plain words. Empty means it's ready. */
 export function checkMap(map: TalkingMap, limit = MOST_PLACES): string[] {
@@ -372,6 +382,13 @@ export function checkMap(map: TalkingMap, limit = MOST_PLACES): string[] {
     if (p.hours && !parseHours(p.hours)) say(`has opening hours the guide can't read: "${p.hours}"`);
     if (p.hours && !map.timezone) say("has opening hours, but the map has no time zone");
     if (p.link && !/^https:\/\/[^\s]+\.[^\s]+$/.test(p.link.url)) say(`has a link that isn't a secure web address: "${p.link.url}"`);
+  }
+  if ((map.answers?.length ?? 0) > MOST_ANSWERS) bad.push(`${map.answers!.length} answers, but the limit is ${MOST_ANSWERS}`);
+  for (const a of map.answers ?? []) {
+    const say = (what: string) => bad.push(`the answer to "${a.ask[0] ?? ""}" ${what}`);
+    if (!a.say.trim()) say("is empty");
+    if (a.say.length > MOST_SAID) say(`is ${a.say.length} characters, too long to listen to (${MOST_SAID} at most)`);
+    if (!a.ask.length || a.ask.some((q) => !askWords(q).length)) say("needs a question with a word in it that says what it's about");
   }
   if (map.stops) {
     if (map.stops.length < 2) bad.push("a tour needs at least two stops");
@@ -404,6 +421,8 @@ interface Packed {
   q?: string[];
   /** Kinds of place this map adds. */
   k?: PackedKind[];
+  /** The owner's own answers. */
+  a?: [ask: string[], say: string][];
   p: PackedPlace[];
 }
 
@@ -446,6 +465,7 @@ export async function packMap(map: TalkingMap, limit = PREVIEW_PLACES): Promise<
     ...(stops.length > 1 ? { s: stops } : {}),
     ...(map.start?.length ? { q: map.start.slice(0, 3) } : {}),
     ...(map.kinds?.length ? { k: map.kinds.map((k): PackedKind => [k.id, k.label, k.one, k.color, k.words]) } : {}),
+    ...(map.answers?.length ? { a: map.answers.map(({ ask, say }): [string[], string] => [ask, say]) } : {}),
     p: places.map((p) => [p.name, p.address, p.line, p.kind, p.lng, p.lat, p.says ?? [], p.area ?? "", p.hours ?? "", p.tags]),
   };
   const bytes = new TextEncoder().encode(JSON.stringify(small));
@@ -454,7 +474,11 @@ export async function packMap(map: TalkingMap, limit = PREVIEW_PLACES): Promise<
 }
 
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
-const wordList = (v: unknown, most = 12) => (Array.isArray(v) ? v.slice(0, most).map((x) => words(x, 60)).filter(Boolean) : []);
+const wordList = (v: unknown, most = 12, max = 60) => (Array.isArray(v) ? v.slice(0, most).map((x) => words(x, max)).filter(Boolean) : []);
+const answerList = (v: unknown): OwnAnswer[] =>
+  (Array.isArray(v) ? v.slice(0, MOST_ANSWERS) : [])
+    .map((a) => ({ ask: wordList(a?.[0], 10, 100).filter((q) => askWords(q).length), say: words(a?.[1], MOST_SAID) }))
+    .filter((a) => a.ask.length && a.say);
 const kindList = (v: unknown): TourKind[] =>
   (Array.isArray(v) ? v.slice(0, 12) : [])
     .map((k) => ({ id: words(k?.[0], 20), label: words(k?.[1], 40), one: words(k?.[2], 40), color: words(k?.[3], 7), words: wordList(k?.[4], 40).map(normalize).filter(Boolean) }))
@@ -490,6 +514,7 @@ export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<T
     const places = toPlaces(rows, kindsOf({ kinds }));
     const stops = toStops(rows, places);
     const start = wordList(m.q, 3);
+    const answers = answerList(m.a);
     const zone = words(m.z, 60);
     const [main, accent] = Array.isArray(m.c) ? m.c : [];
     const map: TalkingMap = {
@@ -502,6 +527,7 @@ export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<T
       ...(kinds.length ? { kinds } : {}),
       ...(start.length ? { start } : {}),
       ...(stops ? { stops } : {}),
+      ...(answers.length ? { answers } : {}),
       places,
     };
     if (!map.timezone) for (const p of map.places) delete p.hours;
