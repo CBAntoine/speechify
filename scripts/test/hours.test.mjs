@@ -25,19 +25,47 @@ test("handles nights, split days, holidays and places that never close", () => {
   assert.equal(openUntil(lunch, at(3, 12)), 14 * 60 + 30);
   assert.equal(sayNow(lunch, at(3, 15)), "Closed now. It usually opens at 5 pm.");
   assert.equal(sayNow(parseHours("24/7"), at(0, 0)), "Open all day, every day.");
-  assert.ok(parseHours("Fr-Mo 09:00-17:00")[0].length, "a range can wrap round the weekend");
-  assert.ok(parseHours("08:00-20:00")[4].length, "no days means every day");
+  assert.ok(parseHours("Fr-Mo 09:00-17:00").days[0].length, "a range can wrap round the weekend");
+  assert.ok(parseHours("08:00-20:00").days[4].length, "no days means every day");
 });
 
 test("says nothing about hours it can't read", () => {
-  for (const t of ["", undefined, "sunrise-sunset", "Mar-Oct 10:00-18:00", "by appointment", "10-6", "Mo 25:00-26:00", "Mo off"]) assert.equal(parseHours(t), null, String(t));
+  for (const t of ["", undefined, "sunrise-sunset", "Mar-Oct 10:00-18:00", "by appointment", "10-6", "Mo 25:00-26:00", "Mo off", "Mo-Fr 10:00-18:00; Feb 30 off", "Dec 25 off", "Dec 24 Mo 10:00-12:00"]) assert.equal(parseHours(t), null, String(t));
 });
 
 test("tells the time where the place is, not where the visitor is", () => {
   const noonUtc = new Date("2026-12-22T17:05:00Z");
-  assert.deepEqual(clockIn("America/New_York", noonUtc), at(2, 12, 5));
-  assert.deepEqual(clockIn("Asia/Tokyo", noonUtc), at(3, 2, 5));
+  assert.deepEqual(clockIn("America/New_York", noonUtc), { ...at(2, 12, 5), date: "2026-12-22" });
+  assert.deepEqual(clockIn("Asia/Tokyo", noonUtc), { ...at(3, 2, 5), date: "2026-12-23" });
   assert.equal(sayTime(0), "midnight");
   assert.equal(sayTime(12 * 60), "noon");
   assert.equal(sayTime(23 * 60 + 5), "11:05 pm");
+});
+
+test("knows the days of the year a place is shut", () => {
+  const pool = parseHours("Tu-Su 10:00-16:30; Dec 24-25 off; Jan 01 off");
+  const on = (date, h) => ({ ...at(new Date(`${date}T00:00:00Z`).getUTCDay(), h), date });
+  assert.equal(sayNow(pool, on("2026-12-23", 11)), "Usually open until 4:30 pm.");
+  assert.equal(openUntil(pool, on("2026-12-25", 11)), null, "a Friday, but Christmas Day");
+  assert.equal(sayNow(pool, on("2026-12-24", 11)), "Closed today. It usually opens on Saturday at 10 am.");
+  assert.equal(sayNow(pool, on("2026-12-23", 18)), "Closed now. It usually opens on Saturday at 10 am.");
+  assert.equal(sayWeek(pool), "Usual hours: Tuesday to Sunday 10 am to 4:30 pm. Closed Monday, December 24 to 25 and January 1.");
+  assert.equal(openUntil(pool, at(5, 11)), 16 * 60 + 30, "with no date to go by, the weekday's hours");
+});
+
+test("reads short days, seasons that cross the new year, and public holidays", () => {
+  const on = (date, h) => ({ ...at(new Date(`${date}T00:00:00Z`).getUTCDay(), h), date });
+  const shop = parseHours("Mo-Sa 09:00-18:00; Dec 24,Dec 31 09:00-13:00; PH off");
+  assert.equal(sayNow(shop, on("2026-12-24", 10)), "Usually open until 1 pm.");
+  assert.equal(sayWeek(shop), "Usual hours: Monday to Saturday 9 am to 6 pm. On December 24, 9 am to 1 pm. On December 31, 9 am to 1 pm. Closed Sunday and public holidays.");
+  const farm = parseHours("Mo-Su 10:00-16:00; Dec 20-Jan 9 off");
+  assert.equal(sayNow(farm, on("2026-12-31", 12)), "Closed today. It usually opens on January 10 at 10 am.");
+  assert.equal(sayWeek(farm), "Usual hours: every day 10 am to 4 pm. Closed December 20 to January 9.");
+  const beach = parseHours("24/7; Dec 25 off");
+  assert.equal(sayNow(beach, on("2026-12-24", 23)), "Usually open all day.");
+  assert.equal(sayNow(beach, on("2026-12-25", 12)), "Closed today. It usually opens tomorrow at midnight.");
+  const club = parseHours("Fr-Sa 22:00-04:00; Dec 25 off");
+  assert.equal(openUntil(club, on("2026-12-25", 2)), null, "Thursday night was never open");
+  assert.equal(openUntil(club, on("2026-12-26", 2)), null, "nothing left over from a night it was shut");
+  assert.equal(openUntil(club, on("2026-12-27", 2)), 4 * 60);
 });

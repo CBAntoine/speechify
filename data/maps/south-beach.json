@@ -87,7 +87,8 @@
     "dogs",
     "picnic",
     "toilets",
-    "wheelchair"
+    "wheelchair",
+    "free"
    ],
    "lng": -80.12989,
    "lat": 25.78061
@@ -153,7 +154,8 @@
     "food",
     "stroll",
     "pedestrian",
-    "evening"
+    "evening",
+    "free"
    ],
    "lng": -80.13241,
    "lat": 25.78692
@@ -174,7 +176,8 @@
     "mall",
     "stores",
     "coffee",
-    "stroll"
+    "stroll",
+    "free"
    ],
    "lng": -80.13652,
    "lat": 25.7903
@@ -239,7 +242,7 @@
     "indoors",
     "rain"
    ],
-   "hours": "We-Su 12:00-17:00",
+   "hours": "We-Su 12:00-17:00; Dec 25 off",
    "lng": -80.13015,
    "lat": 25.79759
   },
@@ -259,7 +262,7 @@
     "indoors",
     "rain"
    ],
-   "hours": "We-Su 10:00-16:00; PH off",
+   "hours": "We-Su 10:00-16:00; Dec 25 off; Jan 01 off; PH off",
    "lng": -80.13423,
    "lat": 25.77252
   },
@@ -291,7 +294,7 @@
    ],
    "kind": "outdoors",
    "address": "2000 Convention Center Drive",
-   "line": "A small botanical garden at 2000 Convention Center Drive, with picnic tables and wheelchair access. Dogs are welcome.",
+   "line": "A small botanical garden at 2000 Convention Center Drive, free to visit, with picnic tables and wheelchair access. Dogs are welcome.",
    "tags": [
     "garden",
     "plants",
@@ -300,7 +303,8 @@
     "dogs",
     "wheelchair",
     "family",
-    "toilets"
+    "toilets",
+    "free"
    ],
    "hours": "Tu-Su 09:00-17:00",
    "lng": -80.13552,
@@ -326,7 +330,8 @@
     "view",
     "sunset",
     "toilets",
-    "wheelchair"
+    "wheelchair",
+    "free"
    ],
    "lng": -80.13345,
    "lat": 25.76592
@@ -347,7 +352,8 @@
     "view",
     "sunset",
     "photo",
-    "ocean"
+    "ocean",
+    "free"
    ],
    "lng": -80.13019,
    "lat": 25.76381

@@ -21,8 +21,8 @@ const HEARING: Record<string, string> = {
   silence: "I didn't hear anything. Tap the microphone and try again.",
   unavailable: "This browser can't listen right now. You can type instead.",
 };
-/** Room kept clear around the places: less on a phone, where the map is small. */
-const pad = (el: HTMLElement | null) => (el && el.clientWidth < 600 ? { top: 48, bottom: 28, left: 34, right: 56 } : { top: 70, bottom: 50, left: 60, right: 60 });
+/** Room kept clear around the places: less on a phone, where the map is small. A route has its length written across the top. */
+const pad = (el: HTMLElement | null, route = false) => (el && el.clientWidth < 600 ? { top: route ? 100 : 48, bottom: 28, left: 34, right: 56 } : { top: route ? 100 : 70, bottom: 50, left: 60, right: 60 });
 
 interface Line {
   who: "you" | "guide";
@@ -121,7 +121,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       const flat = data.travel === "driving";
       const frame = (coords: LngLat[]) => {
         const [w, s, e, n] = bboxOf(coords);
-        framed.current?.frame((duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current), maxZoom: 16.4, pitch: flat ? 0 : 30, bearing: 0, duration }), still ? 0 : 1400);
+        framed.current?.frame((duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current, a.route), maxZoom: 16.4, pitch: flat ? 0 : 30, bearing: 0, duration }), still ? 0 : 1400);
       };
       const path = [...(a.fromMe && ctx.current.me ? [ctx.current.me] : []), ...spots];
       if (a.route && path.length > 1) {

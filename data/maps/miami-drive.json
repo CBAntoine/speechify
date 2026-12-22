@@ -1,0 +1,403 @@
+{
+ "slug": "miami-drive",
+ "name": "Miami by car",
+ "town": "Miami",
+ "about": "Ask about 16 places across Miami: what to see, what's near you, or a drive that fits your time.",
+ "travel": "driving",
+ "timezone": "America/New_York",
+ "start": [
+  "Plan me a half-day drive",
+  "Where can the kids swim?",
+  "What's open now?"
+ ],
+ "credit": "A demo made from public data. These places aren't our customers.",
+ "listed": true,
+ "places": [
+  {
+   "id": "ocean-drive",
+   "name": "Ocean Drive",
+   "says": [
+    "Art Deco Welcome Center",
+    "Art Deco District"
+   ],
+   "kind": "sight",
+   "address": "1001 Ocean Drive",
+   "line": "The strip of Art Deco hotels facing the beach. This pin is the Art Deco Welcome Center, a good place to park nearby and start walking.",
+   "tags": [
+    "art deco",
+    "hotels",
+    "beach",
+    "photo",
+    "walk",
+    "evening",
+    "free"
+   ],
+   "area": "South Beach",
+   "link": {
+    "label": "Tours",
+    "url": "https://mdpl.org/tours/"
+   },
+   "lng": -80.13034,
+   "lat": 25.78029
+  },
+  {
+   "id": "south-pointe-park",
+   "name": "South Pointe Park",
+   "says": [
+    "South Pointe Pier"
+   ],
+   "kind": "outdoors",
+   "address": "1 Washington Avenue",
+   "line": "The waterfront park at the southern tip of Miami Beach. There's a playground, toilets and a pier to walk out on, and cruise ships pass close by.",
+   "tags": [
+    "park",
+    "playground",
+    "kids",
+    "family",
+    "view",
+    "sunset",
+    "toilets",
+    "picnic",
+    "ships",
+    "free"
+   ],
+   "area": "South Beach",
+   "lng": -80.13345,
+   "lat": 25.76592
+  },
+  {
+   "id": "lincoln-road",
+   "name": "Lincoln Road",
+   "says": [
+    "Lincoln Road Mall"
+   ],
+   "kind": "shopping",
+   "address": "Lincoln Road",
+   "line": "The open-air shopping street in the middle of South Beach. Shops, cafés and people-watching, all without a car.",
+   "tags": [
+    "shops",
+    "coffee",
+    "lunch",
+    "stroll",
+    "free"
+   ],
+   "area": "South Beach",
+   "lng": -80.13652,
+   "lat": 25.7903
+  },
+  {
+   "id": "wynwood-walls",
+   "name": "Wynwood Walls",
+   "says": [
+    "the murals",
+    "Wynwood"
+   ],
+   "kind": "sight",
+   "address": "2516 NW 2nd Avenue",
+   "line": "An outdoor museum of street art, with murals by more than 100 artists. You need a ticket for the walls themselves; the streets around them are painted too.",
+   "tags": [
+    "art",
+    "murals",
+    "street art",
+    "photo",
+    "walk",
+    "gallery",
+    "wheelchair"
+   ],
+   "area": "Wynwood",
+   "hours": "Mo-Su 10:30-18:30; Dec 25 off",
+   "link": {
+    "label": "Tickets",
+    "url": "https://thewynwoodwalls.com/"
+   },
+   "lng": -80.19966,
+   "lat": 25.80114
+  },
+  {
+   "id": "freedom-tower",
+   "name": "Freedom Tower",
+   "kind": "museum",
+   "address": "600 Biscayne Boulevard",
+   "line": "Built in 1925 as the home of The Miami News. From 1962 to 1974 it was the center that helped Cuban refugees, and since 2008 it's a National Historic Landmark. The galleries reopened in 2025.",
+   "tags": [
+    "history",
+    "cuban",
+    "architecture",
+    "gallery",
+    "photo"
+   ],
+   "area": "Downtown",
+   "link": {
+    "label": "Visit",
+    "url": "https://freedomtower.mdc.edu/"
+   },
+   "lng": -80.18971,
+   "lat": 25.78031
+  },
+  {
+   "id": "bayside-marketplace",
+   "name": "Bayside Marketplace",
+   "says": [
+    "Skyviews wheel",
+    "the wheel",
+    "the marina"
+   ],
+   "kind": "shopping",
+   "address": "401 Biscayne Boulevard",
+   "line": "Shops and places to eat around a marina, with an observation wheel beside the water. Boat trips on the bay leave from here.",
+   "tags": [
+    "shops",
+    "food",
+    "lunch",
+    "boats",
+    "wheel",
+    "family"
+   ],
+   "area": "Downtown",
+   "lng": -80.1871,
+   "lat": 25.77824
+  },
+  {
+   "id": "perez-art-museum-miami",
+   "name": "Pérez Art Museum Miami",
+   "says": [
+    "PAMM",
+    "Perez Art Museum"
+   ],
+   "kind": "museum",
+   "address": "1103 Biscayne Boulevard",
+   "line": "The modern and contemporary art museum on the bay, between the Arsht Center and the Kaseya Center. It closes on two days a week, so check before you drive over.",
+   "tags": [
+    "art",
+    "museum",
+    "indoors",
+    "rain",
+    "view"
+   ],
+   "area": "Downtown",
+   "link": {
+    "label": "Tickets",
+    "url": "https://www.pamm.org/"
+   },
+   "lng": -80.18634,
+   "lat": 25.78603
+  },
+  {
+   "id": "little-haiti-cultural-complex",
+   "name": "Little Haiti Cultural Complex",
+   "says": [
+    "Caribbean Marketplace",
+    "Little Haiti"
+   ],
+   "kind": "museum",
+   "address": "212 NE 59th Terrace",
+   "line": "The arts complex of Little Haiti, with a gallery for local artists and a theater. The Caribbean Marketplace is part of it, on NE 2nd Avenue.",
+   "tags": [
+    "art",
+    "gallery",
+    "market",
+    "culture",
+    "dance"
+   ],
+   "area": "Little Haiti",
+   "hours": "Mo-Fr 09:00-21:00; Sa 09:00-17:00; Dec 25 off; Jan 01 off",
+   "link": {
+    "label": "Website",
+    "url": "https://www.miami.gov/LHCC/Home"
+   },
+   "lng": -80.19143,
+   "lat": 25.83019
+  },
+  {
+   "id": "domino-park",
+   "name": "Domino Park",
+   "says": [
+    "Máximo Gómez Park",
+    "Maximo Gomez Park",
+    "Calle Ocho",
+    "Little Havana"
+   ],
+   "kind": "sight",
+   "address": "1444 SW 8th Street",
+   "line": "Where Little Havana plays dominoes, on Calle Ocho. It's officially Máximo Gómez Park. Watch a game, then walk the block for coffee.",
+   "tags": [
+    "dominoes",
+    "cuban",
+    "coffee",
+    "photo",
+    "walk",
+    "free"
+   ],
+   "area": "Little Havana",
+   "lng": -80.21937,
+   "lat": 25.76549
+  },
+  {
+   "id": "versailles-restaurant",
+   "name": "Versailles Restaurant",
+   "says": [
+    "Versailles"
+   ],
+   "kind": "food",
+   "address": "3555 SW 8th Street",
+   "line": "The big Cuban restaurant on SW 8th Street, west of Little Havana. Come for lunch, or just for coffee.",
+   "tags": [
+    "eat",
+    "food",
+    "cuban",
+    "coffee",
+    "lunch",
+    "dinner"
+   ],
+   "area": "Little Havana",
+   "lng": -80.25277,
+   "lat": 25.76499
+  },
+  {
+   "id": "vizcaya-museum-and-gardens",
+   "name": "Vizcaya Museum and Gardens",
+   "says": [
+    "Villa Vizcaya"
+   ],
+   "kind": "museum",
+   "address": "3251 South Miami Avenue",
+   "line": "James Deering's villa on Biscayne Bay, with formal gardens running down to the water. Open every day but Tuesday.",
+   "tags": [
+    "history",
+    "garden",
+    "mansion",
+    "photo",
+    "architecture",
+    "view"
+   ],
+   "area": "Coconut Grove",
+   "hours": "We-Mo 09:30-16:30; Dec 25 off",
+   "link": {
+    "label": "Tickets",
+    "url": "https://vizcaya.org/visit-2/planning-your-visit/"
+   },
+   "lng": -80.2105,
+   "lat": 25.74438
+  },
+  {
+   "id": "the-barnacle-historic-state-park",
+   "name": "The Barnacle Historic State Park",
+   "says": [
+    "The Barnacle"
+   ],
+   "kind": "outdoors",
+   "address": "3485 Main Highway",
+   "line": "A quiet bayfront park around one of Miami's oldest houses. The grounds are open Thursday to Monday, and you see inside the house on a guided tour.",
+   "tags": [
+    "history",
+    "quiet",
+    "park",
+    "picnic",
+    "tour",
+    "house"
+   ],
+   "area": "Coconut Grove",
+   "hours": "Th-Mo 09:00-17:00; Dec 25 off; Jan 01 off",
+   "link": {
+    "label": "Visit",
+    "url": "https://www.floridastateparks.org/parks-and-trails/barnacle-historic-state-park"
+   },
+   "lng": -80.24256,
+   "lat": 25.72533
+  },
+  {
+   "id": "cocowalk",
+   "name": "CocoWalk",
+   "kind": "shopping",
+   "address": "3015 Grand Avenue",
+   "line": "Shops, places to eat and a movie theater in the middle of Coconut Grove.",
+   "tags": [
+    "shops",
+    "food",
+    "lunch",
+    "dinner",
+    "movies",
+    "rain"
+   ],
+   "area": "Coconut Grove",
+   "lng": -80.24204,
+   "lat": 25.72864
+  },
+  {
+   "id": "venetian-pool",
+   "name": "Venetian Pool",
+   "kind": "fun",
+   "address": "2701 De Soto Boulevard",
+   "line": "A public swimming pool with waterfalls and caves, filled with spring water every day. Children must be at least 3 years old and 38 inches tall. Closed on Mondays.",
+   "tags": [
+    "swim",
+    "swimming",
+    "pool",
+    "kids",
+    "family",
+    "history",
+    "photo"
+   ],
+   "area": "Coral Gables",
+   "hours": "Tu-Su 10:00-16:30; Dec 24-25 off; Jan 01 off",
+   "link": {
+    "label": "Tickets",
+    "url": "https://www.coralgables.com/attractions/venetian-pool"
+   },
+   "lng": -80.27316,
+   "lat": 25.74578
+  },
+  {
+   "id": "the-biltmore",
+   "name": "The Biltmore",
+   "says": [
+    "Biltmore Hotel"
+   ],
+   "kind": "stay",
+   "address": "1200 Anastasia Avenue",
+   "line": "The grand hotel finished in 1926, now a National Historic Landmark. Its pool is one of the largest at any hotel in the country.",
+   "tags": [
+    "hotel",
+    "history",
+    "architecture",
+    "photo",
+    "pool"
+   ],
+   "area": "Coral Gables",
+   "link": {
+    "label": "Website",
+    "url": "https://biltmorehotel.com/"
+   },
+   "lng": -80.27771,
+   "lat": 25.7409
+  },
+  {
+   "id": "cape-florida-lighthouse",
+   "name": "Cape Florida Lighthouse",
+   "says": [
+    "Bill Baggs Cape Florida State Park",
+    "Bill Baggs",
+    "the lighthouse"
+   ],
+   "kind": "sight",
+   "address": "1200 Crandon Boulevard",
+   "line": "The lighthouse at the far end of Key Biscayne, first built in 1825 and the oldest structure in Miami-Dade. It stands in a state park with a beach, open from 8 a.m. to sunset. There's a fee for the park.",
+   "tags": [
+    "lighthouse",
+    "beach",
+    "view",
+    "history",
+    "swim",
+    "picnic",
+    "photo"
+   ],
+   "area": "Key Biscayne",
+   "link": {
+    "label": "Visit",
+    "url": "https://www.floridastateparks.org/parks-and-trails/bill-baggs-cape-florida-state-park"
+   },
+   "lng": -80.15596,
+   "lat": 25.66659
+  }
+ ]
+}

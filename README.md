@@ -50,7 +50,11 @@ To add a customer's map:
 node --no-warnings scripts/build-map.mjs places.csv --slug old-town --name "Old Town guide" --town "Old Town"
 ```
 
+Add `--travel driving` when the places are a car ride apart. Two maps are up as demos: `/m/south-beach` on foot and `/m/miami-drive` by car.
+
 It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coordinates, shows what it found and writes `data/maps/old-town.json`. Check the pins, commit and deploy. The top of the script lists every option. Everything in `data/maps` is as public as the map itself, so keep customers' private details out of it.
+
+Opening hours are written like `Mo-Fr 10:00-18:00; Sa 10:00-16:00; Dec 24-25 off; PH off` (PH is public holidays). The guide then answers "what's open now?" and "is it open on Sunday?", and leaves closed places out of the walks and drives it plans.
 
 The guide is `src/lib/tour-brain.ts`, the screen `src/components/tour/`, and the data format and its checks `src/lib/tour-map.ts`.
 

@@ -22,7 +22,7 @@ const INCLUDED = [
   `Up to ${TALKING_MAPS.places} of your places, in your own words. Send a spreadsheet or a Google My Maps link`,
   "A guide that listens and answers out loud, knows where the visitor is standing and what's open",
   "Routes between places on real streets, and walks planned to fit the time people have",
-  "Your name, colours and logo, and a button on each place for tickets or bookings",
+  "Your name, colors and logo, and a button on each place for tickets or bookings",
   "A page of its own, a poster with a QR code, and a version that sits inside your website",
 ];
 const MONTHLY = ["Hosting and upkeep", "Changes to places, hours and wording"];
@@ -42,6 +42,7 @@ const QA: [string, string][] = [
 ];
 
 const demo = mapBySlug("south-beach")!;
+const byCar = mapBySlug("miami-drive")!;
 
 export default function TalkingMaps() {
   return (
@@ -67,7 +68,8 @@ export default function TalkingMaps() {
       <TalkingMap map={demo} />
       <p className="biz-note">
         See the same map <Link href={`/m/${demo.slug}`}>on a page of its own</Link>, or <Link href={`/m/${demo.slug}/share`}>its poster and
-        website code</Link>. Check opening times before you go.
+        website code</Link>. Places further apart? <Link href={`/m/${byCar.slug}`}>{byCar.name}</Link> plans the drive instead of the walk. Check
+        opening times before you go.
       </p>
 
       <section className="biz-price" id="price">
@@ -123,10 +125,10 @@ export default function TalkingMaps() {
       ) : (
         <section className="biz-ask">
           <div>
-            <h2>We&apos;re not taking orders just yet</h2>
+            <h2>Want one for your place?</h2>
             <p>
-              You can still <Link href="/talking-maps/make">make a preview from your own places</Link> and keep the link. A contact form opens
-              here as soon as we&apos;re ready to build the first ones.
+              If we&apos;ve written to you, just reply to that email. If not, <Link href="/talking-maps/make">make a preview from your own
+              places</Link> and keep the link. There&apos;s no order form on this page yet.
             </p>
           </div>
         </section>

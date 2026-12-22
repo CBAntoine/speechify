@@ -261,7 +261,7 @@ export default function MapMaker() {
         </section>
 
         <section>
-          <h2>Your colours</h2>
+          <h2>Your colors</h2>
           <div className="make__colors">
             <label>
               <input type="color" value={draft.main} onChange={(e) => set({ main: e.target.value })} />

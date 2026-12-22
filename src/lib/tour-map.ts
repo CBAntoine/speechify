@@ -60,11 +60,11 @@ export interface TalkingMap {
 }
 
 export const KINDS: readonly TourKind[] = [
-  { id: "food", label: "places to eat", one: "place to eat", color: "#c75b00", words: ["eat", "eating", "food", "restaurant", "restaurants", "lunch", "dinner", "breakfast", "brunch", "hungry", "burger", "burgers", "pizza", "tacos", "seafood", "diner", "cafe", "cafes", "coffee", "bakery", "ice cream", "bbq"] },
+  { id: "food", label: "places to eat", one: "place to eat", color: "#c75b00", words: ["eat", "eats", "eating", "food", "meal", "meals", "snack", "snacks", "dining", "restaurant", "restaurants", "lunch", "dinner", "breakfast", "brunch", "hungry", "burger", "burgers", "pizza", "tacos", "seafood", "diner", "cafe", "cafes", "coffee", "bakery", "ice cream", "bbq"] },
   { id: "drink", label: "places for a drink", one: "place for a drink", color: "#8a5a00", words: ["bar", "bars", "pub", "pubs", "beer", "wine", "cocktail", "cocktails", "drink", "drinks", "brewery", "tavern"] },
   { id: "museum", label: "museums", one: "museum", color: "#7a4cc9", words: ["museum", "museums", "gallery", "galleries", "exhibition", "exhibitions", "exhibit"] },
   { id: "music", label: "places for live music", one: "place for live music", color: "#0b72b9", words: ["music", "concert", "concerts", "gig", "gigs", "show", "shows", "orchestra", "symphony", "theater", "theatre", "stage", "stages"] },
-  { id: "shopping", label: "places to shop", one: "place to shop", color: "#b5438f", words: ["shop", "shops", "shopping", "store", "stores", "boutique", "boutiques", "souvenir", "souvenirs", "market"] },
+  { id: "shopping", label: "places to shop", one: "place to shop", color: "#b5438f", words: ["shop", "shops", "shopping", "store", "stores", "boutique", "boutiques", "souvenir", "souvenirs", "gift", "gifts", "market"] },
   { id: "outdoors", label: "places outdoors", one: "place outdoors", color: "#1d8a4c", words: ["outdoor", "outdoors", "outside", "park", "parks", "garden", "gardens", "nature", "fresh air", "beach", "beaches", "green", "trail", "trails", "hike", "lake"] },
   { id: "stay", label: "places to stay", one: "place to stay", color: "#3b5bdb", words: ["hotel", "hotels", "stay", "sleep", "hostel", "motel", "inn", "camp", "camping", "campsite", "resort"] },
   { id: "fun", label: "things to do", one: "thing to do", color: "#c2255c", words: ["things to do", "activity", "activities", "fun", "ride", "rides", "games", "arcade", "zoo", "aquarium"] },
