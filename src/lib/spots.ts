@@ -12,7 +12,9 @@ import { directRoute, formatDistance, formatDuration, haversineM, type GeocodeHi
 import { orderStops } from "./hunt.ts";
 import { mapStore, type MapState, type PlaceFocus, type RouteEnd } from "./map-store";
 import { pinsNear } from "./near";
-import { itemFinder, itemTitle, type SetItem } from "./set-items.ts";
+import { progress } from "./progress";
+import { gameNames } from "./find.ts";
+import { itemFinder, itemKey, itemTitle, itemsOf, spreadKm, type SetItem } from "./set-items.ts";
 import type { GamePlace, MapLocation, Region, RegionId } from "./types";
 
 export type Spot =
@@ -53,21 +55,17 @@ function strongPinMatch(q: string): MapLocation | undefined {
   return bestScore >= 0.99 || (bestScore >= 0.66 && qw.length >= 3) ? best : undefined;
 }
 
-/** Only an exact region name or id counts ("Vice City", "vice-city", "the Keys" style short names). */
+/** Only an exact region name or id counts: "Vice City", "vice-city", "the Keys". */
 function exactRegion(q: string): Region | undefined {
   const n = norm(q).replace(/^the /, "");
-  return REGIONS.find((r) =>
-    [r.id, r.name, r.short, r.name.replace(/national park/i, "")].some((v) => v && norm(v).replace(/^the /, "") === n),
-  );
+  return REGIONS.find((r) => [r.id, r.name, r.name.replace(/^(leonida|mount|port) /i, "")].some((v) => norm(v) === n));
 }
 
 /** "Ocean Drive, Vice City" → "Ocean Drive": in-game names mean nothing to a real-world geocoder. */
 function stripRegionNames(q: string): string {
   let out = q;
   for (const r of REGIONS) {
-    for (const v of [r.name, r.short]) {
-      if (v) out = out.replace(new RegExp(`\\b${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), " ");
-    }
+    out = out.replace(new RegExp(`\\b${r.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), " ");
   }
   return out.replace(/\s*,\s*(,\s*)*/g, ", ").replace(/^[\s,]+|[\s,]+$/g, "").replace(/\s{2,}/g, " ");
 }
@@ -138,6 +136,7 @@ function focusOf(s: MapState): RouteEnd | null {
   const loc = s.selectedId ? locationById(s.selectedId) : undefined;
   const item = loc && s.selectedItem != null ? setItems.byKey(`${loc.id}/${s.selectedItem}`) : null;
   if (item) return itemEnd(item);
+  if (loc && spreadKm(loc) > 12) return null; // a statewide set isn't somewhere you can stand
   return loc && isPlaced(loc) ? { name: loc.name, lng: loc.lng, lat: loc.lat, locationId: loc.id } : null;
 }
 
@@ -198,7 +197,10 @@ const pinSpot = (loc: MapLocation & { lng: number; lat: number }): Spot => ({
 });
 
 export async function resolveSpot(raw: string): Promise<Spot> {
-  const q = raw.trim();
+  // "Miami" is Vice City on this map. A full address keeps its real names for the geocoder.
+  const asked = raw.trim();
+  const twin = gameNames(norm(asked));
+  const q = twin !== norm(asked) && (exactRegion(twin) || placeByName(twin)) ? twin : asked;
   const v = mapStore.view();
   if (!q || HERE.test(norm(q))) {
     const here = focusOf(mapStore.get()) ?? { name: "the middle of your map", lng: v.center[0], lat: v.center[1] };
@@ -344,6 +346,17 @@ export async function planRoute(destination: string, origin: string | undefined,
   if (!dest.ok) return { ok: false as const, problem: dest };
   if (dest.kind === "here") return { ok: false as const, problem: { ok: false as const, reason: "not_found" as const, query: destination } };
 
+  // "Route me to the paint shops" means the closest one, not the middle of the state.
+  const choices = dest.kind === "pin" && spreadKm(dest.loc) > 12 ? itemsOf(dest.loc) : [];
+  const gap = (a: RouteEnd, b: RouteEnd) => haversineM([a.lng, a.lat], [b.lng, b.lat]);
+  const endFor = (start: RouteEnd): RouteEnd => {
+    if (!choices.length) return dest.end;
+    const found = progress.get().found;
+    const away = choices.filter((x) => gap(start, itemEnd(x)) > 60);
+    const left = away.filter((x) => !found.has(itemKey(x)));
+    return (left.length ? left : away).map(itemEnd).sort((a, b) => gap(start, a) - gap(start, b))[0] ?? dest.end;
+  };
+
   let from: RouteEnd | null = null;
   let originNote: string | undefined;
   if (origin?.trim()) {
@@ -351,14 +364,14 @@ export async function planRoute(destination: string, origin: string | undefined,
     if (!o.ok) return { ok: false as const, problem: o };
     from = o.end;
   } else {
-    const candidates = [previousFocus(), focusOf(mapStore.get())].filter((c): c is RouteEnd => !!c);
-    from = candidates.find((c) => haversineM([c.lng, c.lat], [dest.end.lng, dest.end.lat]) > 60) ?? null;
+    // What's on screen now. If that's the destination ("route me there"), what they looked at before it.
+    const candidates = [focusOf(mapStore.get()), current, previous].filter((c): c is RouteEnd => !!c);
+    from = candidates.find((c) => gap(c, endFor(c)) > 60) ?? null;
     originNote = from ? `No start point given, so the route starts at ${from.name}, the last spot they looked at.` : undefined;
   }
-  if (!from || haversineM([from.lng, from.lat], [dest.end.lng, dest.end.lat]) < 60) {
-    return { ok: false as const, needOrigin: true as const, to: dest.end.name };
-  }
+  const to = from ? endFor(from) : dest.end;
+  if (!from || gap(from, to) < 60) return { ok: false as const, needOrigin: true as const, to: to.name };
 
-  const route = await drawRoute(from, dest.end, mode);
-  return { ok: true as const, route, summary: { ...describeRoute(route, from, dest.end), origin_note: originNote } };
+  const route = await drawRoute(from, to, mode);
+  return { ok: true as const, route, summary: { ...describeRoute(route, from, to), origin_note: originNote } };
 }

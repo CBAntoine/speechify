@@ -4,10 +4,10 @@
  * only street search and routing touch the network.
  */
 import { CATEGORIES, LOCATIONS, NEWS, PLACES, REGIONS, TIPS, isPlaced, locationById, placeById, regionById } from "@/lib/data";
-import { formatDistance, haversineM } from "@/lib/geo-utils";
+import { formatDistance, formatDuration, haversineM } from "@/lib/geo-utils";
 import { createBrain, type GuideContext, type Plan, type Reply } from "@/lib/guide-brain.ts";
 import { huntLimit } from "@/lib/crew-client";
-import { mapStore } from "@/lib/map-store";
+import { mapStore, type RouteState } from "@/lib/map-store";
 import { progress } from "@/lib/progress";
 import { SITE } from "@/lib/site";
 import { itemTitle } from "@/lib/set-items.ts";
@@ -48,7 +48,14 @@ function context(): GuideContext {
     center: view.center,
     zoom: view.zoom,
     maxStops: huntLimit(),
+    trip: tripOnMap(s.route),
   };
+}
+
+function tripOnMap(route: RouteState | null): GuideContext["trip"] {
+  if (!route) return null;
+  if (route.stops) return { stops: route.stops.length };
+  return { to: route.to.name, distance: formatDistance(route.distanceM), time: route.durationS != null ? `about ${formatDuration(route.durationS)}` : null };
 }
 
 /** Speech recognition offers several guesses: take the first one that means something on this map. */
@@ -61,8 +68,12 @@ export function bestHearing(alternatives: string[]): string {
   return useful ?? alternatives[0] ?? "";
 }
 
-export async function answer(question: string): Promise<Answer> {
-  const plan = brain.understand(question, context());
+export const answer = (question: string): Promise<Answer> => run(brain.understand(question, context()));
+
+/** Tick off (or put back) a find by id, item key or name; no name means what's open. */
+export const markFound = (name: string, opts: { value: boolean; whole?: boolean }): Promise<Answer> => run(brain.foundPlan(name, context(), opts));
+
+async function run(plan: Plan): Promise<Answer> {
   // One-turn questions ("want it spoiled?", "from where?") only wait for the very next answer.
   memory = { ...memory, spoilerFor: null, routeTo: null, ...plan.remember };
   const { reply, did, link } = await carryOut(plan);
@@ -149,7 +160,7 @@ async function carryOut({ act, reply }: Plan): Promise<Done> {
 
     case "hunt":
       progress.startHunt(act.ids);
-      void drawHunt(act.ids);
+      await drawHunt(act.ids);
       return { reply, did: `Hunt ready: ${act.ids.length} stops` };
 
     case "link":

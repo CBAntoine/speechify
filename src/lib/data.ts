@@ -147,21 +147,12 @@ export function regionBounds(r: Region): [number, number, number, number] {
   return GEO.regionBounds[r.id] ?? [GEO.home.west, GEO.home.south, GEO.home.east, GEO.home.north];
 }
 
-/** Web Mercator helpers shared by the static previews. */
+/** Web Mercator, as fractions of the world. */
 export const mercX = (lng: number) => (lng + 180) / 360;
 export const mercY = (lat: number) => {
   const r = (lat * Math.PI) / 180;
   return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2;
 };
-
-/** Position of a coordinate inside the preview image, as fractions 0–1. */
-export function previewFraction(lng: number, lat: number): { fx: number; fy: number } {
-  const b = GEO.imageBounds;
-  return {
-    fx: (mercX(lng) - mercX(b.west)) / (mercX(b.east) - mercX(b.west)),
-    fy: (mercY(lat) - mercY(b.north)) / (mercY(b.south) - mercY(b.north)),
-  };
-}
 
 /** Approximate geodesic circle as a GeoJSON ring (for search zones). */
 export function circleRing(lng: number, lat: number, km: number, steps = 72): [number, number][] {

@@ -17,6 +17,8 @@ const MODES: { id: TravelMode; label: string }[] = [
 export default function RouteCard() {
   const route = useMapStore((s) => s.route);
   const [busy, setBusy] = useState(false);
+  // Phones start with the essentials, so the route itself has room on the map.
+  const [open, setOpen] = useState(false);
   if (!route) return null;
 
   const switchMode = async (mode: TravelMode) => {
@@ -31,21 +33,32 @@ export default function RouteCard() {
   };
 
   return (
-    <section className={`route-card ${route.stops ? "route-card--hunt" : ""}`} aria-label={route.stops ? "Your hunt" : "Route"} aria-busy={busy}>
-      {route.stops ? <Hunt route={route} stops={route.stops} /> : <Directions route={route} />}
-      <div className="route-card__modes" role="group" aria-label="Travel mode">
-        {MODES.map((m) => (
-          <button key={m.id} type="button" className={m.id === route.mode ? "is-on" : ""} aria-pressed={m.id === route.mode} onClick={() => void switchMode(m.id)}>
-            {m.label}
-          </button>
-        ))}
+    <section
+      className={`route-card ${route.stops ? "route-card--hunt" : ""} ${open ? "is-open" : ""}`}
+      aria-label={route.stops ? "Your hunt" : "Route"}
+      aria-busy={busy}
+    >
+      {route.stops ? <Hunt stops={route.stops} /> : <Directions route={route} />}
+      <button type="button" className="route-card__toggle route-card__expand" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {open ? "Less" : route.stops ? `All ${route.stops.length} stops and options` : "Steps and options"}
+        <Icon name={open ? "chevronUp" : "chevronDown"} size={14} strokeWidth={2.4} />
+      </button>
+      <div className="route-card__more">
+        {route.stops && <Stops stops={route.stops} all={open} />}
+        <div className="route-card__modes" role="group" aria-label="Travel mode">
+          {MODES.map((m) => (
+            <button key={m.id} type="button" className={m.id === route.mode ? "is-on" : ""} aria-pressed={m.id === route.mode} onClick={() => void switchMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {route.approximate ? (
+          <p className="route-card__warn">Straight-line estimate: live street routing isn&apos;t answering right now.</p>
+        ) : (
+          <p className="route-card__note">Real Florida roads. The game&apos;s streets differ, so use it for order and direction.</p>
+        )}
+        {!route.stops && route.steps.length > 0 && <Steps route={route} />}
       </div>
-      {route.approximate ? (
-        <p className="route-card__warn">Straight-line estimate: live street routing isn&apos;t answering right now.</p>
-      ) : (
-        <p className="route-card__note">Real Florida roads. The game&apos;s streets differ, so use it for order and direction.</p>
-      )}
-      {!route.stops && route.steps.length > 0 && <Steps route={route} />}
     </section>
   );
 }
@@ -61,7 +74,7 @@ function Stats({ route }: { route: RouteState }) {
           {formatDuration(route.durationS)}
         </>
       )}
-      {route.via.length > 0 && !route.stops && <> · via {route.via.join(", ")}</>}
+      {route.via.length > 0 && <span className="route-card__via"> · via {route.via.join(", ")}</span>}
     </p>
   );
 }
@@ -92,9 +105,9 @@ function Directions({ route }: { route: RouteState }) {
   );
 }
 
-function Hunt({ route, stops }: { route: RouteState; stops: NonNullable<RouteState["stops"]> }) {
+/** No miles or minutes here: they'd be real Florida's, and a half-hour hunt in the game isn't a 60-mile drive. */
+function Hunt({ stops }: { stops: NonNullable<RouteState["stops"]> }) {
   const found = useProgress((s) => s.found);
-  const [open, setOpen] = useState(false);
   const done = stops.filter((s) => found.has(s.locationId!)).length;
   const next = stops.findIndex((s) => !found.has(s.locationId!));
   return (
@@ -108,7 +121,6 @@ function Hunt({ route, stops }: { route: RouteState; stops: NonNullable<RouteSta
       <div className="bar" aria-hidden="true">
         <span style={{ width: `${(done / stops.length) * 100}%` }} />
       </div>
-      <Stats route={route} />
       {next >= 0 ? (
         <button type="button" className="route-card__next" onClick={() => mapStore.selectLocation(stops[next].locationId!)}>
           <b>{next + 1}</b>
@@ -121,22 +133,37 @@ function Hunt({ route, stops }: { route: RouteState; stops: NonNullable<RouteSta
       ) : (
         <p className="route-card__note">Every stop ticked off. Nice work.</p>
       )}
-      <div className="route-card__row">
-        <button type="button" className="route-card__toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {open ? "Hide stops" : `All ${stops.length} stops`}
-        </button>
-        <button
-          type="button"
-          className="route-card__toggle"
-          onClick={() => {
-            progress.endHunt();
-            mapStore.clearRoute();
-          }}
-        >
-          End hunt
-        </button>
-      </div>
-      {open && (
+    </>
+  );
+}
+
+/** `all`: the card is unfolded (phones), so the list needs no toggle of its own. */
+function Stops({ stops, all }: { stops: NonNullable<RouteState["stops"]>; all: boolean }) {
+  const found = useProgress((s) => s.found);
+  const [open, setOpen] = useState(false);
+  const endHunt = (
+    <button
+      type="button"
+      className="route-card__toggle"
+      onClick={() => {
+        progress.endHunt();
+        mapStore.clearRoute();
+      }}
+    >
+      End hunt
+    </button>
+  );
+  return (
+    <>
+      {!all && (
+        <div className="route-card__row">
+          <button type="button" className="route-card__toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+            {open ? "Hide stops" : `All ${stops.length} stops`}
+          </button>
+          {endHunt}
+        </div>
+      )}
+      {(open || all) && (
         <ol className="route-card__stops">
           {stops.map((s, i) => {
             const on = found.has(s.locationId!);
@@ -153,6 +180,7 @@ function Hunt({ route, stops }: { route: RouteState; stops: NonNullable<RouteSta
           })}
         </ol>
       )}
+      {all && endHunt}
     </>
   );
 }

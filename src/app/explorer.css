@@ -551,7 +551,8 @@
 .badge--missable {
   --bc: #ff8f8f;
 }
-.codes {
+.codes,
+.prose .codes {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -671,6 +672,26 @@
 .pop--narrow .pop__text--all {
   display: block;
   overflow: visible;
+}
+.pop--narrow {
+  max-height: var(--pop-room, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+/* The sheet underneath already names the set. */
+.pop--narrow .pop__set {
+  display: none;
+}
+/* With Sol's drawer up there's room for the name, the code and the gist: Sol says the rest and has the buttons. */
+.explorer:has(.voice-panel.is-open) .pop--narrow :is(.pop__reward, .pop__note, [data-act="share"], [data-act="route"]) {
+  display: none;
+}
+.explorer:has(.voice-panel.is-open) .pop--narrow .pop__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .pop__set {
   margin: 0 0 10px;
@@ -887,7 +908,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  padding: 2px 0 6px;
+  padding: 4px 16px 6px;
 }
 .line-chips .chip--ghost {
   min-height: 32px;
@@ -929,11 +950,116 @@
   background: rgba(255, 209, 102, 0.14);
 }
 
+.route-card__expand {
+  display: none;
+}
 @media (max-width: 1023px) {
-  /* Keep what matters while driving with a phone in one hand: next stop and progress. */
-  .route-card--hunt .route-card__modes,
-  .route-card--hunt .route-card__note {
+  /* Phones: the essentials, with everything else one tap away, so the route stays in view. */
+  .route-card {
+    padding: 10px 12px;
+  }
+  .route-card__stats {
+    margin-top: 5px;
+  }
+  .route-card__stats strong {
+    font-size: 16px;
+  }
+  .route-card:not(.is-open) .route-card__more,
+  .route-card:not(.is-open) .route-card__via,
+  .route-card--hunt:not(.is-open) .bar {
     display: none;
+  }
+  .route-card.is-open {
+    max-height: calc(100% - 24px);
+    overflow: auto;
+  }
+  /* One card at a time: an open find takes the space, and closing it brings the route back. */
+  .explorer:has(.maplibregl-popup) .route-card {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  .explorer:has(.voice-panel.is-open) .route-card.is-open {
+    max-height: calc(100% - 24px - 260px);
+  }
+  .explorer:has(.voice-panel.is-open.is-brief) .route-card.is-open {
+    max-height: calc(100% - 24px - 180px);
+  }
+  .route-card__expand {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    margin-top: 2px;
+  }
+  .route-card__next {
+    margin-top: 7px;
+    padding: 6px 10px 6px 7px;
+  }
+
+  /* Once a conversation starts, Sol's drawer shrinks to the answer, the follow-ups and one row to
+     type or talk in. The map is the answer, so it gets the space. */
+  .voice-panel:has(.line) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto;
+    height: min(44%, 252px);
+  }
+  .voice-panel:has(.line) > :is(.voice-panel__head, .voice-panel__log, .line-chips) {
+    grid-column: 1 / -1;
+  }
+  /* A route or hunt was just drawn: its card is the answer. */
+  .voice-panel.is-brief {
+    height: auto;
+    grid-template-rows: auto 0 auto auto;
+  }
+  .voice-panel.is-brief .voice-panel__log {
+    visibility: hidden;
+    padding-block: 0;
+  }
+  .voice-panel:has(.line) .voice-panel__head {
+    padding-block: 7px;
+  }
+  .voice-panel:has(.line) .voice-panel__log {
+    padding: 10px 12px 4px;
+  }
+  .voice-panel .line-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 12px;
+    scrollbar-width: none;
+    /* A hint that the row scrolls. */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .voice-panel .line-chips .chip {
+    flex: none;
+  }
+  .voice-panel:has(.line) .voice-panel__input {
+    grid-row: 4;
+    margin: 4px 0 10px 10px;
+  }
+  .voice-panel:has(.line) .voice-panel__controls {
+    grid-row: 4;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 4px 10px 10px 8px;
+  }
+  .voice-panel:has(.line) .mic-btn {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .voice-panel:has(.line) .mic-btn span,
+  .voice-panel:has(.line) .live-btn small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .voice-panel:has(.line) .live-btn {
+    padding: 0 13px 0 10px;
+    font-size: 13px;
   }
   .layers__menu {
     width: 250px;
@@ -1139,6 +1265,10 @@
 .guide-card strong {
   font: 700 18px/1.25 var(--font-display);
 }
+/* No icon above the title: leave room for the count beside it. */
+.guide-card strong:first-child {
+  padding-right: 34px;
+}
 .guide-card span {
   font-size: 14px;
   line-height: 1.45;
@@ -1237,9 +1367,35 @@
     font-size: 12px;
     line-height: 1.25;
   }
-  .code-table th,
+  /* Place and code side by side, what's inside underneath: no sideways scrolling to read a code. */
+  .code-table,
+  .code-table tbody {
+    display: block;
+  }
+  .code-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .code-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 14px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .code-table tr:last-child {
+    border-bottom: 0;
+  }
   .code-table td {
-    padding: 10px 12px;
+    padding: 0;
+    border: 0;
+  }
+  .code-table td:first-child {
+    min-width: 0;
+  }
+  .code-table td:last-child {
+    grid-column: 1 / -1;
+    font-size: 13.5px;
   }
 }
 .contact-form {

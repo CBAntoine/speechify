@@ -386,15 +386,18 @@
   "codes": [
    {
     "label": "Sharktooth Island bunker door",
-    "code": "010317"
+    "code": "010317",
+    "spot": 2
    },
    {
     "label": "President's safe",
-    "code": "2975"
+    "code": "2975",
+    "spot": 2
    },
    {
     "label": "Big Pine hatch, keypad on a tree",
-    "code": "085355"
+    "code": "085355",
+    "spot": 3
    }
   ],
   "points": [
@@ -775,7 +778,8 @@
   "codes": [
    {
     "label": "Upstairs door",
-    "code": "7304"
+    "code": "7304",
+    "spot": 0
    }
   ],
   "points": [
@@ -1158,7 +1162,8 @@
   "codes": [
    {
     "label": "Secret code for Dr. Merle",
-    "code": "00-00-02"
+    "code": "00-00-02",
+    "spot": 2
    }
   ],
   "points": [
@@ -1267,7 +1272,8 @@
   "codes": [
    {
     "label": "Hideout garage in Ocean Beach",
-    "code": "8554013"
+    "code": "8554013",
+    "spot": 10
    }
   ],
   "points": [
@@ -1485,7 +1491,8 @@
   "codes": [
    {
     "label": "Shed at Stone Hills Tower",
-    "code": "69185"
+    "code": "69185",
+    "spot": 2
    }
   ],
   "points": [
@@ -1493,15 +1500,15 @@
     "name": "Switchback Tower",
     "place": "Mount Kalaga National Park",
     "area": "Orange logbook at the top",
-    "lng": -83.4,
-    "lat": 30.47
+    "lng": -83.09936,
+    "lat": 30.52069
    },
    {
     "name": "Kalaga Tower",
     "place": "Mount Kalaga National Park",
     "area": "Logbook at the top",
-    "lng": -83.39937,
-    "lat": 30.46981
+    "lng": -83.35,
+    "lat": 30.55993
    },
    {
     "name": "Stone Hills Tower",
@@ -1636,7 +1643,8 @@
   "codes": [
    {
     "label": "1010's garage in Salton",
-    "code": "1010"
+    "code": "1010",
+    "spot": 0
    }
   ],
   "points": [
@@ -1644,8 +1652,8 @@
     "name": "1010's garage",
     "place": "Salton",
     "area": "Locked garage near Slator Towing Inc, in the south of the district",
-    "lng": -80.28951,
-    "lat": 25.75699
+    "lng": -80.28965,
+    "lat": 25.76473
    },
    {
     "name": "Mural 1: Piker Financial",
@@ -2349,8 +2357,8 @@
     "name": "Bobcat Key carcass",
     "place": "Bobcat Key",
     "area": "Under water just northwest of Watson Bay. Keep left, first bridge, southern shallows",
-    "lng": -81.46614,
-    "lat": 25.89113
+    "lng": -81.47279,
+    "lat": 25.88502
    },
    {
     "name": "Leviathan skeleton",
@@ -2627,43 +2635,44 @@
   "codes": [
    {
     "label": "Station 1 safe",
-    "code": "80085"
+    "code": "80085",
+    "spot": 0
    }
   ],
   "points": [
    {
     "name": "Station 1",
-    "place": "Mile Zero Air Station",
+    "place": "BURG Facility 1",
     "area": "West of the air base. Safe inside, second meteorite underneath",
-    "lng": -81.69214,
-    "lat": 24.57674
+    "lng": -81.848,
+    "lat": 24.578
    },
    {
     "name": "Station 2",
-    "place": "Little Hardin Island",
+    "place": "BURG Facility 2",
     "area": "East of the island, off Leonard County",
-    "lng": -80.07524,
+    "lng": -79.99,
     "lat": 27.045
    },
    {
     "name": "Station 3",
-    "place": "Wild Hog Point",
+    "place": "BURG Facility 3",
     "area": "West of the point, off Kelly County. Meteorite by the action figures",
-    "lng": -85.74578,
-    "lat": 30.13168
+    "lng": -85.84,
+    "lat": 30.085
    },
    {
     "name": "Station 4",
-    "place": "Mile Zero Air Station",
+    "place": "BURG Facility 4",
     "area": "North of the air base. Meteorite on the table",
-    "lng": -81.69287,
-    "lat": 24.57676
+    "lng": -81.7,
+    "lat": 24.69
    },
    {
     "name": "Station 5",
-    "place": "Key Lento",
+    "place": "BURG Facility 5",
     "area": "East of Key Lento and very deep. Meteorite by the computer",
-    "lng": -80.4202,
+    "lng": -80.24512,
     "lat": 25.09
    }
   ],
@@ -4151,8 +4160,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.19886,
-  "lat": 25.77427,
+  "lng": -80.20607,
+  "lat": 25.7698,
   "radiusKm": 0.6
  },
  {
@@ -5514,7 +5523,8 @@
   "codes": [
    {
     "label": "Shed",
-    "code": "69185"
+    "code": "69185",
+    "spot": 0
    }
   ],
   "points": [
@@ -6678,35 +6688,43 @@
   "codes": [
    {
     "label": "Casa de Empeño",
-    "code": "1680"
+    "code": "1680",
+    "spot": 0
    },
    {
     "label": "Richardson Jewelry & Diamonds",
-    "code": "6815"
+    "code": "6815",
+    "spot": 1
    },
    {
     "label": "Donovan Banks & Co.",
-    "code": "0104"
+    "code": "0104",
+    "spot": 2
    },
    {
     "label": "Rococo Rich (KeenGamer)",
-    "code": "5853"
+    "code": "5853",
+    "spot": 3
    },
    {
     "label": "ICEGEM (KeenGamer)",
-    "code": "2532"
+    "code": "2532",
+    "spot": 4
    },
    {
     "label": "Blanc & Giroux (KeenGamer)",
-    "code": "1632"
+    "code": "1632",
+    "spot": 5
    },
    {
     "label": "Covgari (KeenGamer)",
-    "code": "0502"
+    "code": "0502",
+    "spot": 6
    },
    {
     "label": "Roval (KeenGamer)",
-    "code": "7256"
+    "code": "7256",
+    "spot": 7
    },
    {
     "label": "Fleeca, Ocean Beach (KeenGamer)",
@@ -9073,15 +9091,18 @@
   "codes": [
    {
     "label": "Computer password",
-    "code": "CLEAVES"
+    "code": "CLEAVES",
+    "spot": 0
    },
    {
     "label": "Main room safe",
-    "code": "0072"
+    "code": "0072",
+    "spot": 0
    },
    {
     "label": "Dock shack door",
-    "code": "0212"
+    "code": "0212",
+    "spot": 1
    }
   ],
   "points": [
@@ -9705,15 +9726,15 @@
     "name": "Candy Fish",
     "place": "Lake Leonida",
     "area": "Lake Leonida, northeast of Ambrosia. Candy Cane Lure only",
-    "lng": -80.90364,
-    "lat": 26.78129
+    "lng": -80.90918,
+    "lat": 26.77604
    },
    {
     "name": "Channel Catfish",
     "place": "Buckskin Swamp",
     "area": "Buckskin Swamp, south Kelly County. Medium Freshwater lure",
-    "lng": -80.93717,
-    "lat": 26.44652
+    "lng": -80.99,
+    "lat": 26.435
    },
    {
     "name": "Cobia",
@@ -10554,7 +10575,8 @@
   "codes": [
    {
     "label": "North Balsero lab keypad",
-    "code": "1999"
+    "code": "1999",
+    "spot": 12
    }
   ],
   "points": [
@@ -10646,8 +10668,8 @@
     "name": "North Balsero Lockup",
     "place": "Balsero",
     "area": "East Balsero, behind the closed yellow Harnett Hardware store by the industrial plant. Keypad 1999",
-    "lng": -80.27002,
-    "lat": 25.82245
+    "lng": -80.27909,
+    "lat": 25.8225
    },
    {
     "name": "South Balsero Lockup",
@@ -11504,8 +11526,8 @@
     "name": "Wetman Bay Carcass",
     "place": "Wetman Bay",
     "area": "Small island in the bay. Watch out for alligators",
-    "lng": -80.99,
-    "lat": 25.29
+    "lng": -80.95822,
+    "lat": 25.30419
    },
    {
     "name": "Abismo Key Carcass",
@@ -11843,7 +11865,8 @@
   "codes": [
    {
     "label": "BURG Facility 1 safe",
-    "code": "80085"
+    "code": "80085",
+    "spot": 0
    }
   ],
   "points": [
@@ -12153,7 +12176,8 @@
   "codes": [
    {
     "label": "BURG Facility 1 safe",
-    "code": "80085"
+    "code": "80085",
+    "spot": 6
    }
   ],
   "points": [
@@ -12252,8 +12276,8 @@
     "name": "Bobcat Key carcass",
     "place": "Bobcat Key",
     "area": "Right beside the carcass, in the shallows northwest of Watson Bay",
-    "lng": -81.465,
-    "lat": 25.892
+    "lng": -81.47279,
+    "lat": 25.88502
    }
   ],
   "tags": [
@@ -13301,19 +13325,23 @@
   "codes": [
    {
     "label": "Marbelle Hotel stairwell safe",
-    "code": "955214"
+    "code": "955214",
+    "spot": 20
    },
    {
     "label": "Palmer Fishing Warehouse safe",
-    "code": "1886"
+    "code": "1886",
+    "spot": 2
    },
    {
     "label": "Belpoint yacht safe (KeenGamer)",
-    "code": "731997"
+    "code": "731997",
+    "spot": 7
    },
    {
     "label": "Belpoint yacht safe (Dexerto, AlcastHQ)",
-    "code": "4242"
+    "code": "4242",
+    "spot": 7
    }
   ],
   "points": [
@@ -13370,8 +13398,8 @@
     "name": "B&G Ark Royal Ashore, steel blue (Jason)",
     "place": "Belpoint",
     "area": "Capsized yacht off Belpoint, west of Capri. Floor safe. Read the code behind the painting next to it",
-    "lng": -82.08,
-    "lat": 26.438
+    "lng": -82.08062,
+    "lat": 26.44432
    },
    {
     "name": "Crowex Octane Orca (Jason)",
@@ -15386,7 +15414,8 @@
   "codes": [
    {
     "label": "Sunrise RV Park dock safe",
-    "code": "6769"
+    "code": "6769",
+    "spot": 1
    }
   ],
   "points": [
@@ -15483,15 +15512,18 @@
   "codes": [
    {
     "label": "Brooks Boatworks",
-    "code": "6823"
+    "code": "6823",
+    "spot": 0
    },
    {
     "label": "La Cascara Motel, Lieutenant Room",
-    "code": "6969"
+    "code": "6969",
+    "spot": 1
    },
    {
     "label": "Kingpin Bowling back office",
-    "code": "0300"
+    "code": "0300",
+    "spot": 2
    }
   ],
   "points": [
@@ -15602,7 +15634,8 @@
   "codes": [
    {
     "label": "Nova Auto Junkyard safe",
-    "code": "7777"
+    "code": "7777",
+    "spot": 0
    }
   ],
   "points": [
@@ -15691,11 +15724,13 @@
   "codes": [
    {
     "label": "Watson Bay Safehouse",
-    "code": "1819"
+    "code": "1819",
+    "spot": 0
    },
    {
     "label": "Palmer Fishing Warehouse",
-    "code": "1886"
+    "code": "1886",
+    "spot": 1
    }
   ],
   "points": [
@@ -15708,10 +15743,10 @@
    },
    {
     "name": "Palmer Fishing Warehouse",
-    "place": "Bobcat Key",
+    "place": "Palmer Fishing Warehouse",
     "area": "West of Watson Bay, on the water. High security. Take $4,400 to $6,400, plus a KZ-59 rifle and the Elite watch",
-    "lng": -81.47638,
-    "lat": 25.89451
+    "lng": -81.472,
+    "lat": 25.902
    }
   ],
   "tags": [
@@ -15785,11 +15820,13 @@
   "codes": [
    {
     "label": "Biker Hideout",
-    "code": "1982"
+    "code": "1982",
+    "spot": 2
    },
    {
     "label": "Farm Fix Meth Lab",
-    "code": "2121"
+    "code": "2121",
+    "spot": 3
    }
   ],
   "points": [
@@ -15809,10 +15846,10 @@
    },
    {
     "name": "Biker Hideout",
-    "place": "Belville",
+    "place": "The Thirsty Wolf",
     "area": "Behind The Thirsty Wolf, on the south shore of Lake Leonida. High security. Take $6,100 to $9,300, plus the Ride Free .38 and Monarch Avarus",
-    "lng": -80.668,
-    "lat": 26.68507
+    "lng": -80.80485,
+    "lat": 26.692
    },
    {
     "name": "Farm Fix Meth Lab",
@@ -15898,11 +15935,13 @@
   "codes": [
    {
     "label": "Drip Drops second safe",
-    "code": "4124"
+    "code": "4124",
+    "spot": 0
    },
    {
     "label": "Janjak's Garage",
-    "code": "4444"
+    "code": "4444",
+    "spot": 1
    }
   ],
   "points": [
@@ -16096,15 +16135,18 @@
   "codes": [
    {
     "label": "Saber Shipping Facility",
-    "code": "1122"
+    "code": "1122",
+    "spot": 0
    },
    {
     "label": "Saber Shipping Yard",
-    "code": "8046"
+    "code": "8046",
+    "spot": 1
    },
    {
     "label": "Casa Guardia",
-    "code": "1965"
+    "code": "1965",
+    "spot": 2
    }
   ],
   "points": [
@@ -16201,15 +16243,18 @@
   "codes": [
    {
     "label": "Cigar Import Front, back-room door",
-    "code": "1426"
+    "code": "1426",
+    "spot": 5
    },
    {
     "label": "Chatfield Storage & Logistics",
-    "code": "5800"
+    "code": "5800",
+    "spot": 1
    },
    {
     "label": "Leonida Carrier Warehouse",
-    "code": "9256"
+    "code": "9256",
+    "spot": 2
    }
   ],
   "points": [
@@ -16540,15 +16585,18 @@
   "codes": [
    {
     "label": "Casa de Empeño, Yasmani's job only",
-    "code": "1680"
+    "code": "1680",
+    "spot": 0
    },
    {
     "label": "Richardson Jewelry, Yasmani's job only",
-    "code": "6815"
+    "code": "6815",
+    "spot": 1
    },
    {
     "label": "Donovan Banks & Co., Yasmani's job only",
-    "code": "0104"
+    "code": "0104",
+    "spot": 2
    }
   ],
   "points": [
@@ -16575,10 +16623,10 @@
    },
    {
     "name": "Victoria Lee Jeweler",
-    "place": "Mariana County",
+    "place": "Capri",
     "area": "Jewelry store. Take $9,000 to $20,000",
-    "lng": -81.08,
-    "lat": 25.47
+    "lng": -81.79491,
+    "lat": 26.14201
    },
    {
     "name": "Timeless Peculiars",
@@ -18801,7 +18849,8 @@
   "codes": [
    {
     "label": "No Flusher hideout",
-    "code": "8554013"
+    "code": "8554013",
+    "spot": 0
    }
   ],
   "points": [
@@ -19364,8 +19413,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.43319,
-  "lat": 25.11114,
+  "lng": -80.43788,
+  "lat": 25.11838,
   "radiusKm": 3
  },
  {
@@ -19393,7 +19442,8 @@
   "codes": [
    {
     "label": "Wooden garage",
-    "code": "120113"
+    "code": "120113",
+    "spot": 0
    }
   ],
   "points": [
@@ -19464,23 +19514,24 @@
   "codes": [
    {
     "label": "Farm garage",
-    "code": "360782"
+    "code": "360782",
+    "spot": 0
    }
   ],
   "points": [
    {
     "name": "Farm garage",
-    "place": "Manifest Canyon",
+    "place": "Farmer Scrumpy's Red Apple Orchard",
     "area": "Attached to the house, right of the main red barn",
-    "lng": -85.49,
-    "lat": 30.38
+    "lng": -85.56,
+    "lat": 30.372
    },
    {
     "name": "Barn loft",
-    "place": "Manifest Canyon",
+    "place": "Farmer Scrumpy's Red Apple Orchard",
     "area": "Up the tractor and awning at the back of the barn",
-    "lng": -85.48966,
-    "lat": 30.3795
+    "lng": -85.5591,
+    "lat": 30.3727
    }
   ],
   "tags": [
@@ -19533,7 +19584,8 @@
   "codes": [
    {
     "label": "Garage door",
-    "code": "6156"
+    "code": "6156",
+    "spot": 1
    }
   ],
   "points": [
@@ -20118,11 +20170,13 @@
   "codes": [
    {
     "label": "Vanessa's garage",
-    "code": "92665"
+    "code": "92665",
+    "spot": 4
    },
    {
     "label": "1010's garage",
-    "code": "1010"
+    "code": "1010",
+    "spot": 3
    }
   ],
   "points": [
@@ -20151,15 +20205,15 @@
     "name": "1010's '95 Cheetah",
     "place": "Salton",
     "area": "Southside Storage. Photograph all five 1010 murals before the middle of Chapter 3, then enter 1010",
-    "lng": -80.29009,
-    "lat": 25.76006
+    "lng": -80.28965,
+    "lat": 25.76473
    },
    {
     "name": "Vanessa's Growler",
     "place": "La Perle",
     "area": "Pick Muffins, Queen and 15 on Vanessa's laptop in Chapter 3 to get the garage code",
-    "lng": -80.19859,
-    "lat": 25.826
+    "lng": -80.19865,
+    "lat": 25.82241
    },
    {
     "name": "Nagasaki SFB 1000",
@@ -20172,8 +20226,8 @@
     "name": "Cellerica Shamal",
     "place": "Belville",
     "area": "A private jet, a while after Andy's last job, \"Puff Puff Pass\"",
-    "lng": -80.668,
-    "lat": 26.68507
+    "lng": -80.655,
+    "lat": 26.722
    },
    {
     "name": "Gentrifier Comet",
@@ -20600,8 +20654,8 @@
     "name": "Ocean Pearl CB69",
     "place": "Tequesta",
     "area": "Bright pink boat tied up outside The Oarhouse, across from the Akio Hotel",
-    "lng": -80.19359,
-    "lat": 25.76102
+    "lng": -80.18524,
+    "lat": 25.76612
    },
    {
     "name": "Mojito Tempesta",
@@ -20741,8 +20795,8 @@
     "name": "Typhoon Squalo",
     "place": "Washington Beach",
     "area": "Boat on the river west of the Y Hotel. Ultimate Edition only, from Chapter 4",
-    "lng": -80.13121,
-    "lat": 25.81359
+    "lng": -80.13846,
+    "lat": 25.81882
    },
    {
     "name": "Dragon Gate Furia",
@@ -21007,8 +21061,8 @@
     "name": "Muckspreader Bandito",
     "place": "Hamlet",
     "area": "Scoop container on the west side of the same junkyard. Needs the cut-off tool",
-    "lng": -80.47776,
-    "lat": 25.46819
+    "lng": -80.50621,
+    "lat": 25.4329
    },
    {
     "name": "Blood Moon Bandito",
@@ -21035,8 +21089,8 @@
     "name": "Dr Sheehan's Airboat",
     "place": "Pelican Valley",
     "area": "Tied up at the research station in the middle of the valley. You can only get there by boat",
-    "lng": -80.73,
-    "lat": 25.42
+    "lng": -80.72252,
+    "lat": 25.42722
    },
    {
     "name": "Westbound Azure",
@@ -21147,8 +21201,8 @@
     "name": "Flipside Enduro",
     "place": "Mount Kalaga",
     "area": "Scoop container by a group of off-roaders, on a trail up the mountain. The West Kalaga Taco Bomb (US-628) is to the northeast. Needs the cut-off tool",
-    "lng": -83.33804,
-    "lat": 30.56953
+    "lng": -83.35,
+    "lat": 30.55993
    },
    {
     "name": "Dirt Rocket Zombie Bobber",
@@ -21465,8 +21519,8 @@
     "name": "Henshaw Rhode",
     "place": "Lake Leonida",
     "area": "Floating in the southern half of the lake",
-    "lng": -80.91196,
-    "lat": 27.06039
+    "lng": -80.87611,
+    "lat": 27.07974
    },
    {
     "name": "Devil's Rope Gauntlet",
@@ -21836,7 +21890,7 @@
     "place": "Port Gellhorn",
     "area": "Scoop container on the building site directly north of Mitchell Auto Center and the Starlet Motel. Needs the cut-off tool",
     "lng": -85.6,
-    "lat": 30.15211
+    "lat": 30.1639
    },
    {
     "name": "Beer Nuts Yosemite",
@@ -22532,8 +22586,8 @@
     "name": "Rainbow Ripple L20S",
     "place": "Gambit Bay",
     "area": "Southern part of the bay. Find the island furthest north there and look on its south shore, by the streamer Merman Ray",
-    "lng": -80.46109,
-    "lat": 25.15882
+    "lng": -80.45823,
+    "lat": 25.16105
    }
   ],
   "tags": [

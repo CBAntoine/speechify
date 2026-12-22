@@ -7,13 +7,15 @@ import type { Tip } from "@/lib/types";
 import { ConfidenceBadge } from "./Badges";
 import { Icon } from "./icons";
 
-export function SectionHead({ eyebrow, title, lede, id }: { eyebrow: string; title: React.ReactNode; lede?: string; id?: string }) {
+/** `page`: this is the page's own heading, not one of its sections. */
+export function SectionHead({ eyebrow, title, lede, id, page }: { eyebrow: string; title: React.ReactNode; lede?: string; id?: string; page?: boolean }) {
+  const H = page ? "h1" : "h2";
   return (
     <header className="section__head">
       <p className="eyebrow">{eyebrow}</p>
-      <h2 className="section__title" id={id}>
+      <H className="section__title" id={id}>
         {title}
-      </h2>
+      </H>
       {lede && <p className="section__lede">{lede}</p>}
     </header>
   );

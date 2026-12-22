@@ -51,6 +51,8 @@ export interface SecretCode {
   label: string;
   code: string;
   note?: string;
+  /** For a set: which of its `points` this opens, from 0. Left out when it opens something that isn't in the list. */
+  spot?: number;
 }
 
 /** One item of a set (a mural, a magazine, an animal). Tracked on its own. */

@@ -14,6 +14,7 @@ import FoundTick, { FoundButton } from "@/components/FoundTick";
 import { hubFor } from "@/lib/hubs";
 import { pinsNear } from "@/lib/near";
 import { pointKey } from "@/lib/point-key";
+import { spreadKm } from "@/lib/set-items";
 import { shareTextFor } from "@/lib/share";
 import type { MapLocation } from "@/lib/types";
 
@@ -60,8 +61,8 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
   const where = whereIs(loc);
   const tips = TIPS.filter((t) => t.locationId === loc.id);
   const hub = hubFor(loc.category);
-  // Nearest first; a find without a spot falls back to others of its kind.
-  const near = isPlaced(loc)
+  // Nearest first. A find without one spot (or a set spread over the state) falls back to others of its kind.
+  const near = isPlaced(loc) && spreadKm(loc) <= 12
     ? pinsNear([loc.lng, loc.lat], 40)
         .filter((x) => x !== loc.id)
         .map((x) => locationById(x)!)

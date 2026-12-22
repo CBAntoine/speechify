@@ -2,23 +2,27 @@
   "updatedAt": "2026-12-22T17:36:25.971Z",
   "brief": {
     "date": "2026-12-22",
-    "headline": "11 new GTA VI stories today",
+    "headline": "3 new guides and 5 stories today",
     "bullets": [
       {
-        "text": "IGN: Ken Levine: The Big Interview to Close Out 2026 and Look Ahead to Judas in 2027",
-        "url": "https://www.ign.com/articles/ken-levine-the-big-interview-to-close-out-2026-and-look-ahead-to-judas-in-2027"
+        "text": "What is the GTA 6 Apple Farm garage code to get the Declasse Applesauce Bobcat?",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-apple-farm-garage-code-orchard/"
       },
       {
-        "text": "IGN: The GTA 6 Mapping Project Is Over, but for the People Behind It, the Work Has Only Just Begun",
-        "url": "https://www.ign.com/articles/the-gta-6-mapping-project-is-over-but-for-the-people-behind-it-the-work-has-only-just-begun"
+        "text": "All 1010 mural locations in GTA 6",
+        "url": "https://www.polygon.com/gta-6-1010-murals-locations-snapmatic-post/"
       },
       {
-        "text": "IGN: Most GTA 6 Players Are Taking Their Time, With Just 11% of Fans Beating the Story",
-        "url": "https://www.ign.com/articles/gta-6-main-story-completion-rate-low"
-      },
-      {
-        "text": "IGN: GTA 6: Where to Find Those Gray Sweatpants for Jason",
+        "text": "GTA 6: Where to Find Those Gray Sweatpants for Jason",
         "url": "https://www.ign.com/articles/gta-6-where-to-find-those-gray-sweatpants-for-jason"
+      },
+      {
+        "text": "The GTA 6 Spoiler Interview Pt. 2: Rockstar explains GTA 6’s ending, GTA 4 influences, and more",
+        "url": "https://www.videogameschronicle.com/features/rockstar-explains-gta-6-ending/"
+      },
+      {
+        "text": "The GTA 6 Mapping Project Is Over, but for the People Behind It, the Work Has Only Just Begun",
+        "url": "https://www.ign.com/articles/the-gta-6-mapping-project-is-over-but-for-the-people-behind-it-the-work-has-only-just-begun"
       }
     ],
     "model": "auto"
@@ -32,30 +36,7 @@
       "publishedAt": "2026-12-22T16:01:12.000Z",
       "summary": "1010's murals will appear after you find 1010's Snapmatic post in GTA 6.",
       "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "a3df64b0076601a8",
-      "title": "Ken Levine: The Big Interview to Close Out 2026 and Look Ahead to Judas in 2027",
-      "url": "https://www.ign.com/articles/ken-levine-the-big-interview-to-close-out-2026-and-look-ahead-to-judas-in-2027",
-      "source": "IGN",
-      "publishedAt": "2026-12-22T14:30:00.000Z",
-      "summary": "Last week, following a long-awaited update on Judas in the form of a new trailer that gave us a release year – 2027 – I spoke to its creator, game director,…",
-      "tags": [
-        "patch",
-        "launch"
-      ]
-    },
-    {
-      "id": "41a8cfd5279e097f",
-      "title": "Game of the Year: Aaron's Top 5 PS5 Games of 2026",
-      "url": "https://www.pushsquare.com/features/game-of-the-year-aarons-top-5-ps5-games-of-2026",
-      "source": "Push Square",
-      "publishedAt": "2026-12-22T11:15:00.000Z",
-      "summary": "Lovin' Leonida. Our individual Game of the Year articles allow our lovely team of writers and editors to share their own personal PS5 picks for 2026.",
-      "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -77,7 +58,7 @@
       "publishedAt": "2026-12-22T10:53:51.000Z",
       "summary": "Now GTA 6 is out, what will the army of people who worked for years to piece together its map ahead of launch do next?",
       "tags": [
-        "launch"
+        "news"
       ]
     },
     {
@@ -99,6 +80,7 @@
       "publishedAt": "2026-12-22T09:57:04.000Z",
       "summary": "To find the code at Farmer Scrumpy's Red Apple Orchard in GTA 6, you need to check out a magazine hidden in a barn loft",
       "tags": [
+        "guide",
         "secrets"
       ]
     },
@@ -110,20 +92,7 @@
       "publishedAt": "2026-12-22T09:55:40.000Z",
       "summary": "Grand Theft Auto 6 has been out for a little over a month, and seeing as it dominated playtime across PlayStation and Xbox , not to mention its…",
       "tags": [
-        "business"
-      ]
-    },
-    {
-      "id": "41cbf8f63bc9d47f",
-      "title": "BioShock Creator Was Asked About Things He’d Fix In Remake, But He’s Not Very Involved",
-      "url": "https://www.gamespot.com/articles/bioshock-creator-was-asked-about-things-hed-fix-in-remake-but-hes-not-very-involved/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-21T19:52:50.000Z",
-      "summary": "A BioShock remake was announced at The Game Awards , and one of the questions people had was if the franchise's creator, Ken Levine, is involved.",
-      "tags": [
-        "patch",
-        "business",
-        "launch"
+        "news"
       ]
     },
     {
@@ -145,7 +114,7 @@
       "publishedAt": "2026-12-21T17:52:16.000Z",
       "summary": "Here's where to buy Jason Duvall's gray sweatpants in GTA 6: head to Endzone in Ocean Beach and purchase them from the mannequin at the front of the store.",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -189,8 +158,7 @@
       "publishedAt": "2026-12-21T16:09:46.000Z",
       "summary": "A month is usually enough time to finish a single game, but for almost 90% of GTA 6 players, they still haven't rolled credits on the massive open-world…",
       "tags": [
-        "secrets",
-        "business"
+        "news"
       ]
     },
     {
@@ -201,18 +169,7 @@
       "publishedAt": "2026-12-21T16:08:48.000Z",
       "summary": "In a new interview, the actor behind GTA 6's 'Ernesto' has addressed a question about a potential DLC exploring his character.",
       "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "c158f0ebcac95a40",
-      "title": "BioShock Creator Ken Levine 'Wasn't Stunned' Microsoft Discarded Arkane Studios",
-      "url": "https://www.ign.com/articles/bioshock-creator-ken-levine-wasnt-stunned-microsoft-discarded-arkane-studios",
-      "source": "IGN",
-      "publishedAt": "2026-12-21T15:05:00.000Z",
-      "summary": "Following the new release-window trailer for Judas at this year's Game Awards, I had a chance to talk to legendary game director Ken Levine, whose career has…",
-      "tags": [
-        "launch"
+        "patch"
       ]
     },
     {
@@ -234,8 +191,7 @@
       "publishedAt": "2026-12-21T14:37:13.000Z",
       "summary": "One of the most veteran and esteemed game developers working today, BioShock creator Ken Levine, has reacted to the immense critical and commercial success of…",
       "tags": [
-        "business",
-        "launch"
+        "news"
       ]
     },
     {
@@ -257,7 +213,7 @@
       "publishedAt": "2026-12-21T14:05:51.000Z",
       "summary": "The GTA 6 airport heist is far easier to get a perfect run on than the Cartel Heist",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -283,17 +239,6 @@
       ]
     },
     {
-      "id": "beccf27b56f27bda",
-      "title": "Poll: How Many Xbox Games Have You Actually Bought In 2026?",
-      "url": "https://www.purexbox.com/features/poll-how-many-xbox-games-have-you-actually-bought-in-2026",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-20T14:00:00.000Z",
-      "summary": "A few? A dozen? How about over 50?!",
-      "tags": [
-        "news"
-      ]
-    },
-    {
       "id": "511cd605bf02d9f6",
       "title": "Newly Discovered GTA 6 Glitch Lets You Keep And Customize The Tank",
       "url": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124",
@@ -312,7 +257,7 @@
       "publishedAt": "2026-12-19T14:00:00.000Z",
       "summary": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
       "tags": [
-        "launch"
+        "news"
       ]
     },
     {
@@ -356,7 +301,7 @@
       "publishedAt": "2026-12-18T18:20:01.000Z",
       "summary": "Scanning GTA 6 No Flusher Tags sends you further down the DNA conspiracy rabbit hole but gives you access to one of the best cars",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -367,7 +312,8 @@
       "publishedAt": "2026-12-18T17:54:52.000Z",
       "summary": "Leonida's version of NASA is among them",
       "tags": [
-        "news"
+        "guide",
+        "patch"
       ]
     },
     {
@@ -378,8 +324,7 @@
       "publishedAt": "2026-12-18T17:11:37.000Z",
       "summary": "GTA 6 might be a low-key sequel to The Sims, because as many players have discovered, it's pretty easy to do a little role-playing in Vice City.",
       "tags": [
-        "secrets",
-        "tips"
+        "online"
       ]
     },
     {
@@ -390,7 +335,7 @@
       "publishedAt": "2026-12-18T16:14:05.000Z",
       "summary": "Here are three ways to get a Truffade Thrax in Grand Theft Auto 6",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -401,7 +346,7 @@
       "publishedAt": "2026-12-18T15:54:27.000Z",
       "summary": "If you scan certain magazines in GTA 6, you'll unlock some secret haircuts.",
       "tags": [
-        "secrets"
+        "guide"
       ]
     },
     {
@@ -412,7 +357,7 @@
       "publishedAt": "2026-12-18T15:25:08.000Z",
       "summary": "This is a guide listing every standout vehicle in GTA 6's Lummox County region and where to find them.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -434,7 +379,7 @@
       "publishedAt": "2026-12-18T14:55:53.000Z",
       "summary": "The best place to find the Gallivanter Baller ST-D in Grand Theft Auto 6",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -445,8 +390,7 @@
       "publishedAt": "2026-12-18T14:54:50.000Z",
       "summary": "Rockstar's GTA 6 was the biggest video game launch in US history and the No.",
       "tags": [
-        "business",
-        "launch"
+        "business"
       ]
     },
     {
@@ -468,8 +412,8 @@
       "publishedAt": "2026-12-18T14:29:45.000Z",
       "summary": "How to start the 1010 Murals secret mission and find all murals in Grand Theft Auto 6",
       "tags": [
-        "secrets",
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -513,9 +457,7 @@
       "publishedAt": "2026-12-18T13:27:06.000Z",
       "summary": "GTA 6 has dozens of tricks up its metaphorical sleeve, but don't expect to sling webs like Spider-Man while exploring Vice City — unless you're running a…",
       "tags": [
-        "patch",
-        "tips",
-        "business"
+        "pc"
       ]
     },
     {
@@ -548,7 +490,7 @@
       "publishedAt": "2026-12-18T11:40:09.000Z",
       "summary": "How to find and register one of the fastest cars in Grand Theft Auto 6, the Truffade Thrax",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -559,7 +501,7 @@
       "publishedAt": "2026-12-18T11:39:15.000Z",
       "summary": "A new fastest car has been found in Grand Theft Auto 6, here's where to find the Fathom FR36",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -603,7 +545,7 @@
       "publishedAt": "2026-12-17T19:28:13.000Z",
       "summary": "Fully unlocked cheats, restrictions removed from photomode, and more mods we hope to see after the GTA 6 PC launch.",
       "tags": [
-        "launch"
+        "pc"
       ]
     },
     {
@@ -614,8 +556,7 @@
       "publishedAt": "2026-12-17T17:30:00.000Z",
       "summary": "\"The biggest video game launch in US history\".",
       "tags": [
-        "business",
-        "launch"
+        "business"
       ]
     },
     {
@@ -626,7 +567,7 @@
       "publishedAt": "2026-12-17T17:07:39.000Z",
       "summary": "Here's where you find black panthers in GTA 6 but come prepared for a fight",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -637,7 +578,7 @@
       "publishedAt": "2026-12-17T17:07:24.000Z",
       "summary": "Bret's fifth Target Deck tasks you with finding a rare Black Fox in GTA 6",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -659,8 +600,7 @@
       "publishedAt": "2026-12-17T16:36:54.000Z",
       "summary": "GTA 6 might be banned in China, but that doesn't mean that it's impossible to purchase.",
       "tags": [
-        "business",
-        "launch"
+        "news"
       ]
     },
     {
@@ -693,7 +633,8 @@
       "publishedAt": "2026-12-17T16:25:14.000Z",
       "summary": "Here's everything you need to know about cheats in Grand Theft Auto 6, including all of their inputs and what they do.",
       "tags": [
-        "news"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -704,7 +645,7 @@
       "publishedAt": "2026-12-17T16:19:16.000Z",
       "summary": "The Witcher 4 's narrative director is \"in awe\" of what Rockstar Games achieved with Grand Theft Auto 6 , but don't expect CD Projekt Red to try to replicate…",
       "tags": [
-        "business"
+        "news"
       ]
     },
     {
@@ -715,6 +656,7 @@
       "publishedAt": "2026-12-17T16:14:19.000Z",
       "summary": "Where to find the Candy Cane Lure and the Candy Fish in Grand Theft Auto 6",
       "tags": [
+        "guide",
         "secrets"
       ]
     },
@@ -770,8 +712,7 @@
       "publishedAt": "2026-12-17T14:54:28.000Z",
       "summary": "We already knew that Grand Theft Auto VI had a very good launch day, and one month later we now have some detail on just how successful Rockstar's…",
       "tags": [
-        "business",
-        "launch"
+        "news"
       ]
     },
     {
@@ -782,31 +723,7 @@
       "publishedAt": "2026-12-17T14:37:22.000Z",
       "summary": "The Emperor Vectre is a good sports car that works as a street racer in Grand Theft Auto 6",
       "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "64dc1504cdb6106f",
-      "title": "Sony Has A Surprisingly Disgusting Way Of Making Sure PS5 Consoles Work",
-      "url": "https://www.gamespot.com/articles/sony-has-a-surprisingly-disgusting-way-of-making-sure-ps5-consoles-work/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-17T14:34:47.000Z",
-      "summary": "When you buy a video game console, you expect it to work right out of the box.",
-      "tags": [
-        "business",
-        "launch"
-      ]
-    },
-    {
-      "id": "cdd9a52a500d00ae",
-      "title": "The Rock Would Love To Be In A GTA Movie, But Will It Ever Happen?",
-      "url": "https://www.gamespot.com/articles/the-rock-would-love-to-be-in-a-gta-movie-but-will-it-ever-happen/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-17T14:27:27.000Z",
-      "summary": "Actor Dwayne \"The Rock\" Johnson has said he would \"run towards the opportunity\" to be in a Grand Theft Auto movie.",
-      "tags": [
-        "business",
-        "launch"
+        "guide"
       ]
     },
     {
@@ -817,7 +734,7 @@
       "publishedAt": "2026-12-17T14:14:35.000Z",
       "summary": "This gorgeous sports car is one of the nicest to drive, so here's where to grab a GTA 6 Pegassi Tempesta",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -828,20 +745,7 @@
       "publishedAt": "2026-12-17T14:00:55.000Z",
       "summary": "'Very Big Number'",
       "tags": [
-        "launch"
-      ]
-    },
-    {
-      "id": "2dad00f27f6ba46d",
-      "title": "The Legend of Zelda: Ocarina of Time for Switch 2 Is Down to an All-Time Low Price",
-      "url": "https://www.ign.com/articles/legend-of-zelda-ocarina-of-time-switch-2-all-time-low-price",
-      "source": "IGN",
-      "publishedAt": "2026-12-17T14:00:16.000Z",
-      "summary": "The Switch 2 remake of The Legend of Zelda: Ocarina of Time is a phenomenal new version of a masterpiece.",
-      "tags": [
-        "secrets",
-        "reviews",
-        "business"
+        "news"
       ]
     },
     {
@@ -852,8 +756,7 @@
       "publishedAt": "2026-12-17T14:00:00.000Z",
       "summary": "GTA 6 is already the best-selling game ever in the US across both PlayStation 5 and Xbox Series X and S following its record-breaking November launch.",
       "tags": [
-        "business",
-        "launch"
+        "business"
       ]
     },
     {
@@ -864,9 +767,7 @@
       "publishedAt": "2026-12-17T14:00:00.000Z",
       "summary": "Grand Theft Auto 6 being the best-selling game of the year is news as surprising as finding out water is wet, but how big was it, exactly?",
       "tags": [
-        "secrets",
-        "reviews",
-        "business"
+        "news"
       ]
     },
     {
@@ -877,8 +778,7 @@
       "publishedAt": "2026-12-17T14:00:00.000Z",
       "summary": "Grand Theft Auto 6 was not only the best-selling video in the US in November 2026 - and the best-selling title released in 2026 altogether - it also broke…",
       "tags": [
-        "business",
-        "launch"
+        "news"
       ]
     },
     {
@@ -922,7 +822,7 @@
       "publishedAt": "2026-12-17T12:13:06.000Z",
       "summary": "For one of Bret's Target Deck hunting missions in GTA 6, you need to bag a Golden Fox",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -955,7 +855,7 @@
       "publishedAt": "2026-12-16T18:00:26.000Z",
       "summary": "Did you know you can flip a car with your hands or throw a grenade without touching the weapon wheel?",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -966,19 +866,7 @@
       "publishedAt": "2026-12-16T18:00:00.000Z",
       "summary": "Grand Theft Auto 6 may have already launched on console, but there's still plenty more to come from Rockstar's latest.",
       "tags": [
-        "pc",
-        "launch"
-      ]
-    },
-    {
-      "id": "b25ddbffca6572bb",
-      "title": "PlayStation's 2026 will be defined by one game, but other factors will shape it for years to come",
-      "url": "https://www.gamesradar.com/games/playstations-2026-will-be-defined-by-one-game-but-other-factors-will-shape-it-for-years-to-come/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-16T18:00:00.000Z",
-      "summary": "Year in Review 2026 | The shadow of GTA 6 stands tall, and PS5 is the place to play it, but it doesn't erase everything else",
-      "tags": [
-        "reviews"
+        "news"
       ]
     },
     {
@@ -989,7 +877,7 @@
       "publishedAt": "2026-12-16T17:37:57.000Z",
       "summary": "Bret tasks you with hunting a nutria in Grand Theft Auto 6, but where do you find them?",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1000,7 +888,7 @@
       "publishedAt": "2026-12-16T17:33:06.000Z",
       "summary": "A manure truck can be used to rob jewelry stores unchallenged in GTA 6, and there's several waiting in Belville",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1011,7 +899,7 @@
       "publishedAt": "2026-12-16T17:31:22.000Z",
       "summary": "We show you where to start every Strangers and Freaks mission chain in Grand Theft Auto 6",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1022,7 +910,7 @@
       "publishedAt": "2026-12-16T16:33:27.000Z",
       "summary": "Here, I'll take you through which styles each parlor specializes in, as well as the best GTA 6 tattoos to get",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -1044,7 +932,7 @@
       "publishedAt": "2026-12-16T16:14:06.000Z",
       "summary": "There are certain areas in Grand Theft Auto 6 where you can't draw a weapon.",
       "tags": [
-        "launch"
+        "news"
       ]
     },
     {
@@ -1077,7 +965,7 @@
       "publishedAt": "2026-12-16T12:55:30.000Z",
       "summary": "Bud is a star-gazer, a space-dreamer, a UFO-spotter.",
       "tags": [
-        "secrets"
+        "news"
       ]
     },
     {
@@ -1088,7 +976,7 @@
       "publishedAt": "2026-12-16T11:40:30.000Z",
       "summary": "The Game Awards 2026 showed that there's still a big appetite for single-player games.",
       "tags": [
-        "launch"
+        "business"
       ]
     },
     {
@@ -1099,20 +987,9 @@
       "publishedAt": "2026-12-16T11:30:02.000Z",
       "summary": "Everything you need to complete the retro Vice City easter egg in Grand Theft Auto 6",
       "tags": [
+        "guide",
         "easter-egg",
-        "tips"
-      ]
-    },
-    {
-      "id": "43ca32b96a816bef",
-      "title": "Rockstar Releases GTA 6's NSFW Real Dimez Song With a Fun Easter Egg That Makes One Version of the Lyrics Official Canon",
-      "url": "https://www.ign.com/articles/gta-6-real-dimez-song-released-easter-egg-jason-credits",
-      "source": "IGN",
-      "publishedAt": "2026-12-16T11:29:36.000Z",
-      "summary": "The song that we help write in GTA 6 has finally been released, and the credits include a nod to Jason's contributions to the very NSFW lyrics.",
-      "tags": [
-        "easter-egg",
-        "launch"
+        "secrets"
       ]
     },
     {
@@ -1123,8 +1000,8 @@
       "publishedAt": "2026-12-16T11:26:43.000Z",
       "summary": "This secret robot in GTA 6 hides a luxury watch, drugs, and cash, though you need a specific gesture to access them",
       "tags": [
-        "secrets",
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -1168,7 +1045,8 @@
       "publishedAt": "2026-12-16T11:00:10.000Z",
       "summary": "How to start and complete the Skunk Ape questline in GTA 6",
       "tags": [
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -1179,9 +1057,8 @@
       "publishedAt": "2026-12-16T10:25:15.000Z",
       "summary": "Unlock and complete the alien UFO easter egg questline in Grand Theft Auto 6",
       "tags": [
-        "easter-egg",
-        "secrets",
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -1196,17 +1073,6 @@
       ]
     },
     {
-      "id": "6b0cde0c8dd233db",
-      "title": "Manni L. Perez’s Game Awards Win Has Fans Going Down the Rabbit Hole of Her Past Roles",
-      "url": "https://www.ign.com/articles/manni-l-perezs-game-awards-win-has-fans-going-down-the-rabbit-hole-of-her-past-roles",
-      "source": "IGN",
-      "publishedAt": "2026-12-15T21:13:25.000Z",
-      "summary": "Manni L. Perez is best known for playing Lucia Caminos in GTA 6, but did you know that she’s also performed in major shows like Law and Order: SVU and Jessica…",
-      "tags": [
-        "tips"
-      ]
-    },
-    {
       "id": "12c9fe1d52b07a46",
       "title": "GTA 6 Gets A $10 Discount On PS5",
       "url": "https://www.gamespot.com/articles/gta-6-gets-a-10-discount-on-ps5/",
@@ -1214,8 +1080,7 @@
       "publishedAt": "2026-12-15T20:29:46.000Z",
       "summary": "Rockstar's Grand Theft Auto 6 is the biggest game in the world right now, and it's also now on sale for the first time, at least on PlayStation 5.",
       "tags": [
-        "tips",
-        "business"
+        "news"
       ]
     },
     {
@@ -1226,7 +1091,7 @@
       "publishedAt": "2026-12-15T20:18:58.000Z",
       "summary": "Daniel Vogel, chief operating officer at Epic, believes the recent release of OpenAI's GPT-6.3 Astra model represents \"a fundamental shift in artistic…",
       "tags": [
-        "launch"
+        "news"
       ]
     },
     {
@@ -1292,7 +1157,8 @@
       "publishedAt": "2026-12-15T17:27:33.000Z",
       "summary": "How to find the Biker Hideout safe code in Grand Theft Auto 6",
       "tags": [
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -1303,7 +1169,7 @@
       "publishedAt": "2026-12-15T17:24:05.000Z",
       "summary": "Everything you need to know about whistling in Grand Theft Auto 6",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1314,7 +1180,7 @@
       "publishedAt": "2026-12-15T17:22:29.000Z",
       "summary": "Grand Theft Auto 6 is enormous, and that means it has many endings.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1325,7 +1191,7 @@
       "publishedAt": "2026-12-15T17:14:05.000Z",
       "summary": "End Chapter 3 with a bang by getting all the money in the GTA 6 Cartel Heist",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1336,7 +1202,7 @@
       "publishedAt": "2026-12-15T17:04:03.000Z",
       "summary": "In GTA 6, there are a few easy-to-access locations you'll want to take advantage of early to make a good stack of cash.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1369,7 +1235,7 @@
       "publishedAt": "2026-12-15T16:30:00.000Z",
       "summary": "Bank on it. GTA 6 contains many, many collectibles to hunt down across its open world, and among them are collectible cards , of which there are hundreds to…",
       "tags": [
-        "tips"
+        "news"
       ]
     },
     {
@@ -1402,7 +1268,7 @@
       "publishedAt": "2026-12-15T15:39:14.000Z",
       "summary": "You can sell GTA 6 meteorites, but dig deeper and you'll uncover a mystery surrounding their origin and powers",
       "tags": [
-        "secrets"
+        "news"
       ]
     },
     {
@@ -1413,9 +1279,7 @@
       "publishedAt": "2026-12-15T15:30:06.000Z",
       "summary": "How to get started with GTA 6, secret mission walkthroughs, easter eggs, vehicle locations, and much more",
       "tags": [
-        "easter-egg",
-        "secrets",
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1426,7 +1290,7 @@
       "publishedAt": "2026-12-15T15:11:05.000Z",
       "summary": "How to get the fastest motorcycle in Grand Theft Auto 6, the SFB 1000, for free",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1459,20 +1323,9 @@
       "publishedAt": "2026-12-15T14:29:30.000Z",
       "summary": "All sea monster carcass locations to unlock the Leviathan roar easter egg in Grand Theft Auto 6",
       "tags": [
+        "guide",
         "easter-egg",
-        "tips"
-      ]
-    },
-    {
-      "id": "17295eea4b56041c",
-      "title": "CD Projekt Red Wants The Witcher 4 To Be Bigger In All The Right Ways",
-      "url": "https://www.gamespot.com/articles/cd-projekt-red-wants-the-witcher-4-to-be-bigger-in-all-the-right-ways/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-15T13:05:29.000Z",
-      "summary": "The bar for open-world games rose with the release of Grand Theft Auto 6 this year, but if any studio is ready to meet that challenge head-on, it's The…",
-      "tags": [
-        "secrets",
-        "launch"
+        "secrets"
       ]
     },
     {
@@ -1494,7 +1347,7 @@
       "publishedAt": "2026-12-15T11:07:40.000Z",
       "summary": "We're closing in on the release date of the final part of the Final Fantasy 7 Remake series, with Final Fantasy 7 Revelation due to launch 8th April, 2027 for…",
       "tags": [
-        "launch"
+        "news"
       ]
     },
     {
@@ -1505,7 +1358,7 @@
       "publishedAt": "2026-12-15T00:46:27.000Z",
       "summary": "This detailed guide will help you find the Snapmatic Black Bear in GTA 6 and get it to Bret in pristine condition.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1516,7 +1369,7 @@
       "publishedAt": "2026-12-15T00:19:57.000Z",
       "summary": "This detailed guide will help you find the Snapmatic Buck in GTA 6 and get it to Bret in pristine condition.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1560,7 +1413,8 @@
       "publishedAt": "2026-12-14T20:00:53.000Z",
       "summary": "Sometimes you just want to blow up a bunch of cars or see how long you can fight off police",
       "tags": [
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -1571,7 +1425,7 @@
       "publishedAt": "2026-12-14T17:34:28.000Z",
       "summary": "Rob Nelson says \"you have to figure out where you draw that line\" when it comes to that sophistication",
       "tags": [
-        "news"
+        "guide"
       ]
     },
     {
@@ -1593,7 +1447,7 @@
       "publishedAt": "2026-12-14T15:53:10.000Z",
       "summary": "Like other GTA games before it, GTA 6 has a bug that launches you right into the sky.",
       "tags": [
-        "launch"
+        "news"
       ]
     },
     {
@@ -1604,20 +1458,7 @@
       "publishedAt": "2026-12-14T15:50:59.000Z",
       "summary": "Robbing a jewelry store in GTA 6 carries certain risks, but players have discovered a (disgusting) way to burgle a joint and get away scot-free in the process.",
       "tags": [
-        "secrets",
-        "reviews",
-        "business"
-      ]
-    },
-    {
-      "id": "22899d2443c9f7bf",
-      "title": "‘Fewer than 100 people knew’: The Witcher 4 director on keeping Lady Gaga secret",
-      "url": "https://www.videogameschronicle.com/features/interviews/witcher-4-director-on-keeping-lady-gaga-secret/",
-      "source": "VGC",
-      "publishedAt": "2026-12-14T15:45:11.000Z",
-      "summary": "CD Projekt's Sebastian Kalemba discusses the Game Awards reveal, and what it's like building an open-world game in a post-GTA 6 world",
-      "tags": [
-        "secrets"
+        "news"
       ]
     },
     {
@@ -1661,30 +1502,6 @@
       "publishedAt": "2026-12-14T14:24:16.000Z",
       "summary": "Kerry King and Tom Araya of the metal band Slayer are the hosts for GTA 6 's in-game radio station The Chamber 106.6 , and King has shared some further…",
       "tags": [
-        "patch"
-      ]
-    },
-    {
-      "id": "aecb3f68eea2ae12",
-      "title": "Good News: Final Fantasy 7 Revelation Won’t Be A 200GB Download. Bad News: It’s Much Bigger",
-      "url": "https://www.gamespot.com/articles/good-news-final-fantasy-7-revelation-wont-be-a-200gb-download-bad-news-its-much-bigger/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-14T14:11:42.000Z",
-      "summary": "With Final Fantasy 7 Revelation now mere months away, publisher Square Enix has revealed the official PC requirements for it.",
-      "tags": [
-        "secrets",
-        "business",
-        "launch"
-      ]
-    },
-    {
-      "id": "7a2289269b96ee3b",
-      "title": "The best games of 2026",
-      "url": "https://www.theverge.com/entertainment/1048609/best-games-2026",
-      "source": "The Verge",
-      "publishedAt": "2026-12-14T12:00:00.000Z",
-      "summary": "Any discussion of video games in the year 2026 changed completely on November 19th, when a Grand Theft Auto VI-shaped shadow descended over the industry and…",
-      "tags": [
         "news"
       ]
     },
@@ -1707,7 +1524,7 @@
       "publishedAt": "2026-12-14T11:00:00.000Z",
       "summary": "Talk about pouring cold water.",
       "tags": [
-        "secrets"
+        "news"
       ]
     },
     {
@@ -1740,7 +1557,7 @@
       "publishedAt": "2026-12-14T01:06:28.000Z",
       "summary": "Find out how to complete the GTA 6 Spin On This mission, locate the motel laboratory key, destroy the vats, chase Rocky and unlock all rewards.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1751,7 +1568,8 @@
       "publishedAt": "2026-12-13T23:00:53.000Z",
       "summary": "Find all 20 Kitty Litter lab locations in GTA 6 with our complete guide.",
       "tags": [
-        "tips"
+        "guide",
+        "secrets"
       ]
     },
     {
@@ -1773,8 +1591,7 @@
       "publishedAt": "2026-12-13T21:09:16.000Z",
       "summary": "GTA 6's release was so impactful that it drove player count boosts across Rockstar Games' GTA and Red Dead estates on Steam.",
       "tags": [
-        "pc",
-        "launch"
+        "news"
       ]
     },
     {
@@ -1785,7 +1602,7 @@
       "publishedAt": "2026-12-13T19:43:13.000Z",
       "summary": "Justice have already had a storied career, but now the French electronic duo can add scoring the biggest video game ever to their resume.",
       "tags": [
-        "reviews"
+        "news"
       ]
     },
     {
@@ -1796,6 +1613,7 @@
       "publishedAt": "2026-12-13T19:03:45.000Z",
       "summary": "We explain The Gliding Man mystery in GTA 6",
       "tags": [
+        "guide",
         "secrets"
       ]
     },
@@ -1807,7 +1625,7 @@
       "publishedAt": "2026-12-13T18:00:00.000Z",
       "summary": "Doing Leonida Justice.",
       "tags": [
-        "reviews"
+        "news"
       ]
     },
     {
@@ -1844,17 +1662,6 @@
       ]
     },
     {
-      "id": "2526524b7ab7b8fa",
-      "title": "PS5's NTE Adds Spider-Man Traversal Before Ananta, Teases 'Biggest Expansion Since Launch'",
-      "url": "https://www.pushsquare.com/news/2026/12/ps5s-nte-adds-spider-man-traversal-before-ananta-teases-biggest-expansion-since-launch",
-      "source": "Push Square",
-      "publishedAt": "2026-12-13T01:30:00.000Z",
-      "summary": "Four new locations coming in v2.0 next year.",
-      "tags": [
-        "launch"
-      ]
-    },
-    {
       "id": "1061a89996e11313",
       "title": "GTA 6’s Boat Chases Do Not Need to Be So Annoying",
       "url": "https://www.polygon.com/gta-6-boat-chases/",
@@ -1866,17 +1673,6 @@
       ]
     },
     {
-      "id": "037e162af9c8e735",
-      "title": "Grand Theft Auto: Vice City review (2003)",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-vice-city-review-2003/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-12T18:00:00.000Z",
-      "summary": "Viva anarchy - it's the finest, Day-Glo-est hour yet for the Grand Theft Auto series",
-      "tags": [
-        "reviews"
-      ]
-    },
-    {
       "id": "610afcac37dd8cfe",
       "title": "How to Catch the Candy Fish in GTA 6—Candy Cane Lure & Fishing Spot Locations",
       "url": "https://insider-gaming.com/candy-fish-candy-cane-lure-gta-6/",
@@ -1884,7 +1680,7 @@
       "publishedAt": "2026-12-12T15:39:51.000Z",
       "summary": "Here's a guide explaining how to find the Candy Cane Lure and catch the one of the rare Candy fishes in GTA 6.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1917,7 +1713,7 @@
       "publishedAt": "2026-12-12T10:55:50.000Z",
       "summary": "Here’s a detailed guide to finding the mysterious Lake Tallaloko House in GTA 6 and grabbing all its key valuables.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1928,7 +1724,7 @@
       "publishedAt": "2026-12-12T08:46:03.000Z",
       "summary": "Can you unlock a camera in GTA 6?",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -1939,20 +1735,7 @@
       "publishedAt": "2026-12-12T00:53:32.000Z",
       "summary": "Here’s a detailed guide to finding the M7 Weed Grow illegal operation in GTA 6 and grabbing all its key valuables.",
       "tags": [
-        "tips"
-      ]
-    },
-    {
-      "id": "29709b596b1e1759",
-      "title": "Zombie Games Are So Back",
-      "url": "https://www.gamespot.com/articles/zombie-games-2027/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-12T00:24:52.000Z",
-      "summary": "I've said it many times in my writing career: I'll never grow bored of zombie games.",
-      "tags": [
-        "patch",
-        "pc",
-        "launch"
+        "guide"
       ]
     },
     {
@@ -1963,19 +1746,7 @@
       "publishedAt": "2026-12-11T21:45:51.000Z",
       "summary": "Its still one of highest-reviewed games ever, sold a zillion copies, and doesn't need to be defended",
       "tags": [
-        "reviews",
-        "business"
-      ]
-    },
-    {
-      "id": "045c003ba7206e11",
-      "title": "Final Fantasy 7 Revelation Will Demand 250 GB ‘Or More’ Of Your SSD",
-      "url": "https://kotaku.com/final-fantasy-7-revelation-will-demand-250-gb-or-more-of-your-ssd-2001007916",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-11T20:30:01.000Z",
-      "summary": "That's more than Grand Theft Auto 6 , which needs around 215 GB on PS5 and Xbox",
-      "tags": [
-        "news"
+        "reviews"
       ]
     },
     {
@@ -2030,18 +1801,7 @@
       "publishedAt": "2026-12-11T16:38:31.000Z",
       "summary": "Rockstar had two statues going in",
       "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e116fb02a3bb2320",
-      "title": "Sony Still Takes Two Game Awards in Softer Year for PS5 First-Party",
-      "url": "https://www.pushsquare.com/news/2026/12/sony-still-takes-two-game-awards-in-softer-year-for-ps5-first-party",
-      "source": "Push Square",
-      "publishedAt": "2026-12-11T16:00:00.000Z",
-      "summary": "Rockstar thanks PlayStation for partnership on GTA 6.",
-      "tags": [
-        "news"
+        "business"
       ]
     },
     {
@@ -2052,20 +1812,7 @@
       "publishedAt": "2026-12-11T15:09:20.000Z",
       "summary": "More specifically, Rockstar's billion dollar crime caper secured the top spot across eight categories: GTA 6 won Game of the Year, Best Game Direction, Best…",
       "tags": [
-        "tips",
-        "reviews"
-      ]
-    },
-    {
-      "id": "5f486a1d4e2fe08f",
-      "title": "Capcom Got 13 Nominations At The Game Awards And Somehow Won Absolutely Nothing",
-      "url": "https://www.gamespot.com/articles/capcom-got-13-nominations-at-the-game-awards-and-somehow-won-absolutely-nothing/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-11T14:55:35.000Z",
-      "summary": "Capcom has had a phenomenal 2026, dropping several critical--and commercial--wins throughout the year.",
-      "tags": [
-        "reviews",
-        "launch"
+        "news"
       ]
     },
     {
@@ -2087,7 +1834,7 @@
       "publishedAt": "2026-12-11T14:13:12.000Z",
       "summary": "Rockstar's GTA 6 won eight total awards at The Game Awards , including overall Game of the Year.",
       "tags": [
-        "reviews"
+        "news"
       ]
     },
     {
@@ -2109,7 +1856,7 @@
       "publishedAt": "2026-12-11T11:53:29.000Z",
       "summary": "Advanced tracker cars in GTA 6 are a pain to deal with, and the ability to register them isn't available until late in the game",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -2124,17 +1871,6 @@
       ]
     },
     {
-      "id": "2543f93e6fa29886",
-      "title": "Vote now to have your say in Eurogamer readers' top 50 games of 2026",
-      "url": "https://www.eurogamer.net/vote-now-eurogamer-readers-top-50-games-of-2026",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-11T09:00:00.000Z",
-      "summary": "Somehow another year has passed, and what a year in gaming it's been!",
-      "tags": [
-        "news"
-      ]
-    },
-    {
       "id": "228548d82558bfaa",
       "title": "How to get the Devil's Rope Gauntlet in GTA 6",
       "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-devils-rope-gauntlet/",
@@ -2142,7 +1878,7 @@
       "publishedAt": "2026-12-11T06:04:45.000Z",
       "summary": "A bulletproof standout based on the Bravado Gauntlet Hellfire.",
       "tags": [
-        "tips"
+        "guide"
       ]
     },
     {
@@ -2168,36 +1904,12 @@
       ]
     },
     {
-      "id": "a463ca36e68c6ed1",
-      "title": "Guide: All The Game Awards 2026 Winners",
-      "url": "https://www.pushsquare.com/guides/all-the-game-awards-2026-winners",
-      "source": "Push Square",
-      "publishedAt": "2026-12-11T04:15:00.000Z",
-      "summary": "Every category winner revealed.",
-      "tags": [
-        "tips",
-        "reviews",
-        "online"
-      ]
-    },
-    {
       "id": "439dc281e7283565",
       "title": "The Game Awards 2026: Complete list of winners as GTA 6 wins Game of the Year and 7 more awards",
       "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/",
       "source": "VGC",
       "publishedAt": "2026-12-11T04:11:14.000Z",
       "summary": "Here's everyone who took home a prize at The Game Awards",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e7111df8b0a2e729",
-      "title": "Here's The Full List Of Award Winners From The Game Awards 2026",
-      "url": "https://www.purexbox.com/news/2026/12/heres-the-full-list-of-award-winners-from-the-game-awards-2026",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-11T04:11:00.000Z",
-      "summary": "Including for Game of the Year.",
       "tags": [
         "news"
       ]
@@ -2221,7 +1933,7 @@
       "publishedAt": "2026-12-11T01:39:13.000Z",
       "summary": "The Game Awards are fully underway in a night that promises plenty of shocks, surprise reveals, and close-up shots of Hideo Kojima.",
       "tags": [
-        "pc"
+        "news"
       ]
     },
     {
@@ -2243,7 +1955,7 @@
       "publishedAt": "2026-12-11T01:24:42.000Z",
       "summary": "Perez stars in GTA 6 as co-leading character Lucia Caminos.",
       "tags": [
-        "tips"
+        "news"
       ]
     },
     {

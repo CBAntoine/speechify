@@ -20,8 +20,8 @@ export default function Privacy() {
         </p>
         <p>
           A <strong>live chat</strong> is different: your voice and the conversation are processed by ElevenLabs, a voice AI company,
-          which may keep them under its own policy for quality and abuse prevention. We don&apos;t use your voice to identify you.
-          Please don&apos;t share personal information in a conversation.
+          under its own policy. We have audio recording switched off, and the written transcript is deleted after 30 days. We
+          don&apos;t use your voice to identify you. Please don&apos;t share personal information in a conversation.
         </p>
         <h2>What stays on your device</h2>
         <p>

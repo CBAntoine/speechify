@@ -59,25 +59,27 @@ const SHEET_COLLAPSED = 128; // keep in sync with .map-panel height (mobile) in 
 const SHEET_OPEN = 0.62;
 
 /** Room the route card takes (desktop: bottom-left; phones: top). */
-const ROUTE_CARD_H = 190;
+const ROUTE_CARD_H = 190; // until it's on the page and can be measured
 
 function layoutInsets(container: HTMLElement, opts: { popup?: boolean } = {}) {
   const wide = container.clientWidth >= 1024;
+  const height = (selector: string) => container.closest(".explorer")?.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
   const panel = container.closest(".explorer")?.querySelector<HTMLElement>("[data-map-panel]");
   const { voiceOpen, route } = mapStore.get();
+  const card = route ? height(".route-card") || ROUTE_CARD_H : 0;
   // Leave headroom above a pin for its popup.
   const popupRoom = opts.popup ? Math.min(220, Math.round(container.clientHeight * 0.28)) : 0;
   if (wide) {
     const left = panel ? panel.offsetWidth + 40 : 410;
-    const right = voiceOpen ? 420 : 40;
-    return clampInsets({ left, right, top: 40 + popupRoom, bottom: 80 + (route ? ROUTE_CARD_H : 0) }, container);
+    const right = voiceOpen ? 470 : 40; // Sol's panel and the map buttons beside it
+    return clampInsets({ left, right, top: 40 + popupRoom, bottom: 80 + (card && card + 16) }, container);
   }
   const sheetH = mapStore.get().sheetOpen ? Math.round(container.clientHeight * SHEET_OPEN) : SHEET_COLLAPSED;
   // While talking, Sol's drawer covers the bottom of the map: frame the spot above it.
-  const drawer = voiceOpen ? (container.closest(".explorer")?.querySelector<HTMLElement>(".voice-panel")?.offsetHeight ?? 0) : 0;
+  const drawer = voiceOpen ? height(".voice-panel") : 0;
   return clampInsets(
-    // right: clear of the map buttons, so a centred popup doesn't run under them
-    { left: 16, right: 64, top: 64 + (route ? ROUTE_CARD_H - 40 : 0) + (opts.popup ? 190 : 0), bottom: Math.max(sheetH, drawer) + 16 },
+    // right: clear of the map buttons, so a centred popup doesn't run under them. The route's card steps aside for a popup.
+    { left: 16, right: 64, top: opts.popup ? (drawer ? 254 : 290) : card ? card + 40 : 64, bottom: Math.max(sheetH, drawer && drawer + 8) + (route ? 30 : 16) },
     container,
   );
 }
@@ -436,7 +438,7 @@ export default function GeoMap({ editMode = false }: Props) {
           mapStore.setSheet(true);
         });
         const home = homeView(container);
-        regionalZoom = Math.max(6.8, (map.cameraForBounds(home.bounds, { padding: home.padding })?.zoom ?? 0) + 0.4);
+        regionalZoom = Math.max(6.8, (map.cameraForBounds(home.bounds, { padding: home.padding, absolutePadding: true })?.zoom ?? 0) + 0.4);
 
         // Grid references along the chart edges (low zoom only; see CSS).
         const g = GEO.grid;
@@ -574,7 +576,9 @@ export default function GeoMap({ editMode = false }: Props) {
         setReady(true);
       });
 
-      const fitOptions = () => ({ padding: layoutInsets(container), duration: 1300, essential: true });
+      // absolutePadding: use this padding instead of adding it to what the last flyTo left on the map.
+      // Added together they can exceed the screen, and then the map doesn't move at all.
+      const fitOptions = () => ({ padding: layoutInsets(container), absolutePadding: true, duration: 1300, essential: true });
 
       const fly = (req: NonNullable<MapState["fly"]>) => {
         if (req.kind === "home") {
@@ -760,12 +764,28 @@ export default function GeoMap({ editMode = false }: Props) {
         if (prev && prev.pitched !== s.pitched && !syncingPitch) {
           map.easeTo({ pitch: s.pitched ? 58 : 0, bearing: s.pitched ? -14 : 0, duration: 1100 });
         }
+        // Phones: Sol's drawer came or went under an open popup, which changes how much room there is. Frame the spot again.
+        if (prev && prev.voiceOpen !== s.voiceOpen && popup?.isOpen() && container.clientWidth < 1024) {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (!popup?.isOpen()) return;
+              popupRoom();
+              map.easeTo({ center: popup.getLngLat(), padding: layoutInsets(container, { popup: true }), duration: 500 });
+            }),
+          );
+        }
         if (s.nudge && s.nudge !== prev?.nudge) {
           if (s.nudge.kind === "in") map.zoomIn({ duration: 350 });
           else if (s.nudge.kind === "out") map.zoomOut({ duration: 350 });
           else map.easeTo({ bearing: 0, pitch: 0, duration: 700 });
         }
-        if (s.fly && s.fly !== prev?.fly) fly(s.fly);
+        if (s.fly && s.fly !== prev?.fly) {
+          const req = s.fly;
+          // A route's card (and Sol's drawer, which shrinks for it) has to be on the page first:
+          // the camera keeps clear of both.
+          if (req.kind === "route") requestAnimationFrame(() => requestAnimationFrame(() => mapStore.get().fly === req && fly(req)));
+          else fly(req);
+        }
         prev = s;
       };
 
@@ -775,8 +795,8 @@ export default function GeoMap({ editMode = false }: Props) {
        */
       let slid = 0;
       const slidePopup = () => {
-        if (!popup || container.clientWidth >= 1024) return;
-        const el = popup.getElement();
+        const el = popup?.getElement(); // gone once the popup is closed
+        if (!popup || !el || container.clientWidth >= 1024) return;
         const half = el.offsetWidth / 2;
         const x = map.project(popup.getLngLat()).x;
         const least = half + 8;
@@ -787,6 +807,13 @@ export default function GeoMap({ editMode = false }: Props) {
         slid = dx;
         popup.setOffset([dx, -26]);
         el.style.setProperty("--tip", `${-dx}px`);
+      };
+
+      /** Phones: how tall a popup can be above a framed spot before its name slides under the header. Longer ones scroll. */
+      const popupRoom = () => {
+        const { top, bottom } = layoutInsets(container, { popup: true });
+        const spotY = top + (container.clientHeight - top - bottom) / 2;
+        container.style.setProperty("--pop-room", `${Math.max(150, Math.round(spotY - 72))}px`);
       };
 
       const showPopup = (s: MapState) => {
@@ -824,6 +851,7 @@ export default function GeoMap({ editMode = false }: Props) {
         // Wide screens: on whichever side of the spot keeps it clear of the panels.
         // Phones: always above the spot, clear of the bottom sheet and the Ask Sol button (see slidePopup).
         const room = layoutInsets(container);
+        popupRoom();
         popup = new ml.Popup({
           className: "na-popup na-popup--rich",
           offset: 26,

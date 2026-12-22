@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createBrain, plainText } from "../../src/lib/guide-brain.ts";
+import { createBrain } from "../../src/lib/guide-brain.ts";
+import { plainText } from "../../src/lib/find.ts";
 import { TextIndex, contentWords, editDistance } from "../../src/lib/find.ts";
 import { orderStops, pathKm } from "../../src/lib/hunt.ts";
 
@@ -128,15 +129,15 @@ test("routes keep both ends and the travel mode", () => {
 });
 
 test("lists filter by category, region and place", () => {
-  const eggs = ask("show me all the easter eggs in vice city");
-  assert.deepEqual([eggs.act.type, eggs.act.category, eggs.act.region], ["list", "easter-egg", "vice-city"]);
-  assert.deepEqual(eggs.act.ids, ["tower-egg-nest"]);
+  // Only one fits, so it opens instead of a list of one.
+  assert.deepEqual(ask("show me all the easter eggs in vice city").act, { type: "pin", id: "tower-egg-nest" });
+  assert.deepEqual(ask("any animals near mount kalaga").act, { type: "pin", id: "black-fox" });
   const pg = ask("what secrets are in port gel horn");
   assert.equal(pg.act.type, "list");
   assert.ok(pg.act.ids.includes("brooks-boatworks-safe") && pg.act.ids.includes("alien-ufo"));
   assert.deepEqual(ask("what's in crosstown").act, { type: "gameplace", id: "crosstown" });
-  assert.deepEqual(ask("safes").act.ids.sort(), ["brooks-boatworks-safe", "kingpin-bowling-safe"]);
-  assert.deepEqual(ask("any animals near mount kalaga").act.ids, ["black-fox"]);
+  const safes = ask("safes").act;
+  assert.deepEqual([safes.type, safes.category, safes.ids.sort()], ["list", "safe", ["brooks-boatworks-safe", "kingpin-bowling-safe"]]);
   const creepy = ask("show me creepy secrets");
   assert.ok(creepy.act.ids.includes("marbelle-hotel") && !creepy.act.ids.includes("black-fox"));
 });
@@ -237,4 +238,15 @@ test("a hunt's stops are ordered without zig-zags", () => {
   ];
   assert.deepEqual(orderStops(stops, [-80, 25]).map((s) => s.id), ["near", "mid", "far"]);
   assert.ok(pathKm(orderStops(stops, [-80, 25])) <= pathKm(stops));
+});
+
+test("'how far is it' is about the route on the map, and never passes off real miles as the game's", () => {
+  const drive = { trip: { to: "Wasteland Off-Road", distance: "11 mi", time: "about 20 min" } };
+  for (const q of ["how far is it?", "how long will it take", "How long's the drive?", "how far away is that"]) assert.match(ask(q, drive).reply.text, /11 mi.*real Florida roads/, q);
+  assert.match(ask("how long will this take", { trip: { stops: 3 } }).reply.text, /roughly 30 minutes for all 3/);
+  assert.match(ask("how long is the hunt", { trip: { stops: 12 } }).reply.text, /roughly 2 hours/);
+  assert.match(ask("how far is it", { pinId: "marbelle-hotel" }).reply.chips[0], /Route me there/);
+  // Still about progress, or about something else entirely.
+  assert.doesNotMatch(ask("how far am I?", drive).reply.text, /Florida roads/);
+  assert.doesNotMatch(ask("how long is the story", drive).reply.text, /Florida roads/);
 });

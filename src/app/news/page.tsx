@@ -29,10 +29,11 @@ export default function NewsPage() {
   return (
     <div className="page page--wide">
       <SectionHead
+        page
         eyebrow={`Updated ${longDate(NEWS.updatedAt)}`}
         title={
           <>
-            Daily <span className="grad-text">intel</span>
+            GTA 6 news, <span className="grad-text">every day</span>
           </>
         }
         lede="We scan the major gaming outlets every morning for GTA VI stories, guides first. Headlines link straight to the original reporting."

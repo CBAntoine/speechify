@@ -5,9 +5,9 @@
  *
  * Pure on purpose (see find.ts), so Node's test runner can load it.
  */
-import { TextIndex, contentWords, normalize } from "./find.ts";
+import { TextIndex, contentWords, normalize, plainText } from "./find.ts";
 import { haversineM, type LngLat } from "./geo-utils.ts";
-import type { MapLocation, SetPoint } from "./types";
+import type { MapLocation, SecretCode, SetPoint } from "./types";
 
 export interface SetItem {
   loc: MapLocation;
@@ -33,6 +33,8 @@ export interface ItemFinder {
   nearest(query: string, near: LngLat, found?: ReadonlySet<string>): ItemMatch | null;
   /** One item by its key, "<find id>/<n>". */
   byKey(key: string): SetItem | null;
+  /** The item with exactly this name or title: in the open set first, then the nearest. */
+  exactly(query: string, opts?: { within?: string; near?: LngLat }): SetItem | null;
   /** Items of one set that fit the words, best first. */
   within(id: string, query: string, limit?: number): SetItem[];
   /** Items the sets have in an in-game place. */
@@ -52,8 +54,20 @@ const setWords = (l: MapLocation) => `${l.name} ${l.id.replace(/-/g, " ")} ${(l.
 export const itemKey = (x: Pick<SetItem, "loc" | "i">) => `${x.loc.id}/${x.i}`;
 const metres = (a: SetPoint & { lng: number; lat: number }, b: SetPoint & { lng: number; lat: number }) => haversineM([a.lng, a.lat], [b.lng, b.lat]);
 
+/** The codes that open this one item. Linked by hand in the data: two safes with similar names must never swap codes. */
+export const codesOf = ({ loc, i }: Pick<SetItem, "loc" | "i">): SecretCode[] => (loc.codes ?? []).filter((c) => c.spot === i);
+
 /** The items of a set that are on the map, in order. */
 export const itemsOf = (loc: MapLocation): SetItem[] => (loc.points ?? []).flatMap((p, i) => (isOnMap(p) ? [{ loc, i, point: p }] : []));
+
+/** How far apart a set's items are, corner to corner. "All 19 paint shops" is spread over the state: it isn't in any one place. */
+export function spreadKm(loc: MapLocation): number {
+  const xs = itemsOf(loc).map((x) => x.point);
+  if (xs.length < 2) return 0;
+  const lngs = xs.map((p) => p.lng);
+  const lats = xs.map((p) => p.lat);
+  return haversineM([Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]) / 1000;
+}
 
 /** A set's items as a walk: this one, then the rest by distance from it. */
 export const walkFrom = (start: SetItem): SetItem[] =>
@@ -77,6 +91,13 @@ export function itemTitle({ loc, point }: Pick<SetItem, "loc"> & { point: SetPoi
   return bare || /^.{0,24}\b\d+$/.test(point.name) ? `${setNoun(loc)}: ${point.name}` : point.name;
 }
 
+/** Little words people drop or add around a name, so "found She's All That Blista" still finds it. */
+const bareName = (s: string) =>
+  plainText(s)
+    .replace(/\b(un ?mark|un ?tick|un ?check|mark|tick|check|cross|off|as|found|find|got|have|just|the|an?|it|this|that|one|all|every|both|of|them|set|item|spot)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 const finders = new WeakMap<readonly MapLocation[], ItemFinder>();
 
 export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
@@ -86,16 +107,20 @@ export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
   // Built on the first question that needs it. Sets that spoil the story stay shut: their
   // item names would give it away, and the guide asks before opening those.
   let built: { items: TextIndex<SetItem>; sets: TextIndex<MapLocation> } | null = null;
+  const shut = new Map<string, TextIndex<SetItem>>();
+  let names: Map<string, SetItem[]> | null = null;
   const sets = locations.filter((l) => (l.points?.length ?? 0) > 1);
   const open = sets.filter((l) => !l.spoiler);
+  const indexItems = (xs: SetItem[]) =>
+    new TextIndex(xs, (x) => [
+      { text: x.point.name, weight: 4, name: true },
+      { text: x.point.place, weight: 3 },
+      { text: x.point.area, weight: 1 },
+      { text: setWords(x.loc), weight: 1.2 },
+    ]);
   const index = () => {
     built ??= {
-      items: new TextIndex(open.flatMap(itemsOf), (x) => [
-        { text: x.point.name, weight: 4, name: true },
-        { text: x.point.place, weight: 3 },
-        { text: x.point.area, weight: 1 },
-        { text: setWords(x.loc), weight: 1.2 },
-      ]),
+      items: indexItems(open.flatMap(itemsOf)),
       sets: new TextIndex(sets, (l) => [{ text: setWords(l), weight: 1, name: true }]),
     };
     return built;
@@ -180,10 +205,26 @@ export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
       return open.flatMap(itemsOf).filter((x) => haversineM(p, [x.point.lng, x.point.lat]) <= km * 1000);
     },
 
+    exactly(query, { within, near } = {}) {
+      if (!names) {
+        names = new Map();
+        for (const x of sets.flatMap(itemsOf))
+          for (const name of new Set([bareName(x.point.name), bareName(itemTitle(x))])) if (name) names.set(name, [...(names.get(name) ?? []), x]);
+      }
+      const all = names.get(bareName(query)) ?? [];
+      const hits = all.filter((x) => x.loc.id === within || !x.loc.spoiler);
+      const here = hits.filter((x) => x.loc.id === within);
+      return (here.length ? here : hits).sort((a, b) => (near ? haversineM(near, [a.point.lng, a.point.lat]) - haversineM(near, [b.point.lng, b.point.lat]) : 0))[0] ?? null;
+    },
+
     within(id, query, limit = 3) {
       if (!contentWords(query).length) return [];
-      return index()
-        .items.search(query, { limit, minCoverage: 0.72, filter: (x) => x.loc.id === id })
+      const loc = sets.find((l) => l.id === id);
+      if (!loc) return [];
+      // A set that spoils the story is searched only once it's the one they have open.
+      if (loc.spoiler && !shut.has(id)) shut.set(id, indexItems(itemsOf(loc)));
+      return (shut.get(id) ?? index().items)
+        .search(query, { limit, minCoverage: 0.72, filter: (x) => x.loc.id === id })
         .map((h) => h.ref);
     },
   };

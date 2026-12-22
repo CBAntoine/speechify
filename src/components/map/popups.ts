@@ -1,5 +1,6 @@
 import { CATEGORIES, CONFIDENCE, locationById, regionById, spotLabel, whereIs, type PlacedItem } from "@/lib/data";
 import { formatDistance, haversineM } from "@/lib/geo-utils";
+import { codesOf } from "@/lib/set-items.ts";
 import type { MapLocation, Region } from "@/lib/types";
 import type { PlaceFocus, RouteEnd } from "@/lib/map-store";
 
@@ -63,9 +64,11 @@ export function itemPopup(loc: MapLocation, item: PlacedItem, opts: { narrow: bo
   const cat = CATEGORIES[loc.category];
   const total = loc.points?.length ?? 0;
   const where = [item.place && !item.name.includes(item.place) ? item.place : null, "Approximate spot"].filter(Boolean).join(" · ");
+  const codes = codesOf({ loc, i: item.i });
   return `<div class="pop${opts.narrow ? " pop--narrow" : ""}" style="--c:${cat.color}">
   <div class="pop__meta"><span class="pop__cat">${esc(cat.label)}</span><span class="pop__conf" style="--cc:${cat.color}">Spot ${item.i + 1} of ${total}</span></div>
   <h3 class="pop__title">${esc(item.name)}</h3>
+  ${codes.length ? `<div class="pop__codes">${codes.map((c) => codeChip(codes.length > 1 ? c : { label: "Code", code: c.code })).join("")}</div>` : ""}
   ${item.area ? `<p class="pop__text pop__text--all">${esc(item.area)}</p>` : ""}
   <p class="pop__note">${esc(where)}</p>
   <p class="pop__set">Part of <button type="button" class="pop__link" data-act="pin" data-id="${esc(loc.id)}">${esc(loc.name)}</button></p>

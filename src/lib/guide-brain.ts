@@ -6,13 +6,13 @@
  * Pure on purpose (no aliases, no browser APIs) so Node's test runner can load it.
  * src/components/voice/instant-guide.ts carries the plans out on the map.
  */
-import { TextIndex, contentWords, nameInText, normalize, type Hit } from "./find.ts";
+import { gameNames, TextIndex, contentWords, nameInText, normalize, plainText, type Hit } from "./find.ts";
 import { formatDistance } from "./geo-utils.ts";
 import { orderStops } from "./hunt.ts";
 import { shortName, subtitle } from "./names.ts";
-import { itemFinder, itemKey, itemTitle, itemsOf, setNoun, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
+import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { TravelMode } from "./geo-utils";
-import type { CategoryId, Confidence, GamePlace, MapLocation, NewsFile, Region, RegionId, Tip, TipTopic } from "./types";
+import type { CategoryId, Confidence, GamePlace, MapLocation, NewsFile, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
 export interface GuideData {
   name: string;
@@ -43,6 +43,8 @@ export interface GuideContext {
   zoom?: number;
   /** Most stops this visitor can put in one hunt. */
   maxStops?: number;
+  /** What's drawn on the map: a hunt (its number of stops) or a drive (measured on real roads). */
+  trip?: { stops: number } | { to: string; distance: string; time: string | null } | null;
 }
 
 export interface Reply {
@@ -81,25 +83,6 @@ type Aspect = "summary" | "steps" | "codes" | "rewards" | "needs" | "proof" | "m
 const isPlaced = (l: MapLocation): l is Placed => l.placement !== "unplaced" && typeof l.lng === "number" && typeof l.lat === "number";
 
 // ---------- Words ----------
-
-/** "Where's the nest?" → "where is the nest". Keeps the words the patterns below look for. */
-export function plainText(raw: string): string {
-  return normalize(
-    raw
-      .replace(/[’`]/g, "'")
-      .replace(/\b(what|where|how|who|when|it|that|there|here|he|she)'s\b/gi, "$1 is")
-      .replace(/\b(i|you|we|they)'ve\b/gi, "$1 have")
-      .replace(/\b(i)'m\b/gi, "$1 am")
-      .replace(/\b(i|you|we|they|it)'ll\b/gi, "$1 will")
-      .replace(/\b(i|you|we|they)'d\b/gi, "$1 would")
-      .replace(/\blet's\b/gi, "let us")
-      .replace(/n't\b/gi, "nt")
-      .replace(/&/g, " and "),
-  )
-    .replace(/\bpay (and|in|an|n)? ?sprays?\b/g, "pay n spray")
-    .replace(/\btattoo parlou?rs?\b/g, "tattoo shop")
-    .replace(/\bbarber ?shops?\b/g, "hair salon");
-}
 
 const CATEGORY_WORDS: [CategoryId, RegExp][] = [
   ["easter-egg", /\b(easter ?eggs?|references?|cameos?)\b/g],
@@ -206,6 +189,7 @@ export function createBrain(data: GuideData) {
   for (const l of locations) {
     for (const n of [normalize(l.name), normalize(shortName(l.name))]) if (n.length > 3 && !byName.has(n)) byName.set(n, l);
   }
+  const pinNames = new Map(byName);
   for (const p of [...places, ...regions]) byName.delete(normalize(p.name));
 
   const regionOf = (l: MapLocation) => (l.region ? regionById.get(l.region) : undefined);
@@ -260,6 +244,55 @@ export function createBrain(data: GuideData) {
     const seen = new Set(filed.map((l) => l.id));
     return [...filed, ...placed.filter((l) => !seen.has(l.id) && KM([p.lng, p.lat], [l.lng, l.lat]) <= km)];
   };
+
+  /** A door or safe with a known code. Two pins for the same safe count once. */
+  interface CodeRow {
+    loc: MapLocation;
+    item?: SetItem;
+    label: string;
+    code: string;
+  }
+
+  /** Every code in a place or region: pins of their own first, then the ones that belong to an item of a set. */
+  function codesIn(here: (at: { place?: string; name: string; region: RegionId | null | undefined }) => boolean): CodeRow[] {
+    const out: (CodeRow & { at: readonly [number, number] | null })[] = [];
+    const add = (row: CodeRow, at: { lng?: number; lat?: number }) => {
+      const spot = at.lng != null && at.lat != null ? ([at.lng, at.lat] as const) : null;
+      if (!out.some((o) => o.code === row.code && (!o.at || !spot || KM(o.at, spot) < 5))) out.push({ ...row, at: spot });
+    };
+    const open = locations.filter((l) => l.codes?.length && !l.spoiler);
+    for (const l of open) {
+      if (l.points?.length || !here({ place: l.place, name: l.name, region: l.region })) continue;
+      const name = shortName(l.name);
+      const known = contentWords(name);
+      for (const c of l.codes!) {
+        const label = l.codes!.length === 1 ? name : contentWords(c.label).some((w) => known.includes(w)) ? c.label : `${name}, ${c.label.toLowerCase()}`;
+        add({ loc: l, label, code: c.code }, l);
+      }
+    }
+    for (const l of open) {
+      for (const x of itemsOf(l)) {
+        const codes = codesOf(x);
+        if (!codes.length || !here({ place: x.point.place, name: x.point.name, region: regionOfPlace.get(normalize(x.point.place ?? "")) ?? l.region })) continue;
+        for (const c of codes) add({ loc: l, item: x, label: codes.length > 1 ? c.label : itemTitle(x), code: c.code }, x.point);
+      }
+    }
+    return out;
+  }
+  const regionOfPlace = new Map(places.map((p) => [normalize(p.name), p.region]));
+
+  function codesPlan(rows: CodeRow[], title: string, ctx: GuideContext, opts: { category?: CategoryId; region?: RegionId } = {}): Plan {
+    if (rows.length === 1) return rows[0].item ? itemPlan(ctx.item === rows[0].item.i && ctx.pinId === rows[0].loc.id ? rows[0].item : { ...rows[0].item, alike: [] }, ctx, "codes") : pinPlan(rows[0].loc, ctx, "codes", true);
+    const p = listPlan([...new Set(rows.map((r) => r.loc))], ctx, title, { ...opts, inOrder: true });
+    return {
+      ...p,
+      reply: {
+        ...p.reply,
+        text: `${rows.length} ${title}:\n${rows.map((r) => `• ${r.label}: ${r.code}`).join("\n")}`,
+        speak: `I have ${rows.length} ${title}. ${rows.slice(0, 3).map((r) => `${r.label}, ${spellCode(r.code)}`).join(". ")}.${rows.length > 3 ? " The rest are on screen." : ""}`,
+      },
+    };
+  }
 
   const near = (c: readonly [number, number], n: number, skip: ReadonlySet<string> = new Set(), category?: CategoryId) =>
     placed
@@ -448,49 +481,49 @@ export function createBrain(data: GuideData) {
     const act: Act = { type: "pin", id: l.id, item: i };
     const place = p.place && !normalize(`${title} ${p.area ?? ""}`).includes(normalize(p.place)) ? `, ${p.place}` : "";
     const have = ctx.found.has(key);
-    const words = contentWords(p.name);
-    const code = (l.codes ?? []).find((c) => {
-      const label = contentWords(c.label);
-      return words.length > 0 && words.filter((w) => label.includes(w)).length / words.length >= 0.6;
-    });
+    const codes = codesOf(m);
+    const one = codes.length === 1;
+    const note = (c: SecretCode) => (c.note ? ` (${c.note})` : "");
     const chips = ["Next one", "Route me there", have ? null : "Mark it found", l.steps?.length && aspect !== "steps" ? "How do I do it?" : null, "Show the whole set"].filter((c): c is string => !!c).slice(0, 4);
     const spot = `${title}${place}.${p.area ? ` ${dot(p.area)}` : ""}`;
 
     if (aspect === "codes" || aspect === "steps" || aspect === "rewards" || aspect === "needs" || aspect === "proof") {
       const base = pinPlan(l, ctx, aspect === "steps" && !l.steps?.length ? "more" : aspect, false, p.name);
-      const own = aspect === "codes" && code;
-      return {
-        act,
-        remember,
-        reply: {
-          text: own ? `${title}: ${code.code}${code.note ? ` (${code.note})` : ""}. ${p.area ? dot(p.area) : ""}`.trim() : `${spot}\n${base.reply.text}`,
-          speak: own ? `${spellCode(code.code)}. That's for ${title}.` : (base.reply.speak ?? base.reply.text),
-          chips,
-        },
-      };
+      if (aspect === "codes" && codes.length) {
+        return {
+          act,
+          remember,
+          reply: {
+            text: one
+              ? `${title}: ${codes[0].code}${note(codes[0])}. ${p.area ? dot(p.area) : ""}`.trim()
+              : `Codes for ${title}:\n${codes.map((c) => `• ${c.label}: ${c.code}${note(c)}`).join("\n")}`,
+            speak: one ? `${spellCode(codes[0].code)}. That's for ${title}.` : codes.map((c) => `${c.label}, ${spellCode(c.code)}`).join(". "),
+            chips,
+          },
+        };
+      }
+      // Never read out a neighbour's code as if it were this one's. A code with no spot is the whole set's.
+      if (aspect === "codes" && !(l.codes ?? []).some((c) => c.spot == null)) {
+        return { act, remember, reply: { text: `I don't have a code for ${title}. ${p.area ? dot(p.area) : ""}`.trim(), chips: ["Next one", "Show the whole set", "List the safe codes"] } };
+      }
+      return { act, remember, reply: { text: `${spot}\n${base.reply.text}`, speak: base.reply.speak ?? base.reply.text, chips } };
     }
+    const codeText = !codes.length ? "" : one ? ` The code is ${codes[0].code}.` : ` ${codes.map((c) => `${c.label}: ${c.code}`).join(". ")}.`;
+    const codeSpoken = !codes.length ? "" : one ? ` The code is ${spellCode(codes[0].code)}.` : ` ${codes.map((c) => `${c.label}, ${spellCode(c.code)}`).join(". ")}.`;
     const several = alike.length > 1 && !lead ? ` ${plural(alike.length, "spot")} fit that. Say "next" for another.` : "";
     return {
       act,
       remember,
       reply: {
-        text: `${lead}${spot}${code ? ` The code is ${code.code}.` : ""}${have ? " You've already ticked this one off." : ""}${several} It's one of ${l.points!.length} in "${l.name}".`,
-        speak: `${lead}${spot}${code ? ` The code is ${spellCode(code.code)}.` : ""}${have ? " You've already ticked this one off." : ""}${several ? " Say next for another." : ""}`,
+        text: `${lead}${spot}${codeText}${have ? " You've already ticked this one off." : ""}${several} It's one of ${l.points!.length} in "${l.name}".`,
+        speak: `${lead}${spot}${codeSpoken}${have ? " You've already ticked this one off." : ""}${several ? " Say next for another." : ""}`,
         chips,
       },
     };
   }
 
   /** A set whose items are far apart, so it isn't "in" any one place. */
-  function isSpread(l: MapLocation, km = 12): boolean {
-    const xs = itemsOf(l);
-    if (xs.length < 2) return false;
-    const w = Math.min(...xs.map((x) => x.point.lng));
-    const e = Math.max(...xs.map((x) => x.point.lng));
-    const s = Math.min(...xs.map((x) => x.point.lat));
-    const n = Math.max(...xs.map((x) => x.point.lat));
-    return KM([w, s], [e, n]) > km;
-  }
+  const isSpread = (l: MapLocation, km = 12) => spreadKm(l) > km;
 
   /** A "Show …" button, with the short name when that still finds the same thing. */
   const showChips = new Map<string, string>();
@@ -535,6 +568,8 @@ export function createBrain(data: GuideData) {
         },
       };
     }
+    // A list of one is just that find.
+    if (sorted.length === 1) return pinPlan(sorted[0], ctx);
     const have = sorted.filter((l) => ctx.found.has(l.id)).length;
     const names = sorted.map((l) => shortName(l.name));
     return {
@@ -659,7 +694,181 @@ export function createBrain(data: GuideData) {
     };
   }
 
-  function huntPlan(ctx: GuideContext, opts: { region?: Region; category?: CategoryId; place?: GamePlace; count: number; wanted?: number; label?: string }): Plan {
+  const titled = (words: string) => words.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+  /** A set of separate things to collect, as opposed to one secret with several spots. */
+  const isCollection = (l: MapLocation) => {
+    const n = itemsOf(l).length;
+    return n > 1 && (/^(all|every)\b/i.test(l.name) || ["collectible", "money", "service"].includes(l.category) || (["vehicle", "safe"].includes(l.category) && n >= 5));
+  };
+
+  /** "A mural" out of "five secret murals": one of the set, not the set. */
+  const wantsOne = (words: string, l: MapLocation) => {
+    const named = normalize(l.name).split(" ");
+    return words.split(" ").some((w) => w.length > 2 && !named.includes(w) && [`${w}s`, `${w}es`, w.replace(/y$/, "ies")].some((x) => x !== w && named.includes(x)));
+  };
+
+  const aboutIt = (words: string, l: MapLocation) => {
+    const label = new Set(contentWords(`${l.name} ${l.id.replace(/-/g, " ")} ${(l.tags ?? []).join(" ")} ${l.place ?? ""} ${l.area ?? ""}`));
+    const said = contentWords(words);
+    return said.filter((w) => label.has(w)).length * 2 >= said.length;
+  };
+
+  /**
+   * Ticks off (or puts back) what the words name; no words means what's open. It has to be sure:
+   * a wrong tick is worse than a question, so an unknown name ticks nothing, and one thing out
+   * of a collection never ticks the lot. `words` can also be a find's id or an item's key.
+   */
+  function foundPlan(words: string, ctx: GuideContext, opts: { value: boolean; whole?: boolean }): Plan {
+    const pin = ctx.pinId ? byId.get(ctx.pinId) : undefined;
+    const openItem = pin && ctx.item != null ? items.byKey(`${pin.id}/${ctx.item}`) : null;
+    const said = words.trim();
+    const inOpenSet = pin ? items.exactly(said, { within: pin.id }) : null;
+    // An exact name beats a guess: in the open set, then a find of its own, then an item of any set.
+    const exact =
+      items.byKey(said) ??
+      byId.get(said) ??
+      (inOpenSet?.loc.id === pin?.id ? inOpenSet : null) ??
+      pinNames.get(normalize(said)) ??
+      pinNames.get(`the ${normalize(said)}`) ??
+      items.exactly(said, { near: hereOf(ctx) }) ??
+      undefined;
+    if (!opts.value) return putBack(words, { exact, openItem, pin, whole: !!opts.whole }, ctx);
+    if (exact && "loc" in exact) return tickItem(exact, ctx);
+
+    let target = exact;
+    if (!target && contentWords(words).length) {
+      const top = preferred(pins.search(words, { limit: 6, minCoverage: 0.5 }), words);
+      if (!opts.whole) {
+        const inOpen = pin ? items.within(pin.id, words, 3) : [];
+        // "Found a flamingo" with one open means that one, not the first on the list.
+        const one = inOpen.find((x) => openItem && x.i === openItem.i) ?? inOpen[0] ?? items.named(words, { rival: top, near: hereOf(ctx) });
+        if (one && !(openItem && one.loc === openItem.loc && wantsOne(words, one.loc))) return tickItem(one, ctx);
+      }
+      // Part of its name has to be there, or most of what was said has to be its place or nickname.
+      // Words that only turn up somewhere in its guide text don't count.
+      if (top && ((top.nameCoverage >= 0.2 && top.coverage >= 0.6) || (top.coverage >= 0.8 && aboutIt(words, top.ref)))) target = top.ref;
+      if (!target) {
+        const guess = top && top.nameCoverage > 0 ? [`Found ${shortName(top.ref.name)}`] : [];
+        return {
+          act: { type: "none" },
+          reply: {
+            text: `I don't have that one by that name, so I haven't ticked anything off. Open it on the map and say "found it", or say its name the way the map shows it.`,
+            speak: "I don't have that one by that name, so I haven't ticked anything off. Open it on the map, then say found it.",
+            chips: [...guess, "My progress"],
+          },
+        };
+      }
+    }
+    target ??= openItem && !opts.whole ? undefined : pin;
+    if (!target) {
+      if (openItem) return tickItem(openItem, ctx);
+      return { act: { type: "none" }, reply: { text: "Which one did you find? Open it on the map or say its name.", chips: ["My progress"] } };
+    }
+
+    const set = itemsOf(target);
+    if (!opts.whole && set.length > 1 && (isCollection(target) || wantsOne(words, target))) {
+      if (openItem?.loc.id === target.id) return tickItem(openItem, ctx);
+      const from = hereOf(ctx);
+      const left = set.filter((x) => !ctx.found.has(itemKey(x)));
+      const closest = from ? [...left].sort((a, b) => KM(from, [a.point.lng, a.point.lat]) - KM(from, [b.point.lng, b.point.lat])) : left;
+      return whichOne(target, closest, `Found all ${set.length}`, "Found");
+    }
+
+    const already = ctx.found.has(target.id);
+    const count = locations.filter((l) => ctx.found.has(l.id)).length + (already ? 0 : 1);
+    const next = isPlaced(target) ? near([target.lng, target.lat], 1, new Set([...ctx.found, target.id]))[0] : undefined;
+    return {
+      act: { type: "found", ids: [target.id], found: true },
+      remember: { pinId: target.id },
+      reply: {
+        text: `${already ? "Already ticked off" : vary(target.id, ["Nice. Ticked off", "Got it. Ticked off", "Good eye. Ticked off"])}: ${shortName(target.name)}${set.length > 1 && !/^all \d/i.test(target.name) ? `, all ${set.length} spots` : ""}. That's ${count} of ${locations.length}.${next ? ` Closest one you're missing is ${dot(shortName(next.name))}` : ""}`,
+        chips: next ? [showChip(next), "My progress", "Surprise me"] : ["My progress", "Surprise me"],
+      },
+    };
+  }
+
+  /** Something from a set was named, but not which: show the set and offer two of them, or the lot. */
+  function whichOne(l: MapLocation, of: SetItem[], all: string, verb: "Found" | "Unmark"): Plan {
+    const names = of.map(itemTitle).filter((n, k, xs) => xs.indexOf(n) === k).slice(0, 2);
+    const n = verb === "Found" ? itemsOf(l).length : of.length;
+    return {
+      act: { type: "pin", id: l.id, item: null },
+      remember: { pinId: l.id, item: null, list: undefined, listPos: -1 },
+      reply: {
+        text:
+          verb === "Found"
+            ? `Which one? "${l.name}" has ${n} spots. Tap yours on the map and say "found it", or tell me its name.`
+            : `Which one? You've ticked ${n} in "${l.name}". Tap yours on the map and say "unmark it", or tell me its name.`,
+        speak: verb === "Found" ? `Which one? There are ${n}. Tap yours on the map, or tell me its name.` : `Which one? You've ticked ${n}. Tap yours on the map, or tell me its name.`,
+        chips: [...names.map((x) => `${verb} ${x}`), all],
+      },
+    };
+  }
+
+  /** "Unmark it" only ever looks at what's ticked, so a loose name can't drag in something else. */
+  function putBack(words: string, about: { exact?: MapLocation | SetItem; openItem: SetItem | null; pin?: MapLocation; whole: boolean }, ctx: GuideContext): Plan {
+    const { exact, openItem, pin, whole } = about;
+    const nothing = (text: string): Plan => ({ act: { type: "none" }, reply: { text, chips: ["My progress"] } });
+    const named = contentWords(words).length > 0;
+    const thisOne = openItem && !whole && ctx.found.has(itemKey(openItem)) && (!named || wantsOne(words, openItem.loc)) ? openItem : null;
+    const target = exact ?? thisOne ?? (named ? tickedMatch(words, ctx) : whole ? pin : (openItem ?? pin));
+    if (!target) {
+      if (!ctx.found.size) return nothing("Nothing's ticked off yet, so there's nothing to put back.");
+      return nothing(named ? "I can't see that one on your found list, so I haven't changed anything." : "Which one? Open it on the map or say its name.");
+    }
+
+    const isItem = "loc" in target;
+    const loc = isItem ? target.loc : target;
+    const name = isItem ? itemTitle(target) : shortName(loc.name);
+    const ticked = isItem ? [] : itemsOf(loc).filter((x) => ctx.found.has(itemKey(x)));
+    let ids: string[];
+    if (isItem) ids = ctx.found.has(itemKey(target)) ? [itemKey(target)] : [];
+    else if (ctx.found.has(loc.id)) ids = [loc.id];
+    else if (ticked.length > 1 && !whole) return whichOne(loc, ticked, `Unmark all ${ticked.length}`, "Unmark");
+    else ids = ticked.map(itemKey);
+    if (!ids.length) return { ...nothing(`${name} isn't ticked off, so there's nothing to change.`), remember: { pinId: loc.id } };
+    return {
+      act: { type: "found", ids, found: false },
+      remember: isItem ? { pinId: loc.id, item: target.i } : { pinId: loc.id },
+      reply: { text: `Okay, ${ticked.length === 1 && ids.length === 1 && ids[0] !== loc.id ? itemTitle(ticked[0]!) : name} is back on your list.`, chips: ["My progress", "Surprise me"] },
+    };
+  }
+
+  /** The ticked find or item that best fits what was said, if most of the words are in its name or place. */
+  function tickedMatch(words: string, ctx: GuideContext): MapLocation | SetItem | undefined {
+    const want = contentWords(words);
+    let best: { x: MapLocation | SetItem; hits: number } | undefined;
+    // Finds before items, so "the flamingos" is the set and not the first bird in it.
+    const mine = [...ctx.found].map((k) => byId.get(k) ?? items.byKey(k)).filter((x) => !!x);
+    const sets = mine.flatMap((x) => ("loc" in x ? [x.loc] : []));
+    for (const x of [...mine.filter((m) => !("loc" in m)), ...new Set(sets), ...mine.filter((m) => "loc" in m)]) {
+      const have = new Set(contentWords("loc" in x ? `${itemTitle(x)} ${x.point.place ?? ""} ${x.loc.name}` : `${x.name} ${x.place ?? ""}`));
+      const hits = want.filter((w) => have.has(w)).length;
+      if (hits / want.length >= 0.6 && (!best || hits > best.hits)) best = { x, hits };
+    }
+    return best?.x;
+  }
+
+  function tickItem(one: SetItem, ctx: GuideContext): Plan {
+    const key = itemKey(one);
+    const walk = ctx.list?.includes(key) ? ctx.list : walkFrom(one).map(itemKey);
+    const after = new Set(ctx.found).add(key);
+    const set = itemsOf(one.loc);
+    const have = set.filter((x) => after.has(itemKey(x))).length;
+    const next = walk.slice(walk.indexOf(key) + 1).find((k) => !after.has(k)) ?? walk.find((k) => !after.has(k));
+    const nextItem = next ? items.byKey(next) : null;
+    return {
+      act: { type: "found", ids: [key], found: true },
+      remember: { pinId: one.loc.id, item: one.i, list: walk, listPos: walk.indexOf(key) },
+      reply: {
+        text: `${ctx.found.has(key) ? "Already ticked off" : vary(key, ["Nice. Ticked off", "Got it. Ticked off", "Good eye. Ticked off"])}: ${itemTitle(one)}. That's ${have} of ${set.length} in "${one.loc.name}".${nextItem ? ` Next: ${dot(itemTitle(nextItem))}` : " That's the whole set!"}`,
+        chips: nextItem ? ["Next one", "My progress", "Surprise me"] : ["My progress", "Surprise me"],
+      },
+    };
+  }
+
+  function huntPlan(ctx: GuideContext, opts: { region?: Region; category?: CategoryId; place?: GamePlace; near?: [number, number]; count: number; wanted?: number; label?: string }): Plan {
     const here = opts.place ? new Set(pinsAt(opts.place).map((l) => l.id)) : null;
     const fits = placed.filter(
       (l) =>
@@ -676,11 +885,13 @@ export function createBrain(data: GuideData) {
         : `I don't have ${opts.category ? kindName(opts.category, 2) : "a stop"}${where} to send you to yet. Try a bigger area.`;
       return { act: { type: "none" }, reply: { text, chips: ["Plan me a hunt", "My progress", "Surprise me"] } };
     }
-    const anchor: [number, number] = opts.place
-      ? [opts.place.lng, opts.place.lat]
-      : opts.region
-        ? [pool[0].lng, pool[0].lat]
-        : (ctx.center ?? [pool[0].lng, pool[0].lat]);
+    const anchor: [number, number] = opts.near
+      ? opts.near
+      : opts.place
+        ? [opts.place.lng, opts.place.lat]
+        : opts.region
+          ? [pool[0].lng, pool[0].lat]
+          : (ctx.center ?? [pool[0].lng, pool[0].lat]);
     const start = [...pool].sort((a, b) => KM(anchor, [a.lng, a.lat]) - KM(anchor, [b.lng, b.lat]))[0];
     const picks: Placed[] = [];
     for (const l of [...pool].sort((a, b) => RANK[a.confidence] - RANK[b.confidence] || KM([start.lng, start.lat], [a.lng, a.lat]) - KM([start.lng, start.lat], [b.lng, b.lat]))) {
@@ -739,7 +950,7 @@ export function createBrain(data: GuideData) {
   });
 
   function understand(raw: string, ctx: GuideContext): Plan {
-    let t = plainText(raw);
+    let t = gameNames(plainText(raw));
     // "Hey Sol, …" (and what speech recognition makes of it).
     t = t.replace(/^(?:(?:hey|hi|hello|ok|okay|yo|alright)\s+)?(?:sol|saul|soul|sole|salt)\b\s*(?=\S|$)/, "").trim();
     t = t.replace(/^(?:um+|uh+|so|well|right|ok|okay|please|and|also)\s+(?=\S)/, "").trim();
@@ -766,6 +977,21 @@ export function createBrain(data: GuideData) {
         act: { type: "none" },
         reply: { text: vary(t, ["Anytime. What else are we hunting?", "Happy to help. Where to next?", "That's what I'm here for."]), chips: ["Next one", "Surprise me", "What's nearby?"] },
       };
+    }
+    // "How far is it?" about whatever is drawn on the map.
+    const aboutTrip = /\bhow (far|long)\b.*\b(it|that|this|there|take|away|hunt|route|trip|drive|walk|way)\b/.test(t) && !/\b(am|have|did) i\b/.test(t);
+    if (aboutTrip && contentWords(t).every((w) => /^(far|long|away|hunt|route|trip|drive|way|walk)$/.test(w))) {
+      const { trip } = ctx;
+      if (trip && "stops" in trip) {
+        const text = `Reckon on about 10 minutes a stop, so roughly ${trip.stops >= 9 ? `${Math.round(trip.stops / 3) / 2} hours` : `${trip.stops * 10} minutes`} for all ${trip.stops}.`;
+        return { act: { type: "none" }, reply: { text, chips: ["Next one", "My progress"] } };
+      }
+      if (trip) {
+        const text = `${trip.distance}${trip.time ? `, ${trip.time},` : ""} on real Florida roads to ${dot(trip.to)} The game's map is much smaller, so it'll be quicker in there.`;
+        return { act: { type: "none" }, reply: { text, chips: ["Clear the route", "What's nearby?"] } };
+      }
+      const text = pin ? "Say “route me there” and I'll draw the way." : "Pick a spot first, then ask me to route you there.";
+      return { act: { type: "none" }, reply: { text, chips: pin ? ["Route me there", "What's nearby?"] : ["Surprise me", "What's nearby?"] } };
     }
     if (/^(help|help me)$|what (can|do) you do|what can i (ask|say)|how (do|does) (this|you|the map) work|who are you|what are you/.test(t)) {
       return {
@@ -804,62 +1030,18 @@ export function createBrain(data: GuideData) {
     }
 
     // ── Found it ──
-    const asking = /^(where|how|what|which|when|can|could|is|are|did|do)\b/.test(t);
+    const asking = /^(where|how|what|which|when|can|could|is|are|did|do)\b|\b(any|anything|anyone|anybody)\b/.test(t);
     const unfind = /\b(un ?mark|un ?tick|un ?check|havent found|did ?nt find|not found)\b/.test(t);
     const markIt =
       /\b(mark|tick|check|cross)\b.*\b(found|done|off|complete|completed)\b|^(i |we )?(have |just |already |finally )*(found|got|did|done|finished|completed|collected|beat|opened|cracked)\b/.test(t);
     if ((unfind || markIt) && !asking) {
       const rest = t.replace(/\b(un ?mark|un ?tick|un ?check|havent|did ?nt|not|mark|tick|check|cross|off|as|found|find|got|did|done|finished|completed?|collected|beat|opened|cracked|just|already|finally|it|this|that|one|i|we|have|the)\b/g, " ");
-      const value = !unfind;
       const everyItem = /\b(all|every|everything|whole|both)\b/.test(t);
-      const what = rest.replace(/\b(all|every|everything|whole|set|both|item|spot|of|them|those|these)\b/g, " ");
-      const words = contentWords(what);
-      const pinHit = words.length ? preferred(pins.search(what, { limit: 6, minCoverage: 0.5 }), t) : undefined;
-      // "Found it" with an item open ticks that item; a name can be an item of the open set, or of any set.
-      const one = everyItem
-        ? null
-        : words.length
-          ? ((pin && items.within(pin.id, what, 1)[0]) ?? items.named(what, { rival: pinHit, near: hereOf(ctx) }))
-          : pin && ctx.item != null
-            ? items.byKey(`${pin.id}/${ctx.item}`)
-            : null;
-      if (one) {
-        const key = itemKey(one);
-        const walk = ctx.list?.includes(key) ? ctx.list : walkFrom(one).map(itemKey);
-        const after = new Set(ctx.found);
-        if (value) after.add(key);
-        else after.delete(key);
-        const have = itemsOf(one.loc).filter((x) => after.has(itemKey(x))).length;
-        const next = walk.slice(walk.indexOf(key) + 1).find((k) => !after.has(k)) ?? walk.find((k) => !after.has(k));
-        const nextItem = next ? items.byKey(next) : null;
-        return {
-          act: { type: "found", ids: [key], found: value },
-          remember: { pinId: one.loc.id, item: one.i, list: walk, listPos: walk.indexOf(key) },
-          reply: {
-            text: value
-              ? `${ctx.found.has(key) ? "Already ticked off" : vary(key, ["Nice. Ticked off", "Got it. Ticked off", "Good eye. Ticked off"])}: ${itemTitle(one)}. That's ${have} of ${one.loc.points!.length} in "${one.loc.name}".${nextItem ? ` Next: ${dot(itemTitle(nextItem))}` : " That's the whole set!"}`
-              : `Okay, ${itemTitle(one)} is back on your list.`,
-            chips: nextItem ? ["Next one", "My progress", "Surprise me"] : ["My progress", "Surprise me"],
-          },
-        };
-      }
-      const target = words.length ? pinHit?.ref : pin;
-      if (target) {
-        const already = ctx.found.has(target.id) === value;
-        const count = locations.filter((l) => ctx.found.has(l.id)).length + (already ? 0 : value ? 1 : -1);
-        const next = isPlaced(target) ? near([target.lng, target.lat], 1, new Set([...ctx.found, target.id]))[0] : undefined;
-        return {
-          act: { type: "found", ids: [target.id], found: value },
-          remember: { pinId: target.id },
-          reply: {
-            text: value
-              ? `${already ? "Already ticked off" : vary(target.id, ["Nice. Ticked off", "Got it. Ticked off", "Good eye. Ticked off"])}: ${shortName(target.name)}${itemsOf(target).length > 1 && !/^all \d/i.test(target.name) ? `, all ${target.points!.length}` : ""}. That's ${count} of ${locations.length}.${next ? ` Closest one you're missing is ${dot(shortName(next.name))}` : ""}`
-              : `Okay, ${shortName(target.name)} is back on your list.`,
-            chips: next ? [showChip(next), "My progress", "Surprise me"] : ["My progress", "Surprise me"],
-          },
-        };
-      }
-      if (!words.length) return { act: { type: "none" }, reply: { text: "Which one did you find? Open it on the map or say its name.", chips: ["My progress"] } };
+      const what = rest.replace(/\b(all|every|everything|whole|set|both|item|spot|of|them|those|these)\b/g, " ").replace(everyItem ? /\b\d+\b/g : /$^/, " ");
+      const plan = foundPlan(what, ctx, { value: !unfind, whole: everyItem });
+      // "Got a minute" and "finished the story" aren't about a pin; "I found the …" and "mark …" are.
+      const explicit = unfind || !contentWords(what).length || /\b(found|mark|tick|check|cross)\b/.test(t);
+      if (explicit || plan.act.type === "found" || (plan.act.type === "pin" && /\b(got|collected|opened|cracked)\b/.test(t))) return plan;
     }
 
     // ── Progress ──
@@ -885,6 +1067,14 @@ export function createBrain(data: GuideData) {
         const p = i > 0 ? entryPlan(walk[i], { ...ctx, list: walk }) : null;
         if (p) return withPos(p, i);
       }
+      // A set just opened: "next" starts on its spots.
+      if (pin && ctx.item == null && !pin.spoiler && !ctx.list?.includes(pin.id)) {
+        const spots = itemsOf(pin);
+        const first = spots.length > 1 ? spots.find((x) => !ctx.found.has(itemKey(x))) : undefined;
+        const walk = first ? walkFrom(first).map(itemKey) : [];
+        const p = first ? entryPlan(walk[0], { ...ctx, list: walk }) : null;
+        if (p) return withPos(p, 0);
+      }
       if (ctx.list?.length) {
         let i = (ctx.listPos ?? -1) + 1;
         while (i < ctx.list.length && ctx.found.has(ctx.list[i])) i++;
@@ -907,7 +1097,7 @@ export function createBrain(data: GuideData) {
 
     // "What's The Vault?" is the club, not the list of safes and vaults.
     const asked = t.replace(/^(?:(?:where|what|who) (?:is|are|was)|(?:tell me|what) about|show(?: me)?|find(?: me)?|open|take me to|go to|fly to|zoom (?:in )?(?:on |to |into ))\s+/, "");
-    const called = byName.get(asked) ?? byName.get(`the ${asked}`);
+    const called = byName.get(asked) ?? byName.get(`the ${asked}`) ?? byName.get(asked.replace(/^the /, ""));
     if (called) return pinPlan(called, ctx);
 
     const said = scope(t);
@@ -944,8 +1134,28 @@ export function createBrain(data: GuideData) {
       }
       const wanted = mins ? Math.max(2, Math.round(mins / 10)) : 5;
       const count = Math.min(wanted, ctx.maxStops ?? 20);
-      const label = [mins ? `for about ${mins % 60 ? `${mins} minutes` : plural(mins / 60, "hour")}` : "", said.place ? `in ${said.place.name}` : said.region ? `in ${said.region.name}` : ""].filter(Boolean).join(" ");
-      return huntPlan(ctx, { region: said.region, category: said.category, place: said.place, count, wanted, label });
+      const time = mins ? `for about ${mins % 60 ? plural(mins, "minute") : plural(mins / 60, "hour")}` : "";
+      const label = [time, said.place ? `in ${said.place.name}` : said.region ? `in ${said.region.name}` : ""].filter(Boolean).join(" ");
+      // "Near the Marbelle Hotel" starts there. A place nobody knows gets said, not silently dropped.
+      const spot = said.region || said.place ? "" : (said.rest(t).match(/\b(?:in|at|around|near|by|close to)\s+(.+)$/)?.[1] ?? "").replace(/\b(here|there|me|my (area|location)|this (area|part|place)|(the )?(map|game|city|town|area|state|leonida|gta( ?6| ?vi)?)|tonight|today|now|please|minutes?|mins?|hours?|hrs?|an|half|one|two|\d+|with|for|got|have|ive|i|only|and)\b/g, " ").replace(/\s+/g, " ").trim();
+      const hit = contentWords(spot).length ? pins.search(spot, { limit: 1, minCoverage: 0.7 })[0] : undefined;
+      const start = hit && hit.nameCoverage >= 0.5 && isPlaced(hit.ref) ? hit.ref : undefined;
+      const beside = said.place && (/\b(near|around|close to|by)\b/.test(t) || pinsAt(said.place).length < 3) ? said.place : undefined;
+      const from = start ? { lng: start.lng, lat: start.lat, name: shortName(start.name) } : beside;
+      const plan = huntPlan(ctx, {
+        region: beside ? undefined : said.region,
+        category: said.category,
+        place: beside ? undefined : said.place,
+        near: from && [from.lng, from.lat],
+        count,
+        wanted,
+        label: from ? `${time} near ${from.name}`.trim() : label,
+      });
+      if (contentWords(spot).length && !start && plan.act.type === "hunt") {
+        const note = `I don't know ${titled(spot)} in the game, so this one starts where your map is.`;
+        plan.reply = { ...plan.reply, text: `${note}\n${plan.reply.text}`, speak: `${note} ${plan.reply.speak ?? ""}`.trim() };
+      }
+      return plan;
     }
 
     // ── Routes ──
@@ -981,12 +1191,25 @@ export function createBrain(data: GuideData) {
       const rest = t.replace(/\b(codes?|combos?|combinations?|passcodes?|passwords?|pin number|key ?codes?|safes?|open|unlock|crack|vault|keypad|number)\b/g, " ");
       const words = contentWords(said.rest(rest));
       const withCodes = locations.filter((l) => l.codes?.length);
+      // "The code for the Little Cuba safe": just a place, so every code there, not whichever pin fits best.
+      if (said.place && !words.length) {
+        const names = new Set([said.place, ...places.filter((x) => x.parent === said.place!.name)].map((x) => normalize(x.name)));
+        const rows = codesIn((at) => names.has(normalize(at.place ?? "")) || names.has(normalize(at.name)));
+        if (rows.length) return codesPlan(rows, `codes in ${said.place.name}`, ctx);
+        if (!pinsAt(said.place).some((l) => l.codes?.length)) {
+          return {
+            act: { type: "gameplace", id: said.place.id },
+            reply: { text: `I don't have a code for anything in ${said.place.name}. If a safe there has one, no guide we trust has published it yet.`, chips: ["What's nearby?", "List the safe codes"] },
+          };
+        }
+      }
       if (contentWords(rest).length) {
         const hit = pins.search(rest, { limit: 1, minCoverage: 0.45, filter: (l) => !!l.codes?.length })[0];
         const any = pins.search(rest, { limit: 1, minCoverage: 0.6 })[0];
         if (hit && (!any || hit.ref.id === any.ref.id || hit.score >= any.score * 0.6) && (words.length || hit.coverage > 0.8)) {
           const one = hit.ref.spoiler ? undefined : items.within(hit.ref.id, rest, 1)[0];
-          if (one && codesFor(hit.ref, one.point.name).length < hit.ref.codes!.length) return itemPlan(one, ctx, "codes");
+          // An item that only matched by its place or description isn't the set's code: say there's none for it.
+          if (one && (codesOf(one).length || hit.nameCoverage < 0.5)) return itemPlan(one, ctx, "codes");
           return pinPlan(hit.ref, ctx, "codes", !hit.ref.spoiler, rest);
         }
         if (any && words.length) return pinPlan(any.ref, ctx, "codes", false, rest);
@@ -994,12 +1217,9 @@ export function createBrain(data: GuideData) {
         const open = ctx.item != null ? items.byKey(`${pin.id}/${ctx.item}`) : null;
         return open ? itemPlan(open, ctx, "codes") : pinPlan(pin, ctx, "codes");
       }
-      let xs = withCodes;
-      if (said.region) xs = xs.filter((l) => l.region === said.region!.id);
-      if (said.place) xs = xs.filter((l) => l.place && normalize(l.place) === normalize(said.place!.name));
-      const p = listPlan(xs.length ? xs : withCodes, ctx, "safes and doors with codes", { category: "safe", region: said.region?.id });
-      const rows = (xs.length ? xs : withCodes).filter((l) => l.codes!.length === 1).map((l) => `• ${l.name}: ${l.codes![0].code}`);
-      return rows.length ? { ...p, reply: { ...p.reply, text: `Codes I have:\n${rows.join("\n")}` } } : p;
+      const rows = codesIn((at) => !said.region || at.region === said.region.id);
+      if (rows.length) return codesPlan(rows, said.region ? `codes in ${said.region.name}` : "codes for safes and doors", ctx, { category: "safe", region: said.region?.id });
+      return listPlan(withCodes, ctx, "safes and doors with codes", { category: "safe" });
     }
 
     // ── New finds and news ──
@@ -1236,7 +1456,7 @@ export function createBrain(data: GuideData) {
       .trim();
   }
 
-  return { understand, miss, pinPlan, itemPlan, greet, startChips: START_CHIPS };
+  return { understand, miss, pinPlan, itemPlan, foundPlan, greet, startChips: START_CHIPS };
 }
 
 export type Brain = ReturnType<typeof createBrain>;

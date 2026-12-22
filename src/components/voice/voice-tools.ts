@@ -23,10 +23,10 @@ import {
 import { mapStore } from "@/lib/map-store";
 import { formatDistance, haversineM, type TravelMode } from "@/lib/geo-utils";
 import { progress } from "@/lib/progress";
-import { itemKey, itemTitle, itemsOf, type SetItem } from "@/lib/set-items.ts";
+import { codesOf, itemKey, itemTitle, itemsOf, type SetItem } from "@/lib/set-items.ts";
 import { gamePlaceFocus, planRoute, resolveFind, resolveSpot, setItems, showItem, showSpot, type Spot } from "@/lib/spots";
 import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
-import { answer } from "./instant-guide";
+import { answer, markFound } from "./instant-guide";
 
 export type ToolLog = (text: string) => void;
 
@@ -94,7 +94,8 @@ function oneItem(x: SetItem) {
     name: itemTitle(x),
     place: p.place,
     where_to_look: p.area,
-    part_of: { id: l.id, name: l.name, items: l.points!.length, summary: l.summary, steps: l.steps ?? [], rewards: l.rewards ?? [], codes: l.codes?.map((c) => ({ for: c.label, code: c.code })) ?? [] },
+    codes: codesOf(x).map((c) => ({ for: c.label, code: c.code, note: c.note })),
+    part_of: { id: l.id, name: l.name, items: l.points!.length, summary: l.summary, steps: l.steps ?? [], rewards: l.rewards ?? [], codes_for_other_spots: l.codes?.filter((c) => c.spot !== x.i).map((c) => ({ for: c.label, code: c.code })) ?? [] },
     confidence: l.confidence,
     note: CONFIDENCE[l.confidence].help,
   };
@@ -267,33 +268,13 @@ export function makeVoiceTools(log: ToolLog) {
       return json({ ok: true, stops: hunt.ids.map((id) => locationById(id)!).map((l) => ({ id: l.id, name: l.name, where: whereIs(l), confidence: l.confidence })) });
     },
 
-    mark_found: (params: { location?: string; found?: boolean }) => {
-      const open = mapStore.get();
-      const openKey = open.selectedId && (open.selectedItem != null ? `${open.selectedId}/${open.selectedItem}` : open.selectedId);
-      const hit = params.location || openKey ? resolveFind(String(params.location || openKey)) : null;
-      if (!hit) return json({ ok: false, message: "Ask which one they found." });
-      const { loc, item } = hit;
-      const found = params.found !== false;
-      progress.setFound([item ? itemKey(item) : loc.id], found);
-      const name = item ? itemTitle(item) : loc.name;
-      log(found ? `✅ Ticked off ${name}` : `↩︎ Back on the list: ${name}`);
+    /** Same rules as typing "found it": sure of the name, and never a whole collection by accident. */
+    mark_found: async (params: { location?: string; found?: boolean; whole_set?: boolean }) => {
+      const before = progress.get().found;
+      const res = await markFound(String(params.location ?? ""), { value: params.found !== false, whole: params.whole_set === true });
       const have = progress.get().found;
-      const items = itemsOf(loc);
-      const at = item?.point ?? (isPlaced(loc) ? loc : null);
-      const next = at
-        ? LOCATIONS.filter((l) => isPlaced(l) && !have.has(l.id) && l.id !== loc.id)
-            .map((l) => ({ l, m: haversineM([at.lng, at.lat], [l.lng!, l.lat!]) }))
-            .sort((a, b) => a.m - b.m)[0]
-        : null;
-      return json({
-        ok: true,
-        name,
-        found,
-        total_found: LOCATIONS.filter((l) => have.has(l.id)).length,
-        total: LOCATIONS.length,
-        ...(item && items.length ? { set: loc.name, items_found: items.filter((x) => have.has(itemKey(x))).length, items_total: items.length } : {}),
-        ...(next ? { closest_missing: { id: next.l.id, name: next.l.name, distance: formatDistance(next.m) } } : {}),
-      });
+      if (res.did) log(`${params.found === false ? "↩︎" : "✅"} ${res.did}`);
+      return json({ ok: have !== before || /^Already/.test(res.text), message: res.text, total_found: LOCATIONS.filter((l) => have.has(l.id)).length, total: LOCATIONS.length });
     },
 
     reset_map: () => {

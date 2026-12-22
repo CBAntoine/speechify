@@ -15,8 +15,8 @@ const LiveSession = dynamic(() => import("./LiveSession"), { ssr: false });
 
 type Line =
   | { id: number; role: "user" | "tool" | "system"; text: string }
-  | { id: number; role: "agent"; text: string; chips?: string[]; link?: Answer["link"] };
-type NewLine = { role: Line["role"]; text: string; chips?: string[]; link?: Answer["link"] };
+  | { id: number; role: "agent"; text: string; chips?: string[]; link?: Answer["link"]; drew?: boolean };
+type NewLine = { role: Line["role"]; text: string; chips?: string[]; link?: Answer["link"]; drew?: boolean };
 
 interface LiveInfo {
   live: boolean;
@@ -171,6 +171,7 @@ export default function VoiceGuide() {
       setNotice(null);
       push({ role: "user", text: q });
       setPhase("thinking");
+      const routeBefore = mapStore.get().route;
       let a: Answer;
       try {
         a = await answer(q);
@@ -185,7 +186,8 @@ export default function VoiceGuide() {
         return;
       }
       if (a.did) push({ role: "tool", text: a.did });
-      push({ role: "agent", text: a.text, chips: a.chips, link: a.link });
+      const { route } = mapStore.get();
+      push({ role: "agent", text: a.text, chips: a.chips, link: a.link, drew: !!route && route !== routeBefore });
       const after = () => {
         if (turn.current !== mine) return;
         if (spoken && handsFree.current) startListening();
@@ -239,7 +241,11 @@ export default function VoiceGuide() {
   }, [ask]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    const log = scrollRef.current;
+    if (!log) return;
+    // Show the newest line from its start: an answer longer than the drawer reads from the top.
+    const newest = log.lastElementChild as HTMLElement | null;
+    log.scrollTo({ top: newest ? newest.offsetTop - log.offsetTop - 10 : 0, behavior: "smooth" });
   }, [lines, partial, notice]);
 
   // ── the live conversation ──
@@ -345,6 +351,9 @@ export default function VoiceGuide() {
               : "Ask me anything";
   const busy = phase !== "idle" || live.connected || liveBusy;
   const lastAgent = lines.findLast((l) => l.role === "agent");
+  // The route card already says what the answer says: phones show the map instead.
+  const routeShown = useMapStore((s) => !!s.route);
+  const brief = routeShown && !!lastAgent?.drew && !partial && !notice && phase !== "thinking";
 
   const openAndTalk = () => {
     mapStore.setVoiceOpen(true);
@@ -373,7 +382,7 @@ export default function VoiceGuide() {
         </span>
       </button>
 
-      <aside className={`voice-panel ${open ? "is-open" : ""}`} aria-label={`${SITE.guideName}, the map guide`} aria-hidden={!open} inert={!open}>
+      <aside className={`voice-panel ${open ? "is-open" : ""} ${brief ? "is-brief" : ""}`} aria-label={`${SITE.guideName}, the map guide`} aria-hidden={!open} inert={!open}>
         <header className="voice-panel__head">
           <div
             ref={orbRef}
@@ -437,15 +446,6 @@ export default function VoiceGuide() {
             ))
           )}
           {partial && <div className="line line--user line--partial">{partial}…</div>}
-          {!live.connected && lastAgent?.chips?.length && phase !== "listening" && phase !== "thinking" ? (
-            <div className="line-chips">
-              {lastAgent.chips.map((c) => (
-                <button key={c} type="button" className="chip chip--ghost" onClick={() => ask(c)}>
-                  {c}
-                </button>
-              ))}
-            </div>
-          ) : null}
           {notice && (
             <div className={`voice-notice voice-notice--${notice.kind}`}>
               <p>{notice.text}</p>
@@ -457,6 +457,15 @@ export default function VoiceGuide() {
             </div>
           )}
         </div>
+        {!live.connected && lastAgent?.chips?.length && phase !== "listening" && phase !== "thinking" ? (
+          <div className="line-chips">
+            {lastAgent.chips.map((c) => (
+              <button key={c} type="button" className="chip chip--ghost" onClick={() => ask(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <form
           className="voice-panel__input"

@@ -2306,7 +2306,7 @@ a.tip-card__src:hover {
 .page__grid {
   margin-top: 36px;
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
@@ -2350,14 +2350,83 @@ a.tip-card__src:hover {
   border-radius: var(--r-lg);
   overflow: hidden;
   border: 1px solid var(--line-2);
-  background: #040b17;
+  background: radial-gradient(circle at 30% 40%, #0c3448, #04121f 78%);
 }
 .mini-map__art {
-  position: absolute;
-}
-.mini-map__art img {
+  display: block;
   width: 100%;
   height: 100%;
+}
+.mini-map__art path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mini-map__art .mm-other {
+  fill: #0a0f1a;
+}
+.mini-map__art .mm-coast {
+  stroke: rgba(60, 230, 215, 0.2);
+  stroke-width: 9;
+}
+.mini-map__art .mm-land {
+  fill: #161d32;
+  stroke: #4fdccf;
+  stroke-width: 1.1;
+}
+.mini-map__art .mm-park {
+  fill: rgba(109, 252, 155, 0.13);
+}
+.mini-map__art .mm-urban {
+  fill: rgba(255, 111, 165, 0.16);
+}
+.mini-map__art .mm-water {
+  fill: #0b3044;
+  stroke: rgba(79, 220, 207, 0.6);
+  stroke-width: 0.8;
+}
+.mini-map__art .mm-river {
+  stroke: rgba(79, 190, 220, 0.4);
+  stroke-width: 1;
+}
+.mini-map__art .mm-region {
+  fill: color-mix(in srgb, var(--c) 13%, transparent);
+  stroke: var(--c);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 5;
+}
+.mini-map__art .mm-road {
+  stroke: #ffc785;
+  stroke-width: 1.7;
+  opacity: 0.75;
+}
+.mini-map__art .mm-road--minor {
+  stroke: #d3a675;
+  stroke-width: 0.9;
+  opacity: 0.5;
+}
+.mm-zone {
+  fill: color-mix(in srgb, var(--c) 18%, transparent);
+  stroke: var(--c);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+}
+.mm-dot {
+  stroke: #0a0d18;
+  stroke-width: 1.6;
+}
+.mm-name {
+  fill: #dfe5ff;
+  stroke: rgba(6, 9, 18, 0.9);
+  stroke-width: 3.2;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  font: 500 11px var(--font-body, sans-serif);
+}
+.mm-name--big {
+  font: 700 12px var(--font-display);
+  fill: #fff;
 }
 .mini-map__credit {
   position: absolute;
@@ -2387,6 +2456,10 @@ a.tip-card__src:hover {
 }
 .loc-link:hover {
   border-color: var(--line-2);
+}
+.prose .loc-link {
+  text-decoration: none;
+  color: var(--text);
 }
 
 /* ═══ Responsive ══════════════════════════════════════════════════════ */
@@ -2576,7 +2649,7 @@ a.tip-card__src:hover {
   .section--split,
   .page__grid,
   .site-footer__inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .how-grid {
     grid-template-columns: 1fr;

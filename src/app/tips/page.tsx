@@ -14,10 +14,11 @@ export default function TipsPage() {
   return (
     <div className="page page--wide">
       <SectionHead
+        page
         eyebrow={`${STATS.tips} tips · updated daily`}
         title={
           <>
-            Tips &amp; <span className="grad-text">tricks</span>
+            GTA 6 tips &amp; <span className="grad-text">tricks</span>
           </>
         }
         lede="Confirmed tips come from outlets with hands-on time. Reported tips come from launch guides and players. Theories are our own reasoning, labelled so you always know which is which."

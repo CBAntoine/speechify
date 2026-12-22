@@ -30,6 +30,7 @@ export default async function CrewPassPage({ searchParams }: { searchParams: Pro
       <div className="section--split" style={{ display: "grid", padding: 0 }}>
         <div>
           <SectionHead
+            page
             eyebrow={CREW_PASS.name}
             title={
               <>

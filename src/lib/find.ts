@@ -35,6 +35,25 @@ export function normalize(s: string): string {
     .trim();
 }
 
+/** "Where's the nest?" → "where is the nest". Keeps the words the patterns below look for. */
+export function plainText(raw: string): string {
+  return normalize(
+    raw
+      .replace(/[’`]/g, "'")
+      .replace(/\b(what|where|how|who|when|it|that|there|here|he|she)'s\b/gi, "$1 is")
+      .replace(/\b(i|you|we|they)'ve\b/gi, "$1 have")
+      .replace(/\b(i)'m\b/gi, "$1 am")
+      .replace(/\b(i|you|we|they|it)'ll\b/gi, "$1 will")
+      .replace(/\b(i|you|we|they)'d\b/gi, "$1 would")
+      .replace(/\blet's\b/gi, "let us")
+      .replace(/n't\b/gi, "nt")
+      .replace(/&/g, " and "),
+  )
+    .replace(/\bpay (and|in|an|n)? ?sprays?\b/g, "pay n spray")
+    .replace(/\btattoo parlou?rs?\b/g, "tattoo shop")
+    .replace(/\bbarber ?shops?\b/g, "hair salon");
+}
+
 /** Light plural folding: "murals" and "mural" are the same word to a player. */
 export function stem(w: string): string {
   if (w.length > 4 && w.endsWith("ies")) return `${w.slice(0, -3)}y`;
@@ -102,6 +121,29 @@ export const contentWords = (s: string): string[] =>
     .split(" ")
     .filter((w) => w && !STOP.has(w))
     .map(stem);
+
+/**
+ * The map underneath is real Florida, so people use its names too. Each of these sits on its
+ * in-game counterpart in places.json.
+ */
+const REAL_NAMES: [RegExp, string][] = [
+  [/\bmiami beach\b/g, "vice beach"],
+  [/\bsouth beach\b/g, "ocean beach"],
+  [/\bmiami\b(?! (ave|avenue|river|gardens|lakes|springs|shores|dade|vice|heat|dolphins|hurricanes)\b)/g, "vice city"],
+  [/\b(the )?everglades\b(?! city\b)/g, "grassrivers"],
+  [/\b(the )?florida keys\b/g, "leonida keys"],
+  [/\bkey largo\b/g, "key lento"],
+  [/\bkey biscayne\b/g, "catalan key"],
+  [/\blittle havana\b/g, "little cuba"],
+  [/\bcoconut grove\b/g, "peacock bay"],
+  [/\bbrickell\b(?! (ave|avenue|bay)\b)/g, "tequesta"],
+  [/\bwynwood\b/g, "stockyard"],
+  [/\b(lake )?okeechobee\b/g, "lake leonida"],
+  [/\bpanama city\b(?! beach\b)/g, "port gellhorn"],
+];
+
+/** "What's in Miami?" → "what's in vice city?". Expects lowercase text without punctuation. */
+export const gameNames = (t: string): string => REAL_NAMES.reduce((s, [re, name]) => s.replace(re, name), t);
 
 /** Edit distance with an early exit once it passes `max` (counts a swapped pair as one slip). */
 export function editDistance(a: string, b: string, max: number): number {

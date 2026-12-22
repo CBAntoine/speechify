@@ -16,6 +16,7 @@ export default function GuidesPage() {
   return (
     <div className="page page--wide">
       <SectionHead
+        page
         eyebrow={`${STATS.total} finds, all sourced`}
         title={
           <>

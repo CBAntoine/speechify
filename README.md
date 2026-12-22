@@ -15,7 +15,7 @@ An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, 
 | Progress | Tick off what you've found. It lives in the browser, with a link that carries it to another device. No account. |
 | Guide pages | `/guides`, one page per topic (safe codes, secret missions, Easter eggs and so on, defined in `src/lib/hubs.ts`), and a page for every find. |
 | Sol, free | Runs in the browser: the browser's own speech recognition and voice, plus `src/lib/guide-brain.ts`, which answers only from this site's data. No key, no cost, no limit. |
-| Sol, live | Optional ElevenLabs agent (`agent_7001m7t6yy2fekkta6jf0fnq0t14`) with 8 client tools that drive the map (`src/components/voice/voice-tools.ts`). Paid by the minute, so it's capped: one chat a week for visitors, ten with a Crew Pass. |
+| Sol, live | Optional ElevenLabs agent (`agent_7001m7t6yy2fekkta6jf0fnq0t14`) with 10 client tools that drive the map (`src/components/voice/voice-tools.ts`). Paid by the minute, so it's capped: one chat a week for visitors, ten with a Crew Pass. |
 | Routes and hunts | `/api/route` proxies any OSRM server. A hunt strings up to 20 stops into one route. If routing is down, the site draws straight lines and says so. |
 | Daily updates | `.github/workflows/daily-intel.yml` runs at 10:17 UTC: headlines from `data/sources.json`, filtered to GTA 6, tagged, ranked and written to `data/news.json`. It then checks that the live site is showing them and opens an issue if it isn't. |
 
@@ -52,16 +52,24 @@ npm test                     # guide, map logic, data checks, daily pipeline
 
 | Tool | Does |
 | --- | --- |
-| `show_location` | Fly to a pin by id, open its popup and guide |
-| `go_to_place` | Fly to a pin, region or real street or landmark at street level, with a popup |
+| `show_location` | Fly to a find, or one item of a set, by id or name. Opens its popup and returns codes, steps and rewards |
+| `go_to_place` | Fly to an in-game place, a region, or a real street or landmark at street level, with a popup |
 | `plan_route` | Draw a route with directions (origin optional) |
+| `plan_hunt` | Line up stops for the time they have, in one route |
+| `mark_found` | Tick off a find or one item of a set. An unknown name ticks nothing, and one thing never ticks a whole collection |
 | `search_map`, `focus_region`, `get_tips`, `get_latest_news`, `reset_map` | Search and highlight pins, region overviews, tips, today's news, reset |
 
-At connect time the page sends the agent the date, the player's tier and what they're viewing. Five agent tests cover pin fly-to, street fly-to, routing, news and refusing piracy. Re-run them after changing the prompt. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.
+At connect time the page sends the agent the date, the player's tier and what they're viewing. Nine agent tests cover flying to pins and streets, routes, hunts, ticking off, reading codes, news, never inventing a code and refusing piracy. Re-run them after changing the prompt. The limits set on the agent itself: 40 chats a day, 5 at once, 3 minutes each, no audio recording, transcripts deleted after 30 days. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.
 
 ## Adding finds
 
-Add entries to `data/locations.json` (`npm test` checks ids, categories, sources and coordinates). Open the map with `?edit=1` to copy coordinates by clicking. With a submissions token set, "Pin a find" files a GitHub issue labelled `submission`; add the `approved` label and the next daily run publishes it.
+1. Add an entry to `data/locations.json`: what it is, how to get it, a `place` from `data/places.json`, how sure you are and links to where it was published. For a set, list the items under `points`, and give each code in `codes` a `spot`: the position in `points` (from 0) of the item it opens.
+2. Run `node scripts/place-finds.mjs`. It gives every find and item without coordinates a spot in its place, on land or in water as it should be, beside a street that matches the description. Finds that already have a position never move. For exact control, set `lng` and `lat` yourself (open the map with `?edit=1` to copy them by clicking) or add a line to `scripts/place-hints.json`.
+3. Run `npm test`. It checks ids, sources, places and coordinates, that every find and item can be ticked off by name, that asking for any code gets the right one, and that no code is printed where the game makes it random.
+
+**Only ever add to the end of a set's `points`.** Players' ticks are saved as `<find id>/<position in the list>`, so reordering or removing an item would tick the wrong thing for everyone.
+
+With a submissions token set, "Pin a find" files a GitHub issue labelled `submission`; add the `approved` label and the next daily run publishes it.
 
 ## Data and credits
 

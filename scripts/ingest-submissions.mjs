@@ -85,5 +85,5 @@ for (const issue of issues) {
   await gh(`/issues/${issue.number}`, { method: "PATCH", body: JSON.stringify({ state: "closed", state_reason: "completed" }) });
 }
 
-if (added) await writeFile(file, JSON.stringify(locations, null, 2) + "\n");
+if (added) await writeFile(file, JSON.stringify(locations, null, 1) + "\n");
 console.log(`[submissions] published ${added} pin(s)`);
