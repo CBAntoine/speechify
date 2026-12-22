@@ -1,33 +1,110 @@
 {
-  "updatedAt": "2026-12-22T17:36:25.971Z",
+  "updatedAt": "2026-12-22T20:05:49.037Z",
   "brief": {
     "date": "2026-12-22",
-    "headline": "3 new guides and 5 stories today",
+    "headline": "3 new guides and 4 stories today",
     "bullets": [
       {
-        "text": "What is the GTA 6 Apple Farm garage code to get the Declasse Applesauce Bobcat?",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-apple-farm-garage-code-orchard/"
+        "text": "Let’s All Jam Out To The 10 Best Needle-Drop Moments In GTA 6",
+        "url": "https://kotaku.com/lets-all-jam-out-to-the-10-best-needle-drop-moments-in-gta-6-2001012296"
       },
       {
-        "text": "All 1010 mural locations in GTA 6",
-        "url": "https://www.polygon.com/gta-6-1010-murals-locations-snapmatic-post/"
+        "text": "How to trigger the GTA 6 Satan encounter and go to Hell",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-satan-encounter-boss-fight/"
       },
       {
-        "text": "GTA 6: Where to Find Those Gray Sweatpants for Jason",
-        "url": "https://www.ign.com/articles/gta-6-where-to-find-those-gray-sweatpants-for-jason"
+        "text": "Where to find the Peewees Billboards in GTA 6 to get a unique outfit and free food",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-peewees-billboards/"
       },
       {
-        "text": "The GTA 6 Spoiler Interview Pt. 2: Rockstar explains GTA 6’s ending, GTA 4 influences, and more",
-        "url": "https://www.videogameschronicle.com/features/rockstar-explains-gta-6-ending/"
+        "text": "GTA 6's final safehouse is \"poetic beauty,\" Rockstar lead says, because \"it's got everything\" except \"your freedom\"",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-final-safehouse-is-poetic-beauty-rockstar-lead-says-because-its-got-everything-except-your-freedom/"
       },
       {
-        "text": "The GTA 6 Mapping Project Is Over, but for the People Behind It, the Work Has Only Just Begun",
-        "url": "https://www.ign.com/articles/the-gta-6-mapping-project-is-over-but-for-the-people-behind-it-the-work-has-only-just-begun"
+        "text": "Grand Theft Auto 6 Officially Expands With a Surprise New Release",
+        "url": "https://www.polygon.com/gta-6-rockstar-action-figures-announced-sideshow-collectibles/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "c239e3300dbe227a",
+      "title": "Let’s All Jam Out To The 10 Best Needle-Drop Moments In GTA 6",
+      "url": "https://kotaku.com/lets-all-jam-out-to-the-10-best-needle-drop-moments-in-gta-6-2001012296",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-22T19:35:29.000Z",
+      "summary": "Don't blame me if some of these songs get stuck in your head again!",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "94192727f1ac56c4",
+      "title": "Grand Theft Auto 6 Officially Expands With a Surprise New Release",
+      "url": "https://www.polygon.com/gta-6-rockstar-action-figures-announced-sideshow-collectibles/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-22T19:04:33.000Z",
+      "summary": "Rockstar has announced GTA 6 action figures coming from Sideshow collectibles",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "84bfa5f52ee84147",
+      "title": "On the Heels of GTA 6, Fable Picked the Perfect Moment To Return",
+      "url": "https://www.ign.com/articles/on-the-heels-of-gta-6-fable-picked-the-perfect-moment-to-return",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T18:00:00.000Z",
+      "summary": "GTA 6 has made us rethink what open world games can be.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "e9d989fda4900de9",
+      "title": "How to trigger the GTA 6 Satan encounter and go to Hell",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-satan-encounter-boss-fight/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T17:41:22.000Z",
+      "summary": "Here's how to find the Hell House in GTA 6 and begin the secret Devil encounter",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "5ddb90cff7896f65",
+      "title": "Where to find the Peewees Billboards in GTA 6 to get a unique outfit and free food",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-peewees-billboards/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T17:39:17.000Z",
+      "summary": "A Snapmatic competition for Mr Enigma asks you to locate GTA 6 Peewees Billboards, with a special cap and t-shirt as your prize",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "e2e96b9c21dc1e69",
+      "title": "The Best Games To Play After Finishing GTA 6",
+      "url": "https://kotaku.com/the-best-games-to-play-after-finishing-gta-6-2001012273",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-22T17:37:00.000Z",
+      "summary": "Not every game on this list is another GTA , but yes there are some other GTA titles on here",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "efb7533c0a01500b",
+      "title": "GTA 6's final safehouse is \"poetic beauty,\" Rockstar lead says, because \"it's got everything\" except \"your freedom\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-final-safehouse-is-poetic-beauty-rockstar-lead-says-because-its-got-everything-except-your-freedom/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T17:35:47.000Z",
+      "summary": "\"it’s got everything that a selfish GTA player would want\"",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "52ed195eca2195a5",
       "title": "All 1010 mural locations in GTA 6",
