@@ -341,6 +341,15 @@ export function makeVoiceTools(log: ToolLog) {
       return json({ ok: true, answer: res.text, ...(res.link ? { more_on: `${SITE.url}${res.link.href}` } : {}) });
     },
 
+    /** The quick answers, how many there are of something, and questions about this site. The free guide knows them all. */
+    game_facts: async (params: { question?: string }) => {
+      const question = String(params.question ?? "").trim();
+      if (!question) return json({ ok: false, message: "Ask a question about the game or this site." });
+      const res = await answer(question);
+      log(res.did ? `💬 ${res.did}` : "💬 Looked it up");
+      return json({ ok: true, answer: res.text, ...(res.link ? { more_on: `${SITE.url}${res.link.href}` } : {}) });
+    },
+
     /** Same rules as typing "found it": sure of the name, and never a whole collection by accident. */
     mark_found: async (params: { location?: string; found?: boolean; whole_set?: boolean }) => {
       const before = progress.get().found;
