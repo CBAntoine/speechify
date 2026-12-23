@@ -96,6 +96,9 @@ const SYNONYMS: Record<string, string[]> = {
   gator: ["alligator"],
   alligator: ["gator"],
   chopper: ["helicopter"],
+  motorbike: ["motorcycle", "bike"],
+  motorcycle: ["motorbike", "bike"],
+  bike: ["motorcycle", "bicycle"],
   devil: ["satan", "hell", "demon"],
   satan: ["hell", "devil"],
   automobile: ["car"],
@@ -321,7 +324,9 @@ export class TextIndex<T> {
         total += unknownWeight;
         continue;
       }
-      const strongest = Math.max(...options.map((o) => this.idf(o.word)));
+      // A word counts for as much as it's rare itself. Its synonyms' rarity only matters when the word isn't here:
+      // otherwise "free car" would never be fully explained by an entry that says "free car".
+      const strongest = Math.max(...(this.postings.has(w) ? [w] : options.map((o) => o.word)).map((x) => this.idf(x)));
       total += strongest;
       const bestHere = new Map<number, { s: number; c: number }>();
       for (const o of options) {

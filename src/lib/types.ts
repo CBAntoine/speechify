@@ -62,6 +62,8 @@ export interface SetPoint {
   /** In-game place name; matches data/places.json when we know where it is. */
   place?: string;
   area?: string;
+  /** The find that says more about this one, when it has an entry of its own. */
+  see?: string;
   lng?: number;
   lat?: number;
 }

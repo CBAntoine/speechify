@@ -70,6 +70,15 @@ test("pins are on the map, and only finds without a spot are left off it", () =>
   none(items.filter((p) => !has(p) && p.place && places_.has(p.place.toLowerCase())).map((p) => p.key), "items with a known place but no position");
 });
 
+test("a spot with an entry of its own points at one that exists", () => {
+  const byId = new Map(finds.map((l) => [l.id, l]));
+  const links = finds.flatMap((l) => (l.points ?? []).map((p, i) => ({ key: `${l.id}/${i} → ${p.see}`, from: l.id, see: p.see })).filter((p) => p.see));
+  assert.ok(links.length > 0);
+  none(links.filter((p) => !byId.has(p.see) || p.see === p.from).map((p) => p.key), "no such find");
+  // The list shows a "More" button for it, so it can't give away a story find without a warning.
+  none(links.filter((p) => byId.get(p.see)?.spoiler).map((p) => p.key), "leads to a spoiler");
+});
+
 test("a find's place is one the map knows", () => {
   none(finds.filter((l) => l.place && !places_.has(l.place.toLowerCase())).map((l) => `${l.id}: ${l.place}`), "add it to data/places.json");
 });

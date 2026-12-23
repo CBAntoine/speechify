@@ -25,6 +25,7 @@ import { mapStore } from "@/lib/map-store";
 import { formatDistance, haversineM, type TravelMode } from "@/lib/geo-utils";
 import { progress } from "@/lib/progress";
 import { codesOf, itemKey, itemTitle, itemsOf, type SetItem } from "@/lib/set-items.ts";
+import { SITE } from "@/lib/site";
 import { gamePlaceFocus, planRoute, resolveFind, resolveSpot, setItems, showItem, showSpot, type Spot } from "@/lib/spots";
 import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
 import { answer, markFound } from "./instant-guide";
@@ -281,6 +282,17 @@ export function makeVoiceTools(log: ToolLog) {
       if (!hunt || hunt === before) return json({ ok: false, message: plan.text });
       log(`🧭 Hunt ready: ${hunt.ids.length} stops`);
       return json({ ok: true, stops: hunt.ids.map((id) => locationById(id)!).map((l) => ({ id: l.id, name: l.name, where: whereIs(l), confidence: l.confidence })) });
+    },
+
+    /** 100% completion and trophies: the free guide knows both lists and this visitor's ticks. */
+    trophies_and_completion: async (params: { question?: string }) => {
+      const question = String(params.question ?? "").trim();
+      if (!question) return json({ ok: false, message: "Ask about a trophy or about 100% completion." });
+      // Names alone ("Ten Pin") need the word, or they'd be looked up on the map.
+      const about = /troph|achievement|platinum|100|hundred|percent|completion|miss|story|gamerscore/i.test(question) ? question : `${question} trophy`;
+      const res = await answer(about);
+      log(res.did ? `🏆 ${res.did}` : "🏆 Checked the list");
+      return json({ ok: true, answer: res.text, ...(res.link ? { more_on: `${SITE.url}${res.link.href}` } : {}) });
     },
 
     /** Same rules as typing "found it": sure of the name, and never a whole collection by accident. */

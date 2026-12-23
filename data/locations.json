@@ -1862,7 +1862,7 @@
    "tommy vercetti",
    "cheat code",
    "substation",
-   "motorcycle"
+   "zombie bobber"
   ],
   "sources": [
    {
@@ -11727,12 +11727,12 @@
    "Pick up loose relics with Triangle (Y on Xbox).",
    "For buried chests, hold both triggers and tap Cross (A on Xbox).",
    "Sell the lot at Kenton's shop, then wait for his call.",
-   "Finish Maritime Dispute in Chapter 3 to unlock the last two sites."
+   "Finish \"Maritime Disputes\" in Chapter 3 to unlock the last two sites."
   ],
   "requirements": [
    "After the Chapter 1 mission Island Dreams",
    "A boat with scuba gear and the metal detector",
-   "Maritime Dispute (Chapter 3) for Bobcat and Belpoint"
+   "Maritime Disputes (Chapter 3) for Bobcat and Belpoint"
   ],
   "rewards": [
    "Cash for every relic, plus a bigger BuckMe bonus for a full set",
@@ -14167,7 +14167,7 @@
  {
   "id": "meditation-spots",
   "name": "Meditation spots: 6 of 10 located",
-  "category": "collectible",
+  "category": "activity",
   "region": "ambrosia",
   "place": "Buckskin Swamp",
   "confidence": "reported",
@@ -14530,7 +14530,7 @@
  {
   "id": "basketball-hoops",
   "name": "100 basketball hoops: six places to start",
-  "category": "collectible",
+  "category": "activity",
   "region": "ambrosia",
   "place": "Belville",
   "confidence": "reported",
@@ -14907,7 +14907,8 @@
   "summary": "Win over the Hit 'n' Run racers and you'll make a friend who loves racing but isn't very good at it.",
   "details": [
    "Street races start in Chapter 3. Finish \"Dealer's Choice\" and Dre'Quan gets you into the racers' group chat. After your first race, Yago makes friends with Jason and has several driving missions for you.",
-   "They're a gentle way to learn how racing works, and you get a unique car at the end. His own custom Elegy is added to your collection during the mission \"Bumper to Bumper\"."
+   "They're a gentle way to learn how racing works, and you get a unique car at the end. His own custom Elegy is added to your collection during the mission \"Bumper to Bumper\".",
+   "One of them can be missed: \"Race Against Yago\" is only there for a limited time, so do it as soon as it shows up. The rest wait for you."
   ],
   "steps": [
    "Finish \"Dealer's Choice\" in Chapter 3.",
@@ -14917,7 +14918,8 @@
   ],
   "requirements": [
    "Chapter 3, after \"Dealer's Choice\"",
-   "Play as Jason"
+   "Play as Jason",
+   "\"Race Against Yago\" is only there for a limited time"
   ],
   "rewards": [
    "A unique car",
@@ -14945,12 +14947,24 @@
     "label": "Polygon: South Vice City standout vehicles",
     "url": "https://www.polygon.com/gta-6-standout-vehicles-vice-city-south-locations-list-grand-theft-auto/",
     "date": "2026-12-08"
+   },
+   {
+    "label": "AlcastHQ: Strangers and side missions",
+    "url": "https://alcasthq.com/gta-6-strangers-and-freaks/",
+    "date": "2026-12-11"
+   },
+   {
+    "label": "GTABase: Strangers and side missions",
+    "url": "https://www.gtabase.com/gta-6/strangers-missions/",
+    "date": "2026-12-23"
    }
   ],
   "addedAt": "2026-12-22",
   "lng": -80.29097,
   "lat": 25.76498,
-  "radiusKm": 1.3
+  "radiusKm": 1.3,
+  "missable": true,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "pilot-pete-deliveries",
@@ -15089,15 +15103,16 @@
   "confidence": "confirmed",
   "placement": "approximate",
   "area": "Andy's house in Belville",
-  "summary": "Lucia's friend Andy has big dreams for a company called Cellerica. Four missions take you up the ladder.",
+  "summary": "Lucia's friend Andy has big dreams for a company called Cellerica. Five jobs take you up the ladder, and there's a jet at the top.",
   "details": [
-   "Only Lucia can play these. They start in Chapter 3 with \"Climbing the Cellerichain\" and carry on through \"Peach!\", \"Read the Label\" and \"Puff Puff Pass\".",
+   "Only Lucia can play these. They start in Chapter 3, after \"Mami Knows Best\" and \"Car Service\", when Andy calls you to a house in Belville.",
+   "The order is \"Climbing the Cellerichain\" in three parts, \"Pay the Cellerica Fee\", \"Peach!\", \"Read the Label\" and \"Puff Puff Pass\". The last one gives you the Road to Rehabilitation trophy or achievement.",
    "Come back a little while after the last one. The company's own jet, the Cellerica Shamal, turns up at the top of the estate north of Belville."
   ],
   "steps": [
    "Reach Chapter 3 and switch to Lucia.",
-   "Go to Andy's house in Belville.",
-   "Play all four missions as they appear.",
+   "Wait for Andy's call, then go to the house in Belville.",
+   "Play the five jobs as they appear.",
    "Return later and look for the jet at the Cellerica estate."
   ],
   "requirements": [
@@ -15105,6 +15120,7 @@
    "Lucia only"
   ],
   "rewards": [
+   "Road to Rehabilitation trophy or achievement",
    "Access to the Cellerica Shamal jet"
   ],
   "chapter": 3,
@@ -15124,12 +15140,28 @@
     "label": "Polygon: Ambrosia and Belville standout vehicles",
     "url": "https://www.polygon.com/gta-6-standout-vehicles-ambrosia-locations-list-grand-theft-auto/",
     "date": "2026-12-16"
+   },
+   {
+    "label": "KeenGamer: All side missions",
+    "url": "https://www.keengamer.com/articles/guides/gta-6-all-side-missions-and-questlines-walkthrough/",
+    "date": "2026-12-23"
+   },
+   {
+    "label": "AlcastHQ: Strangers and side missions",
+    "url": "https://alcasthq.com/gta-6-strangers-and-freaks/",
+    "date": "2026-12-11"
+   },
+   {
+    "label": "GTABase: Strangers and side missions",
+    "url": "https://www.gtabase.com/gta-6/strangers-missions/",
+    "date": "2026-12-23"
    }
   ],
   "addedAt": "2026-12-22",
   "lng": -80.66514,
   "lat": 26.68784,
-  "radiusKm": 4
+  "radiusKm": 4,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "three-sheets-liquor-back-room",
@@ -16999,41 +17031,44 @@
  },
  {
   "id": "randys-wish-list",
-  "name": "Randy's wish list",
+  "name": "Randy's wish list: all 22 cars",
   "category": "money",
   "region": "vice-city",
   "place": "Balsero",
   "confidence": "confirmed",
   "placement": "approximate",
   "area": "Randy's workshop, just north across the river from the Balsero trailer park",
-  "summary": "Randy buys any car, even with an advanced tracker, and pays big money for the ones on the list.",
+  "summary": "Randy pays big money for 22 cars. He sends you to some of them, and the rest you have to find yourself. Every one is on this list.",
   "details": [
-   "This opens in Chapter 3. Every car on the list is a small theft puzzle, and the last ones are supercars like the Mamba GT and the Thrax.",
-   "Payouts depend on the car and its condition. PowerPyx reports $35,000 or more for a perfect sports car, while GamesRadar got $20,635 for the Thrax. The final delivery job pays another $20,000 and comes with a gift car.",
+   "It starts in Chapter 3 with the Granforma Zorrusso, and on that job Randy gives you a Key Cloner. After that he calls about eight more cars, one at a time. The Mamba GT and the Thrax come last, once everything else is done.",
+   "The other 11 are parked around the state. Not every parked car is guaranteed: if one isn't there, save, load the save and look again. In the WAiNK app, Randy's icon next to a price means the car is on the list.",
+   "Payouts depend on the car and its condition. PowerPyx reports $35,000 or more for a perfect sports car, while GamesRadar got $20,635 for the Thrax. The last job, Delivery Day, pays another $20,000, and Randy gives you a Pegassi Tempesta.",
    "Not in the mood for the list? From Chapter 3, any Pay 'n' Spray will also buy cars with a standard tracker."
   ],
   "steps": [
-   "Meet Randy in Chapter 3.",
-   "Pick a car from the wish list.",
-   "Steal it with as little damage as possible.",
-   "Lose the police and any tracker.",
-   "Deliver it to the workshop.",
-   "Finish the list for the final delivery job."
+   "Meet Randy in Chapter 3 and do the first job for the Key Cloner.",
+   "Pick a car from the list below.",
+   "Steal it with as little damage as possible, and drive fast so the tracker stays quiet.",
+   "Lose the police.",
+   "Fix any damage at a gas station, then deliver it to Randy's garage.",
+   "Finish the list for Delivery Day."
   ],
   "requirements": [
    "Chapter 3"
   ],
   "rewards": [
    "$20,000 or more for the best cars",
-   "$20,000 and a free car at the end"
+   "$20,000 and a Pegassi Tempesta at the end"
   ],
   "chapter": 3,
   "tags": [
+   "randy's cars",
+   "wish list",
+   "car list",
    "car theft",
    "sell cars",
    "randy",
    "supercar",
-   "thrax",
    "fence"
   ],
   "sources": [
@@ -17056,12 +17091,194 @@
     "label": "GamesRadar: Kitty Litter lab locations",
     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-kitty-litter-labs/",
     "date": "2026-11-30"
+   },
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   },
+   {
+    "label": "GamesRadar: All of Randy's cars",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-randy-cars/",
+    "date": "2026-12-18"
    }
   ],
   "addedAt": "2026-12-22",
+  "points": [
+   {
+    "name": "Granforma Zorrusso",
+    "area": "Randy's first job. He tells you where, and you get the Key Cloner on the way",
+    "lng": -80.27909,
+    "lat": 25.8225
+   },
+   {
+    "name": "Pegassi Vitello",
+    "place": "Vinewood Beach",
+    "area": "Mansion off Flamingo Parkway. Over the fence, garage on the right",
+    "lng": -80.13498,
+    "lat": 26.02344
+   },
+   {
+    "name": "'96 Pegassi Infernus",
+    "place": "Crosstown",
+    "area": "Level seven of the police parking garage. Wait for Randy's text",
+    "see": "pegassi-infernus-police-lockup",
+    "lng": -80.20049,
+    "lat": 25.7905
+   },
+   {
+    "name": "Invetero Coquette D10",
+    "place": "Waxman Island",
+    "area": "Guarded compound. The keys are in an office upstairs",
+    "lng": -80.17651,
+    "lat": 25.78549
+   },
+   {
+    "name": "Ascot Paragon",
+    "place": "Belville",
+    "area": "Garage beside a mansion north of town. Some are parked on Shore Drive in Ocean Beach",
+    "see": "ascot-paragon",
+    "lng": -80.66795,
+    "lat": 26.70345
+   },
+   {
+    "name": "Pegassi Tempesta",
+    "place": "Lake Tallaloko",
+    "area": "Driveway of a house on the south shore. Also on NE 3rd St in Vice City, behind a tow truck",
+    "see": "pegassi-tempesta",
+    "lng": -81.65032,
+    "lat": 30.68382
+   },
+   {
+    "name": "Gauntlet Hellfire",
+    "place": "Nova Auto Junkyard",
+    "area": "M7's yard, by a blue container. It's only there after Randy's call, and it has no tracker",
+    "lng": -80.45913,
+    "lat": 25.477
+   },
+   {
+    "name": "Piccia Furia",
+    "place": "Peacock Estates",
+    "area": "Left-hand garage of a guarded mansion",
+    "see": "piccia-furia",
+    "lng": -80.25159,
+    "lat": 25.71957
+   },
+   {
+    "name": "Bravado Banshee",
+    "place": "Southside",
+    "area": "Inside the Sunrise Premium Autos showroom. Drive out through the window for a trophy",
+    "see": "bravado-banshee",
+    "lng": -80.34993,
+    "lat": 25.61345
+   },
+   {
+    "name": "Grotti Itali RSX",
+    "place": "Capri",
+    "area": "In front of a mansion in the northwest. Also in a house garage on Vepussi Island, by Vice Beach",
+    "lng": -81.80979,
+    "lat": 26.15893
+   },
+   {
+    "name": "Ubermacht Cypher",
+    "place": "Southside",
+    "area": "Outside the Ubermacht dealer, just south of Ron Stop'N'Snack",
+    "lng": -80.35677,
+    "lat": 25.61605
+   },
+   {
+    "name": "Pegassi Toros",
+    "place": "Tequesta Retreat",
+    "area": "Outside the Pegassi Residences on Bayside Dr",
+    "see": "pegassi-toros",
+    "lng": -80.18544,
+    "lat": 25.76889
+   },
+   {
+    "name": "Pfister Growler",
+    "place": "Southside",
+    "area": "Two at the front of the used-car dealer across from Ron Stop'N'Snack",
+    "see": "pfister-growler",
+    "lng": -80.35757,
+    "lat": 25.61615
+   },
+   {
+    "name": "Buckingham Windsor Drop",
+    "place": "La Perle",
+    "area": "Status Auto Imports: go right, then left, to the end of the showroom",
+    "see": "buckingham-windsor-drop",
+    "lng": -80.19859,
+    "lat": 25.826
+   },
+   {
+    "name": "Grotti Carbonizzare",
+    "place": "Tequesta",
+    "area": "Next to the Tech Point store",
+    "lng": -80.19359,
+    "lat": 25.76102
+   },
+   {
+    "name": "Gallivanter Baller ST-D",
+    "place": "Southside",
+    "area": "Gallivanter dealership in the southeast. Also common in north Vice Beach",
+    "see": "gallivanter-baller-st-d",
+    "lng": -80.34993,
+    "lat": 25.60055
+   },
+   {
+    "name": "Ocelot Bloodless Jugular",
+    "place": "Belville",
+    "area": "Locked garage of a house in the north of town",
+    "lng": -80.665,
+    "lat": 26.69509
+   },
+   {
+    "name": "Benefactor Dubsta",
+    "place": "Balsero",
+    "area": "Sometimes outside the Griffin Shooting Range. Rich neighborhoods have more",
+    "see": "benefactor-dubsta",
+    "lng": -80.29054,
+    "lat": 25.8335
+   },
+   {
+    "name": "Pfister Neon",
+    "place": "Belville",
+    "area": "In front of Cecilia's mansion. The guards leave you alone after Andy's missions",
+    "lng": -80.668,
+    "lat": 26.68507
+   },
+   {
+    "name": "Buckingham Jubilee",
+    "place": "Belville",
+    "area": "In front of the house with the Jugular in its garage",
+    "see": "buckingham-jubilee",
+    "lng": -80.66438,
+    "lat": 26.6948
+   },
+   {
+    "name": "Mamba GT",
+    "place": "Leaf Links",
+    "area": "Mansion estate, after Randy's call. The key is on a table in the house on the right",
+    "lng": -80.14148,
+    "lat": 25.87858
+   },
+   {
+    "name": "Truffade Thrax",
+    "place": "Dalton Island",
+    "area": "Spa parking lot at the island club. Take the ferry from Waxman Island",
+    "see": "dalton-island-thrax",
+    "lng": -80.143,
+    "lat": 25.7597
+   }
+  ],
+  "updatedAt": "2026-12-23",
   "lng": -80.27921,
-  "lat": 25.82075,
-  "radiusKm": 1.8
+  "lat": 25.82075
  },
  {
   "id": "where-to-sell-stolen-goods",
@@ -18352,7 +18569,7 @@
  {
   "id": "gyms-and-fitness",
   "name": "Gyms for more strength and stamina",
-  "category": "service",
+  "category": "activity",
   "region": "vice-city",
   "place": "Oldby Island",
   "confidence": "confirmed",
@@ -18531,7 +18748,7 @@
  {
   "id": "rodgers-ranch-shooting-range",
   "name": "Rodgers Ranch & Shooting Range",
-  "category": "service",
+  "category": "activity",
   "region": "port-gellhorn",
   "place": "Port Gellhorn",
   "confidence": "confirmed",
@@ -22652,5 +22869,1282 @@
   "lng": -80.8,
   "lat": 25.345,
   "radiusKm": 4
+ },
+ {
+  "id": "griffin-shooting-range",
+  "name": "Griffin Shooting Range: run, aim, repeat",
+  "category": "activity",
+  "region": "vice-city",
+  "place": "Balsero",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Balsero, in the northwest of Vice City, close to Randy's shop",
+  "summary": "Six obstacle courses where you shoot on the move. All 18 golds are needed for 100%.",
+  "details": [
+   "This is the other half of the shooting medals, next to Rodgers Ranch near Port Gellhorn. The six courses are 3-Point, Hook, Loop, Maze, Compound and Villa, and each one has three levels. Get every gold at both ranges for The Shootist trophy.",
+   "Here it's about time, not points. Play as Lucia, because she runs faster. A bullseye takes a second off your time, but PowerPyx found that shooting quickly beats aiming for the middle.",
+   "You can use your own weapon if you have the right type, or rent one for $10. A challenge raises your Focus for good, even if you quit halfway."
+  ],
+  "steps": [
+   "Buy the $5 waiver from the clerk. The courses then show on your map.",
+   "Switch to Lucia.",
+   "On Hook and Loop, hit the top red spinner first, go clockwise and use slow motion for the last two.",
+   "On Compound, follow the minimap: pink is your next weapon, red is a target.",
+   "On Villa, run one big loop through all the houses. Targets only pop up when you're close."
+  ],
+  "requirements": [
+   "$5 waiver",
+   "$10 to rent a weapon, or bring your own"
+  ],
+  "rewards": [
+   "18 gold medals that count toward 100%",
+   "The Shootist trophy with all the golds from Rodgers Ranch",
+   "A permanent Focus boost for every challenge"
+  ],
+  "tags": [
+   "shooting range",
+   "gold medal",
+   "focus",
+   "lucia",
+   "trophy",
+   "100%"
+  ],
+  "sources": [
+   {
+    "label": "PowerPyx: Shooting range gold medals",
+    "url": "https://www.powerpyx.com/gta-6-all-shooting-range-gold-medal-challenges/",
+    "date": "2026-11-18"
+   },
+   {
+    "label": "PowerPyx: 100% completion checklist",
+    "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+    "date": "2026-11-30"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.29054,
+  "lat": 25.8335,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "ten-pin-trophy",
+  "name": "Ten Pin: the bowling trophy without a ball",
+  "category": "activity",
+  "region": "vice-city",
+  "place": "Vice Beach",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "The sand at Vice Beach is the easiest place, but it works anywhere",
+  "summary": "There's no bowling in the game. For this trophy the pins are people and the ball is your boot.",
+  "details": [
+   "Ride a bicycle or a motorcycle, as Jason or Lucia, and kick 10 people in 60 seconds. Insider Gaming likes the beach best, because it's crowded and there are no walls or cars in the way."
+  ],
+  "steps": [
+   "Get on any bicycle or motorcycle.",
+   "Ride down to the sand at Vice Beach.",
+   "Steer close to someone and press Square or X to kick.",
+   "Reach 10 people before a minute is over."
+  ],
+  "requirements": [
+   "A bicycle or motorcycle"
+  ],
+  "rewards": [
+   "Ten Pin trophy"
+  ],
+  "tags": [
+   "trophy",
+   "achievement",
+   "bike",
+   "bowling",
+   "beach"
+  ],
+  "sources": [
+   {
+    "label": "Insider Gaming: Ten Pin trophy",
+    "url": "https://insider-gaming.com/ten-pin-gta-6/",
+    "date": "2026-11-27"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.13351,
+  "lat": 25.8055,
+  "radiusKm": 5
+ },
+ {
+  "id": "donnies-sunken-boat",
+  "name": "Donnie's lost drugs: the sunken boat",
+  "category": "mission",
+  "region": "leonida-keys",
+  "place": "Corsair Key",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Seabed off the east coast of Corsair Key, north of Key Lento",
+  "summary": "Brian says Donnie's boat went down with the goods still on board. Dive for the bags and bring them back.",
+  "details": [
+   "The map only shows a search circle, not the wreck itself. Look for bits floating on the water: they are thickest right above the boat, which is lying on its side. It's much easier to see by day.",
+   "Brian pays $1,200 for the lot, and you can do the whole job without the police noticing."
+  ],
+  "steps": [
+   "Finish \"Don Gone\" and get the job from Brian.",
+   "Take a boat to the search circle in daylight.",
+   "Find where the floating debris is thickest.",
+   "Dive down and collect the packages around the wreck.",
+   "Take them back to Brian."
+  ],
+  "requirements": [
+   "Chapter 1, after \"Don Gone\"",
+   "Jason"
+  ],
+  "rewards": [
+   "$1,200"
+  ],
+  "chapter": 1,
+  "tags": [
+   "donnie",
+   "brian",
+   "diving",
+   "shipwreck",
+   "drugs",
+   "corsair key"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   },
+   {
+    "label": "KeenGamer: All side missions",
+    "url": "https://www.keengamer.com/articles/guides/gta-6-all-side-missions-and-questlines-walkthrough/",
+    "date": "2026-11-23"
+   },
+   {
+    "label": "GTABase: Strangers and side missions",
+    "url": "https://www.gtabase.com/gta-6/strangers-missions/",
+    "date": "2026-12-23"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.2946,
+  "lat": 25.2562,
+  "radiusKm": 1.8
+ },
+ {
+  "id": "donnies-hangar-stash",
+  "name": "The hangar in Donnie's photo",
+  "category": "money",
+  "region": "leonida-keys",
+  "place": "Southwind",
+  "confidence": "reported",
+  "placement": "approximate",
+  "area": "A hangar in Southwind, opposite Mile Zero Air Station",
+  "summary": "A photo in Donnie's trailer shows a hangar. Somebody left a bag of goods there, and nobody is watching it.",
+  "details": [
+   "The clue turns up during \"Don Gone\", while you're packing up the trailer: check the back of the notebook for the photo.",
+   "Players describe the building two ways. One guide calls it the SBM hangar, the other says \"SBW\" and puts the bag in the hangar loft. Both agree it's by Mile Zero Air Station."
+  ],
+  "steps": [
+   "During \"Don Gone\", turn over the notebook in Donnie's trailer.",
+   "Go to the hangar in Southwind, across from Mile Zero Air Station.",
+   "Look along the wall near the mattress, and in the loft.",
+   "Take the bag and sell what's inside."
+  ],
+  "rewards": [
+   "Goods to sell"
+  ],
+  "chapter": 1,
+  "tags": [
+   "donnie",
+   "stash",
+   "hangar",
+   "southwind",
+   "easy money"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -81.689,
+  "lat": 24.576,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "wyman-classic-cars",
+  "name": "Wyman's classic car wrecks",
+  "category": "vehicle",
+  "region": "port-gellhorn",
+  "place": "Starlet Motel",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Wyman is at the Starlet Motel. The 15 wrecks are spread all over Leonida",
+  "summary": "Find 15 rusty wrecks for Wyman and he'll rebuild four classic cars you can buy. Only in the Ultimate Edition.",
+  "details": [
+   "You can't drive the wrecks away. Scan each one and send the location to Wyman, who uses the parts to build one good car. Then you can buy it and register it. If you upgrade to the Ultimate Edition later, the quest still opens.",
+   "Wyman wants one model at a time: the '67 Transgressor, the '70 Riata, the '64 Mamba GT and last the Reynolds Kit Car. Within a set you can go in any order. After that Wyman offers you a fifth car, the Schyster Deviant, for $1,500."
+  ],
+  "steps": [
+   "Meet Wyman at the Starlet Motel in Chapter 2 and help fix his motor.",
+   "Go with him to the Thrillbillies mud race.",
+   "Find and scan all the wrecks of the first model.",
+   "Send Wyman each location.",
+   "Buy the rebuilt car from Wyman and register it.",
+   "Move on to the next model."
+  ],
+  "requirements": [
+   "Ultimate Edition",
+   "Chapter 2",
+   "Angle Grinder from the story for the first Kit Car"
+  ],
+  "rewards": [
+   "Four rebuilt classic cars to buy",
+   "Schyster Deviant for $1,500"
+  ],
+  "points": [
+   {
+    "name": "Transgressor 1",
+    "place": "Port Gellhorn",
+    "area": "By the trailers northwest of Dunk's trailer",
+    "lng": -85.66467,
+    "lat": 30.1744
+   },
+   {
+    "name": "Transgressor 2",
+    "place": "Port Gellhorn",
+    "area": "Garage behind a house in the north of town",
+    "lng": -85.6647,
+    "lat": 30.19715
+   },
+   {
+    "name": "Transgressor 3",
+    "place": "Port Gellhorn",
+    "area": "Behind Bargain World and the Eager Beaver Express gas station, near the trailers",
+    "lng": -85.66475,
+    "lat": 30.15184
+   },
+   {
+    "name": "Riata 1",
+    "place": "Shoeless Keys",
+    "area": "Behind the disused gas station north of Grassrivers Cafe & Deli",
+    "lng": -80.63529,
+    "lat": 25.02661
+   },
+   {
+    "name": "Riata 2",
+    "place": "Key Lento",
+    "area": "Underneath a seafront property",
+    "lng": -80.4449,
+    "lat": 25.09009
+   },
+   {
+    "name": "Riata 3",
+    "place": "Southwind",
+    "area": "Driveway of the last house on the right, on the middle of the three roads that end at the sea",
+    "lng": -81.65704,
+    "lat": 24.598
+   },
+   {
+    "name": "Mamba GT 1",
+    "place": "Gellhorn",
+    "area": "Garage of a farmhouse on its own, on the eastern edge",
+    "lng": -85.53646,
+    "lat": 30.07212
+   },
+   {
+    "name": "Mamba GT 2",
+    "place": "Ambrosia",
+    "area": "Garage in the alley behind the row of shops, on the eastern edge",
+    "lng": -80.90181,
+    "lat": 26.754
+   },
+   {
+    "name": "Mamba GT 3",
+    "place": "Thrillbilly Mud Club",
+    "area": "Half sunk in a small lake on the north side of the race track",
+    "lng": -85.23,
+    "lat": 30.255
+   },
+   {
+    "name": "Mamba GT 4",
+    "place": "Moreau",
+    "area": "Bottom of the ravine under the broken bridge",
+    "lng": -85.98,
+    "lat": 30.90261
+   },
+   {
+    "name": "Kit Car 1",
+    "place": "Wild Hog Point",
+    "area": "Yellow Scoop container washed up on the beach. Needs the Angle Grinder",
+    "lng": -85.74521,
+    "lat": 30.13228
+   },
+   {
+    "name": "Kit Car 2",
+    "place": "Capri",
+    "area": "Garage of the house at the northwestern tip",
+    "lng": -81.81386,
+    "lat": 26.17367
+   },
+   {
+    "name": "Kit Car 3",
+    "place": "Watson Bay",
+    "area": "Behind the Poppers store, right next to the Pay 'n' Spray",
+    "lng": -81.38488,
+    "lat": 25.858
+   },
+   {
+    "name": "Kit Car 4",
+    "place": "Casanova Island",
+    "area": "Front yard of a house, behind a brown gate",
+    "lng": -80.14929,
+    "lat": 25.79171
+   },
+   {
+    "name": "Kit Car 5",
+    "place": "Vice City",
+    "area": "Blue and white garage in the center of the city",
+    "lng": -80.205,
+    "lat": 25.77495
+   }
+  ],
+  "chapter": 2,
+  "tags": [
+   "wyman",
+   "classic car",
+   "ultimate edition",
+   "wreck",
+   "transgressor",
+   "riata",
+   "mamba gt",
+   "kit car"
+  ],
+  "sources": [
+   {
+    "label": "VGC: Find cars for Wyman",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-find-cars-wyman-mission-walkthrough/",
+    "date": "2026-11-27"
+   },
+   {
+    "label": "GamesRadar: Wyman's cars",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-wymans-cars/",
+    "date": "2026-12-02"
+   },
+   {
+    "label": "GTABase: Strangers and side missions",
+    "url": "https://www.gtabase.com/gta-6/strangers-missions/",
+    "date": "2026-12-23"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -85.59856,
+  "lat": 30.15187
+ },
+ {
+  "id": "piccia-furia",
+  "name": "Piccia Furia",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "Peacock Estates",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Left-hand garage of a guarded mansion in Peacock Estates",
+  "summary": "A blue supercar for Randy's list, in a mansion garage with armed guards. Bring it back clean for a big bonus.",
+  "details": [
+   "Randy can mark the place for you, but the car is there even if you haven't had the call.",
+   "Randy adds a $10,000 bonus for a perfect Furia, so repair it at the gas station across from his garage before you hand it over."
+  ],
+  "steps": [
+   "Go to the mansion in Peacock Estates.",
+   "Sneak over the wall and hedge on the left, or fight the guards.",
+   "Open the left garage.",
+   "Copy the key and drive off in the blue Furia.",
+   "Repair it, then take it to Randy."
+  ],
+  "requirements": [
+   "Key Cloner, from Randy's first job"
+  ],
+  "rewards": [
+   "A car for Randy's list",
+   "$10,000 bonus in perfect condition"
+  ],
+  "chapter": 3,
+  "tags": [
+   "supercar",
+   "randy",
+   "wish list",
+   "mansion",
+   "guards"
+  ],
+  "sources": [
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   },
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.25159,
+  "lat": 25.71957,
+  "radiusKm": 0.6
+ },
+ {
+  "id": "pegassi-toros",
+  "name": "Pegassi Toros",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "Tequesta Retreat",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Parked outside the Pegassi Residences on Bayside Dr, Tequesta Retreat",
+  "summary": "A purple Toros with the Pegassi name on its side sits outside an apartment tower. It's one of the easier cars on Randy's list.",
+  "details": [
+   "Insider Gaming walked straight up to it and copied the key. Sometimes there are guards nearby. It's a slow car, and a crash usually sets off the tracker, so keep your speed up.",
+   "VGC found a green one driving around Downtown and says it can turn up outside Nine1Nine too."
+  ],
+  "steps": [
+   "Go to the Pegassi Residences on Tequesta Retreat.",
+   "Check for guards.",
+   "Copy the key and drive off.",
+   "Keep moving, and don't crash, until you reach Randy."
+  ],
+  "requirements": [
+   "Key Cloner, from Randy's first job"
+  ],
+  "rewards": [
+   "A car for Randy's list"
+  ],
+  "points": [
+   {
+    "name": "Purple Toros",
+    "place": "Tequesta Retreat",
+    "area": "Outside the Pegassi Residences on Bayside Dr",
+    "lng": -80.18544,
+    "lat": 25.76889
+   },
+   {
+    "name": "Green Toros",
+    "place": "Downtown",
+    "area": "Driving around in traffic",
+    "lng": -80.19251,
+    "lat": 25.77501
+   },
+   {
+    "name": "Toros outside Nine1Nine",
+    "place": "Vice City",
+    "area": "Sometimes outside the Nine1Nine club",
+    "lng": -80.205,
+    "lat": 25.77495
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "suv",
+   "randy",
+   "wish list",
+   "tequesta retreat"
+  ],
+  "sources": [
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   },
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.18544,
+  "lat": 25.76889
+ },
+ {
+  "id": "ascot-paragon",
+  "name": "Ascot Paragon",
+  "category": "vehicle",
+  "region": "ambrosia",
+  "place": "Belville",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Garage beside a mansion north of Belville. Also parked along Shore Drive in Ocean Beach",
+  "summary": "Randy's Paragon is in a mansion garage up by Belville, but you may find one parked by the beach instead.",
+  "details": [
+   "The two guides send you to different places. VGC gives the garage Randy marks on the map, next to a mansion north of Belville. Insider Gaming found one among the cars parked in front of the restaurants and shops on Shore Drive.",
+   "The WAiNK app shows Randy's icon next to the sale price of any car that's on the list. Not there? Save, load the save and look again, because the parked cars change."
+  ],
+  "steps": [
+   "Try Shore Drive first and scan the parked cars.",
+   "If there's no Paragon, wait for Randy to mark the garage north of Belville.",
+   "Copy the key and drive off.",
+   "Keep your speed up so the tracker stays quiet."
+  ],
+  "requirements": [
+   "Key Cloner, from Randy's first job"
+  ],
+  "rewards": [
+   "A car for Randy's list"
+  ],
+  "points": [
+   {
+    "name": "Paragon in the Belville garage",
+    "place": "Belville",
+    "area": "Inside a garage next to a mansion",
+    "lng": -80.66795,
+    "lat": 26.70345
+   },
+   {
+    "name": "Paragon on Shore Drive",
+    "place": "Shore Drive",
+    "area": "Parked in front of the restaurants and shops",
+    "lng": -80.13035,
+    "lat": 25.78101
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "luxury",
+   "shore drive"
+  ],
+  "sources": [
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.6712,
+  "lat": 26.70111
+ },
+ {
+  "id": "buckingham-windsor-drop",
+  "name": "Buckingham Windsor Drop",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "La Perle",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Status Auto Imports showroom, between La Perle and Bayside",
+  "summary": "A soft-top luxury car that's always in the same showroom, which makes it a safe pick for Randy's list.",
+  "details": [
+   "Insider Gaming says it never moves from the Status Auto Imports showroom. Go in, turn right, then left, and it's at the far end.",
+   "VGC also saw one in the parking lot of Vice City Pawn in Crosstown, but only sometimes and only by day."
+  ],
+  "steps": [
+   "Go to Status Auto Imports.",
+   "Inside, turn right and then left.",
+   "Take the Windsor Drop at the end of the showroom.",
+   "Drive it to Randy without damage."
+  ],
+  "rewards": [
+   "A car for Randy's list"
+  ],
+  "points": [
+   {
+    "name": "Windsor Drop at Status Auto Imports",
+    "place": "La Perle",
+    "area": "At the end of the showroom: right, then left",
+    "lng": -80.19859,
+    "lat": 25.826
+   },
+   {
+    "name": "Windsor Drop at Vice City Pawn",
+    "place": "Crosstown",
+    "area": "Parking lot, sometimes and only by day",
+    "lng": -80.20049,
+    "lat": 25.7905
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "convertible",
+   "showroom"
+  ],
+  "sources": [
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   },
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.1987,
+  "lat": 25.82765
+ },
+ {
+  "id": "pfister-growler",
+  "name": "Pfister Growler",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "Southside",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Used-car dealer across the road from Ron Stop'N'Snack in north Southside",
+  "summary": "Two Growlers are always parked in front of the same used-car dealer, so this is a quick one for Randy.",
+  "details": [
+   "VGC says there are always two at the front. The Ubermacht dealer with the Cypher, another car on Randy's list, is very close by.",
+   "Insider Gaming also finds Growlers among the cars parked at the beachfront on Shore Drive."
+  ],
+  "steps": [
+   "Drive to Ron Stop'N'Snack - Southside.",
+   "Cross the road to the used-car dealer.",
+   "Copy the key of one of the two Growlers.",
+   "Take it to Randy."
+  ],
+  "requirements": [
+   "Key Cloner, from Randy's first job"
+  ],
+  "rewards": [
+   "A car for Randy's list"
+  ],
+  "points": [
+   {
+    "name": "Growler at the used-car dealer",
+    "place": "Southside",
+    "area": "Two at the front of the lot",
+    "lng": -80.35677,
+    "lat": 25.61605
+   },
+   {
+    "name": "Growler on Shore Drive",
+    "place": "Shore Drive",
+    "area": "Parked by the restaurants and shops",
+    "lng": -80.13035,
+    "lat": 25.78101
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "sports car",
+   "dealership"
+  ],
+  "sources": [
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.35677,
+  "lat": 25.61605
+ },
+ {
+  "id": "buckingham-jubilee",
+  "name": "Buckingham Jubilee",
+  "category": "vehicle",
+  "region": "ambrosia",
+  "place": "Belville",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "In front of a house in the north of Belville. Also on Shore Drive and Starfish Island",
+  "summary": "A luxury SUV for Randy's list, with three known places to look.",
+  "details": [
+   "The Belville one is worth the drive, because the garage of the same house has the Ocelot Bloodless Jugular, which is also on Randy's list.",
+   "The WAiNK app shows Randy's icon next to the sale price of any car that's on the list."
+  ],
+  "steps": [
+   "Pick the closest of the three places.",
+   "Scan the parked cars with WAiNK.",
+   "Copy the key and drive off.",
+   "Repair it before you hand it to Randy."
+  ],
+  "requirements": [
+   "Key Cloner, from Randy's first job"
+  ],
+  "rewards": [
+   "A car for Randy's list"
+  ],
+  "points": [
+   {
+    "name": "Jubilee at the Belville house",
+    "place": "Belville",
+    "area": "In front of the house with the Bloodless Jugular in its garage",
+    "lng": -80.665,
+    "lat": 26.69509
+   },
+   {
+    "name": "Jubilee on Shore Drive",
+    "place": "Shore Drive",
+    "area": "Parked by the restaurants and shops",
+    "lng": -80.13035,
+    "lat": 25.78101
+   },
+   {
+    "name": "Jubilee on Starfish Island",
+    "place": "Starfish Island",
+    "area": "Next to the garage with the Gilded Dubsta",
+    "lng": -80.15022,
+    "lat": 25.77731
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "suv",
+   "luxury"
+  ],
+  "sources": [
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   },
+   {
+    "label": "PC Gamer: Benefactor Dubsta",
+    "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-benefactor-dubsta-location/",
+    "date": "2026-12-03"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.665,
+  "lat": 26.69509
+ },
+ {
+  "id": "benefactor-dubsta",
+  "name": "Benefactor Dubsta",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "Balsero",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Outside the Griffin Shooting Range, a short way northwest of Randy's shop in Balsero",
+  "summary": "Randy won't call about this boxy SUV, but rich neighborhoods are full of them, and one may be parked near the shop.",
+  "details": [
+   "There's no guaranteed place for it. PC Gamer found a white one close to Randy's shop and says to look around Capri, Vice Beach and Peacock Bay. VGC sometimes sees one in the parking lot of Grassrivers National Park.",
+   "Randy pays $6,215, plus $5,000 if it's undamaged. If you're out of luck, the special versions on our vehicle lists always appear in the same place, but think twice before you sell one of those."
+  ],
+  "steps": [
+   "Check outside the Griffin Shooting Range first.",
+   "Try Capri, Vice Beach and Peacock Bay next.",
+   "Not there? Save, load the save and look again, because the parked cars change.",
+   "Take it to Randy without a scratch for the bonus."
+  ],
+  "rewards": [
+   "$6,215, plus $5,000 for perfect condition"
+  ],
+  "points": [
+   {
+    "name": "Dubsta at the shooting range",
+    "place": "Balsero",
+    "area": "Parked outside",
+    "lng": -80.29054,
+    "lat": 25.8335
+   },
+   {
+    "name": "Dubsta at Grassrivers National Park",
+    "place": "Grassrivers",
+    "area": "Sometimes in the parking lot",
+    "lng": -80.9,
+    "lat": 25.6
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "suv",
+   "balsero"
+  ],
+  "sources": [
+   {
+    "label": "PC Gamer: Benefactor Dubsta",
+    "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-benefactor-dubsta-location/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.29169,
+  "lat": 25.83469
+ },
+ {
+  "id": "bravado-banshee",
+  "name": "Bravado Banshee",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "Southside",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Sunrise Premium Autos showroom, in the top right corner of Southside",
+  "summary": "It's inside a car showroom. Drive it straight out through the window and you earn a trophy as well.",
+  "details": [
+   "Leaving through the window earns the Capital Offense trophy. VGC notes that several other cars from Randy's list are parked in and around the dealers nearby, so stay a while."
+  ],
+  "steps": [
+   "Go to Sunrise Premium Autos in Southside.",
+   "Get into the Banshee in the showroom.",
+   "Drive out through the window.",
+   "Take the car to Randy."
+  ],
+  "rewards": [
+   "Capital Offense trophy",
+   "A car for Randy's list"
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "trophy",
+   "showroom",
+   "sports car"
+  ],
+  "sources": [
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.34993,
+  "lat": 25.61345,
+  "radiusKm": 1.2
+ },
+ {
+  "id": "pegassi-infernus-police-lockup",
+  "name": "The Infernus in the police lockup",
+  "category": "vehicle",
+  "region": "vice-city",
+  "place": "Crosstown",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Level seven of the police parking garage in southwest Crosstown",
+  "summary": "The police have locked up a purple '96 Infernus. A window cleaners' lift takes you in, and speed gets you out.",
+  "details": [
+   "Wait for Randy's text. The yellow window-cleaning lift isn't there until then, and the other ways in are much riskier.",
+   "To leave, PC Gamer suggests driving down a few levels and out through the police parking lot. VGC and Insider Gaming use the ramp on the roof instead. Go fast or the tracker calls the police.",
+   "If you scratch it, stop at a gas station for repairs. In perfect condition it's worth about $15,000."
+  ],
+  "steps": [
+   "Wait until Randy texts you about the Infernus.",
+   "Take the yellow lift on the south side of the building.",
+   "Inside, turn right, then left, and go up to level seven.",
+   "Copy the key of the purple Infernus.",
+   "Leave through the police lot below or over the roof ramp.",
+   "Repair it on the way and deliver it to Randy."
+  ],
+  "requirements": [
+   "Randy's text",
+   "Key Cloner, from Randy's first job"
+  ],
+  "rewards": [
+   "About $15,000 in perfect condition"
+  ],
+  "chapter": 3,
+  "tags": [
+   "randy",
+   "wish list",
+   "police",
+   "infernus",
+   "supercar",
+   "parking garage"
+  ],
+  "sources": [
+   {
+    "label": "PC Gamer: Pegassi Infernus",
+    "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-pegassi-infernus-location/",
+    "date": "2026-11-25"
+   },
+   {
+    "label": "VGC: Randy's wish list car locations",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
+    "date": "2026-12-03"
+   },
+   {
+    "label": "Insider Gaming: Randy's wish list cars",
+    "url": "https://insider-gaming.com/where-to-find-all-of-randys-wishlist-supercars-in-gta-6-car-locations-tips/",
+    "date": "2026-12-05"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.20358,
+  "lat": 25.78783,
+  "radiusKm": 0.5
+ },
+ {
+  "id": "bulletproof-cars",
+  "name": "Three bulletproof cars",
+  "category": "vehicle",
+  "region": "ambrosia",
+  "place": "Ambrosia",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Two in and around Ambrosia, and one in the north of Vice City",
+  "summary": "Three cars that shrug off gunfire. Two sit inside gang hideouts, but there's a quick way in and out of both.",
+  "details": [
+   "Bulletproof doesn't mean unbeatable. Close the windows, and put your sidearm away so they don't open again when you aim.",
+   "The Devil's Rope Gauntlet has the best protection. GamesRadar says even the tires are bulletproof, though one reader of the guide disagrees. The Bourbon Windsor Drop has a normal soft top and normal tires.",
+   "The third is the Emancipator Stallion. Its garage and code have their own entry on this map."
+  ],
+  "steps": [
+   "Hog Stars Garage: go around the building to the right of the gate and climb the dumpster onto the roof.",
+   "Walk to the far end and drop through the open skylight, right beside the Gauntlet.",
+   "Drive out of the open gate and turn right for the Pay 'n' Spray.",
+   "Sound4Sound Studio: go in through reception, turn right and sneak through the drug lab to the photo studio.",
+   "Shoot the switches for the shutter and the gate, then drive the Windsor south to the Pay 'n' Spray."
+  ],
+  "rewards": [
+   "Devil's Rope Gauntlet, $8,500 to register",
+   "Bourbon Windsor Drop, $9,500 to register",
+   "Emancipator Stallion"
+  ],
+  "points": [
+   {
+    "name": "Devil's Rope Gauntlet",
+    "place": "Ambrosia",
+    "area": "Hog Stars Garage, behind Big Joe's Car Wash",
+    "lng": -80.92796,
+    "lat": 26.74348
+   },
+   {
+    "name": "Bourbon Windsor Drop",
+    "place": "Stockyard",
+    "area": "Photo studio inside Sound4Sound Studio",
+    "lng": -80.21101,
+    "lat": 25.8085
+   },
+   {
+    "name": "Emancipator Stallion",
+    "place": "Ambrosia",
+    "area": "Locked wooden garage. See our entry for the code",
+    "see": "emancipator-stallion",
+    "lng": -80.93398,
+    "lat": 26.754
+   }
+  ],
+  "tags": [
+   "bulletproof",
+   "armored car",
+   "gauntlet",
+   "windsor drop",
+   "hideout"
+  ],
+  "sources": [
+   {
+    "label": "GamesRadar: Bulletproof cars",
+    "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-bulletproof-cars/",
+    "date": "2026-12-07"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.93047,
+  "lat": 26.7572
+ },
+ {
+  "id": "ufo-snipers-washington-beach",
+  "name": "The snipers of Washington Beach",
+  "category": "secret",
+  "region": "vice-city",
+  "place": "Washington Beach",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Top deck of the car park beside Aichi Condominiums on Northside Avenue. Night only",
+  "summary": "A nervous stranger on a parking deck shouts about being watched. Moments later there's a gunshot, and something crosses the sky.",
+  "details": [
+   "It happens at night on the top level of the car park. After the shot you can take the blue convertible: it's unlocked and has no tracker. One guide found cocaine and about $4,000 in its trunk.",
+   "Then look up. Three rooftops nearby had a sniper on them, and each one has a unique rifle you can keep. A phone lying by the FF-SR shows what happened to its owner.",
+   "Players have done this as Lucia in Chapter 3."
+  ],
+  "steps": [
+   "Go to the car park beside Aichi Condominiums at night.",
+   "Drive up to the top deck and look for a man in a white vest by a blue convertible.",
+   "Stay back and watch.",
+   "Search the convertible's trunk.",
+   "Go up to the roof of Aichi Condominiums for the IAA SMS-01.",
+   "Get the Internal Affairs FF-SR beside Crimson Palms and the FIB SM-69 north of Vice Beach."
+  ],
+  "requirements": [
+   "Night"
+  ],
+  "rewards": [
+   "IAA SMS-01",
+   "Internal Affairs FF-SR",
+   "FIB SM-69",
+   "Blue convertible with no tracker",
+   "Cocaine and about $4,000 in the trunk, according to one guide"
+  ],
+  "points": [
+   {
+    "name": "The parking deck",
+    "place": "Washington Beach",
+    "area": "Top level of the car park beside Aichi Condominiums",
+    "lng": -80.12578,
+    "lat": 25.80935
+   },
+   {
+    "name": "IAA SMS-01",
+    "place": "Washington Beach",
+    "area": "Roof of Aichi Condominiums",
+    "lng": -80.126,
+    "lat": 25.80986
+   },
+   {
+    "name": "Internal Affairs FF-SR",
+    "place": "Crimson Palms Condominiums",
+    "area": "Roof of the skyscraper to the left of the Crimson Palms base jump",
+    "lng": -80.12258,
+    "lat": 25.81855
+   },
+   {
+    "name": "FIB SM-69",
+    "place": "Vice Beach",
+    "area": "Roof of a skyscraper",
+    "lng": -80.13351,
+    "lat": 25.8055
+   }
+  ],
+  "chapter": 3,
+  "tags": [
+   "ufo",
+   "sniper",
+   "unique weapon",
+   "rifle",
+   "rooftop",
+   "night"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   },
+   {
+    "label": "Beebom: Legendary weapons",
+    "url": "https://beebom.com/gta-6-legendary-weapons/",
+    "date": "2026-11-24"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.12727,
+  "lat": 25.80915
+ },
+ {
+  "id": "balsero-rv-bunker",
+  "name": "The bunker under the RV",
+  "category": "secret",
+  "region": "vice-city",
+  "place": "Balsero",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Fenced junkyard in Balsero, southwest of the Griffin Shooting Range",
+  "summary": "An RV covered in antennas sits in a junkyard. There's a hatch in its floor, and free weapons down the ladder.",
+  "details": [
+   "No code and no puzzle: the RV is the only trailer in the yard you can walk into. Its owner believed in every conspiracy going, and the phone down there shows how that ended.",
+   "The Conspiracist Type 9 is yours for good. It holds 21 rounds and takes no attachments. The rocket launcher is worth $16,000 in the shops, but it's an ordinary pickup, so you lose it when you die."
+  ],
+  "steps": [
+   "Go to the fenced junkyard southwest of the shooting range.",
+   "Find the RV with antennas all over it and go inside.",
+   "Open the hatch in the floor and climb down.",
+   "Take the Type 9, the rocket launcher, the grenades and the ammo.",
+   "Look at the phone."
+  ],
+  "rewards": [
+   "Conspiracist Type 9 machine pistol",
+   "Hauners H-AT rocket launcher with four rockets",
+   "Grenades and ammo"
+  ],
+  "tags": [
+   "bunker",
+   "rv",
+   "rocket launcher",
+   "unique weapon",
+   "conspiracy",
+   "junkyard"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   },
+   {
+    "label": "Beebom: Legendary weapons",
+    "url": "https://beebom.com/gta-6-legendary-weapons/",
+    "date": "2026-11-24"
+   },
+   {
+    "label": "Indy100: 80 best Easter eggs",
+    "url": "https://www.indy100.com/gaming/gta-6-easter-eggs-secrets-2678802158",
+    "date": "2026-12-21"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.297,
+  "lat": 25.82727,
+  "radiusKm": 0.5
+ },
+ {
+  "id": "exploding-beached-whale",
+  "name": "The whale on the beach",
+  "category": "easter-egg",
+  "region": "grassrivers",
+  "place": "Capri Sound",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Unmarked beach just southwest of Gellhorn Raceway",
+  "summary": "A huge whale has washed up on a quiet beach. Walk up to it and stand by for one of the messiest jokes in the game.",
+  "details": [
+   "Get close and it bursts. Out come an empty wheelchair and packets of cocaine. One guide counted three, worth $1,200 each. There's a meteorite fragment as well, which Kenton can sell for you. Guides don't agree on whether it also drops a Nipper .38 pistol.",
+   "It's a nod to Florence, Oregon, where people really did blow up a dead whale with dynamite in 1970.",
+   "Most guides put it in Kelly County near the raceway. GTABase lists it under Capri, on the other side of the same water."
+  ],
+  "steps": [
+   "Go to the beach southwest of Gellhorn Raceway. There's no icon on the map.",
+   "Walk up to the whale.",
+   "Collect the cocaine and the meteorite fragment.",
+   "Take the fragment to Kenton."
+  ],
+  "rewards": [
+   "Three packets of cocaine",
+   "Meteorite fragment"
+  ],
+  "tags": [
+   "whale",
+   "explosion",
+   "beach",
+   "meteorite",
+   "real life",
+   "cocaine"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   },
+   {
+    "label": "GTABase: Easter egg map",
+    "url": "https://www.gtabase.com/gta-6/map/?feature=easter-eggs",
+    "date": "2026-12-21"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -85.61556,
+  "lat": 30.07444,
+  "radiusKm": 1
+ },
+ {
+  "id": "gold-mine-blood-trail",
+  "name": "The blood trail in the gold mine",
+  "category": "secret",
+  "region": "mount-kalaga",
+  "place": "MacAlister Gold Mine",
+  "confidence": "theory",
+  "placement": "approximate",
+  "area": "Tunnel below the ruins of MacAlister Gold Mine, south of Bonanza",
+  "summary": "Deep under an old gold mine, a trail of blood climbs a wall to a ledge nobody has reached.",
+  "details": [
+   "Below the ruined buildings a second tunnel runs under the open shaft. Where it bends, the trail goes up the rock to a wooden platform with a broken ladder hanging from it. Animal bones and bloody fruit lie on the ground.",
+   "Nobody has found a reward, a trophy or an answer. Players guess at a bear, some other animal, or something stranger.",
+   "Watch your step, because falling down the shafts kills you."
+  ],
+  "steps": [
+   "Go to the MacAlister Gold Mine ruins.",
+   "Find the man-made tunnel below the buildings.",
+   "Follow it to the bend at the far end.",
+   "Look up at the wall and the platform."
+  ],
+  "tags": [
+   "mine",
+   "gold mine",
+   "unsolved",
+   "mystery",
+   "blood",
+   "cave"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   },
+   {
+    "label": "GTABase: Easter egg map",
+    "url": "https://www.gtabase.com/gta-6/map/?feature=easter-eggs",
+    "date": "2026-12-21"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -86.22012,
+  "lat": 30.88674,
+  "radiusKm": 2
+ },
+ {
+  "id": "deep-roots-memorial",
+  "name": "Deep Roots Memorial Sanctuary",
+  "category": "easter-egg",
+  "region": "vice-city",
+  "place": "Hamlet",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "A cemetery just north of Hamlet",
+  "summary": "A quiet cemetery with a wall of plaques. Some of them remember people the game's makers lost.",
+  "details": [
+   "Several of the game's developers have said that plaques here are tributes to their own relatives. There's no mission, no reward and nothing to collect. It's simply a place to stop for a minute."
+  ],
+  "tags": [
+   "memorial",
+   "cemetery",
+   "developers",
+   "tribute"
+  ],
+  "sources": [
+   {
+    "label": "Every Easter Egg: Secret missions",
+    "url": "https://everyeasteregg.com/map/secret-missions",
+    "date": "2026-12-23"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.47756,
+  "lat": 25.48915,
+  "radiusKm": 2.7
  }
 ]

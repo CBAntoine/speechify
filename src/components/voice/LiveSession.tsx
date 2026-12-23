@@ -85,6 +85,7 @@ function Live({ auth, tier, onApi, onState, onLine, onConnected, onOver }: Props
   useConversationClientTool("plan_route", tools.plan_route);
   useConversationClientTool("plan_hunt", tools.plan_hunt);
   useConversationClientTool("mark_found", tools.mark_found);
+  useConversationClientTool("trophies_and_completion", tools.trophies_and_completion);
 
   useEffect(() => onState({ connected, speaking: isSpeaking, muted: isMuted }), [connected, isSpeaking, isMuted, onState]);
 

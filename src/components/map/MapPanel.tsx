@@ -649,6 +649,11 @@ function SetList({ loc, points }: { loc: MapLocation; points: NonNullable<MapLoc
                 <strong>{p.name}</strong>
                 {(p.area || p.place) && <span>{p.area ?? p.place}</span>}
               </button>
+              {p.see && (
+                <button type="button" className="set-list__more" onClick={() => mapStore.selectLocation(p.see!)} aria-label={`More about ${p.name}`}>
+                  More
+                </button>
+              )}
             </li>
           );
         })}

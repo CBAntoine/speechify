@@ -177,6 +177,11 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
                         <strong>{p.name}</strong>
                       )}
                       {(p.area || p.place) && <small>{p.area && p.place && !p.area.includes(p.place) ? `${p.place}: ${p.area}` : (p.area ?? p.place)}</small>}
+                      {p.see && (
+                        <Link className="spot-list__more" href={`/locations/${p.see}`} aria-label={`More about ${p.name}`}>
+                          More about it
+                        </Link>
+                      )}
                     </span>
                   </li>
                 ))}

@@ -160,6 +160,10 @@ export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
       }
 
       if (rival) {
+        // "Randy's cars" are the whole set of them, not the one car with Randy in its name.
+        const many = normalize(query).split(" ").filter((w) => w.length > 3 && /[^s]s$/.test(w));
+        const says = (name: string) => many.filter((w) => normalize(name).split(" ").includes(w)).length;
+        if (rival.ref.id !== top.ref.loc.id && (rival.ref.points?.length ?? 0) > 2 && rival.coverage >= 0.7 && says(rival.ref.name) > says(top.ref.point.name)) return null;
         const sameSet = rival.ref.id === top.ref.loc.id;
         const better = top.coverage > rival.coverage + 0.08 || (top.coverage >= rival.coverage - 0.03 && top.nameCoverage > rival.nameCoverage + 0.15);
         if (!sameSet && !better) return null;

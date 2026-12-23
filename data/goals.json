@@ -43,7 +43,10 @@
     "moses-car-sales",
     "randys-wish-list",
     "kitty-litter-lab-locations",
-    "missing-tourists"
+    "missing-tourists",
+    "donnies-sunken-boat",
+    "yago-street-racer",
+    "andy-cellerica-missions"
    ]
   },
   {
@@ -355,7 +358,8 @@
    "how": "Gold in every challenge at both ranges: 24 at Rodgers Ranch and 18 at Griffin. Buy the $5 waiver from the clerk first.",
    "menu": "Progress > Activities > Shooting Ranges",
    "pins": [
-    "rodgers-ranch-shooting-range"
+    "rodgers-ranch-shooting-range",
+    "griffin-shooting-range"
    ]
   },
   {
@@ -635,7 +639,8 @@
    "how": "Get gold in all 42 shooting range challenges.",
    "goal": "shooting-range",
    "pins": [
-    "rodgers-ranch-shooting-range"
+    "rodgers-ranch-shooting-range",
+    "griffin-shooting-range"
    ]
   },
   {
@@ -859,7 +864,7 @@
    "tier": "bronze",
    "g": 15,
    "kind": "people",
-   "how": "Finish Kenton's story. After his dives he has one more quest, Maritime Dispute, which only seems to show up from Chapter 3.",
+   "how": "Finish Kenton's story. After his dives he has one more quest, Maritime Disputes, which only seems to show up from Chapter 3.",
    "hidden": true,
    "opens": "Chapter 1, after Island Dreams",
    "pins": [
@@ -882,7 +887,7 @@
    "tier": "bronze",
    "g": 20,
    "kind": "people",
-   "how": "Bring Randy the 16 cars on his wish list and do his special orders until Delivery Day.",
+   "how": "Bring Randy all 22 cars: the ones on the wish list and the special orders. It ends with Delivery Day.",
    "hidden": true,
    "opens": "Chapter 3, after Clonin' Keys, Makin' Gs",
    "pins": [
@@ -909,7 +914,10 @@
    "g": 5,
    "kind": "trip",
    "how": "On any bike, kick ten people over within 60 seconds. Crowded streets like the ones along Ocean Beach make it easy.",
-   "hidden": true
+   "hidden": true,
+   "pins": [
+    "ten-pin-trophy"
+   ]
   },
   {
    "id": "the-truth-is-out-there",
@@ -955,7 +963,10 @@
    "kind": "trip",
    "how": "Steal the blue Banshee from the car showroom in the south of Vice City and drive it straight out through the window. No other car counts.",
    "hidden": true,
-   "opens": "Chapter 3, after Clonin' Keys, Makin' Gs"
+   "opens": "Chapter 3, after Clonin' Keys, Makin' Gs",
+   "pins": [
+    "bravado-banshee"
+   ]
   },
   {
    "id": "in-the-beginning",

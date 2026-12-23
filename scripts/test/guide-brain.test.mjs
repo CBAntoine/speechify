@@ -280,6 +280,9 @@ test("what's there to do: activities count wherever they have a branch", () => {
   for (const q of ["what is there to do in Vice City", "What's there to do in Vice City?", "things to do in vice city", "what can I do in Vice City", "any minigames in Vice City"]) {
     assert.deepEqual([...(say(q).act.ids ?? [])].sort(), ["cinemas", "golf"], q);
   }
+  // "Besides missions" isn't a question about missions.
+  assert.deepEqual([...(say("what is there to do besides missions?").act.ids ?? [])].sort(), ["cinemas", "golf"]);
+  assert.deepEqual([...(say("anything to do between the story missions in Vice City").act.ids ?? [])].sort(), ["cinemas", "golf"]);
   // One place with one thing to do: straight to it.
   assert.deepEqual(say("anything to do in Port Gellhorn?").act, { type: "pin", id: "cinemas" });
   // Nothing there: say so, then the closest ones.
@@ -289,4 +292,68 @@ test("what's there to do: activities count wherever they have a branch", () => {
   // Words that only look like it.
   assert.equal(say("what to do next").act.type, "hunt");
   assert.notEqual(say("where can I find a sports car").act.category, "activity");
+});
+
+test("a wanted car: the whole list, or the entry that says the most about one", () => {
+  const list = pin({
+    id: "fence-list", name: "Randy's wish list: all 5 cars", category: "money", region: "vice-city", summary: "Randy pays for five cars.", tags: ["randy's cars"], lng: -80.28, lat: 25.82,
+    points: [
+      { name: "Truffade Thrax", place: "Dalton Island", see: "island-thrax", lng: -80.14, lat: 25.76 },
+      { name: "Pegassi Tempesta", place: "Lake Tallaloko", see: "gold-tempesta", lng: -81.65, lat: 30.68 },
+      { name: "Ubermacht Cypher", place: "Southside", area: "Outside the dealer", lng: -80.35, lat: 25.61 },
+      { name: "Mamba GT", place: "Leaf Links", lng: -80.14, lat: 25.87 },
+      { name: "Pfister Neon", place: "Belville", lng: -80.66, lat: 26.68 },
+    ],
+  });
+  const rewards = pin({
+    id: "gifts", name: "Vehicles you get as rewards", category: "vehicle", region: "vice-city", summary: "Special vehicles for finishing jobs.", lng: -80.2, lat: 25.77,
+    points: [
+      { name: "Randy's surprise car", place: "Balsero", lng: -80.28, lat: 25.82 },
+      { name: "Yago's Elegy", place: "Salton", lng: -80.29, lat: 25.76 },
+    ],
+  });
+  const own = [
+    pin({ id: "island-thrax", name: "Randy's Thrax on Dalton Island", category: "vehicle", region: "vice-city", summary: "The last car on the list.", lng: -80.14, lat: 25.76 }),
+    pin({ id: "custom-thrax", name: "Andrew's custom Thrax", category: "vehicle", region: "vice-city", summary: "An upgraded one with no tracker.", lng: -80.13, lat: 25.8 }),
+    pin({ id: "gold-tempesta", name: "Pegassi Tempesta, plain or gold", category: "vehicle", region: "vice-city", summary: "The gold one is a standout.", lng: -80.12, lat: 25.81 }),
+    pin({ id: "yago", name: "Yago the street racer", category: "mission", region: "vice-city", summary: "Teach Yago to race.", missable: true, requirements: ["One race is only there for a limited time"], lng: -80.3, lat: 25.76 }),
+  ];
+  const tequesta = { id: "tequesta", name: "Tequesta", type: "neighborhood", region: "vice-city", lng: -80.19, lat: 25.76, radiusKm: 1, sources: [] };
+  const cars = createBrain({ ...DATA, places: [...DATA.places, tequesta], locations: [...DATA.locations, list, rewards, ...own], goals: { updatedAt: "2026-12-22", sources: [], completion: [], trophies: [] } });
+  const say = (q, ctx = {}) => cars.understand(q, { found: new Set(), center: [-80.19, 25.78], ...ctx });
+  // Several cars asked for: the list, not the one car with Randy's name on it.
+  for (const q of ["where are Randy's cars", "randys cars", "Randy's wish list"]) assert.equal(say(q).act.id, "fence-list", q);
+  assert.deepEqual(say("Randy's surprise car").act, { type: "pin", id: "gifts", item: 0 });
+  // One car: its own entry when it has one, else its line in the list.
+  assert.deepEqual(say("where is the tempesta").act, { type: "pin", id: "gold-tempesta" });
+  assert.deepEqual(say("where is the cypher").act, { type: "pin", id: "fence-list", item: 2 });
+  assert.deepEqual([...say("thrax").act.ids].sort(), ["custom-thrax", "island-thrax"]);
+  // Finding one still ticks it on the list.
+  assert.deepEqual(say("found the cypher").act.ids, ["fence-list/2"]);
+  // "Missable" is about Yago's missions, not his car.
+  const missable = say("is Yago missable?");
+  assert.equal(missable.act.id, "yago");
+  assert.match(missable.reply.text, /^Yes\. One race is only there for a limited time\./);
+});
+
+test("planes and boats find their own entries, and two of a kind are both offered", () => {
+  const more = [
+    pin({ id: "aircraft", name: "Special planes and helicopters", category: "vehicle", region: "grassrivers", summary: "Thirteen aircraft to fly home.", lng: -81, lat: 25.6 }),
+    pin({ id: "boats", name: "Special boats and airboats", category: "vehicle", region: "leonida-keys", summary: "Seventeen boats.", lng: -80.4, lat: 25.1 }),
+    pin({ id: "north-range", name: "Rodgers Shooting Range", category: "activity", region: "port-gellhorn", summary: "Six ranges for a small fee.", lng: -85.6, lat: 30.3 }),
+    pin({ id: "city-range", name: "Griffin Shooting Range", category: "activity", region: "vice-city", summary: "Six obstacle courses.", lng: -80.29, lat: 25.83 }),
+    pin({ id: "farm-lab", name: "Farm lab safe", category: "safe", region: "ambrosia", summary: "Upstairs in a biker lab.", rewards: ["Chronic Vatra submachine gun"], lng: -80.9, lat: 26.7 }),
+  ];
+  const tail = { id: "tail", title: "Aim for the tail of a police helicopter", body: "Hit the small rotor and the helicopter spins out.", topic: "police", confidence: "confirmed", sources: src, addedAt: "2026-11-20" };
+  const wide = createBrain({ ...DATA, tips: [...DATA.tips, tail], locations: [...DATA.locations, ...more] });
+  const say = (q) => wide.understand(q, { found: new Set(), center: [-80.19, 25.78] });
+  for (const q of ["where can I find a helicopter", "how do I get a helicopter", "helicopters"]) assert.equal(say(q).act.id, "aircraft", q);
+  assert.equal(say("I need a boat").act.id, "boats");
+  assert.match(say("how do I shoot down a police helicopter").reply.text, /tail/);
+  const two = say("where is the shooting range");
+  assert.deepEqual([...two.act.ids].sort(), ["city-range", "north-range"]);
+  assert.match(two.reply.text, /^There are two: .+ and .+\. Which one\?$/);
+  assert.equal(say("Griffin shooting range").act.id, "city-range");
+  // A reward by its full name leads to the find that gives it, however few words the others share.
+  assert.equal(say("how do I get the Chronic Vatra submachine gun").act.id, "farm-lab");
 });

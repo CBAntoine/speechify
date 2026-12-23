@@ -100,7 +100,7 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
   ["wildlife", /\b(snapmatic animals?|unique animals?|legendary animals?|animals?|wildlife|creatures?|critters?|beasts?)\b/g],
   ["mission", /\b(side ?missions?|side ?quests?|strangers?( and)? freaks?|stranger missions?|missions?|quests?)\b/g],
   ["money", /\b(robber(y|ies)|places? to rob|stores? to rob|money spots?|cash spots?)\b/g],
-  ["vehicle", /\b(rare cars?|fast(est)? cars?|supercars?|cars?|vehicles?|motorbikes?|motorcycles?|boats?|planes?|helicopters?)\b/g],
+  ["vehicle", /\b(rare cars?|fast(est)? cars?|supercars?|cars?|vehicles?)\b/g],
   ["collectible", /\b(collectibles?|loot|treasures?|stash(es)?)\b/g],
   ["service", /\b(shops?|gun ?stores?|services?|barbers?)\b/g],
   ["activity", /\b((side )?activit(y|ies)|(things?|stuff|something|anything|much|whats? (is )?(there )?) ?(else )?(there )?to do|what (else )?(can|could) (i|you|we) do|mini ?games?|sports?|hobb(y|ies)|pastimes?|(some|any)thing fun|for fun|fun (things?|stuff|spots?|places?))\b/g],
@@ -108,6 +108,8 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
 ];
 /** "Secrets" on its own means everything hidden, not one category. */
 const ANY_SECRET = /\b(secrets?|hidden (things?|stuff|places?|spots?|missions?)|myster(y|ies)|finds?|pins?|spots?|discover(y|ies))\b/g;
+/** "Anything to do besides missions?" isn't a question about missions. */
+const BESIDES = /\b(besides|apart from|aside from|other than|except( for)?|instead of|outside( of)?|(in ?)?between|without( doing)?)( (the|all|doing|main|side|story|playing))* (missions?|story|quests?|campaign)\b/g;
 const CREEPY = /\b(creepy|scary|spooky|weird|paranormal|haunted|horror|supernatural|strange|strangest|weirdest|creepiest|scariest)\b/;
 
 const TOPIC_WORDS: [TipTopic, RegExp][] = [
@@ -143,6 +145,7 @@ const STEPS_Q =
 const REWARD_Q = /\b(rewards?|prizes?|payout|what (do|will|would|can) (i|you|we) (get|win|earn)|worth (it|doing)|what is in it)\b/;
 const NEEDS_Q =
   /\b(what (do|will|would) (i|you) need|do i need|requirements?|required|when (can|does|do|is|will)|what (chapter|time)|which chapter|how early|how soon|missable|miss it)\b/;
+const MISS_Q = /\bmiss(able|ables|ed)?\b/;
 const PROOF_Q = /\b(is (it|this|that|he|she) (real|true|legit|fake|confirmed)|confirmed|proof|sources?|says who|how do you know|are you (100 percent |really |absolutely )?(sure|certain)|legit|for real)\b/;
 const MORE_Q = /\b(tell me more|more (info|information|details?|about)|details?|explain|elaborate|go on)\b/;
 /** "What's the Rusty Anchor in real life?" */
@@ -745,7 +748,7 @@ export function createBrain(data: GuideData) {
   /** A set of separate things to collect, as opposed to one secret with several spots. */
   const isCollection = (l: MapLocation) => {
     const n = itemsOf(l).length;
-    return n > 1 && (/^(all|every)\b/i.test(l.name) || ["collectible", "money", "service"].includes(l.category) || (["vehicle", "safe"].includes(l.category) && n >= 5));
+    return n > 1 && (/^(all|every)\b/i.test(l.name) || ["collectible", "money", "service", "activity"].includes(l.category) || (["vehicle", "safe"].includes(l.category) && n >= 5));
   };
 
   /** "A mural" out of "five secret murals": one of the set, not the set. */
@@ -1519,8 +1522,14 @@ export function createBrain(data: GuideData) {
       return tipPlan([...xs.slice(start), ...xs.slice(0, start)], ctx);
     }
 
+    // Just "weapons" or "where are the guns?": the shops and the hidden ones, not a tip that has "weapon" in it.
+    if (/^((where (are|is|can i (find|get|buy))|show me|find me) )?((the|all|any|some|good|more|best|new) )*(guns?|weapons?)$/.test(t)) {
+      const xs = pins.search("gun weapon", { limit: 12, minCoverage: 0.3 }).filter((h) => h.nameCoverage > 0.2 && !h.ref.spoiler);
+      if (xs.length > 1) return listPlan(xs.slice(0, 5).map((h) => h.ref), ctx, "places for weapons", { inOrder: true });
+    }
+
     // "How do I get a gun?" wants a shop, not a tip that has "gun" in it.
-    if (/\b(get|buy|find|sells?) (a |an |any |some |more |better |new |good )*(guns?|weapons?|ammo|pistols?|rifles?|shotguns?)$/.test(t)) {
+    if (/\b(get|buy|find|sells?) (a |an |any |some |more |better |new |good |sniper |assault |hunting |machine |submachine )*(guns?|weapons?|ammo|pistols?|rifles?|shotguns?)$/.test(t)) {
       const shop = pins.search("gun stores", { limit: 1, minCoverage: 0.9, filter: (l) => l.category === "service" })[0];
       if (shop) return pinPlan(shop.ref, ctx);
     }
@@ -1538,19 +1547,36 @@ export function createBrain(data: GuideData) {
     const cupHit = goals?.guess(query);
     if (cupHit && !one && (topPin?.nameCoverage ?? 0) < 0.5 && cupHit.coverage > Math.max(topPin?.coverage ?? 0, topTip?.coverage ?? 0) + 0.05) return cupHit.plan(ctx);
 
+    // "Is Yago missable?" is about the find that can be missed, not a car with Yago's name on it.
+    if (goals && MISS_Q.test(t) && topPin && topPin.nameCoverage > 0 && !topPin.ref.spoiler && (topPin.ref.missable || !one)) return goals.missable(topPin.ref);
+
+    // A car on Randy's list can have an entry of its own, or even several ("thrax"): that says more than its line in the list.
+    const full = one?.point.see ? byId.get(one.point.see) : undefined;
+    if (full && !full.spoiler && !wantsTip) {
+      const same = pinHits.filter((h) => h.nameCoverage > 0 && h.coverage >= topPin!.coverage - 0.05).map((h) => h.ref);
+      return same.length > 1 && !aspect ? listPlan([full, ...same.filter((l) => l !== full)], ctx, "matches") : pinPlan(full, ctx, aspect ?? "summary");
+    }
+
     if (one && !wantsTip && !(topPlace && topPlace.nameCoverage >= 0.95 && !leftover.length)) return itemPlan(one, ctx, aspect ?? "summary");
 
     const strongPin = topPin && (topPin.nameCoverage >= 0.6 || topPin.coverage >= 0.72);
     const strongTip = topTip && topTip.coverage >= 0.55;
     if (topPlace && topPlace.nameCoverage >= 0.95 && !(topPin && topPin.nameCoverage > 0.6 && topPin.score > topPlace.score)) return placePlan(topPlace.ref, ctx);
-    if (strongTip && (wantsTip || howTo || topic) && (!strongPin || topPin.nameCoverage < 0.5) && topTip.score >= (topPin?.score ?? 0) * 0.55) return tipPlan(tipHits.map((h) => h.ref), ctx);
+    // A find that explains every word beats a tip, or a louder find, that only knows some of them ("the Chronic Vatra submachine gun").
+    const fuller = !strongPin && !one && contentWords(query).length > 1 && (topTip?.coverage ?? 0) < 0.8 ? pinHits.find((h) => h.coverage >= 0.95) : undefined;
+    if (fuller) return answer(fuller, pinHits, t, ctx, aspect);
+    // "How do I get a helicopter?" is after one, not after advice that mentions them.
+    const after = /\b(get|find|buy|steal|rent)\b/.test(t) && !!topPin && topPin.nameCoverage > 0 && topPin.coverage >= 0.9 && (topTip?.nameCoverage ?? 0) < 0.5;
+    if (strongTip && !after && (wantsTip || howTo || topic) && (!strongPin || topPin.nameCoverage < 0.5) && topTip.score >= (topPin?.score ?? 0) * 0.55) return tipPlan(tipHits.map((h) => h.ref), ctx);
     // "Are there cheats?": a tip about just that beats pins that mention it in passing.
     const whether = /^(are|is) there\b|\b(can|do) (i|you|we|they)\b|\bdoes\b|\bcheats?\b/.test(t);
     if (whether && strongTip && topTip.nameCoverage > 0 && topTip.coverage >= 0.9 && strongPin && topPin.nameCoverage === 0 && topTip.score > topPin.score) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (strongPin) return answer(topPin, pinHits, t, ctx, aspect);
     if (strongTip) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (topic && (wantsTip || howTo)) {
-      const xs = tips.filter((x) => x.topic === topic);
+      // The one that comes closest goes first: "how do I shoot down a police helicopter" isn't after just any tip about the police.
+      const close = tipHits.filter((h) => h.ref.topic === topic && h.nameCoverage >= 0.3).map((h) => h.ref);
+      const xs = [...close, ...tips.filter((x) => x.topic === topic && !close.includes(x))];
       if (xs.length) return tipPlan(xs, ctx);
     }
 
@@ -1589,8 +1615,18 @@ export function createBrain(data: GuideData) {
     if (rivals.length >= 3 && top.nameCoverage < 0.5 && !aspect) {
       return listPlan(rivals.map((h) => h.ref), ctx, "matches");
     }
+    // Two of a kind ("the shooting range"): both have every word in their name, so say there are two.
+    const twins = hits.filter((h) => h.nameCoverage > 0 && h.coverage >= 0.95 && h.nameCoverage >= top.nameCoverage - 0.2 && h.score >= top.score * 0.75);
+    if (twins.length === 2 && twins.includes(top) && top.nameCoverage < 0.8 && !aspect && contentWords(t).length > 1) {
+      // "Randy's cars", "the drug labs": several asked for, so the set of them and not the one on its own.
+      const sets = twins.filter((h) => (h.ref.points?.length ?? 0) > 2);
+      if (sets.length === 1 && /[^s]s$/.test(t)) return pinPlan(sets[0].ref, ctx, "summary");
+      const p = listPlan(twins.map((h) => h.ref), ctx, "matches");
+      const text = `There are two: ${list(twins.map((h) => shortName(h.ref.name)))}. Which one?`;
+      return { ...p, reply: { ...p.reply, text, speak: text } };
+    }
     const l = top.ref;
-    if (goals && aspect === "needs" && /\bmiss(able|ables|ed)?\b/.test(t) && !l.spoiler) return goals.missable(l);
+    if (goals && aspect === "needs" && MISS_Q.test(t) && !l.spoiler) return goals.missable(l);
     if (aspect === "steps" && !l.steps?.length) return pinPlan(l, ctx, "summary");
     if (aspect && aspect !== "more") {
       if (aspect === "needs" && !l.requirements?.length && !l.chapter) {
@@ -1616,24 +1652,15 @@ export function createBrain(data: GuideData) {
 
   /** Category, region and place words in a sentence, plus what's left once they're taken out. */
   function scope(t: string) {
-    let category: CategoryId | undefined;
-    let used = t;
-    for (const [c, re] of CATEGORY_WORDS) {
-      re.lastIndex = 0;
-      if (re.test(t)) {
-        category = c;
-        re.lastIndex = 0;
-        used = used.replace(re, " ");
-        break;
-      }
-    }
+    const asked = t.replace(BESIDES, " ");
+    const category = CATEGORY_WORDS.find(([, re]) => ((re.lastIndex = 0), re.test(asked)))?.[0];
     const region = regionIn(t);
     const place = placeIn(t);
     const cut = [region?.said, place?.said].filter((s): s is string => !!s);
     ANY_SECRET.lastIndex = 0;
     const anySecret = ANY_SECRET.test(t);
     const rest = (s: string) => {
-      let out = s;
+      let out = s.replace(BESIDES, " ");
       if (category) {
         const re = CATEGORY_WORDS.find(([c]) => c === category)![1];
         re.lastIndex = 0;

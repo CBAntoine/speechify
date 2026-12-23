@@ -156,7 +156,7 @@ export function goalTalk(goals: GoalsFile, locations: readonly MapLocation[]): G
   function missablePlan(): Plan {
     const some = locations.filter((l) => l.missable && !l.spoiler);
     const safe = "Nothing that counts toward 100% or a trophy can be missed: it can all be done after the story.";
-    const text = some.length ? `${safe} ${some.length === 1 ? "One thing" : `${some.length} things`} on the map can be, though: ${join(some.slice(0, 4).map((l) => l.name))}${some.length > 4 ? ` and ${some.length - 4} more` : ""}.` : safe;
+    const text = some.length ? `${safe} ${some.length === 1 ? "One thing" : `${some.length} things`} on the map can be, though: ${join([...some.slice(0, 4).map((l) => l.name), ...(some.length > 4 ? [`${some.length - 4} more`] : [])])}.` : safe;
     return some.length
       ? { act: { type: "list", ids: some.map((l) => l.id) }, remember: { pinId: null, item: null, list: some.map((l) => l.id), listPos: -1 }, reply: { text, chips: some.slice(0, 2).map((l) => `Show ${l.name}`) } }
       : { act: { type: "none" }, reply: { text, chips: ["What do I need for 100%?"] } };
@@ -180,7 +180,7 @@ export function goalTalk(goals: GoalsFile, locations: readonly MapLocation[]): G
   /** "Is this missable?" about whatever is open. */
   function pinMissable(l: MapLocation): Plan {
     const counts = helpedBy(completion, l).length > 0 || helpedBy(trophies, l).length > 0;
-    const when = (l.requirements ?? []).find((r) => /\b(before|until|by the end|only during)\b/i.test(r));
+    const when = (l.requirements ?? []).find((r) => /\b(before|until|by the end|only during|limited time)\b/i.test(r));
     const text = l.missable
       ? `Yes. ${when ? `${when.replace(/[.]$/, "")}.` : "Do it when you see it."}${counts ? " The part that counts for 100% or a trophy can still be done later, though." : ""}`
       : counts
