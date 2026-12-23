@@ -835,3 +835,69 @@ test("lists what shares one spot, what's on first", () => {
   assert.equal(g.here(["cafe", "museum"]).text, "There are 2 places at this spot: Anchor Café and The Boathouse Museum. Which one?");
   for (const chip of [...now.chips, ...g.here(["cafe", "museum"]).chips]) assert.equal(g.answer(chip).ids.length, 1, chip);
 });
+
+// ---------- A drive with a street in its name, and an owner who gets asked who can drive ----------
+const drives = {
+  town: "Port Ann",
+  travel: "driving",
+  places: [
+    { id: "strip", name: "Harbor Drive", kind: "sight", address: "Harbor Drive at 3rd Street", line: "Neon hotels on one side, the beach on the other.", tags: ["photo"], lng: -80.13, lat: 25.78 },
+    { id: "green", name: "Lantern Park", kind: "outdoors", address: "1 Lantern Lane", line: "Lawns and a pier.", tags: ["free"], lng: -80.134, lat: 25.77 },
+    { id: "cars", name: "Lantern Garage", kind: "help", address: "9 Lantern Lane", line: "Open all night.", tags: ["parking"], lng: -80.135, lat: 25.771 },
+    { id: "walls", name: "Paint Walls", kind: "sight", address: "2 Mural Street", line: "Murals, wall after wall.", tags: ["art"], lng: -80.199, lat: 25.8 },
+  ],
+  start: ["What if it rains?", "Who can drive?"],
+  answers: [
+    { ask: ["Who can drive?", "Do I need a license?"], say: "Anyone over 21 with a license." },
+    { ask: ["What if it rains?"], say: "You get a new date." },
+    { ask: ["Is parking included?", "parking"], say: "Yes, at the garage." },
+    { ask: ["How much is the deposit?"], say: "It's $100." },
+  ],
+};
+
+test("a street called a drive isn't a question about who can drive", () => {
+  const g = createTourGuide(drives);
+  for (const q of ["who can drive", "can my friend drive", "can my girlfriend drive on Harbor Drive?"]) assert.match(g.answer(q).text, /over 21/, q);
+  for (const q of ["what's on Harbor Drive?", "directions to Harbor Drive", "where is Harbor Drive", "can we drive over the Long Causeway?"]) assert.doesNotMatch(g.answer(q).text, /over 21/, q);
+  assert.match(g.answer("Can I ride down Harbor Drive?").text, /can't see if Harbor Drive is open to traffic.*Neon hotels/);
+  assert.match(g.answer("what's in Lantern Park?").text, /^Lantern Park\. Lawns/, "nor is a park about parking");
+  assert.match(g.answer("is parking included").text, /at the garage/);
+
+  // The owner's answer about one street isn't an answer about driving in general, and neither is the street.
+  const other = createTourGuide({ ...drives, start: undefined, answers: [{ ask: ["Can I drive down Harbor Drive?"], say: "Only before noon." }] });
+  assert.equal(other.answer("can I drive down Harbor Drive").text, "Only before noon.");
+  assert.match(other.answer("who can drive?").text, /won't guess/);
+});
+
+test("is honest about the rain", () => {
+  const { answers, ...rest } = drives;
+  const dry = createTourGuide(rest);
+  assert.match(dry.answer("What do I do if it rains?").text, /don't know if plans change in the rain, and nothing on this map/);
+  assert.match(dry.answer("will it rain tomorrow?").text, /can't see the weather/);
+  const wet = guide.answer("what do we do if it rains?");
+  assert.match(wet.text, /^I don't know if plans change in the rain, but .+ are good when it's wet\.$/);
+  assert.ok(wet.ids.includes("the-bass"));
+  assert.match(guide.answer("somewhere for a rainy day").text, /places for a rainy day/);
+});
+
+test("doesn't measure to a place it doesn't know", () => {
+  const g = createTourGuide(drives);
+  for (const q of ["how far is the airport from Paint Walls?", "how far is Paint Walls from the airport"]) assert.match(g.answer(q).text, /^I know Paint Walls, but the other end/, q);
+  assert.match(g.answer("how do I get from my hotel to Paint Walls").text, /don't know where your hotel is/);
+  assert.equal(g.answer("how far is Paint Walls from our hotel").needs, "location");
+  assert.deepEqual(g.answer("how far is Paint Walls from Harbor Drive").ids, ["strip", "walls"]);
+  assert.match(g.answer("how long is the drive from Harbor Drive to Paint Walls").text, /^Paint Walls is about/);
+});
+
+test("only suggests sights when that's the question", () => {
+  const { answers, ...rest } = drives;
+  const g = createTourGuide(rest);
+  for (const q of ["what should we do", "what is there to do here", "where do we start", "where should we go", "what to see", "anything to do?"]) assert.match(g.answer(q).text, /^Start with/, q);
+  for (const q of ["where do we meet", "what do I need", "who do I call", "when do we leave"]) assert.doesNotMatch(g.answer(q).text, /^Start with/, q);
+});
+
+test("offers the next question, not the one just asked", () => {
+  const g = createTourGuide(drives);
+  assert.deepEqual(g.answer("What if it rains?").chips, ["Who can drive?", "Is parking included?", "How much is the deposit?"]);
+  assert.deepEqual(g.answer("is there a deposit").chips, ["What if it rains?", "Who can drive?", "Is parking included?"]);
+});

@@ -102,10 +102,12 @@ interface Match {
   /** Word for word what the owner wrote. */
   exact: boolean;
 }
+/** The same word, give or take a slip in a long one. */
+export const same = (a: string, b: string) => a === b || (Math.min(a.length, b.length) > 5 && editDistance(a, b, 1) < 2);
+
 /** Finds the owner's answer to a question, or two if it asked two things. `leave` can turn one down. When several fit equally well, `which` holds their questions. */
 export function ownAnswers(list: readonly OwnAnswer[]) {
   const known = list.flatMap((answer) => answer.ask.map((q) => ({ answer, text: normalize(q), words: askWords(q), sort: sortOf(q) })));
-  const same = (a: string, b: string) => a === b || (Math.min(a.length, b.length) > 5 && editDistance(a, b, 1) < 2);
   return function find(question: string, leave: (m: Match) => boolean = () => false): { say: string; which?: string[] } | null {
     const exact = known.find((k) => k.text === normalize(question));
     if (exact && !leave({ about: exact.words, more: false, less: false, turned: false, exact: true })) return { say: exact.answer.say };

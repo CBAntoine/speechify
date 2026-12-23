@@ -8,7 +8,7 @@
 import { TextIndex, contentWords, nameInText, normalize, stem } from "./find.ts";
 import { clockIn, dayAsked, dropIn, endOn, holidayNote, isEvent, nextStart, openFor, parseHours, sayDates, sayDay, sayNow, sayStart, sayTime, sayWeek, startOn, timeAsked, timesOn, type Asked, type Clock, type Start, type Week } from "./hours.ts";
 import { orderStops } from "./hunt.ts";
-import { EACH, THING, WHOLE, askWords, ownAnswers } from "./own-answers.ts";
+import { EACH, THING, WHOLE, askWords, ownAnswers, same } from "./own-answers.ts";
 import { KINDS, kindsOf, RANGE, type TalkingMap, type TourPlace } from "./tour-map.ts";
 
 export type { TourPlace } from "./tour-map.ts";
@@ -97,7 +97,7 @@ const NEEDS: Need[] = [
   { label: "for the sunset", re: /\bsunsets?\b/, or: /\b(views?|photos?)\b/ },
   { label: "for photos", re: /\b(photos?|pictures?|selfies?|instagram)\b/, or: /\b(views?|sunsets?)\b/ },
   { label: "with a view", re: /\b(views?|viewpoints?|lookouts?|skyline)\b/, or: /\bsunsets?\b/ },
-  { label: "for a rainy day", re: /\b(rain(ing|y)?|indoors?|too hot|air ?con(ditioning)?)\b/ },
+  { label: "for a rainy day", re: /\b(rain(s|ing|y)?|storm(s|y)?|indoors?|too hot|air ?con(ditioning)?)\b/ },
   { label: "that are quiet", re: /\b(quiet|peaceful|calm|relax(ing)?)\b/ },
   { label: "that are free", re: /\b(free|cost nothing|no charge)\b/ },
   { label: "with parking", re: /\b(parking|car ?parks?|garages?)\b/ },
@@ -106,6 +106,20 @@ const oneNeed = (n: Need) => n.label.replace(/^that are /, "that's ");
 const fits = (p: TourPlace, re: RegExp) => p.tags.some((x) => re.test(normalize(x))) || re.test(normalize(p.name));
 /** "Where can I park?" is about the car. */
 const PARK_THE_CAR = /\b(can|do|does|should|could|may|to|i|we|you) park(?=$| (the|my|our|a|here|there|near|nearby|at|in|on|close|for|free|overnight|around|by)\b)|\bpark (the|my|our|a) (car|van|bike|truck|rv|motorbike|motorcycle)\b/g;
+/** "Can I drive down Ocean Drive?" asks about the street, not about who can drive. Neither does "how long is the drive?" */
+const MOVING = /\b(?:(?:drive|driving|ride|riding|walk|walking|cruise|cruising|bike|cycle|go|get)(?: right| all the way| straight)? (?:down|along|across|over|through|past|onto|up|on|by|to|into|around)|(?:the|a|long) (?:drive|ride|walk))\b/g;
+/** The same, when the street isn't on the map. "Can I drive on the tour?" does ask who can drive. */
+const PASSING = /\b(?:(?:drive|driving|ride|riding|walk|walking|cruise|cruising|bike|cycle|go|get)(?: right| all the way| straight)? (?:down|along|across|over|through|past|onto)|(?:the|a|long) (?:drive|ride|walk))\b/g;
+/** And so does "can my friend drive on Ocean Drive?" */
+const WHO_DRIVES = /\b(?:who|(?:my|our) \w+)(?: can| could| may| gets to| is allowed to)? (?:drive|ride)\b/;
+const OPEN_ROAD = /\b(?:(?:can|could|may) (?:i|we|you|cars|bikes|people)(?: still| just| actually| legally)?|(?:allowed|ok|okay|possible|legal) to) (?:drive|ride|cycle|bike|skate)(?: \w+)? (?:down|along|across|over|through|past|up|on|onto)$/;
+/** On their own, these are no way to find a place: "who can drive?" isn't after Ocean Drive. */
+const ROAD_WORDS: ReadonlySet<string> = new Set("drive driver driving street avenue road boulevard lane way back meet".split(" ").map(stem));
+/** How somebody asks the way, whatever the two places are. */
+const ON_THE_WAY: ReadonlySet<string> = new Set("far long away distance walk walking drive driving ride riding take get go best quickest fastest shortest easiest way route direction minute min hour time mile foot car bus bike cab taxi uber trip journey start hike roughly about back".split(" ").map(stem));
+/** Words that mean something else in a name, the way askWords gives them: "Lummus Park" isn't about parking. */
+const IN_NAMES: ReadonlySet<string> = new Set([...ROAD_WORDS, "parking"]);
+const WET = /\b(rain|rains|raining|rained|rainy|storms?|stormy|thunder(storms?)?|lightning|hurricanes?)\b/;
 
 /** Words that mean a whole kind of place. Anything narrower ("beach", "pizza", "breakfast") goes to the places that mention it. */
 const BROAD = new Set([
@@ -381,6 +395,8 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       const at = w ? t.indexOf(` ${w} `) : -1;
       if (at >= 0) return { at, len: w.length, exact: true };
       const said = w.length >= fuzzyFrom ? nameInText(text, w)?.said : "";
+      // "Who can drive?" isn't a slip of the tongue for Ocean Drive: "can" is a word in its own right.
+      if (said?.split(" ").every((x) => !contentWords(x).length || ` ${w} `.includes(` ${x} `))) return null;
       // Booth 12 isn't a slip of the tongue for booth 120.
       return said && said.replace(/\D/g, "") === w.replace(/\D/g, "") ? { at: t.indexOf(` ${said} `), len: said.length, exact: false } : null;
     };
@@ -1131,12 +1147,22 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   // ---------- What the owner says about everything else: pets, refunds, what to bring ----------
 
   const ownAnswer = ownAnswers(map.answers ?? []);
+  /** After one of the owner's answers: the questions they start with, then the others they've answered. */
+  function askNext(say: string): string[] {
+    const list = map.answers ?? [];
+    const i = list.findIndex((a) => a.say === say);
+    const done = new Set(list[i]?.ask.map(normalize));
+    const others = [...list.slice(i + 1), ...list.slice(0, Math.max(0, i))].map((a) => a.ask[0]).filter((q) => q.endsWith("?") && q.length < 45);
+    return [...new Set([...start, ...others])].filter((q) => !done.has(normalize(q))).slice(0, 3);
+  }
   function fromOwner(t: string, asked: string, spots: TourPlace[], pointedAt: TourPlace | undefined): TourAnswer | null {
     const p = spots[0] ?? pointedAt;
     const known = p && ` ${root([...p.tags, p.line].join(" "))} `;
     const words = askWords(t);
     if (pointedAt && !words.length) return null; // "where is it?"
     const besides = askWords(asked); // what's left without the names: "a driveway at the hotel" is about the driveway
+    const still = WHO_DRIVES.test(t) ? besides : askWords(asked.replace(spots.length ? MOVING : PASSING, " ")); // and without "drive down"
+    const byName = (about: string[]) => !!p && namesOf(p).some((n) => askWords(n).every((w) => about.includes(w)));
     const wholeThing = words.some((w) => THING.has(w)); // "how much is the tour?", whatever is on screen
     const said = t.split(" ").map((w) => ({ w, about: askWords(w)[0] }));
     /** "The car show" is a show, not a car. */
@@ -1146,8 +1172,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       if (exact) return false;
       if (other(about)) return true;
       if (less && spots.length && !besides.length) return true; // "what about the beach?" isn't "can I drink on the beach?"
+      // "What's on Ocean Drive?" isn't "who can drive?", and "who can drive?" isn't "can I drive down Ocean Drive?"
+      const shared = about.filter((w) => words.some((x) => same(w, x)));
+      if (shared.length && shared.every((w) => IN_NAMES.has(w)) && (less || !shared.some((w) => still.includes(w)))) return true;
       // "Are dogs OK on the beach?" is for the beach to answer, if it can. The price of the tour isn't the price of the museum.
-      if (p && !wholeThing && !/\bwhat (if|happens)\b/.test(t) && !namesOf(p).some((n) => askWords(n).every((w) => about.includes(w)))) {
+      if (p && !wholeThing && !/\bwhat (if|happens)\b/.test(t) && !byName(about)) {
         if (about.some((w) => (besides.includes(w) && known!.includes(` ${w} `)) || (week.has(p.id) && /^(open|close|start|end|hour)$/.test(w)))) return true;
         if (about.every((w) => EACH.has(w) || WHOLE.has(w)) && (spots.length || about.some((w) => /^(price|free|ticket)$/.test(w)))) return true;
       }
@@ -1164,7 +1193,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     const named = [...new Set(mentions(own.say, true).filter((m) => !m.town && (!m.area || namesOf(m.p).some((n) => bare(n) === bare(m.area!)))).map((m) => m.p))];
     const show = named.length ? named : /\bwhere\b/.test(t) ? near(p ?? centre, look(asked, places)?.pool ?? []) : [];
     const shown = show.slice(0, named.length ? places.length : 4);
-    return { text: own.say, ids: shown.map((x) => x.id), overview: shown.length > 4, chips: show.length ? [`${Go} me to ${show[0].name}`, `Tell me about ${show[0].name}`] : start };
+    return { text: own.say, ids: shown.map((x) => x.id), overview: shown.length > 4, chips: show.length ? [`${Go} me to ${show[0].name}`, `Tell me about ${show[0].name}`] : askNext(own.say) };
   }
 
   /** Somebody's hurt, or a child has gone missing: who to tell first, then the nearest help on the map. */
@@ -1185,9 +1214,12 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   function answer(question: string, ctx: TourContext = {}): TourAnswer {
     const a = reply(question, ctx);
     const { walk = [], stop = 0 } = nextContext(ctx, a);
+    if (!a.chips) return a;
+    // What they just asked doesn't need offering again.
+    const chips = a.chips.filter((c) => c === "Next stop" || normalize(c) !== normalize(question));
     // Part-way along a route, moving on is always one tap away.
-    if (!a.chips || a.handsFree || stop < 0 || stop >= walk.length - 1) return a;
-    return { ...a, chips: ["Next stop", ...a.chips.filter((c) => c !== "Next stop" && c !== PLAN)].slice(0, 3) };
+    if (a.handsFree || stop < 0 || stop >= walk.length - 1) return { ...a, chips };
+    return { ...a, chips: ["Next stop", ...chips.filter((c) => c !== "Next stop" && c !== PLAN)].slice(0, 3) };
   }
 
   function reply(question: string, ctx: TourContext): TourAnswer {
@@ -1250,6 +1282,18 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (/\b(weather|forecast|temperature)\b|\b(is|will) it (be )?(rain|raining|sunny|hot|cold|windy|warm|snowing)\b/.test(t)) {
       const dry = look("rain", places)?.pool.slice(0, 2) ?? [];
       return { text: `I can't see the weather.${dry.length ? ` If it's wet, try ${join(dry.map((p) => p.name))}.` : ""}`, ids: dry.map((p) => p.id), chips: start };
+    }
+    // "What do I do if it rains?" isn't a request for sights. "Somewhere for a rainy day" is one for a place.
+    if (WET.test(asked) && !/\b(where|somewhere|anywhere|places?|day|days)\b/.test(asked)) {
+      const dry = look("rain", places)?.pool.slice(0, 3) ?? [];
+      const good = dry.length ? `, but ${join(dry.map((p) => p.name))} ${dry.length > 1 ? "are" : "is"} good when it's wet` : ", and nothing on this map is marked for a rainy day";
+      return { text: `I don't know if plans change in the rain${good}.${map.owner ? ` ${map.owner.name} can tell you more.` : ""}`, ids: dry.map((p) => p.id), chips: start };
+    }
+    // "Can I drive down Ocean Drive?" The map can't see today's closures, but it knows the street.
+    const road = found.find((m) => OPEN_ROAD.test(before(m)));
+    if (road) {
+      const seen = road.area ? inside(road.area) : [road.p];
+      return { text: `I can't see if ${road.area ?? road.p.name} is open to traffic, so follow the signs on the day.${road.area ? "" : ` ${road.p.line}`}`, ids: seen.map((p) => p.id), overview: seen.length > 4, chips: [`Tell me about ${road.area ? seen[0].name : road.p.name}`, ...start].slice(0, 3) };
     }
 
     if (here && /\b(repeat|say (that|it|this) again|come again|pardon|what did you say|one more time)\b/.test(t)) return about(here);
@@ -1315,11 +1359,15 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
       const goal = aims.length > 1 ? (aims.find((m) => !isStart(m) && aims.some(isStart)) ?? aims[1]) : aims[0];
       const source = aims.length > 1 ? aims.find((m) => m !== goal) : undefined;
       const backHere = aims.length === 1 && isStart(goal) && here && here !== goal.p; // "how far is it from the pier?"
+      const theirs = t.match(/\b(?:my|our) (hotel|hostel|motel|house|home|apartment|flat|airbnb|rental|room|car|ship|boat)\b/)?.[1];
+      if (aims.length === 1 && theirs && !fromMe) return { text: `I don't know where your ${theirs} is. ${ctx.me ? `But I know where you are, so ask me how far ${nameOf(goal)} is from here.` : "Share your location and I'll work it out from where you're standing."}`, ids: [goal.p.id], ...(ctx.me ? {} : { needs: "location" as const }), chips: start };
       if (aims.length === 1 && !there) {
         // "From the car park to booth 12", or "how far are the toilets from booth 12?": the closest one of those.
         const kindOf = isStart(goal) ? asked.replace(/\bfrom\b/, " ") : (asked.match(/\bfrom (.+?)(?: to\b|$)/)?.[1] ?? "");
         const end = near(goal.p, (look(kindOf, places)?.pool ?? []).filter((p) => p !== goal.p))[0];
         if (end) return isStart(goal) ? way(end, goal.p, end.name, nameOf(goal)) : way(goal.p, end, nameOf(goal), end.name);
+        // "How far is the airport from the pier?", when there's no airport on the map
+        if (/\bfrom\b/.test(asked) && !fromMe && contentWords(kindOf).some((w) => !ON_THE_WAY.has(w))) return { text: `I know ${nameOf(goal)}, but the other end of that isn't on this map, so I can't measure it.`, ids: [goal.p.id], chips: [`Tell me about ${goal.p.name}`, "What's nearby?"] };
       }
       const to = there ?? (backHere ? here : goal.p);
       const onScreen = here && here !== to && !bill.get(to)?.includes(here) && !fromMe && (!me || /\bfrom (there|it|this|that|here)\b/.test(t)) ? here : null;
@@ -1414,7 +1462,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     }
     if (here && /\b(this|it|here|more|there)\b|\bwhats? (is )?that\b|\bwhat (am i|are we) (looking at|seeing)\b/.test(t)) return about(here);
     // "What should we see?" Maps list their best places first.
-    if (/\b(what|where|anything|something|things|much|places)\b.*\b(do|see|visit|go)\b|\b(recommend|recommendations?|suggest|suggestions?|highlights?|must see|best)\b/.test(asked)) {
+    if (/\b(what|where|anything|something|things|much|places)\b.*(\b(see|visit|go)\b|\b(?!what|where|how|when|why)\w+ do\b)|\bwhere\b.*\b(start|begin)$|\b(recommend|recommendations?|suggest|suggestions?|highlights?|must see|best)\b/.test(asked)) {
       const at = events.length ? clock() : null;
       const sights = places.filter((p) => !PRACTICAL.has(p.kind) && !isRow(p) && !isStall(p) && (!at || isOn(p, at) || soon([p], at).length));
       if (!sights.length && stalls.length > 5) return fair();
@@ -1427,7 +1475,8 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     }
     if (!contentWords(asked).length) return { text: hello, ids: [], chips: start };
     // "Is Joe's open at 9 am?" mustn't find an "open-air market" when there's no Joe's.
-    const strange = contentWords(asked).filter((w) => !index.knows(w)).length * 2 >= contentWords(asked).length; // "is it air conditioned?" isn't about the open-air market
+    const telling = contentWords(asked).filter((w) => !ROAD_WORDS.has(w));
+    const strange = telling.filter((w) => !index.knows(w)).length * 2 >= telling.length; // "is it air conditioned?" isn't about the open-air market
     const best = !strange && index.search(clockWords.search(aboutHours) >= 0 ? asked.replace(aboutHours, " ").replace(/\b(\d+|am|pm)\b/g, " ") : asked, { limit: 1, minCoverage: 0.6 })[0];
     if (best) return about(best.ref);
     return { text: `That isn't one of the ${places.length} places on this map, so I won't guess. Try one of these.`, ids: [], chips: start };
