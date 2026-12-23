@@ -6,13 +6,13 @@
  * Pure on purpose (no aliases, no browser APIs) so Node's test runner can load it.
  * src/components/voice/instant-guide.ts carries the plans out on the map.
  */
-import { gameNames, TextIndex, contentWords, nameInText, normalize, plainText, type Hit } from "./find.ts";
+import { gameNames, TextIndex, asStems, contentWords, nameInText, normalize, phraseOf, plainText, type Hit } from "./find.ts";
 import { formatDistance } from "./geo-utils.ts";
 import { goalTalk } from "./goal-answers.ts";
 import { orderStops } from "./hunt.ts";
 import { shortName, subtitle } from "./names.ts";
 import { REAL_NAMES } from "./real-names.ts";
-import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
+import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, namedAfterPlace, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { TravelMode } from "./geo-utils";
 import type { CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
@@ -88,6 +88,8 @@ export interface Plan {
 }
 
 type Placed = MapLocation & { lng: number; lat: number };
+/** A match, whether the find says it in just those words, side by side, and its score before that counted. */
+type Heard = Hit<MapLocation> & { together?: boolean; plain?: number };
 type Aspect = "summary" | "steps" | "codes" | "rewards" | "needs" | "proof" | "more";
 
 const isPlaced = (l: MapLocation): l is Placed => l.placement !== "unplaced" && typeof l.lng === "number" && typeof l.lat === "number";
@@ -102,7 +104,7 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
   ["money", /\b(robber(y|ies)|places? to rob|stores? to rob|money spots?|cash spots?)\b/g],
   ["vehicle", /\b(rare cars?|fast(est)? cars?|supercars?|cars?|vehicles?)\b/g],
   ["collectible", /\b(collectibles?|loot|treasures?|stash(es)?)\b/g],
-  ["service", /\b(shops?|gun ?stores?|services?|barbers?)\b/g],
+  ["service", /\b(shops?|services?)\b/g],
   ["activity", /\b((side )?activit(y|ies)|(things?|stuff|something|anything|much|whats? (is )?(there )?) ?(else )?(there )?to do|what (else )?(can|could) (i|you|we) do|mini ?games?|sports?|hobb(y|ies)|pastimes?|(some|any)thing fun|for fun|fun (things?|stuff|spots?|places?))\b/g],
   ["story", /\b(safe ?houses?|story (spots?|places?|locations?))\b/g],
 ];
@@ -110,6 +112,8 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
 const ANY_SECRET = /\b(secrets?|hidden (things?|stuff|places?|spots?|missions?)|myster(y|ies)|finds?|pins?|spots?|discover(y|ies))\b/g;
 /** "Anything to do besides missions?" isn't a question about missions. */
 const BESIDES = /\b(besides|apart from|aside from|other than|except( for)?|instead of|outside( of)?|(in ?)?between|without( doing)?)( (the|all|doing|main|side|story|playing))* (missions?|story|quests?|campaign)\b/g;
+/** "How many stunt jumps are there?" asks for the stunt jumps: the entry says how many. */
+const HOW_MANY = /\bhow many\b|\b(in total|altogether)\b/g;
 const CREEPY = /\b(creepy|scary|spooky|weird|paranormal|haunted|horror|supernatural|strange|strangest|weirdest|creepiest|scariest)\b/;
 
 const TOPIC_WORDS: [TipTopic, RegExp][] = [
@@ -145,6 +149,10 @@ const STEPS_Q =
 const REWARD_Q = /\b(rewards?|prizes?|payout|what (do|will|would|can) (i|you|we) (get|win|earn)|worth (it|doing)|what is in it)\b/;
 const NEEDS_Q =
   /\b(what (do|will|would) (i|you) need|do i need|requirements?|required|when (can|does|do|is|will)|what (chapter|time)|which chapter|how early|how soon|missable|miss it)\b/;
+/** The question is about something locked, so an entry that only lists a code is what they're after. */
+const LOCKED = /\b(codes?|safes?|doors?|bunkers?|garages?|vaults?|keypads?|lockup|shed|hatch|combinations?)\b/;
+/** Shooting game, not a tour of secrets. ("Hunt animals in Crosstown" still plans one with the animals there.) */
+const GAME_HUNT = /\b(where|what) (can|could|do|should) (i|we|you) (go )?hunt\b|\bhunt (for |down )?(the |an? |some )?(deer|gators?|alligators?|crocodiles?|boars?|bears?|fox(es)?|panthers?|coyotes?|birds?|ducks?)\b/;
 const MISS_Q = /\bmiss(able|ables|ed)?\b/;
 const PROOF_Q = /\b(is (it|this|that|he|she) (real|true|legit|fake|confirmed)|confirmed|proof|sources?|says who|how do you know|are you (100 percent |really |absolutely )?(sure|certain)|legit|for real)\b/;
 const MORE_Q = /\b(tell me more|more (info|information|details?|about)|details?|explain|elaborate|go on)\b/;
@@ -198,6 +206,19 @@ export function createBrain(data: GuideData) {
     { text: categories[l.category]?.label, weight: 0.7 },
     { text: regionById.get(l.region as RegionId)?.name, weight: 0.5 },
   ]);
+  /** What a find says, as plain stems: its name, then what it's about, then the rest. */
+  const texts = new Map<string, string[]>();
+  const textOf = (l: MapLocation): string[] => {
+    const known = texts.get(l.id);
+    if (known) return known;
+    const all = [
+      [l.name],
+      [l.id.replace(/-/g, " "), ...(l.tags ?? []), l.summary, l.area ?? ""],
+      [...l.details, ...(l.steps ?? []), ...(l.rewards ?? []), ...(l.requirements ?? []), ...(l.points ?? []).map((p) => p.name)],
+    ].map((xs) => xs.map(asStems).join("|"));
+    texts.set(l.id, all);
+    return all;
+  };
   const tipIndex = new TextIndex<Tip>(tips, (t) => [
     { text: t.title, weight: 3, name: true },
     { text: t.body, weight: 1.2 },
@@ -780,7 +801,8 @@ export function createBrain(data: GuideData) {
       (inOpenSet?.loc.id === pin?.id ? inOpenSet : null) ??
       pinNames.get(normalize(said)) ??
       pinNames.get(`the ${normalize(said)}`) ??
-      items.exactly(said, { near: hereOf(ctx) }) ??
+      // "Found Sands of Time" is the find by that name, not the pool table in there.
+      [items.exactly(said, { near: hereOf(ctx) })].find((x) => x && !namedAfterPlace(x)) ??
       undefined;
     if (!opts.value) return putBack(words, { exact, openItem, pin, whole: !!opts.whole }, ctx);
     if (exact && "loc" in exact) return tickItem(exact, ctx);
@@ -942,13 +964,17 @@ export function createBrain(data: GuideData) {
           ? [pool[0].lng, pool[0].lat]
           : (ctx.center ?? [pool[0].lng, pool[0].lat]);
     const start = [...pool].sort((a, b) => KM(anchor, [a.lng, a.lat]) - KM(anchor, [b.lng, b.lat]))[0];
+    // Most missions wait for the right moment in the story. A stop you can do right now is worth going a bit further for.
+    const away = (l: Placed) => KM([start.lng, start.lat], [l.lng, l.lat]) + (l.category === "mission" && !opts.category ? 1.5 : 0);
     const picks: Placed[] = [];
-    for (const l of [...pool].sort((a, b) => RANK[a.confidence] - RANK[b.confidence] || KM([start.lng, start.lat], [a.lng, a.lat]) - KM([start.lng, start.lat], [b.lng, b.lat]))) {
+    for (const l of [...pool].sort((a, b) => RANK[a.confidence] - RANK[b.confidence] || away(a) - away(b))) {
       if (picks.length >= opts.count) break;
       // The hotel and the safe inside it are one stop.
       if (picks.every((p) => KM([p.lng, p.lat], [l.lng, l.lat]) > 0.15)) picks.push(l);
     }
-    const stops = orderStops(picks, anchor);
+    // Whatever is right where you start comes first, even if a round trip would save a few meters.
+    const first = picks.includes(start) && KM(anchor, [start.lng, start.lat]) < 0.3 ? start : null;
+    const stops = first ? [first, ...orderStops(picks.filter((l) => l !== first), [first.lng, first.lat])] : orderStops(picks, anchor);
     const names = stops.map((s) => s.name);
     const capped = opts.wanted && opts.wanted > opts.count && pool.length > opts.count;
     return {
@@ -1317,7 +1343,8 @@ export function createBrain(data: GuideData) {
     // ── Plan a hunt ──
     const minutes = t.match(/\b(\d{1,3}|an?|one|two|half an) ?(minutes?|mins?|hours?|hrs?)\b/);
     if (
-      /\b(what should i do|what do i do (next|now)|what (is |to do )?next|where (should|do) i (go|start|begin)|where to (go|start)( next)?|plan|hunt list|hunt|to ?do list|tonight|session)\b/.test(t) ||
+      (!GAME_HUNT.test(t) &&
+        /\b(what should i do|what do i do (next|now)|what (is |to do )?next|where (should|do) i (go|start|begin)(?=$| (first|next|now|from|in|at|near|around|on|today|tonight|here|exploring|playing|looking|if|when|with)\b)|where to (go|start)( next)?|plan|hunt list|hunt|to ?do list|tonight|session)\b/.test(t)) ||
       (minutes && /\b(have|got|with|only|for)\b/.test(t))
     ) {
       let mins = 0;
@@ -1505,12 +1532,15 @@ export function createBrain(data: GuideData) {
 
     // ── Everything else: best match across secrets, tips and places ──
     const query = stripAspect(t).trim() || t;
-    const pinHits = pins.search(query, { limit: 6, minCoverage: 0.34 });
+    const pinHits = heard(pins.search(query, { limit: 16, minCoverage: 0.34 }), query).slice(0, 6);
     const tipHits = tipIndex.search(query, { limit: 4, minCoverage: 0.4 });
     const placeHits = placeIndex.search(query, { limit: 2, minCoverage: 0.6 });
     const topPin = preferred(pinHits, t);
     const topTip = tipHits[0];
-    const topPlace = placeHits[0];
+    // A name heard slightly wrong gives way to a find that really has the word: the Tempesta is a car, not Tequesta.
+    const spelled = (name: string) => contentWords(query).every((w) => contentWords(name).includes(w));
+    const misheard = !!placeHits[0] && !!topPin && spelled(topPin.ref.name) && ![placeHits[0].ref.name, ...(placeHits[0].ref.aliases ?? [])].some(spelled);
+    const topPlace = misheard ? undefined : placeHits[0];
     const one = items.named(query, { rival: topPin, near: said.place ? [said.place.lng, said.place.lat] : hereOf(ctx), found: ctx.found });
     const topic = TOPIC_WORDS.find(([, re]) => re.test(t))?.[0];
     const wantsTip = /\b(tips?|tricks?|advice|hints?|best way|quickest way|easiest way|fastest way|should i)\b/.test(t);
@@ -1557,7 +1587,7 @@ export function createBrain(data: GuideData) {
       return same.length > 1 && !aspect ? listPlan([full, ...same.filter((l) => l !== full)], ctx, "matches") : pinPlan(full, ctx, aspect ?? "summary");
     }
 
-    if (one && !wantsTip && !(topPlace && topPlace.nameCoverage >= 0.95 && !leftover.length)) return itemPlan(one, ctx, aspect ?? "summary");
+    if (one && !wantsTip && !(topPlace && topPlace.nameCoverage >= 0.95 && (!leftover.length || normalize(one.point.name) === normalize(topPlace.ref.name)))) return itemPlan(one, ctx, aspect ?? "summary");
 
     const strongPin = topPin && (topPin.nameCoverage >= 0.6 || topPin.coverage >= 0.72);
     const strongTip = topTip && topTip.coverage >= 0.55;
@@ -1567,10 +1597,10 @@ export function createBrain(data: GuideData) {
     if (fuller) return answer(fuller, pinHits, t, ctx, aspect);
     // "How do I get a helicopter?" is after one, not after advice that mentions them.
     const after = /\b(get|find|buy|steal|rent)\b/.test(t) && !!topPin && topPin.nameCoverage > 0 && topPin.coverage >= 0.9 && (topTip?.nameCoverage ?? 0) < 0.5;
-    if (strongTip && !after && (wantsTip || howTo || topic) && (!strongPin || topPin.nameCoverage < 0.5) && topTip.score >= (topPin?.score ?? 0) * 0.55) return tipPlan(tipHits.map((h) => h.ref), ctx);
+    if (strongTip && !after && (wantsTip || howTo || topic) && (!strongPin || topPin.nameCoverage < 0.5) && topTip.score >= (topPin?.plain ?? 0) * 0.55) return tipPlan(tipHits.map((h) => h.ref), ctx);
     // "Are there cheats?": a tip about just that beats pins that mention it in passing.
     const whether = /^(are|is) there\b|\b(can|do) (i|you|we|they)\b|\bdoes\b|\bcheats?\b/.test(t);
-    if (whether && strongTip && topTip.nameCoverage > 0 && topTip.coverage >= 0.9 && strongPin && topPin.nameCoverage === 0 && topTip.score > topPin.score) return tipPlan(tipHits.map((h) => h.ref), ctx);
+    if (whether && strongTip && topTip.nameCoverage > 0 && topTip.coverage >= 0.9 && strongPin && topPin.nameCoverage === 0 && topTip.score > (topPin.plain ?? 0)) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (strongPin) return answer(topPin, pinHits, t, ctx, aspect);
     if (strongTip) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (topic && (wantsTip || howTo)) {
@@ -1591,12 +1621,14 @@ export function createBrain(data: GuideData) {
     // Maybe a real street or landmark: the stand-in map knows those.
     const spot = own
       .replace(/^(can|could|would|will) you\b/, " ")
-      .replace(/\b(please|where (is|are|can i find)|show( me)?|find( me)?|zoom( in| into)?( on| to)?|fly( me)?( to)?|go( to)?|take me( to)?|look( at| for)?|bring me( to)?|search( for)?|locate|navigate to|i want to (see|go to)|on the map|whats? (is )?(at|in|on|near))\b/g, " ")
+      .replace(/\b(please|where (is|are|(can|could|do|should|would) (i|we|you|one)( (find|go|get|see))?)|show( me)?|find( me)?|zoom( in| into)?( on| to)?|fly( me)?( to)?|go( to)?|take me( to)?|look( at| for)?|bring me( to)?|search( for)?|locate|navigate to|i want to (see|go to)|on the map|whats? (is )?(at|in|on|near))\b/g, " ")
       .replace(/^(the|a|an|to|in|on|at)\b/, " ")
       .replace(/\s+/g, " ")
       .trim();
+    // "Where can I go surfing?" is after something to do, and there's no street called Surfing.
+    const activity = /\bwhere (can|could|do|should|would) (i|we|you|one) (?!find\b|get to\b|see\b)/.test(t);
     const looksLikePlace =
-      /\b(where|show|zoom|fly|go to|take me|bring me|locate|find|look)\b/.test(t) ||
+      (!activity && /\b(where|show|zoom|fly|go to|take me|bring me|locate|find|look)\b/.test(t)) ||
       /\b(street|st|avenue|ave|boulevard|blvd|drive|road|rd|highway|hwy|bridge|causeway|beach|airport|park|island|key|hotel|stadium|pier|marina|mall|museum|lake|river|bay|county)\b/.test(t);
     if (looksLikePlace && contentWords(spot).length && spot.split(" ").length <= 7) {
       return { act: { type: "place", query: spot }, reply: { text: `Looking for ${spot}…`, speak: "" } };
@@ -1616,11 +1648,12 @@ export function createBrain(data: GuideData) {
       return listPlan(rivals.map((h) => h.ref), ctx, "matches");
     }
     // Two of a kind ("the shooting range"): both have every word in their name, so say there are two.
-    const twins = hits.filter((h) => h.nameCoverage > 0 && h.coverage >= 0.95 && h.nameCoverage >= top.nameCoverage - 0.2 && h.score >= top.score * 0.75);
-    if (twins.length === 2 && twins.includes(top) && top.nameCoverage < 0.8 && !aspect && contentWords(t).length > 1) {
+    const sameKind = (h: Hit<MapLocation>) => h === top || contentWords(t).length > 1 || h.ref.category !== "safe" || LOCKED.test(t);
+    const twins = hits.filter((h) => sameKind(h) && h.nameCoverage > 0 && h.coverage >= 0.95 && h.nameCoverage >= top.nameCoverage - 0.2 && h.score >= top.score * 0.75);
+    if (twins.length === 2 && twins.includes(top) && top.nameCoverage < 0.8 && !aspect) {
       // "Randy's cars", "the drug labs": several asked for, so the set of them and not the one on its own.
       const sets = twins.filter((h) => (h.ref.points?.length ?? 0) > 2);
-      if (sets.length === 1 && /[^s]s$/.test(t)) return pinPlan(sets[0].ref, ctx, "summary");
+      if (sets.length === 1 && (/[^s]s$/.test(t) || /\bhow many\b/.test(t))) return pinPlan(sets[0].ref, ctx, "summary");
       const p = listPlan(twins.map((h) => h.ref), ctx, "matches");
       const text = `There are two: ${list(twins.map((h) => shortName(h.ref.name)))}. Which one?`;
       return { ...p, reply: { ...p.reply, text, speak: text } };
@@ -1660,7 +1693,7 @@ export function createBrain(data: GuideData) {
     ANY_SECRET.lastIndex = 0;
     const anySecret = ANY_SECRET.test(t);
     const rest = (s: string) => {
-      let out = s.replace(BESIDES, " ");
+      let out = s.replace(BESIDES, " ").replace(HOW_MANY, " ");
       if (category) {
         const re = CATEGORY_WORDS.find(([c]) => c === category)![1];
         re.lastIndex = 0;
@@ -1692,11 +1725,27 @@ export function createBrain(data: GuideData) {
     return p ? [p.lng, p.lat] : r.label;
   }
 
+  /**
+   * The index only knows single words. This puts finds that use them side by side first ("lab fees" is the mission,
+   * not a lab and a fee), and keeps the ones that spoil the story from answering a vague question.
+   */
+  function heard(hits: Hit<MapLocation>[], q: string): Heard[] {
+    const said = phraseOf(q);
+    const phrase = said.trim().includes(" ") ? said : null;
+    return hits
+      .map((h) => {
+        const at = phrase ? textOf(h.ref).findIndex((s) => s.includes(phrase)) : -1;
+        const hush = h.ref.spoiler && h.nameCoverage < 0.5 ? 0.7 : 1;
+        return { ...h, together: at === 0 || at === 1, plain: h.score, score: h.score * ([1.6, 1.35, 1.15][at] ?? 1) * hush };
+      })
+      .sort((a, b) => b.score - a.score);
+  }
+
   /** "UFO" means the sighting, not the entry that only lists its door code, unless the question is about a code. */
-  function preferred(hits: Hit<MapLocation>[], t: string): Hit<MapLocation> | undefined {
+  function preferred(hits: Heard[], t: string): Heard | undefined {
     const top = hits[0];
-    if (!top || top.ref.category !== "safe" || /\b(codes?|safes?|doors?|bunkers?|garages?|vaults?|keypads?|lockup|shed|hatch|combinations?)\b/.test(t)) return top;
-    return hits.find((h) => h !== top && h.ref.category !== "safe" && h.nameCoverage > 0 && h.coverage >= top.coverage - 0.05 && h.score >= top.score * 0.5) ?? top;
+    if (!top || top.ref.category !== "safe" || top.nameCoverage >= 0.95 || LOCKED.test(t)) return top;
+    return hits.find((h) => h !== top && h.ref.category !== "safe" && (h.together || !top.together) && h.nameCoverage > 0 && h.coverage >= top.coverage - 0.05 && h.score >= top.score * 0.5) ?? top;
   }
 
   function stripAspect(t: string): string {
@@ -1706,6 +1755,7 @@ export function createBrain(data: GuideData) {
       .replace(NEEDS_Q, " ")
       .replace(PROOF_Q, " ")
       .replace(MORE_Q, " ")
+      .replace(HOW_MANY, " ")
       .replace(/\b(unlock(ed)?|start(s|ed)?|happen(s|ed)?|appear(s|ed)?|show up|work(s)?|available|it|this|that|there|him|her|them)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();

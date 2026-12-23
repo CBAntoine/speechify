@@ -74,6 +74,19 @@ const STOP = new Set(
   ).split(" "),
 );
 
+/** A text as stems with a space on both ends, so one can be looked up inside another word for word. */
+export const asStems = (s: string): string => ` ${normalize(s).split(" ").map(stem).join(" ")} `;
+
+/** What was asked for, without the little words around it: "where is the zombie bobber" → " zombie bobber ". */
+export function phraseOf(q: string): string {
+  const words = normalize(q).split(" ");
+  // "The gold mine" ends in a word that is usually a little one.
+  const idle = (w: string) => w !== "mine" && STOP.has(w);
+  while (words.length && idle(words[0])) words.shift();
+  while (words.length && idle(words[words.length - 1])) words.pop();
+  return words.length ? asStems(words.join(" ")) : "";
+}
+
 /** Different words players use for the same thing. Looked up after an exact match fails or as a softer extra. */
 const SYNONYMS: Record<string, string[]> = {
   cop: ["police"],
@@ -118,6 +131,12 @@ const SYNONYMS: Record<string, string[]> = {
   airfield: ["airstrip", "airport"],
   jet: ["plane"],
   aircraft: ["plane"],
+  fish: ["fishing"],
+  fishing: ["fish"],
+  hunt: ["hunting"],
+  dance: ["dancing"],
+  swim: ["swimming"],
+  dive: ["diving"],
 };
 
 export const contentWords = (s: string): string[] =>

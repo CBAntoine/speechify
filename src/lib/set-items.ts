@@ -5,8 +5,9 @@
  *
  * Pure on purpose (see find.ts), so Node's test runner can load it.
  */
-import { TextIndex, contentWords, normalize, plainText } from "./find.ts";
+import { TextIndex, asStems, contentWords, normalize, phraseOf, plainText } from "./find.ts";
 import { haversineM, type LngLat } from "./geo-utils.ts";
+import { shortName } from "./names.ts";
 import type { MapLocation, SecretCode, SetPoint } from "./types";
 
 export interface SetItem {
@@ -47,6 +48,8 @@ interface Rival {
   ref: MapLocation;
   coverage: number;
   nameCoverage: number;
+  /** Its name, tags or summary say it in just these words, side by side. */
+  together?: boolean;
 }
 
 const isOnMap = (p: SetPoint): p is SetPoint & { lng: number; lat: number } => typeof p.lng === "number" && typeof p.lat === "number";
@@ -85,10 +88,12 @@ export function setNoun(l: MapLocation): string {
   return s ? s[0].toUpperCase() + s.slice(1) : l.name;
 }
 
+/** The pool table in the Rusty Anchor is just called "The Rusty Anchor". */
+export const namedAfterPlace = ({ point }: { point: SetPoint }): boolean => !!point.place && normalize(point.place) === normalize(point.name);
+
 /** A name that makes sense away from its set: "Downtown" alone says nothing, "Pay 'n' Spray shops: Downtown" does. */
 export function itemTitle({ loc, point }: Pick<SetItem, "loc"> & { point: SetPoint }): string {
-  const bare = !!point.place && normalize(point.place) === normalize(point.name);
-  return bare || /^.{0,24}\b\d+$/.test(point.name) ? `${setNoun(loc)}: ${point.name}` : point.name;
+  return namedAfterPlace({ point }) || /^.{0,24}\b\d+$/.test(point.name) ? `${setNoun(loc)}: ${point.name}` : point.name;
 }
 
 /** Little words people drop or add around a name, so "found She's All That Blista" still finds it. */
@@ -143,28 +148,57 @@ export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
     named(query, { rival, near, found } = {}) {
       if (!contentWords(query).length) return null;
       const { items, sets: setIndex } = index();
-      const all = items.search(query, { limit: 200, minCoverage: 0.72 });
+      // Most of what was said has to fit, or an item's whole name ("the zombie deer tattoo design").
+      const all = items
+        .search(query, { limit: 200, minCoverage: 0.5 })
+        .filter((h) => h.coverage >= 0.72 || (h.nameCoverage >= 0.99 && contentWords(h.ref.point.name).length > 1));
       if (!all.length) return null;
-      // Explaining every word beats matching some of them loudly.
+      // Its whole name was said ("Station 3", "Randy"): that's the one, whatever else has those words in it.
+      const said = phraseOf(query);
+      const words = asStems(query);
+      const whollySaid = (name: string) => phraseOf(name) === said && words.includes(asStems(name.replace(/^the /i, "")));
+      const called = all.filter((h) => !namedAfterPlace(h.ref) && !asStems(h.ref.loc.name).includes(said) && [h.ref.point.name, itemTitle(h.ref)].some(whollySaid));
+      // Otherwise explaining every word beats matching some of them loudly.
       const most = Math.max(...all.map((h) => h.coverage));
-      const hits = all.filter((h) => h.coverage >= most - 0.05);
+      const hits = called.length ? called : all.filter((h) => h.coverage >= most - 0.05);
       const top = hits[0];
+      // A find that goes by the same name has more to say than one line of a list.
+      if (called.length && rival && rival.ref.id !== top.ref.loc.id && phraseOf(shortName(rival.ref.name)) === said) return null;
 
+      // "The monster truck": a set can be about those words because of one thing in it. Then that's what they mean.
+      const meant = (l: MapLocation) => {
+        if (l.spoiler || !said.trim().includes(" ") || asStems(l.name).includes(said)) return [];
+        const xs = itemsOf(l).filter((x) => asStems(`${x.point.name} ${x.point.area ?? ""}`).includes(said));
+        return xs.length < 4 && xs.length < (l.points?.length ?? 0) / 2 ? xs : [];
+      };
       // Words the set's own name already explains ("pay n spray") ask for the set, not one of its items.
       const whole = setIndex.search(query, { limit: 1, minCoverage: 0, filter: (l) => l === top.ref.loc })[0]?.coverage ?? 0;
-      if (whole >= Math.min(0.8, top.coverage - 0.05)) return null;
+      if (!called.length && whole >= Math.min(0.8, top.coverage - 0.05)) {
+        const it = !rival || rival.ref.id === top.ref.loc.id ? meant(top.ref.loc) : [];
+        return it.length ? pick(it, near, found) : null;
+      }
       if (whole < 0.2) {
         // Without a word about the set, the item's own name has to carry it: "Ocean Drive" isn't
         // the watch that happens to be on Ocean Drive, and "Salton" is the town, not its paint shop.
-        if (top.nameCoverage < 0.4 || normalize(top.ref.point.name) === normalize(top.ref.point.place ?? "")) return null;
+        if (top.nameCoverage < 0.4 || namedAfterPlace(top.ref)) return null;
       }
 
-      if (rival) {
+      if (rival && !called.length) {
         // "Randy's cars" are the whole set of them, not the one car with Randy in its name.
         const many = normalize(query).split(" ").filter((w) => w.length > 3 && /[^s]s$/.test(w));
         const says = (name: string) => many.filter((w) => normalize(name).split(" ").includes(w)).length;
         if (rival.ref.id !== top.ref.loc.id && (rival.ref.points?.length ?? 0) > 2 && rival.coverage >= 0.7 && says(rival.ref.name) > says(top.ref.point.name)) return null;
         const sameSet = rival.ref.id === top.ref.loc.id;
+        // "The airport" is the list of airports, not the bank branch at the airport: a find with every word in its name goes first.
+        // An item with a find of its own is led there by the guide.
+        const its = contentWords(rival.ref.name);
+        const name = phraseOf(top.ref.point.name);
+        if (!sameSet && !top.ref.point.see && (contentWords(query).every((w) => its.includes(w)) || (contentWords(name).length > 1 && asStems(rival.ref.name).includes(name)))) return null;
+        // So does one that says it in just those words: "smash and grab", "big money".
+        if (!sameSet && rival.together && !name.includes(said) && !said.includes(name)) {
+          const it = meant(rival.ref);
+          return it.length ? pick(it, near, found) : null;
+        }
         const better = top.coverage > rival.coverage + 0.08 || (top.coverage >= rival.coverage - 0.03 && top.nameCoverage > rival.nameCoverage + 0.15);
         if (!sameSet && !better) return null;
       }

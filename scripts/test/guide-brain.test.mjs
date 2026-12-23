@@ -357,3 +357,68 @@ test("planes and boats find their own entries, and two of a kind are both offere
   // A reward by its full name leads to the find that gives it, however few words the others share.
   assert.equal(say("how do I get the Chronic Vatra submachine gun").act.id, "farm-lab");
 });
+
+test("a find of its own beats one line of a list that shares its words", () => {
+  const at = { region: "vice-city", lng: -80.2, lat: 25.8 };
+  const extra = [
+    pin({ ...at, id: "stones", name: "Quiet Pines: the stones that hum", category: "secret", place: "Quiet Pines", summary: "Four stones in a care home." }),
+    pin({
+      ...at, id: "pool", name: "Pool tables", category: "activity", summary: "Bars and homes with a pool table.",
+      points: [
+        { name: "Quiet Pines", place: "Quiet Pines", lng: -80.2, lat: 25.8 },
+        { name: "The Rusty Nail", place: "Harbor", lng: -80.3, lat: 25.7 },
+        { name: "Airport bar", place: "Harbor", lng: -80.31, lat: 25.71 },
+      ],
+    }),
+    pin({ ...at, id: "airports", name: "Airports and airstrips", category: "service", summary: "Free planes.", lng: -80.4 }),
+    pin({ ...at, id: "lab-codes", name: "Brian's lockup", category: "safe", summary: "A door code from the mission Lab Fees.", tags: ["lab fees"], codes: [{ label: "Door", code: "1234" }] }),
+    pin({ ...at, id: "last-lab", name: "Tyrone's last lab job", category: "mission", summary: "He pays back the fees you lost." }),
+    pin({ ...at, id: "mine", name: "The blood trail in the gold mine", category: "secret", summary: "A trail nobody has followed." }),
+    pin({ ...at, id: "gold", name: "Gold bars", category: "collectible", summary: "Gold hidden in walls." }),
+    pin({
+      ...at, id: "odd-rides", name: "Gellhorn odd rides", category: "vehicle", summary: "Four rides, one of them a monster truck.", tags: ["monster truck"],
+      points: [
+        { name: "Big Marshall", place: "Gellhorn", area: "Monster truck behind the diner", lng: -80.21, lat: 25.81 },
+        { name: "Chrome Duster", place: "Gellhorn", area: "On the airstrip", lng: -80.22, lat: 25.82 },
+        { name: "Rusty Bison", place: "Gellhorn", area: "By the pier", lng: -80.23, lat: 25.83 },
+        { name: "Pink Faggio", place: "Gellhorn", area: "On the roof", lng: -80.24, lat: 25.84 },
+      ],
+    }),
+    pin({
+      ...at, id: "buyers", name: "Who buys stolen goods", category: "money", summary: "Two people who pay cash.",
+      points: [
+        { name: "Randy", place: "Balsero", area: "Workshop by the river", lng: -80.28, lat: 25.82 },
+        { name: "Moses", place: "Gellhorn", area: "Cars only", lng: -80.29, lat: 25.83 },
+      ],
+    }),
+    pin({ ...at, id: "wish-list", name: "Randy's wish list: all 22 cars", category: "money", summary: "Randy pays for 22 cars." }),
+    pin({ ...at, id: "jumps", name: "130 stunt jumps: where to start", category: "activity", summary: "There are 130 jumps." }),
+    pin({ ...at, id: "bret", name: "Bret's hunting jobs", category: "mission", summary: "A friend with a hunting business.", tags: ["hunt"] }),
+    pin({ ...at, id: "ink", name: "Tattoo shops", category: "service", summary: "Where to get a tattoo." }),
+  ];
+  const b = createBrain({ ...DATA, places: [...DATA.places, { id: "quiet-pines", name: "Quiet Pines", type: "landmark", region: "vice-city", lng: -80.2, lat: 25.8, radiusKm: 0.3, sources: [] }], locations: [...DATA.locations, ...extra] });
+  const say = (q, ctx = {}) => b.understand(q, { found: new Set(), center: [-80.19, 25.78], ...ctx });
+
+  assert.deepEqual(say("I found Quiet Pines").act, { type: "found", ids: ["stones"], found: true }, "the find, not the pool table in there");
+  const cases = {
+    "where is the airport": { type: "pin", id: "airports" },
+    "lab fees": { type: "pin", id: "lab-codes" },
+    "where is the gold mine": { type: "pin", id: "mine" },
+    // One thing in a set, even if the set is what mentions it.
+    "how do I get a monster truck": { type: "pin", id: "odd-rides", item: 0 },
+    // A person is where they are. Their list is something else.
+    "where is Randy": { type: "pin", id: "buyers", item: 0 },
+    "Randy's wish list": { type: "pin", id: "wish-list" },
+    "how many stunt jumps are there": { type: "pin", id: "jumps" },
+    "how many stunt jumps are there in total?": { type: "pin", id: "jumps" },
+    // Shooting game and getting a tattoo aren't a tour of secrets.
+    "where can I hunt": { type: "pin", id: "bret" },
+    "where do I go for a tattoo": { type: "pin", id: "ink" },
+  };
+  for (const [q, act] of Object.entries(cases)) assert.deepEqual(say(q).act, act, q);
+  assert.equal(say("plan me a hunt").act.type, "hunt");
+  assert.equal(say("where do I start").act.type, "hunt");
+  assert.equal(say("how many safes are there").act.type, "list");
+  // No street is called Surfing.
+  assert.equal(say("where can I go surfing").act.type, "none");
+});

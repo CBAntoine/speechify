@@ -46,7 +46,23 @@
     "missing-tourists",
     "donnies-sunken-boat",
     "yago-street-racer",
-    "andy-cellerica-missions"
+    "andy-cellerica-missions",
+    "yasmani-robbery-jobs",
+    "billy-thrillbillies",
+    "kenton-maritime-disputes",
+    "tyrone-spin-on-this",
+    "dunk-robbery-tips",
+    "donnies-swamp-packages",
+    "shirley-errands",
+    "cal-ring-the-bell",
+    "lucia-key-lento-favors",
+    "lucias-impounded-car",
+    "courtyard-bar-date",
+    "shayna-free-call",
+    "eddie-acosta-party",
+    "bad-driver-felipe",
+    "no-paws-clause-fox",
+    "scarlet-sun-aura-reading"
    ]
   },
   {
@@ -177,7 +193,8 @@
    "how": "Follow an armored van to a big bank and get in while the guard has the vault open. Bring your partner to carry a second bag, and expect four stars.",
    "opens": "Chapter 4, after That's Where The Money Is…",
    "pins": [
-    "bank-vaults"
+    "bank-vaults",
+    "yasmani-robbery-jobs"
    ]
   },
   {
@@ -274,7 +291,7 @@
    "need": 15,
    "of": 18,
    "weight": 1,
-   "how": "Bring your partner. Jason and Lucia each count at every spot, which is how you get to 18.",
+   "how": "Bring your partner. Jason and Lucia each count at eight of the spots. One lesson and a last spot you do together make it 18.",
    "menu": "Progress > Collections > Exploration",
    "pins": [
     "meditation-spots"
@@ -335,6 +352,9 @@
    "how": "Win 30 different ones. Their blue icons show up when you're within about 100 meters.",
    "menu": "Progress > Activities > Racing",
    "pins": [
+    "hit-n-run-street-races",
+    "animal-crackers-offroad-races",
+    "race-tracks",
     "yago-street-racer"
    ]
   },
@@ -346,6 +366,9 @@
    "of": 13,
    "weight": 1,
    "how": "Thirteen challenges against a time or a score. Take gold in the ten you like best.",
+   "pins": [
+    "race-challenge-golds"
+   ],
    "menu": "Progress > Activities > Race Challenges"
   },
   {
@@ -370,6 +393,10 @@
    "of": 4,
    "weight": 1,
    "how": "Three are on the TV at home. The fourth, Bang For Your Buck, is on arcade machines around the state. You only have to start each one.",
+   "pins": [
+    "playable-video-games",
+    "arcade-machines"
+   ],
    "menu": "Progress > Activities > Games"
   },
   {
@@ -380,6 +407,9 @@
    "of": 7,
    "weight": 1,
    "how": "Seven of them wait in bars, taverns and cafes. Beat any five.",
+   "pins": [
+    "pool-tables-and-opponents"
+   ],
    "menu": "Progress > Activities > Sports"
   },
   {
@@ -390,6 +420,9 @@
    "of": 3,
    "weight": 1,
    "how": "Play a round at two out of King Gator, Frontier and Dino Golf. The two big golf courses don't count.",
+   "pins": [
+    "mini-golf-courses"
+   ],
    "menu": "Progress > Activities > Sports"
   },
   {
@@ -413,6 +446,9 @@
    "of": 42,
    "weight": 1,
    "how": "Fourteen places with three races each. Beat the target time in the first two. The third only has to be finished.",
+   "pins": [
+    "top-fun-drone-races"
+   ],
    "menu": "Map > Activities > Top Fun Drones"
   },
   {
@@ -423,6 +459,11 @@
    "of": 397,
    "weight": 1,
    "how": "Any mix of 130 ramp jumps, 202 flights under bridges, 40 knife flights between buildings and 25 base jumps. Bridges go fastest.",
+   "pins": [
+    "stunt-jumps",
+    "bridge-and-knife-flights",
+    "base-jumps"
+   ],
    "menu": "Map > Exploration > Stunt Spots"
   },
   {
@@ -433,6 +474,9 @@
    "of": 80,
    "weight": 1,
    "how": "Eight groups of ten, open from the start. Leave them for last: plenty finish themselves, and you can skip ten.",
+   "pins": [
+    "place-challenges"
+   ],
    "menu": "Progress > Challenges"
   },
   {
@@ -620,6 +664,11 @@
    "g": 40,
    "kind": "complete",
    "how": "Do 250 stunts, in any mix. 100% wants 300, so keep going.",
+   "pins": [
+    "stunt-jumps",
+    "bridge-and-knife-flights",
+    "base-jumps"
+   ],
    "goal": "stunts"
   },
   {
@@ -628,7 +677,15 @@
    "tier": "bronze",
    "g": 20,
    "kind": "complete",
-   "how": "Try nine kinds of activity once: fishing, hunting, golf, a shooting range, pool, basketball, a video game, winning a race and stunts. Do one of each kind of stunt to be safe."
+   "how": "Try nine kinds of activity once: fishing, hunting, golf, a shooting range, pool, basketball, a video game, winning a race and stunts. Do one of each kind of stunt to be safe.",
+   "pins": [
+    "full-size-golf-courses",
+    "pool-tables-and-opponents",
+    "basketball-hoops",
+    "griffin-shooting-range",
+    "playable-video-games",
+    "base-jumps"
+   ]
   },
   {
    "id": "the-shootist",
@@ -650,6 +707,9 @@
    "g": 15,
    "kind": "complete",
    "how": "Win a drone race at all 14 locations. One win at each is enough here.",
+   "pins": [
+    "top-fun-drone-races"
+   ],
    "goal": "drones"
   },
   {
@@ -661,6 +721,9 @@
    "how": "Win 20 different races. Winning the same one twice doesn't count.",
    "goal": "races",
    "pins": [
+    "hit-n-run-street-races",
+    "animal-crackers-offroad-races",
+    "race-tracks",
     "yago-street-racer"
    ]
   },
@@ -713,6 +776,9 @@
    "g": 5,
    "kind": "complete",
    "how": "Finish 50 of the 80 challenges.",
+   "pins": [
+    "place-challenges"
+   ],
    "goal": "challenges"
   },
   {
@@ -868,6 +934,7 @@
    "hidden": true,
    "opens": "Chapter 1, after Island Dreams",
    "pins": [
+    "kenton-maritime-disputes",
     "kenton-shipwreck-treasures"
    ]
   },
@@ -878,6 +945,9 @@
    "g": 15,
    "kind": "people",
    "how": "Finish Billy's five jobs. They start at the Thrillbilly Mud Club in Kelly County, and the last one is Hometown Heroes.",
+   "pins": [
+    "billy-thrillbillies"
+   ],
    "hidden": true,
    "opens": "Chapter 2, after Coffee Break"
   },
@@ -904,6 +974,7 @@
    "hidden": true,
    "opens": "Chapter 3, after Here, Kitty Kitty",
    "pins": [
+    "tyrone-spin-on-this",
     "kitty-litter-lab-locations"
    ]
   },
@@ -1066,7 +1137,11 @@
    "tier": "bronze",
    "g": 10,
    "kind": "trip",
-   "how": "Play one video game all the way to the end. Three are on the TV at home, and Bang For Your Buck is on arcade machines."
+   "how": "Play one video game all the way to the end. Three are on the TV at home, and Bang For Your Buck is on arcade machines.",
+   "pins": [
+    "playable-video-games",
+    "arcade-machines"
+   ]
   },
   {
    "id": "little-boxes",
@@ -1102,7 +1177,8 @@
    "how": "Spend $100,000 in shops in total. Guns, car parts and tattoos add up fastest.",
    "pins": [
     "gun-stores-unique-weapons",
-    "mod-shops"
+    "mod-shops",
+    "clothing-chains"
    ]
   }
  ]
