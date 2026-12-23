@@ -1,33 +1,121 @@
 {
-  "updatedAt": "2026-12-22T20:05:49.037Z",
+  "updatedAt": "2026-12-23T12:49:54.875Z",
   "brief": {
-    "date": "2026-12-22",
-    "headline": "3 new guides and 4 stories today",
+    "date": "2026-12-23",
+    "headline": "1 new guide and 7 stories today",
     "bullets": [
       {
-        "text": "Let’s All Jam Out To The 10 Best Needle-Drop Moments In GTA 6",
-        "url": "https://kotaku.com/lets-all-jam-out-to-the-10-best-needle-drop-moments-in-gta-6-2001012296"
+        "text": "Where to find the ghost cats and pet cemetary in GTA 6",
+        "url": "https://www.polygon.com/gta-6-ghost-cat-pet-sematery-cemetary-easter-egg/"
       },
       {
-        "text": "How to trigger the GTA 6 Satan encounter and go to Hell",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-satan-encounter-boss-fight/"
+        "text": "Rockstar Explains Why It Brought Back THAT Character in GTA 6's Story",
+        "url": "https://www.ign.com/articles/rockstar-explains-why-it-brought-back-that-character-in-gta-6s-story"
       },
       {
-        "text": "Where to find the Peewees Billboards in GTA 6 to get a unique outfit and free food",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-peewees-billboards/"
+        "text": "Rockstar Reveals It Tried to Have GTA 6's Endgame Extend Past the Final Mission, but It Wasn't Working",
+        "url": "https://www.ign.com/articles/rockstar-reveals-it-tried-to-have-gta-6s-endgame-extend-past-the-final-mission-but-it-wasnt-working"
       },
       {
-        "text": "GTA 6's final safehouse is \"poetic beauty,\" Rockstar lead says, because \"it's got everything\" except \"your freedom\"",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-final-safehouse-is-poetic-beauty-rockstar-lead-says-because-its-got-everything-except-your-freedom/"
+        "text": "GTA 6 Boobie Ike Actor Says He's Received Death Threats for the Way His Character Treats Lucia",
+        "url": "https://www.ign.com/articles/gta-6-actor-harassment-bookie-ike-mike-forbs"
       },
       {
-        "text": "Grand Theft Auto 6 Officially Expands With a Surprise New Release",
-        "url": "https://www.polygon.com/gta-6-rockstar-action-figures-announced-sideshow-collectibles/"
+        "text": "GTA 6 is \"a once in a generation title,\" says Fable creator Peter Molyneux: \"I am blown away\"",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-a-once-in-a-generation-title-says-fable-creator-peter-molyneux-i-am-blown-away/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "f481ce17021e79e9",
+      "title": "GTA 6 Boobie Ike Actor Says He's Received Death Threats for the Way His Character Treats Lucia",
+      "url": "https://www.ign.com/articles/gta-6-actor-harassment-bookie-ike-mike-forbs",
+      "source": "IGN",
+      "publishedAt": "2026-12-23T11:30:45.000Z",
+      "summary": "GTA 6's Mike Forbs is the latest actor to receive hate messages over the actions of the fictional character he portrays.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "66c3c75e52644e32",
+      "title": "GTA 6 is \"a once in a generation title,\" says Fable creator Peter Molyneux: \"I am blown away\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-a-once-in-a-generation-title-says-fable-creator-peter-molyneux-i-am-blown-away/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-23T00:49:47.000Z",
+      "summary": "\"To make so many systems sing together and a world so fully realised is a massive achievement\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "fdc9b69fbed85e85",
+      "title": "The 6 things we want most from GTA 6 Online",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-online/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-23T00:18:56.000Z",
+      "summary": "Like proximity chat, proper criminal networks, and absolutely zero flying motorcycles.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "bb078d9b8ad2cb0b",
+      "title": "Where to find the ghost cats and pet cemetary in GTA 6",
+      "url": "https://www.polygon.com/gta-6-ghost-cat-pet-sematery-cemetary-easter-egg/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-22T22:30:28.000Z",
+      "summary": "GTA 6's ghost cats are part of its Pet Sematary Easter egg.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "27e913e89255af36",
+      "title": "GTA 6 players sent an actor death threats because his character is \"very disrespectful\" to Lucia",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-players-sent-boobie-ikes-actor-hate-messages-and-death-threats-because-his-character-is-very-disrespectful-to-lucia/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T22:08:14.000Z",
+      "summary": "\"'Yo, that's my girl'\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "791e8d85e1e6e6aa",
+      "title": "Rockstar Explains Why It Brought Back THAT Character in GTA 6's Story",
+      "url": "https://www.ign.com/articles/rockstar-explains-why-it-brought-back-that-character-in-gta-6s-story",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T21:04:15.000Z",
+      "summary": "Rockstar Games has shed some light on its decision to bring back a key legacy character in GTA 6.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "be09e2ff8455f02a",
+      "title": "Rockstar Reveals It Tried to Have GTA 6's Endgame Extend Past the Final Mission, but It Wasn't Working",
+      "url": "https://www.ign.com/articles/rockstar-reveals-it-tried-to-have-gta-6s-endgame-extend-past-the-final-mission-but-it-wasnt-working",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T21:01:23.000Z",
+      "summary": "Rockstar Games attempted to have GTA 6's endgame take place after the events of the main story, but felt it wasn't working.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "dcb780169f121b09",
+      "title": "Cara Delevingne Loves GTA 6 So Much That She's Played 55 Hours, Even Taking Her PS5 on Flights for Work",
+      "url": "https://www.ign.com/articles/cara-delevingne-loves-gta-6-so-much-that-shes-played-55-hours-even-taking-her-ps5-on-flights-for-work",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T20:04:12.000Z",
+      "summary": "Model, actress, and singer-songwriter Cara Delevingne is a big GTA 6 fan, saying she’s sunk 55 hours into the game despite her hectic schedule as an A-List…",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "c239e3300dbe227a",
       "title": "Let’s All Jam Out To The 10 Best Needle-Drop Moments In GTA 6",
