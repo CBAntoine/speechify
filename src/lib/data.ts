@@ -50,6 +50,7 @@ export const CATEGORIES: Record<CategoryId, { label: string; plural: string; col
   vehicle: { label: "Vehicle", plural: "Cars, boats & planes", color: "#4db2ff" },
   mission: { label: "Side mission", plural: "Side missions", color: "#25e2d0" },
   money: { label: "Money", plural: "Money spots", color: "#c3f55a" },
+  activity: { label: "Activity", plural: "Things to do", color: "#ff6f5e" },
   story: { label: "Story", plural: "Story & safehouses", color: "#e9ecff" },
   service: { label: "Service", plural: "Shops & services", color: "#8ea6ff" },
   tip: { label: "Tip", plural: "Tips on the map", color: "#25e2d0" },

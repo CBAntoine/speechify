@@ -12,6 +12,7 @@ import { SITE } from "@/lib/site";
 import ShareButton from "@/components/ShareButton";
 import { CodeList } from "@/components/CodeList";
 import FoundTick, { FoundButton } from "@/components/FoundTick";
+import { CHECKLIST_PAGE, TROPHY_PAGE, countsToward } from "@/lib/goals";
 import { hubFor } from "@/lib/hubs";
 import { pinsNear } from "@/lib/near";
 import { pointKey } from "@/lib/point-key";
@@ -34,6 +35,7 @@ function titleFor(l: MapLocation): string {
     vehicle: "GTA 6 location",
     mission: "GTA 6 side mission guide",
     money: "GTA 6 money guide",
+    activity: "GTA 6 activity guide",
     story: "GTA 6 location",
     service: "GTA 6 locations",
     tip: "GTA 6 tip",
@@ -62,6 +64,7 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
   const where = whereIs(loc);
   const tips = TIPS.filter((t) => t.locationId === loc.id);
   const twin = realTwinOf(loc);
+  const helps = countsToward(loc.id);
   const hub = hubFor(loc.category);
   // Nearest first. A find without one spot (or a set spread over the state) falls back to others of its kind.
   const near = isPlaced(loc) && spreadKm(loc) <= 12
@@ -166,7 +169,13 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
                   <li key={pointKey(loc.id, i)}>
                     <FoundTick id={pointKey(loc.id, i)} name={p.name} items={loc.points!.length} />
                     <span>
-                      <strong>{p.name}</strong>
+                      {p.lng != null ? (
+                        <Link href={`/?loc=${loc.id}&spot=${i}#map`} prefetch={false} title="Show it on the map">
+                          {p.name}
+                        </Link>
+                      ) : (
+                        <strong>{p.name}</strong>
+                      )}
                       {(p.area || p.place) && <small>{p.area && p.place && !p.area.includes(p.place) ? `${p.place}: ${p.area}` : (p.area ?? p.place)}</small>}
                     </span>
                   </li>
@@ -211,6 +220,21 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
             <Icon name="mic" size={18} /> Ask {SITE.guideName} about it
           </Link>
           <ShareButton path={`/locations/${loc.id}`} title={`${loc.name} (GTA 6)`} text={shareTextFor(loc.name)} className="btn btn--ghost btn--block" />
+          {helps.goals.length + helps.trophies.length > 0 && (
+            <div className="card">
+              <h2 className="card__title">Counts toward</h2>
+              {helps.goals.map((g) => (
+                <Link key={g.id} href={`${CHECKLIST_PAGE}#${g.id}`} className="text-btn">
+                  100% completion: {g.name.toLowerCase()}
+                </Link>
+              ))}
+              {helps.trophies.map((t) => (
+                <Link key={t.id} href={`${TROPHY_PAGE}#${t.id}`} className="text-btn">
+                  Trophy: {t.name}
+                </Link>
+              ))}
+            </div>
+          )}
           <AdSlot variant="sidebar" />
           {related.length > 0 && (
             <div className="card">

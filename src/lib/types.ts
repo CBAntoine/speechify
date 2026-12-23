@@ -9,6 +9,7 @@ export type CategoryId =
   | "vehicle"
   | "mission"
   | "money"
+  | "activity"
   | "story"
   | "service"
   | "tip";
@@ -113,6 +114,57 @@ export interface GamePlace {
   lng: number;
   lat: number;
   radiusKm: number;
+}
+
+/** One thing the game counts toward 100% completion (data/goals.json). */
+export interface Goal {
+  id: string;
+  group: "story" | "jobs" | "explore" | "discover";
+  name: string;
+  /** How many the game asks for, and how many there are. */
+  need: number;
+  of?: number;
+  /** `need` is an amount of dollars. */
+  money?: boolean;
+  /** What it's worth, in percent of the whole game. */
+  weight: number;
+  how: string;
+  /** When it becomes possible, if not from the start. */
+  opens?: string;
+  /** Where the game shows your count. */
+  menu?: string;
+  /** Finds that help, as "<find id>" or "<find id>/<n>". */
+  pins?: string[];
+  /** Sets on our map that hold these one for one: ticking items off there counts here. */
+  counts?: string[];
+  /** Each of `counts` is one, however many spots it has. */
+  whole?: boolean;
+}
+
+/** A PlayStation trophy, which is an achievement on Xbox. */
+export interface Trophy {
+  id: string;
+  name: string;
+  tier: "platinum" | "gold" | "silver" | "bronze";
+  /** Gamerscore on Xbox. */
+  g: number;
+  /** all: for having the others. story: comes with the story. complete: comes along on the way to 100%. people: somebody's story to finish. trip: needs doing on purpose. */
+  kind: "all" | "story" | "complete" | "people" | "trip";
+  how: string;
+  /** The game keeps it hidden until you have it. */
+  hidden?: boolean;
+  opens?: string;
+  /** The 100% goal that brings it along for certain, or "all" for every one of them. */
+  goal?: string;
+  pins?: string[];
+  counts?: string[];
+}
+
+export interface GoalsFile {
+  updatedAt: string;
+  sources: Source[];
+  completion: Goal[];
+  trophies: Trophy[];
 }
 
 /** A real place in Florida that the game borrows, with its own coordinates (not a stand-in). */

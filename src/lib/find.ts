@@ -47,6 +47,7 @@ export function plainText(raw: string): string {
       .replace(/\b(i|you|we|they)'d\b/gi, "$1 would")
       .replace(/\blet's\b/gi, "let us")
       .replace(/n't\b/gi, "nt")
+      .replace(/(\d)\s*%/g, "$1 percent")
       .replace(/&/g, " and "),
   )
     .replace(/\bpay (and|in|an|n)? ?sprays?\b/g, "pay n spray")

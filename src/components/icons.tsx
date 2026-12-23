@@ -13,6 +13,7 @@ export const CATEGORY_GLYPHS: Record<CategoryId, string> = {
     '<path d="M4 16.5v-3.6l1.9-1 1.7-4A2 2 0 0 1 9.4 6.7h5.2a2 2 0 0 1 1.8 1.2l1.7 4 1.9 1v3.6"/><path d="M6 11.9h12M4 16.5h16M8 14.2h.01M16 14.2h.01"/><path d="M5.5 16.5v2M18.5 16.5v2"/>',
   mission: '<path d="M6 21V4"/><path d="M6 5h11l-2.4 3.7L17 12.4H6"/>',
   money: '<rect x="3.5" y="6.5" width="17" height="11" rx="1.8"/><circle cx="12" cy="12" r="2.6"/><path d="M6.6 12h.01M17.4 12h.01"/>',
+  activity: '<path d="M4 7.5h16v3a1.8 1.8 0 0 0 0 3.6v2.9H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14.5 7.5v1.6M14.5 11.5v1.6M14.5 15.4V17"/>',
   story: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10.4 19.5v-5h3.2v5"/>',
   service: '<path d="M5 8.5h14l-1.2 11H6.2z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
   tip: '<path d="M9.2 17.5h5.6M10.2 20.5h3.6"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3.5z"/>',

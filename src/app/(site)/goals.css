@@ -1,0 +1,232 @@
+/* The 100% checklist and the trophy list. Rows, groups and ticks are the guide pages' own (explorer.css). */
+
+/* Your total. It stays in sight, under the header, while you tick things off. */
+.goal-total {
+  position: sticky;
+  top: calc(var(--nav-h) + 10px);
+  z-index: 20;
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 20px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-2);
+  background: var(--surface-strong);
+  backdrop-filter: var(--blur);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+}
+.goal-total__n {
+  font-size: 14px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.goal-total__n strong {
+  margin-right: 4px;
+  font: 700 24px/1 var(--font-display);
+  color: var(--text);
+}
+.goal-total__bar {
+  display: flex;
+  height: 9px;
+}
+.goal-total__bar span {
+  border-radius: 0;
+}
+.goal-total__note {
+  font-size: 13.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.goal-grid {
+  margin-top: 30px;
+}
+/* The list is long: keep the notes beside it, as long as they fit under the total. */
+@media (min-width: 981px) and (min-height: 760px) {
+  .goal-grid > .page__side {
+    position: sticky;
+    top: calc(var(--nav-h) + 86px);
+    align-self: start;
+  }
+}
+.goal {
+  scroll-margin-top: calc(var(--nav-h) + 92px);
+}
+.goal:target {
+  background: linear-gradient(90deg, rgba(255, 79, 154, 0.12), transparent 80%);
+  box-shadow: -14px 0 0 rgba(255, 79, 154, 0.12);
+}
+.goal .tick:disabled {
+  cursor: default;
+}
+.goal__about {
+  margin-top: 12px;
+  font-size: 14.5px;
+  color: var(--text-3);
+}
+.goal__name {
+  font: 700 16px/1.45 var(--font-body);
+  letter-spacing: 0;
+}
+.goal__name span {
+  margin-left: 6px;
+  font: 600 13px/1 var(--font-mono);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.goal__weight {
+  margin-top: 6px;
+  min-width: 44px;
+  text-align: right;
+  font: 600 14px/1 var(--font-mono);
+  color: var(--text-2);
+}
+.goal__count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.goal__count .bar {
+  flex: none;
+  width: 96px;
+}
+.goal__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.hub-row__text > .goal__links {
+  margin: 6px 0 2px;
+}
+.hub-row__text .goal__links a,
+.goal .hub-row__meta a {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.goal .hub-row__meta a {
+  font-size: inherit;
+}
+.hub-row__text .goal__links a:hover,
+.goal .hub-row__meta a:hover {
+  color: var(--text);
+}
+.goal__links summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--teal);
+}
+.goal__links details[open] summary {
+  margin-bottom: 6px;
+}
+.goal__meta {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.cup {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  margin-top: 2px;
+  border-radius: 10px;
+  color: var(--cc);
+  background: color-mix(in srgb, var(--cc) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cc) 34%, transparent);
+}
+.goal-shut > summary {
+  margin-top: 12px;
+  padding: 13px 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.goal-shut > summary:hover {
+  background: var(--surface-3);
+}
+.goal-order {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.goal-order a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.goal-faq {
+  margin-top: 56px;
+}
+.goal-faq > div {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+  color: var(--text-2);
+}
+.goal-faq h3 {
+  margin-bottom: 6px;
+  font: 600 17px/1.4 var(--font-body);
+  letter-spacing: 0;
+  color: var(--text);
+}
+.goal-sources {
+  margin-top: 36px;
+}
+.goal-sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .goal-total {
+    top: calc(var(--nav-h) + 6px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px 14px;
+  }
+  .goal-total__n strong {
+    font-size: 20px;
+  }
+  .goal-total__bar {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  /* The count under the bar says the same as the bar; the switch is worth the space. */
+  .goal-total__note {
+    display: none;
+  }
+  .goal-faq > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .goal {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .goal__weight {
+    min-width: 0;
+  }
+  .cup {
+    width: 28px;
+    height: 28px;
+  }
+  .cup svg {
+    width: 15px;
+    height: 15px;
+  }
+}

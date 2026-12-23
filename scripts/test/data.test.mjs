@@ -10,7 +10,7 @@ const places = read("places.json");
 const tips = read("tips.json");
 const regions = read("regions.json");
 
-const CATEGORIES = ["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle", "mission", "money", "story", "service", "tip"];
+const CATEGORIES = ["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle", "mission", "money", "activity", "story", "service", "tip"];
 const TOPICS = ["money", "police", "combat", "exploration", "vehicles", "settings", "story"];
 const CONFIDENCE = ["confirmed", "reported", "theory"];
 const DATE = /^20\d\d-\d\d-\d\d$/;

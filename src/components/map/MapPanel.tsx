@@ -31,6 +31,8 @@ import { CategoryBadge, ConfidenceBadge } from "@/components/Badges";
 import AdSlot from "@/components/AdSlot";
 import { CodeList } from "@/components/CodeList";
 import { Icon } from "@/components/icons";
+import { useMoveProgress } from "@/components/MoveProgress";
+import { CHECKLIST_PAGE, TROPHY_PAGE, countsToward } from "@/lib/goals";
 import { FEATURES, SITE } from "@/lib/site";
 import ShareButton from "@/components/ShareButton";
 import { shareTextFor } from "@/lib/share";
@@ -315,7 +317,7 @@ function ResultRow({ loc, highlighted, found }: { loc: MapLocation; highlighted:
 function ProgressCard() {
   const found = useProgress((s) => s.found);
   const hideFound = useMapStore((s) => s.hideFound);
-  const [note, setNote] = useState("");
+  const { copy, note } = useMoveProgress();
   const all = overall(found);
   return (
     <div className="progress-card">
@@ -334,16 +336,7 @@ function ProgressCard() {
             <input type="checkbox" checked={hideFound} onChange={(e) => mapStore.setHideFound(e.target.checked)} />
             <span>Hide found</span>
           </label>
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() =>
-              void navigator.clipboard
-                .writeText(progress.link(window.location.origin))
-                .then(() => setNote("Link copied. Open it on your other device."))
-                .catch(() => setNote("Your browser blocked copying."))
-            }
-          >
+          <button type="button" className="text-btn" onClick={copy}>
             Move to another device
           </button>
         </div>
@@ -351,6 +344,10 @@ function ProgressCard() {
         <p>Tap the tick on anything you&apos;ve done. It saves in this browser, no account needed.</p>
       )}
       {note && <p role="status">{note}</p>}
+      <p className="progress-card__lists">
+        <Link href={CHECKLIST_PAGE}>100% checklist</Link>
+        <Link href={TROPHY_PAGE}>Trophies</Link>
+      </p>
     </div>
   );
 }
@@ -430,6 +427,7 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
   const tips = TIPS.filter((t) => t.locationId === loc.id);
   const isFound = found.has(loc.id);
   const set = setTally(loc, found);
+  const helps = countsToward(loc.id);
   const near = isPlaced(loc)
     ? pinsNear([loc.lng, loc.lat], 25)
         .filter((id) => id !== loc.id)
@@ -505,6 +503,23 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
                 </span>
               ))}
             </div>
+          )}
+          {helps.goals.length + helps.trophies.length > 0 && (
+            <>
+              <h3 className="list-heading">Counts toward</h3>
+              <div className="reqs">
+                {helps.goals.map((g) => (
+                  <Link key={g.id} className="req req--goal" href={`${CHECKLIST_PAGE}#${g.id}`}>
+                    <Icon name="list" size={14} /> 100%: {g.name.toLowerCase()}
+                  </Link>
+                ))}
+                {helps.trophies.map((t) => (
+                  <Link key={t.id} className="req req--goal" href={`${TROPHY_PAGE}#${t.id}`}>
+                    <Icon name="trophy" size={14} /> {t.name}
+                  </Link>
+                ))}
+              </div>
+            </>
           )}
           {loc.points && loc.points.length > 0 && set && (
             <>

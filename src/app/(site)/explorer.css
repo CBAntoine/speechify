@@ -468,6 +468,19 @@
   font-size: 12.5px;
   color: var(--text-3);
 }
+.progress-card .progress-card__lists {
+  display: flex;
+  gap: 16px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.progress-card__lists a {
+  color: var(--teal);
+}
+.progress-card__lists a:hover {
+  color: var(--text);
+}
 .plan-hunt {
   display: grid;
   gap: 10px;
@@ -1231,6 +1244,14 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
+}
+.spot-list a {
+  font-weight: 700;
+  color: var(--text);
+  text-decoration-color: var(--line-2);
+}
+.spot-list a:hover {
+  color: var(--pink);
 }
 .spot-list small {
   display: block;

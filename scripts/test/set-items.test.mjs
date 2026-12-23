@@ -33,7 +33,7 @@ const locations = [
 ];
 const DATA = {
   name: "Sol",
-  categories: Object.fromEntries(["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle", "mission", "money", "story", "service", "tip"].map((c) => [c, { label: c, plural: `${c}s` }])),
+  categories: Object.fromEntries(["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle", "mission", "money", "activity", "story", "service", "tip"].map((c) => [c, { label: c, plural: `${c}s` }])),
   regions: [{ id: "vice-city", name: "Vice City", short: "VC", tagline: "Neon.", label: [-80.2, 25.8], description: [], sources: [] }],
   places: [
     { id: "crosstown", name: "Crosstown", type: "neighborhood", parent: "Vice City", region: "vice-city", about: "Inland neighbourhood", lng: -80.205, lat: 25.795, radiusKm: 1.5 },

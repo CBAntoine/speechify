@@ -7,6 +7,7 @@ import { CATEGORIES, LOCATIONS, NEWS, PLACES, REGIONS, TIPS, isPlaced, locationB
 import { formatDistance, formatDuration, haversineM } from "@/lib/geo-utils";
 import { createBrain, type GuideContext, type Plan, type Reply } from "@/lib/guide-brain.ts";
 import { huntLimit } from "@/lib/crew-client";
+import { GOALS } from "@/lib/goals";
 import { mapStore, type RouteState } from "@/lib/map-store";
 import { progress } from "@/lib/progress";
 import { REAL_PAGE, REAL_PLACES, realById, realFocus } from "@/lib/real-life";
@@ -23,6 +24,7 @@ const brain = createBrain({
   places: PLACES,
   categories: CATEGORIES,
   real: REAL_PLACES,
+  goals: GOALS,
 });
 
 export interface Answer {
@@ -84,7 +86,7 @@ async function run(plan: Plan): Promise<Answer> {
     speak: reply.speak ?? reply.text,
     chips: reply.chips ?? [],
     did,
-    link,
+    link: link ?? plan.link,
     hush: plan.act.type === "hush",
   };
 }

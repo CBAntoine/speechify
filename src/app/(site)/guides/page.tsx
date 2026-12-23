@@ -4,6 +4,7 @@ import AdSlot from "@/components/AdSlot";
 import { SectionHead } from "@/components/sections";
 import { Icon } from "@/components/icons";
 import { LOCATIONS, REGIONS, STATS } from "@/lib/data";
+import { CHECKLIST_PAGE, GOALS, TROPHY_PAGE } from "@/lib/goals";
 import { hubColor, hubFinds, hubLede, liveHubs } from "@/lib/hubs";
 import { REAL_PAGE, REAL_PLACES } from "@/lib/real-life";
 
@@ -35,6 +36,18 @@ export default function GuidesPage() {
             <b>{hubFinds(h).length}</b>
           </Link>
         ))}
+        <Link href={CHECKLIST_PAGE} className="guide-card" style={{ "--cc": "#5cffb0" } as React.CSSProperties}>
+          <Icon name="list" size={24} />
+          <strong>100% checklist</strong>
+          <span>Everything the game counts toward 100%, what each thing is worth and your own running total.</span>
+          <b>{GOALS.completion.length}</b>
+        </Link>
+        <Link href={TROPHY_PAGE} className="guide-card" style={{ "--cc": "#ffd166" } as React.CSSProperties}>
+          <Icon name="trophy" size={24} />
+          <strong>Trophies and achievements</strong>
+          <span>How to get every one, sorted by what comes on its own and what needs a special trip.</span>
+          <b>{GOALS.trophies.length}</b>
+        </Link>
         <Link href={REAL_PAGE} className="guide-card" style={{ "--cc": "#ffffff" } as React.CSSProperties}>
           <Icon name="camera" size={24} />
           <strong>Real-life locations</strong>

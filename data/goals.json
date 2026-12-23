@@ -1,0 +1,1098 @@
+{
+ "updatedAt": "2026-12-23",
+ "sources": [
+  {
+   "label": "PowerPyx: 100% completion checklist",
+   "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+   "date": "2026-11-30"
+  },
+  {
+   "label": "GTABase: 100% completion guide",
+   "url": "https://www.gtabase.com/articles/gta-6/gta-6-100-completion-guide-interactive-checklist",
+   "date": "2026-12-19"
+  },
+  {
+   "label": "PowerPyx: trophy guide and roadmap",
+   "url": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/",
+   "date": "2026-12-17"
+  },
+  {
+   "label": "GTABase: trophy and achievement list",
+   "url": "https://www.gtabase.com/articles/gta-6/gta-6-achievements-trophies-list-ps5-xbox-series",
+   "date": "2026-12-09"
+  }
+ ],
+ "completion": [
+  {
+   "id": "story",
+   "group": "story",
+   "name": "Finish the story",
+   "need": 1,
+   "weight": 50,
+   "how": "Play all five chapters to the end. That's half of everything done, and it's when the game first shows you its own list. Whatever you did on the way already counts.",
+   "menu": "Progress > Stats > 100% Completion"
+  },
+  {
+   "id": "optional-tasks",
+   "group": "jobs",
+   "name": "Optional missions",
+   "need": 100,
+   "weight": 6,
+   "how": "Purple icons, and black icons with pink letters. Car deliveries for Moses and Randy, Tyrone's labs, meditations and strangers all count, so you'll pass 100 without trying.",
+   "pins": [
+    "moses-car-sales",
+    "randys-wish-list",
+    "kitty-litter-lab-locations",
+    "missing-tourists"
+   ]
+  },
+  {
+   "id": "gang-operations",
+   "group": "jobs",
+   "name": "Gang operations",
+   "need": 39,
+   "of": 39,
+   "weight": 3,
+   "how": "Hit every gang hideout and take every key valuable inside. The map icon tells you how many there are. Miss one and you can go back, but it takes a long time to fill up again.",
+   "menu": "Progress > Gangs",
+   "pins": [
+    "hideouts-kingfishers",
+    "hideouts-kolt-associates",
+    "hideouts-m7",
+    "hideouts-la-polilla-negra",
+    "hideouts-final-chapter",
+    "hideouts-san4san",
+    "hideouts-ptt-youngins",
+    "hideouts-guardia-brothers",
+    "hideouts-vice-city-independents",
+    "hideouts-countryside-independents"
+   ]
+  },
+  {
+   "id": "bank-jobs",
+   "group": "jobs",
+   "name": "Bank jobs",
+   "need": 22,
+   "of": 22,
+   "weight": 2,
+   "how": "Empty the cash drawer and the safe at every bank. The eight big ones need their vault done too.",
+   "opens": "Chapter 3, after Credit Check",
+   "menu": "Map > Robberies > Bank Jobs",
+   "pins": [
+    "banks-and-payday-loans",
+    "bank-vaults"
+   ]
+  },
+  {
+   "id": "payday-loans",
+   "group": "jobs",
+   "name": "Payday loan stores",
+   "need": 7,
+   "of": 7,
+   "weight": 2,
+   "how": "Aim at the clerk, take the cash from the counter, then do the safe in the back room.",
+   "opens": "Chapter 3, after Credit Check",
+   "menu": "Map > Robberies > Payday Loans",
+   "pins": [
+    "banks-and-payday-loans"
+   ]
+  },
+  {
+   "id": "smash-and-grabs",
+   "group": "jobs",
+   "name": "Pawn shops and jewelry stores",
+   "need": 34,
+   "of": 35,
+   "weight": 2,
+   "how": "Rob each one once. Do the safe in the back as well as the glass cases, or the store may not count.",
+   "opens": "Chapter 2 for pawn shops, Chapter 3 for jewelry stores",
+   "menu": "Map > Robberies > Smash 'N' Grabs",
+   "pins": [
+    "pawn-and-jewelry-stores"
+   ]
+  },
+  {
+   "id": "stick-ups",
+   "group": "jobs",
+   "name": "Store stick-ups",
+   "need": 50,
+   "of": 91,
+   "weight": 2,
+   "how": "Convenience stores, liquor stores and fast food. Aim at the clerk, take the money and go. It has to be 50 different ones.",
+   "menu": "Map > Robberies > Stick Ups",
+   "pins": [
+    "store-stick-ups"
+   ]
+  },
+  {
+   "id": "narcotics",
+   "group": "jobs",
+   "name": "Narcotics sold",
+   "need": 100000,
+   "money": true,
+   "weight": 2,
+   "how": "Sell what you find in gang hideouts and inside cocaine flamingos. Clear those two lists and you're there.",
+   "pins": [
+    "where-to-sell-stolen-goods",
+    "cocaine-flamingos"
+   ]
+  },
+  {
+   "id": "jewelry",
+   "group": "jobs",
+   "name": "Jewelry sold",
+   "need": 100000,
+   "money": true,
+   "weight": 2,
+   "how": "Rob the jewelry stores and sell the lot. Yasmani pays the most.",
+   "pins": [
+    "where-to-sell-stolen-goods",
+    "pawn-and-jewelry-stores"
+   ]
+  },
+  {
+   "id": "marked-bills",
+   "group": "jobs",
+   "name": "Marked bills sold",
+   "need": 250000,
+   "money": true,
+   "weight": 2,
+   "how": "This is the money from banks and payday loan stores. One big vault can hold up to $205,000 on its own.",
+   "opens": "Chapter 3, after Credit Check",
+   "pins": [
+    "where-to-sell-stolen-goods",
+    "bank-vaults"
+   ]
+  },
+  {
+   "id": "vaults",
+   "group": "jobs",
+   "name": "Big bank vaults",
+   "need": 8,
+   "of": 8,
+   "weight": 2,
+   "how": "Follow an armored van to a big bank and get in while the guard has the vault open. Bring your partner to carry a second bag, and expect four stars.",
+   "opens": "Chapter 4, after That's Where The Money Is…",
+   "pins": [
+    "bank-vaults"
+   ]
+  },
+  {
+   "id": "vehicles-sold",
+   "group": "jobs",
+   "name": "Stolen vehicles sold",
+   "need": 200000,
+   "money": true,
+   "weight": 2,
+   "how": "Randy pays $35,000 or more for a wish list car in perfect shape, so his list covers this. Moses and any Pay 'n' Spray buy the cheaper ones.",
+   "opens": "Chapter 2, after Moses",
+   "pins": [
+    "randys-wish-list",
+    "moses-car-sales",
+    "pay-n-spray-locations"
+   ]
+  },
+  {
+   "id": "kenton-sets",
+   "group": "explore",
+   "name": "Kenton's treasure sets",
+   "need": 5,
+   "of": 7,
+   "weight": 1,
+   "how": "Dive at the chests Kenton marks, dig with the metal detector and bring it all back to him. He goes quiet after Chapter 1 and gets in touch again later.",
+   "menu": "Progress > Characters > Kenton Rees",
+   "pins": [
+    "kenton-shipwreck-treasures"
+   ]
+  },
+  {
+   "id": "card-sets",
+   "group": "explore",
+   "name": "Collectible card sets",
+   "need": 15,
+   "of": 18,
+   "weight": 1,
+   "how": "There are 480 cards, with 18 to 36 in each set. Some turn up in more than one place.",
+   "menu": "Progress > Collections > Collectible Cards",
+   "pins": [
+    "collectible-cards"
+   ]
+  },
+  {
+   "id": "waink-spots",
+   "group": "explore",
+   "name": "WAiNK spots scanned",
+   "need": 100,
+   "of": 108,
+   "weight": 1,
+   "how": "31 landmarks, 35 curiosities, 23 sculptures, 15 No Flusher tags and 4 Peewees billboards. Walk when you're close: your phone only tells you about one when you're on foot.",
+   "menu": "Progress > Collections > WAiNK Locations",
+   "pins": [
+    "waink-landmarks-sculptures",
+    "waink-curiosities",
+    "peewees-billboards",
+    "no-flusher-tags"
+   ]
+  },
+  {
+   "id": "underwater",
+   "group": "explore",
+   "name": "Underwater discoveries",
+   "need": 33,
+   "of": 33,
+   "weight": 1,
+   "how": "Every wreck and reef on the list. All seven of Kenton's sets cover them, so don't stop at five.",
+   "menu": "Progress > Collections > Exploration",
+   "pins": [
+    "kenton-shipwreck-treasures"
+   ],
+   "counts": [
+    "underwater-discoveries"
+   ]
+  },
+  {
+   "id": "reading",
+   "group": "explore",
+   "name": "Magazines, books and comics",
+   "need": 30,
+   "of": 34,
+   "weight": 1,
+   "how": "27 things to read, plus seven book swaps. A second copy of the same one doesn't count.",
+   "menu": "Progress > Collections > Exploration",
+   "pins": [
+    "starlet-motel-pickups",
+    "off-the-hook-magazine"
+   ]
+  },
+  {
+   "id": "meditations",
+   "group": "explore",
+   "name": "Meditations",
+   "need": 15,
+   "of": 18,
+   "weight": 1,
+   "how": "Bring your partner. Jason and Lucia each count at every spot, which is how you get to 18.",
+   "menu": "Progress > Collections > Exploration",
+   "pins": [
+    "meditation-spots"
+   ]
+  },
+  {
+   "id": "flamingos",
+   "group": "explore",
+   "name": "Cocaine flamingos",
+   "need": 100,
+   "of": 125,
+   "weight": 1,
+   "how": "Shoot the ones with a black and white beak. A yellow and black beak is just a garden ornament.",
+   "menu": "Progress > Collections > Exploration",
+   "counts": [
+    "cocaine-flamingos"
+   ]
+  },
+  {
+   "id": "playlists",
+   "group": "explore",
+   "name": "Hidden playlists",
+   "need": 2,
+   "of": 2,
+   "weight": 1,
+   "how": "Scan the posters that unlock them: one inside The Vault, and four for the Sniper of LaPerle mixtape.",
+   "menu": "Progress > Collections > Exploration",
+   "counts": [
+    "the-vault-playlist",
+    "sniper-of-laperle-playlist"
+   ],
+   "whole": true
+  },
+  {
+   "id": "styles",
+   "group": "explore",
+   "name": "Discovered styles",
+   "need": 70,
+   "of": 79,
+   "weight": 1,
+   "how": "Hair, beards, makeup and tattoos scanned from magazines, plus luxury watches. Any 70 will do.",
+   "menu": "Progress > Collections > Discovered Styles",
+   "counts": [
+    "hairstyle-magazines",
+    "jason-facial-hair-magazines",
+    "lucia-makeup-magazines",
+    "tattoo-magazines",
+    "luxury-watches"
+   ]
+  },
+  {
+   "id": "races",
+   "group": "explore",
+   "name": "Races won",
+   "need": 30,
+   "of": 40,
+   "weight": 1,
+   "how": "Win 30 different ones. Their blue icons show up when you're within about 100 meters.",
+   "menu": "Progress > Activities > Racing",
+   "pins": [
+    "yago-street-racer"
+   ]
+  },
+  {
+   "id": "race-challenges",
+   "group": "explore",
+   "name": "Race challenge golds",
+   "need": 10,
+   "of": 13,
+   "weight": 1,
+   "how": "Thirteen challenges against a time or a score. Take gold in the ten you like best.",
+   "menu": "Progress > Activities > Race Challenges"
+  },
+  {
+   "id": "shooting-range",
+   "group": "explore",
+   "name": "Shooting range golds",
+   "need": 42,
+   "of": 42,
+   "weight": 1,
+   "how": "Gold in every challenge at both ranges: 24 at Rodgers Ranch and 18 at Griffin. Buy the $5 waiver from the clerk first.",
+   "menu": "Progress > Activities > Shooting Ranges",
+   "pins": [
+    "rodgers-ranch-shooting-range"
+   ]
+  },
+  {
+   "id": "video-games",
+   "group": "explore",
+   "name": "Video games played",
+   "need": 4,
+   "of": 4,
+   "weight": 1,
+   "how": "Three are on the TV at home. The fourth, Bang For Your Buck, is on arcade machines around the state. You only have to start each one.",
+   "menu": "Progress > Activities > Games"
+  },
+  {
+   "id": "pool",
+   "group": "explore",
+   "name": "Pool players beaten",
+   "need": 5,
+   "of": 7,
+   "weight": 1,
+   "how": "Seven of them wait in bars, taverns and cafes. Beat any five.",
+   "menu": "Progress > Activities > Sports"
+  },
+  {
+   "id": "mini-golf",
+   "group": "explore",
+   "name": "Mini golf courses",
+   "need": 2,
+   "of": 3,
+   "weight": 1,
+   "how": "Play a round at two out of King Gator, Frontier and Dino Golf. The two big golf courses don't count.",
+   "menu": "Progress > Activities > Sports"
+  },
+  {
+   "id": "hoops",
+   "group": "explore",
+   "name": "Basketball hoops",
+   "need": 90,
+   "of": 100,
+   "weight": 1,
+   "how": "Score once at 90 different hoops. Each one has a ball next to it.",
+   "menu": "Map > Exploration > Points of Interest",
+   "pins": [
+    "basketball-hoops"
+   ]
+  },
+  {
+   "id": "drones",
+   "group": "explore",
+   "name": "Drone races",
+   "need": 42,
+   "of": 42,
+   "weight": 1,
+   "how": "Fourteen places with three races each. Beat the target time in the first two. The third only has to be finished.",
+   "menu": "Map > Activities > Top Fun Drones"
+  },
+  {
+   "id": "stunts",
+   "group": "explore",
+   "name": "Stunts",
+   "need": 300,
+   "of": 397,
+   "weight": 1,
+   "how": "Any mix of 130 ramp jumps, 202 flights under bridges, 40 knife flights between buildings and 25 base jumps. Bridges go fastest.",
+   "menu": "Map > Exploration > Stunt Spots"
+  },
+  {
+   "id": "challenges",
+   "group": "explore",
+   "name": "Challenges",
+   "need": 70,
+   "of": 80,
+   "weight": 1,
+   "how": "Eight groups of ten, open from the start. Leave them for last: plenty finish themselves, and you can skip ten.",
+   "menu": "Progress > Challenges"
+  },
+  {
+   "id": "target-decks",
+   "group": "explore",
+   "name": "Bret's target decks",
+   "need": 15,
+   "of": 15,
+   "weight": 1,
+   "how": "Hunting jobs for Bret Vogel, as Jason only. One clean shot keeps the animal worth something.",
+   "opens": "Chapter 2, after Coffee Break",
+   "menu": "Map > Activities > Target Deck",
+   "pins": [
+    "bret-vogel-hunting",
+    "bret-unique-animals"
+   ]
+  },
+  {
+   "id": "vehicles-scanned",
+   "group": "discover",
+   "name": "Vehicles scanned",
+   "need": 200,
+   "of": 277,
+   "weight": 1,
+   "how": "Stand by a busy road and scan the traffic with the WAiNK app. Boats and aircraft count. The 280 one-off standout cars don't.",
+   "menu": "Progress > Vehicles"
+  },
+  {
+   "id": "weapons",
+   "group": "discover",
+   "name": "Weapons held",
+   "need": 50,
+   "of": 66,
+   "weight": 1,
+   "how": "Hold each gun, blade or explosive once. Gun stores marked Expanded sell the full range, and enemies drop the rest.",
+   "menu": "Progress > Weapons",
+   "pins": [
+    "gun-stores-unique-weapons"
+   ]
+  },
+  {
+   "id": "animals",
+   "group": "discover",
+   "name": "Animals studied",
+   "need": 100,
+   "of": 255,
+   "weight": 1,
+   "how": "Look at each one through binoculars until it's logged. No hunting needed. Every breed of dog and cat counts, and so do fish if you swim up to them.",
+   "menu": "Progress > Animals",
+   "pins": [
+    "all-fish-species"
+   ]
+  }
+ ],
+ "trophies": [
+  {
+   "id": "platinum",
+   "name": "Vice Got a Price!",
+   "tier": "platinum",
+   "g": 0,
+   "kind": "all",
+   "how": "Earn all the others. On Xbox it's an achievement worth no points."
+  },
+  {
+   "id": "just-like-paradise",
+   "name": "Just Like Paradise",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "story",
+   "how": "Finish Gone Fishing, near the start of Chapter 1.",
+   "hidden": true
+  },
+  {
+   "id": "paradise-lost",
+   "name": "Paradise Lost",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "story",
+   "how": "Finish Chapter 1. It turns up after the first mission of Chapter 2.",
+   "hidden": true
+  },
+  {
+   "id": "drug-money",
+   "name": "T**s Ass Drug Money",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "story",
+   "how": "Finish Chapter 2. It turns up as Chapter 3 begins.",
+   "hidden": true
+  },
+  {
+   "id": "vice-city-baby",
+   "name": "Vice City, Baby!",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "story",
+   "how": "Finish Chapter 3. It turns up after the first two missions of Chapter 4.",
+   "hidden": true
+  },
+  {
+   "id": "top-of-the-world",
+   "name": "Top Of The World, Ma",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "story",
+   "how": "Finish Chapter 4.",
+   "hidden": true
+  },
+  {
+   "id": "when-to-get-off",
+   "name": "You Gotta Know When to Get Off",
+   "tier": "gold",
+   "g": 50,
+   "kind": "story",
+   "how": "Finish the last mission. You can keep playing afterwards.",
+   "hidden": true
+  },
+  {
+   "id": "trust",
+   "name": "Trust",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "story",
+   "how": "Finish Breakfast Run in Chapter 2.",
+   "hidden": true
+  },
+  {
+   "id": "break-the-bank",
+   "name": "Break the Bank",
+   "tier": "bronze",
+   "g": 25,
+   "kind": "story",
+   "how": "Finish The Cartel Heist in Chapter 3.",
+   "hidden": true
+  },
+  {
+   "id": "family-matters",
+   "name": "Family Matters",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "story",
+   "how": "Finish Child's Play in Chapter 4.",
+   "hidden": true
+  },
+  {
+   "id": "dwnfall",
+   "name": "DWNFALL",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "story",
+   "how": "Finish Headliners in Chapter 4.",
+   "hidden": true
+  },
+  {
+   "id": "hi-jacked",
+   "name": "Hi-Jacked",
+   "tier": "bronze",
+   "g": 25,
+   "kind": "story",
+   "how": "Finish VCIA Takedown in Chapter 4.",
+   "hidden": true
+  },
+  {
+   "id": "snow-storm",
+   "name": "Snow Storm",
+   "tier": "bronze",
+   "g": 25,
+   "kind": "story",
+   "how": "Finish Operation Savage Glory in Chapter 5.",
+   "hidden": true
+  },
+  {
+   "id": "a-long-road",
+   "name": "A Long Road",
+   "tier": "gold",
+   "g": 100,
+   "kind": "complete",
+   "how": "Reach 100% completion. Everything on the checklist can still be done after the story.",
+   "goal": "all"
+  },
+  {
+   "id": "cunning-stunts",
+   "name": "Cunning Stunts",
+   "tier": "silver",
+   "g": 40,
+   "kind": "complete",
+   "how": "Do 250 stunts, in any mix. 100% wants 300, so keep going.",
+   "goal": "stunts"
+  },
+  {
+   "id": "master-of-none",
+   "name": "Master of None",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "complete",
+   "how": "Try nine kinds of activity once: fishing, hunting, golf, a shooting range, pool, basketball, a video game, winning a race and stunts. Do one of each kind of stunt to be safe."
+  },
+  {
+   "id": "the-shootist",
+   "name": "The Shootist",
+   "tier": "silver",
+   "g": 40,
+   "kind": "complete",
+   "how": "Get gold in all 42 shooting range challenges.",
+   "goal": "shooting-range",
+   "pins": [
+    "rodgers-ranch-shooting-range"
+   ]
+  },
+  {
+   "id": "top-fun",
+   "name": "Top Fun",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "complete",
+   "how": "Win a drone race at all 14 locations. One win at each is enough here.",
+   "goal": "drones"
+  },
+  {
+   "id": "earn-cash-not-kudos",
+   "name": "Earn Cash, Not Kudos",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "complete",
+   "how": "Win 20 different races. Winning the same one twice doesn't count.",
+   "goal": "races",
+   "pins": [
+    "yago-street-racer"
+   ]
+  },
+  {
+   "id": "fair-game",
+   "name": "Fair Game",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "complete",
+   "how": "As Jason, hunt one of Bret's unique animals. The last three target decks have them, or go after any of the nine he tips you off about: photograph it and call him.",
+   "hidden": true,
+   "opens": "Chapter 2, after Coffee Break",
+   "goal": "target-decks",
+   "pins": [
+    "bret-unique-animals",
+    "bret-vogel-hunting"
+   ]
+  },
+  {
+   "id": "dont-touch-my-deck",
+   "name": "Don't Touch My Deck",
+   "tier": "silver",
+   "g": 30,
+   "kind": "complete",
+   "how": "Finish any three card sets out of 18.",
+   "goal": "card-sets",
+   "pins": [
+    "collectible-cards"
+   ]
+  },
+  {
+   "id": "you-wainker",
+   "name": "You WAiNKer!",
+   "tier": "silver",
+   "g": 30,
+   "kind": "complete",
+   "how": "Scan 100 WAiNK spots, exactly what 100% asks for.",
+   "goal": "waink-spots",
+   "pins": [
+    "waink-landmarks-sculptures",
+    "waink-curiosities",
+    "peewees-billboards",
+    "no-flusher-tags"
+   ]
+  },
+  {
+   "id": "one-last-thing",
+   "name": "One Last Thing",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "complete",
+   "how": "Finish 50 of the 80 challenges.",
+   "goal": "challenges"
+  },
+  {
+   "id": "hot-together",
+   "name": "Hot Together",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "complete",
+   "how": "Get four stars with your partner beside you, then lose the police. Vault jobs always bring four stars, so it often comes with them. The train tunnel north of Ambrosia is a good place to shake them off.",
+   "opens": "Chapter 2, after Coffee Break",
+   "pins": [
+    "bank-vaults"
+   ]
+  },
+  {
+   "id": "whip-it-good",
+   "name": "Whip It Good",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "complete",
+   "how": "Scan 100 different vehicles. You don't have to drive them.",
+   "goal": "vehicles-scanned"
+  },
+  {
+   "id": "maximum-withdrawal",
+   "name": "Maximum Withdrawal",
+   "tier": "silver",
+   "g": 40,
+   "kind": "complete",
+   "how": "Rob five of the eight big vaults and get away each time.",
+   "opens": "Chapter 4, after That's Where The Money Is…",
+   "goal": "vaults",
+   "pins": [
+    "bank-vaults"
+   ]
+  },
+  {
+   "id": "classic-blitz-play",
+   "name": "A Classic Blitz Play",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "complete",
+   "how": "Rob an armored truck and get away. A vault job counts. Or box a truck in, stick a bomb on its back doors and blow them open.",
+   "goal": "vaults",
+   "pins": [
+    "bank-vaults"
+   ]
+  },
+  {
+   "id": "pest-control",
+   "name": "Pest Control",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "complete",
+   "how": "Rob one hideout from each of the nine gangs.",
+   "goal": "gang-operations",
+   "pins": [
+    "hideouts-kingfishers",
+    "hideouts-kolt-associates",
+    "hideouts-m7",
+    "hideouts-la-polilla-negra",
+    "hideouts-final-chapter",
+    "hideouts-san4san",
+    "hideouts-ptt-youngins",
+    "hideouts-guardia-brothers"
+   ]
+  },
+  {
+   "id": "lets-go-bowling",
+   "name": "Let's Go Bowling",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "complete",
+   "how": "Take three things from Kingpin Bowling: the watch in the southeast office, the Gutterball shotgun in the northeast corner and whatever's in the safe. Then lose the police. It's fine to do it over two visits.",
+   "hidden": true,
+   "opens": "Chapter 2",
+   "pins": [
+    "kingpin-bowling-safe"
+   ]
+  },
+  {
+   "id": "dime-on-the-dollar",
+   "name": "Dime on the Dollar",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "complete",
+   "how": "Sell $250,000 of marked bills in total, the same amount 100% asks for.",
+   "opens": "Chapter 3, after Credit Check",
+   "goal": "marked-bills",
+   "pins": [
+    "where-to-sell-stolen-goods"
+   ]
+  },
+  {
+   "id": "actions-speak-louder",
+   "name": "Actions Speak Louder",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "complete",
+   "how": "Do 500 things that change your criminal profile. It comes on its own. Stay away from the Irredeemable profile, though: once you have it, it's for good.",
+   "hidden": true
+  },
+  {
+   "id": "strangers-and-freaks",
+   "name": "Strangers & Freaks",
+   "tier": "silver",
+   "g": 30,
+   "kind": "people",
+   "how": "Finish eight strangers' stories. These all count: Kirk, Kyle, Alvan, Yago, Pilot Pete, Dr. Merle, Freddie and Papa Audacity. PowerPyx says the Dodos protesters do too. 100% doesn't need any of them.",
+   "pins": [
+    "skunk-ape-mr-mangrove",
+    "kyle-mckittrick-farm",
+    "missing-tourists",
+    "yago-street-racer",
+    "pilot-pete-deliveries",
+    "the-final-flush",
+    "freddies-bunker",
+    "papa-audacity-coin"
+   ]
+  },
+  {
+   "id": "baited-my-tackle",
+   "name": "Baited My Tackle",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "people",
+   "how": "Beat Cal at fishing. After you meet him in Feng Shui he sends a text, and a purple icon appears in the water west of Key Lento.",
+   "opens": "Chapter 1, after Feng Shui",
+   "pins": [
+    "cals-record-fish-dares"
+   ]
+  },
+  {
+   "id": "road-to-rehabilitation",
+   "name": "Road to Rehabilitation",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "people",
+   "how": "Finish Andy's story as Lucia. It starts with a text from Belville and ends with Puff Puff Pass.",
+   "hidden": true,
+   "opens": "Chapter 3",
+   "pins": [
+    "andy-cellerica-missions"
+   ]
+  },
+  {
+   "id": "no-boat-accident",
+   "name": "This Was No Boat Accident",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "people",
+   "how": "Finish Kenton's story. After his dives he has one more quest, Maritime Dispute, which only seems to show up from Chapter 3.",
+   "hidden": true,
+   "opens": "Chapter 1, after Island Dreams",
+   "pins": [
+    "kenton-shipwreck-treasures"
+   ]
+  },
+  {
+   "id": "the-lone-rider",
+   "name": "The Lone Rider",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "people",
+   "how": "Finish Billy's five jobs. They start at the Thrillbilly Mud Club in Kelly County, and the last one is Hometown Heroes.",
+   "hidden": true,
+   "opens": "Chapter 2, after Coffee Break"
+  },
+  {
+   "id": "supply-and-demand",
+   "name": "Supply & Demand",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "people",
+   "how": "Bring Randy the 16 cars on his wish list and do his special orders until Delivery Day.",
+   "hidden": true,
+   "opens": "Chapter 3, after Clonin' Keys, Makin' Gs",
+   "pins": [
+    "randys-wish-list"
+   ]
+  },
+  {
+   "id": "spin-on-this",
+   "name": "Spin On This!",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "people",
+   "how": "As Jason, wreck 15 Kitty Litter labs for Tyrone, then do his last job.",
+   "hidden": true,
+   "opens": "Chapter 3, after Here, Kitty Kitty",
+   "pins": [
+    "kitty-litter-lab-locations"
+   ]
+  },
+  {
+   "id": "ten-pin",
+   "name": "Ten Pin",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "trip",
+   "how": "On any bike, kick ten people over within 60 seconds. Crowded streets like the ones along Ocean Beach make it easy.",
+   "hidden": true
+  },
+  {
+   "id": "the-truth-is-out-there",
+   "name": "The Truth Is Out There",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "trip",
+   "how": "Alone and after 2 AM, look for a parked car with flashing lights on the road northwest of the Starlet Motel. Follow the path into the woods, then help the driver back to her car. If the car isn't there, drive off and come back.",
+   "hidden": true,
+   "pins": [
+    "alien-ufo-questline"
+   ]
+  },
+  {
+   "id": "catch-me-if-you-can",
+   "name": "Catch Me If You Can",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "trip",
+   "how": "Steal a passenger jet that's parked at a gate at Vice City International, not one out on the airfield, and fly it a kilometer away. Gates E3 and E4 are the easiest: drive through the fence and take the stairs next to the boarding bridge.",
+   "hidden": true,
+   "pins": [
+    "airports-and-airstrips/5"
+   ]
+  },
+  {
+   "id": "challenging-tank",
+   "name": "Challenging Tank",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "trip",
+   "how": "Steal a tank from Mile Zero Air Station, at the south end of the base, and shoot some enemies with it.",
+   "hidden": true,
+   "pins": [
+    "airports-and-airstrips/1"
+   ]
+  },
+  {
+   "id": "capital-offense",
+   "name": "Capital Offense",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "trip",
+   "how": "Steal the blue Banshee from the car showroom in the south of Vice City and drive it straight out through the window. No other car counts.",
+   "hidden": true,
+   "opens": "Chapter 3, after Clonin' Keys, Makin' Gs"
+  },
+  {
+   "id": "in-the-beginning",
+   "name": "In The Beginning…",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "trip",
+   "how": "Go to the Ocean View Rooftop Bar on Ocean Beach, order an Apple Martini and drink it standing at the bar.",
+   "hidden": true
+  },
+  {
+   "id": "bad-luck-i-guess",
+   "name": "Bad Luck, I Guess",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "trip",
+   "how": "Go back to the Payday Loans in Little Cuba as Lucia, on her own. Rob it and run: it only counts if you get away on foot.",
+   "hidden": true,
+   "opens": "Chapter 3, after Credit Check",
+   "pins": [
+    "banks-and-payday-loans/2"
+   ]
+  },
+  {
+   "id": "sneakthief",
+   "name": "Sneakthief",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "trip",
+   "how": "Rob a jewelry store without being seen. Open the back door with the Snap Gun, find the note with the safe code, and switch off the alarm and the cameras. Richardson Jewelry & Diamonds is a good one.",
+   "opens": "Chapter 3, after Yasmani's Jewelry Jobs",
+   "pins": [
+    "pawn-and-jewelry-stores/1"
+   ]
+  },
+  {
+   "id": "retail-therapy",
+   "name": "Retail Therapy",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "trip",
+   "how": "With your partner, rob three stores in a row while the police are after you. The three jewelry stores in the north of Vice City are close together. If nothing happens after the third, do a fourth.",
+   "opens": "Chapter 2, after Coffee Break",
+   "pins": [
+    "pawn-and-jewelry-stores"
+   ]
+  },
+  {
+   "id": "gunslinger",
+   "name": "Gunslinger",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "trip",
+   "how": "Take down five enemies in one go of Combat Focus. Gang members count; police and soldiers don't. The bikers at Irons Building Supply bunch up nicely when you shoot from the roof.",
+   "pins": [
+    "hideouts-final-chapter/0"
+   ]
+  },
+  {
+   "id": "goodtime-state",
+   "name": "The Goodtime State",
+   "tier": "bronze",
+   "g": 20,
+   "kind": "trip",
+   "how": "Clear the fog off the whole map. It's quickest from a plane, flying over every dark patch.",
+   "pins": [
+    "airports-and-airstrips"
+   ]
+  },
+  {
+   "id": "positive-mental-attitude",
+   "name": "Positive Mental Attitude",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "trip",
+   "how": "Meditate at every spot with both Jason and Lucia, 18 in all. 100% only needs 15.",
+   "pins": [
+    "meditation-spots"
+   ]
+  },
+  {
+   "id": "personal-best",
+   "name": "Personal Best",
+   "tier": "bronze",
+   "g": 5,
+   "kind": "trip",
+   "how": "Max out strength for both Jason and Lucia. Work out together and you both get stronger.",
+   "hidden": true,
+   "opens": "Chapter 2, after Coffee Break",
+   "pins": [
+    "gyms-and-fitness"
+   ]
+  },
+  {
+   "id": "stick-fiddler",
+   "name": "Stick Fiddler",
+   "tier": "bronze",
+   "g": 10,
+   "kind": "trip",
+   "how": "Play one video game all the way to the end. Three are on the TV at home, and Bang For Your Buck is on arcade machines."
+  },
+  {
+   "id": "little-boxes",
+   "name": "Little Boxes",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "trip",
+   "how": "Buy all eight garages that are for sale, about $160,000 in total.",
+   "opens": "Chapter 2, after Daily Driver",
+   "counts": [
+    "garages-for-sale"
+   ]
+  },
+  {
+   "id": "on-the-spot",
+   "name": "On the Spot",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "trip",
+   "how": "Register ten stolen vehicles in the Scooter Bros app. Each one needs a parking space and costs money, so use cheap cars and bikes.",
+   "opens": "Chapter 2, after Moses",
+   "pins": [
+    "moses-car-sales",
+    "garages-for-sale"
+   ]
+  },
+  {
+   "id": "treat-yo-self",
+   "name": "Treat Yo Self",
+   "tier": "bronze",
+   "g": 15,
+   "kind": "trip",
+   "how": "Spend $100,000 in shops in total. Guns, car parts and tattoos add up fastest.",
+   "pins": [
+    "gun-stores-unique-weapons",
+    "mod-shops"
+   ]
+  }
+ ]
+}

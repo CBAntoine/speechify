@@ -9,16 +9,19 @@ import RouteCard from "./RouteCard";
 import VoiceGuide from "@/components/voice/VoiceGuide";
 import { CATEGORIES, locationById, regionById } from "@/lib/data";
 import { mapStore, useCamera, useMapStore } from "@/lib/map-store";
+import { pointKey } from "@/lib/point-key";
 import { progress } from "@/lib/progress";
 import { peekProgress } from "@/lib/progress-all";
 import { realById, realFocus } from "@/lib/real-life";
 import { FEATURES } from "@/lib/site";
+import { setItems, showItem } from "@/lib/spots";
 import type { CategoryId } from "@/lib/types";
 import { Icon } from "@/components/icons";
 
-/** Deep links: /?loc=<id>, /?region=<id>, /?cat=<type> or /?real=<id> on load; a selection keeps the URL shareable. */
+/** Deep links: /?loc=<id> (&spot=<n> for one item of a set), /?region=<id>, /?cat=<type> or /?real=<id> on load; a selection keeps the URL shareable. */
 function useUrlSync() {
   const selectedId = useMapStore((s) => s.selectedId);
+  const selectedItem = useMapStore((s) => s.selectedItem);
   const selectedRegion = useMapStore((s) => s.selectedRegion);
   const realId = useMapStore((s) => s.place?.realId);
   useEffect(() => {
@@ -31,7 +34,9 @@ function useUrlSync() {
       mapStore.setFilters({ categories: [cat as CategoryId] });
       mapStore.setSheet(true);
     }
-    if (loc && locationById(loc)) mapStore.selectLocation(loc);
+    const item = loc && params.get("spot") ? setItems.byKey(pointKey(loc, Number(params.get("spot")))) : null;
+    if (item) showItem(item);
+    else if (loc && locationById(loc)) mapStore.selectLocation(loc);
     else if (region && regionById(region)) mapStore.selectRegion(region as NonNullable<ReturnType<typeof regionById>>["id"]);
     else if (real) {
       const place = realById(real);
@@ -41,14 +46,17 @@ function useUrlSync() {
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.delete("loc");
+    url.searchParams.delete("spot");
     url.searchParams.delete("region");
     url.searchParams.delete("cat");
     url.searchParams.delete("real");
-    if (selectedId) url.searchParams.set("loc", selectedId);
-    else if (selectedRegion) url.searchParams.set("region", selectedRegion);
+    if (selectedId) {
+      url.searchParams.set("loc", selectedId);
+      if (selectedItem != null) url.searchParams.set("spot", String(selectedItem));
+    } else if (selectedRegion) url.searchParams.set("region", selectedRegion);
     else if (realId) url.searchParams.set("real", realId);
     if (url.toString() !== window.location.href) window.history.replaceState(null, "", url);
-  }, [selectedId, selectedRegion, realId]);
+  }, [selectedId, selectedItem, selectedRegion, realId]);
 }
 
 /** /?progress=CODE carries finds over from another device. Asks first: links get shared. */
@@ -65,10 +73,10 @@ function ProgressImport() {
   }, []);
   if (!incoming) return null;
   return (
-    <div className="toast" role="alertdialog" aria-label="Add finds from another device">
+    <div className="toast" role="alertdialog" aria-label="Add ticks from another device">
       <p>
         <strong>
-          {incoming.fresh} {incoming.fresh === 1 ? "find" : "finds"} from another device.
+          {incoming.fresh} {incoming.fresh === 1 ? "tick" : "ticks"} from another device.
         </strong>{" "}
         Add them to this one?
       </p>

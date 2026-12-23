@@ -90,6 +90,15 @@ export const HUBS: Hub[] = [
     lede: "{n} robberies and cash spots worth your time.",
     answer: ["Mark the ones you've done and the map hides them, so you always know what's left to hit."],
   },
+  {
+    slug: "gta-6-activities",
+    category: "activity",
+    nav: "Things to do",
+    title: "Things to do in GTA 6",
+    metaTitle: "GTA 6 Activities: Every Sport, Race and Minigame, with Locations",
+    lede: "{n} sports, races, minigames and days out, where to find them and what you get.",
+    answer: ["Between jobs, Leonida is full of things to try. Each one below says where it is, how it works and what it's good for."],
+  },
 ];
 
 export const hubFinds = (h: Hub): MapLocation[] => LOCATIONS.filter((l) => l.category === h.category);

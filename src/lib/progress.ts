@@ -10,7 +10,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { pointKey } from "./point-key.ts";
-import { encodeFound } from "./progress-code.ts";
+import { encodeFound, packSets } from "./progress-code.ts";
 
 const KEY = "g6_found";
 const HUNT_KEY = "g6_hunt";
@@ -133,7 +133,7 @@ export const progress = {
   },
   /** Link that carries this progress to another device. */
   link(origin: string): string {
-    return `${origin}/?progress=${encodeFound(progress.get().found)}#map`;
+    return `${origin}/?progress=${encodeFound(packSets(progress.get().found, setSizes))}#map`;
   },
   merge(ids: string[]) {
     start();

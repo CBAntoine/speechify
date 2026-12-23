@@ -19,6 +19,7 @@ const DATA = {
     vehicle: { label: "Vehicle", plural: "Vehicles" },
     mission: { label: "Side mission", plural: "Side missions" },
     money: { label: "Money", plural: "Money" },
+    activity: { label: "Activity", plural: "Things to do" },
     story: { label: "Story", plural: "Story" },
     service: { label: "Service", plural: "Services" },
     tip: { label: "Tip", plural: "Tips" },
@@ -262,4 +263,30 @@ test("the game's town names become real ones for an address", () => {
   assert.equal(realAddress("1200 Collins Avenue, Vice Beach"), "1200 Collins Avenue, Miami Beach");
   assert.equal(realAddress("Key Lento marina"), "Key Largo marina");
   assert.equal(realAddress("Ocean Drive"), "Ocean Drive");
+});
+
+test("what's there to do: activities count wherever they have a branch", () => {
+  const cinemas = pin({
+    id: "cinemas", name: "Movie theaters", category: "activity", region: "vice-city", summary: "Buy a ticket and watch a film.", area: "Two towns", lng: -80.2, lat: 25.81,
+    points: [
+      { name: "Crosstown Cinema", place: "Crosstown", lng: -80.2, lat: 25.81 },
+      { name: "Gellhorn Drive-in", place: "Port Gellhorn", lng: -85.6, lat: 30.1 },
+    ],
+  });
+  const golf = pin({ id: "golf", name: "A round of golf", category: "activity", region: "vice-city", summary: "Nine holes by the airport.", area: "West of Crosstown", lng: -80.3, lat: 25.8 });
+  const town = { id: "gellhorn-town", name: "Port Gellhorn", type: "town", region: "port-gellhorn", lng: -85.6, lat: 30.1, radiusKm: 5, sources: [] };
+  const withFun = createBrain({ ...DATA, places: [...DATA.places, town], locations: [...DATA.locations, cinemas, golf] });
+  const say = (q) => withFun.understand(q, { found: new Set(), center: [-80.19, 25.78] });
+  for (const q of ["what is there to do in Vice City", "What's there to do in Vice City?", "things to do in vice city", "what can I do in Vice City", "any minigames in Vice City"]) {
+    assert.deepEqual([...(say(q).act.ids ?? [])].sort(), ["cinemas", "golf"], q);
+  }
+  // One place with one thing to do: straight to it.
+  assert.deepEqual(say("anything to do in Port Gellhorn?").act, { type: "pin", id: "cinemas" });
+  // Nothing there: say so, then the closest ones.
+  const none = say("fun things to do near Lake Tallaloko");
+  assert.match(none.reply.text, /^Nothing charted right in Lake Tallaloko\./);
+  assert.deepEqual(none.act.ids, ["cinemas", "golf"]);
+  // Words that only look like it.
+  assert.equal(say("what to do next").act.type, "hunt");
+  assert.notEqual(say("where can I find a sports car").act.category, "activity");
 });

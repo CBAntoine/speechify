@@ -31,7 +31,7 @@ const gh = (path, init = {}) =>
     },
   });
 
-const CATEGORIES = new Set(["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle", "mission", "money", "story", "service", "tip"]);
+const CATEGORIES = new Set(["secret", "easter-egg", "safe", "collectible", "wildlife", "vehicle", "mission", "money", "activity", "story", "service", "tip"]);
 const CONFIDENCE = new Set(["confirmed", "reported", "theory"]);
 
 const res = await gh("/issues?state=open&labels=approved&per_page=50");

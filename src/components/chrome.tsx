@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { NEWS, REGIONS, STATS } from "@/lib/data";
 import { shortDate } from "@/lib/format";
+import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
 import { liveHubs } from "@/lib/hubs";
 import { REAL_PAGE } from "@/lib/real-life";
 import AskButton from "./AskButton";
@@ -75,6 +76,8 @@ export function SiteFooter() {
                 {h.nav}
               </Link>
             ))}
+            <Link href={CHECKLIST_PAGE}>100% checklist</Link>
+            <Link href={TROPHY_PAGE}>Trophies</Link>
             <Link href={REAL_PAGE}>Real-life locations</Link>
             <Link href="/tips">Tips &amp; tricks</Link>
           </div>

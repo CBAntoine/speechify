@@ -8,12 +8,13 @@
  */
 import { gameNames, TextIndex, contentWords, nameInText, normalize, plainText, type Hit } from "./find.ts";
 import { formatDistance } from "./geo-utils.ts";
+import { goalTalk } from "./goal-answers.ts";
 import { orderStops } from "./hunt.ts";
 import { shortName, subtitle } from "./names.ts";
 import { REAL_NAMES } from "./real-names.ts";
 import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { TravelMode } from "./geo-utils";
-import type { CategoryId, Confidence, GamePlace, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
+import type { CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
 export interface GuideData {
   name: string;
@@ -25,6 +26,8 @@ export interface GuideData {
   categories: Record<CategoryId, { label: string; plural: string }>;
   /** Real places in Florida that the game borrows. */
   real?: readonly RealPlace[];
+  /** The 100% checklist and the trophies. */
+  goals?: GoalsFile;
 }
 
 export interface GuideContext {
@@ -78,6 +81,8 @@ export type Act =
 export interface Plan {
   act: Act;
   reply: Reply;
+  /** A page that says more, when the act is something else. */
+  link?: { href: string; label: string };
   /** What to remember for the next question. */
   remember?: Partial<Omit<GuideContext, "found" | "center" | "zoom" | "maxStops">>;
 }
@@ -98,6 +103,7 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
   ["vehicle", /\b(rare cars?|fast(est)? cars?|supercars?|cars?|vehicles?|motorbikes?|motorcycles?|boats?|planes?|helicopters?)\b/g],
   ["collectible", /\b(collectibles?|loot|treasures?|stash(es)?)\b/g],
   ["service", /\b(shops?|gun ?stores?|services?|barbers?)\b/g],
+  ["activity", /\b((side )?activit(y|ies)|(things?|stuff|something|anything|much|whats? (is )?(there )?) ?(else )?(there )?to do|what (else )?(can|could) (i|you|we) do|mini ?games?|sports?|hobb(y|ies)|pastimes?|(some|any)thing fun|for fun|fun (things?|stuff|spots?|places?))\b/g],
   ["story", /\b(safe ?houses?|story (spots?|places?|locations?))\b/g],
 ];
 /** "Secrets" on its own means everything hidden, not one category. */
@@ -114,6 +120,16 @@ const TOPIC_WORDS: [TipTopic, RegExp][] = [
   ["exploration", /\b(explor(e|ing|ation)|fast travel|get around)\b/],
 ];
 
+/** "How do I make money?": words that ask for a topic's tips and nothing narrower. Things you can go to (guns, cars) aren't here. */
+const TOPIC_ONLY: [TipTopic, RegExp][] = [
+  ["money", /^(money|cash|rich|dollar|millionaire)$/],
+  ["police", /^(police|cop|wanted|level|heat|star|fed)$/],
+  ["combat", /^(combat|fight|fighting|shoot|shooting|aim|aiming)$/],
+  ["vehicles", /^(drive|driving|driver)$/],
+  ["story", /^(save|saving)$/],
+];
+const TOPIC_FILLER = /^(make|get|earn|become|win|have|start|use|lose|escape|evade|avoid|shake|outrun|away|rid|off|fast|faster|quick|quickly|easy|easily|better|good|best|lot|early|properly|well|way|help|get|time|manually)$/;
+
 const ORDINALS: Record<string, number> = {
   first: 0, "1st": 0, one: 0, "1": 0,
   second: 1, "2nd": 1, two: 1, "2": 1,
@@ -127,7 +143,7 @@ const STEPS_Q =
 const REWARD_Q = /\b(rewards?|prizes?|payout|what (do|will|would|can) (i|you|we) (get|win|earn)|worth (it|doing)|what is in it)\b/;
 const NEEDS_Q =
   /\b(what (do|will|would) (i|you) need|do i need|requirements?|required|when (can|does|do|is|will)|what (chapter|time)|which chapter|how early|how soon|missable|miss it)\b/;
-const PROOF_Q = /\b(is (it|this|that|he|she) (real|true|legit|fake|confirmed)|confirmed|proof|sources?|says who|how do you know|are you sure|legit|for real)\b/;
+const PROOF_Q = /\b(is (it|this|that|he|she) (real|true|legit|fake|confirmed)|confirmed|proof|sources?|says who|how do you know|are you (100 percent |really |absolutely )?(sure|certain)|legit|for real)\b/;
 const MORE_Q = /\b(tell me more|more (info|information|details?|about)|details?|explain|elaborate|go on)\b/;
 /** "What's the Rusty Anchor in real life?" */
 const REAL_Q = /\b(in real life|real life|irl|in reality|(in the )?real world|real (places?|locations?|spots?|versions?|counterparts?)|(places?|locations?|spots?) (are|is) (actually |really )?real)\b/g;
@@ -164,6 +180,7 @@ export function createBrain(data: GuideData) {
   const regionById = new Map(regions.map((r) => [r.id, r]));
   const placed = locations.filter(isPlaced);
   const items = itemFinder(locations);
+  const goals = data.goals && goalTalk(data.goals, locations);
 
   const pins = new TextIndex<MapLocation>(locations, (l) => [
     { text: shortName(l.name), weight: 4, name: true },
@@ -317,6 +334,18 @@ export function createBrain(data: GuideData) {
       .sort((a, b) => a.d - b.d)
       .slice(0, n)
       .map((x) => x.l);
+
+  /** Every spot a find has: all of a set's, or its own. */
+  const spotsOf = (l: MapLocation): { lng: number; lat: number }[] => {
+    const own = itemsOf(l).map((x) => x.point);
+    return own.length ? own : isPlaced(l) ? [l] : [];
+  };
+  /** Closest first by nearest spot, so a chain of cinemas counts wherever it has one. */
+  const byNearestSpot = (c: readonly [number, number], xs: readonly MapLocation[]) =>
+    xs
+      .map((l) => ({ l, d: Math.min(...spotsOf(l).map((p) => KM(c, [p.lng, p.lat]))) }))
+      .filter((x) => Number.isFinite(x.d))
+      .sort((a, b) => a.d - b.d);
 
   /** Unfound first, then best evidence, then newest. */
   const best = (xs: readonly MapLocation[], found: ReadonlySet<string>) =>
@@ -600,7 +629,7 @@ export function createBrain(data: GuideData) {
   }
 
   const kindName = (c: CategoryId | undefined, n: number) =>
-    c ? (n === 1 ? categories[c].label.toLowerCase() : { "easter-egg": "Easter eggs", secret: "secrets", safe: "safes and codes", collectible: "collectibles", wildlife: "animals", vehicle: "vehicles", mission: "side missions", money: "money spots", story: "story places", service: "useful places", tip: "tips" }[c]) : n === 1 ? "secret" : "secrets";
+    c ? (n === 1 ? categories[c].label.toLowerCase() : { "easter-egg": "Easter eggs", secret: "secrets", safe: "safes and codes", collectible: "collectibles", wildlife: "animals", vehicle: "vehicles", mission: "side missions", money: "money spots", activity: "things to do", story: "story places", service: "useful places", tip: "tips" }[c]) : n === 1 ? "secret" : "secrets";
 
   function regionPlan(r: Region, ctx: GuideContext): Plan {
     const here = best(locations.filter((l) => l.region === r.id), ctx.found);
@@ -684,12 +713,13 @@ export function createBrain(data: GuideData) {
   function progressPlan(ctx: GuideContext): Plan {
     const all = locations.length;
     const have = locations.filter((l) => ctx.found.has(l.id)).length;
+    const lists = goals?.progressLine(ctx) ?? "";
     if (!have) {
       return {
         act: { type: "none" },
         reply: {
-          text: `You haven't ticked anything off yet, out of ${all}. Open a secret and hit "Found it", or just tell me when you find one.`,
-          chips: ["Where should I start?", "Surprise me"],
+          text: `${lists ? `${lists} On the map, you` : "You"} haven't ticked anything off yet, out of ${all}. Open a secret and hit "Found it", or just tell me when you find one.`,
+          chips: ["Where should I start?", ...(goals ? ["What do I need for 100%?"] : []), "Surprise me"],
         },
       };
     }
@@ -703,9 +733,9 @@ export function createBrain(data: GuideData) {
     return {
       act: { type: "none" },
       reply: {
-        text: `You've found ${have} of ${all}, that's ${pct}%.\n${rows.map((x) => `• ${x.r.name}: ${x.n} of ${x.of}`).join("\n")}`,
-        speak: `You've found ${have} of ${all}. That's ${pct} percent.`,
-        chips: ["What should I do next?", "Surprise me"],
+        text: `You've found ${have} of ${all}, that's ${pct}%.\n${rows.map((x) => `• ${x.r.name}: ${x.n} of ${x.of}`).join("\n")}${lists ? `\n${lists}` : ""}`,
+        speak: `You've found ${have} of ${all}. That's ${pct} percent.${lists ? ` ${lists}` : ""}`,
+        chips: ["What should I do next?", ...(goals ? ["What's left for 100%?"] : []), "Surprise me"],
       },
     };
   }
@@ -1143,6 +1173,20 @@ export function createBrain(data: GuideData) {
       };
     }
 
+    if (!pin && /^(are|r) you (100 percent |really |absolutely |totally )?(sure|certain|right)\b|^how do you know\b|\bwhere (do|did) you get (this|that|your|all)\b/.test(t)) {
+      return {
+        act: { type: "none" },
+        reply: {
+          text: "I only say what's in the site's own guides, and each of those lists who published it. Every pin is marked confirmed, reported or theory, so you can see how sure we are.",
+          chips: ["Newest secrets", "Surprise me"],
+        },
+      };
+    }
+
+    // ── "What do I need for 100%?", "how do I get the Ten Pin trophy?" ──
+    const goalPlan = goals?.answer(t, ctx);
+    if (goalPlan) return goalPlan;
+
     // ── "What's the Rusty Anchor in real life?", "is the Ocean View Hotel real?" ──
     const asksReal = t.search(REAL_Q) >= 0;
     if (asksReal || t.search(MAYBE_REAL_Q) >= 0 || /^(is|are|was|which|what) .+ real( (hotel|bar|town|city|beach|bridge|building|street|road|park|island))?$/.test(t)) {
@@ -1176,6 +1220,7 @@ export function createBrain(data: GuideData) {
 
     // ── Progress ──
     if (
+      !/\b(sure|certain)\b/.test(t) &&
       /\b(my progress|progress|how many (have i|did i|i have|do i have)|(what|which ones?) (have|did) i (found|find|miss)|how (far|am i doing|much have i)|what (is|am i) (left|missing|remaining)|whats left|percent(age)?|completion)\b/.test(t)
     ) {
       return progressPlan(ctx);
@@ -1229,6 +1274,8 @@ export function createBrain(data: GuideData) {
     const asked = t.replace(/^(?:(?:where|what|who) (?:is|are|was)|(?:tell me|what) about|show(?: me)?|find(?: me)?|open|take me to|go to|fly to|zoom (?:in )?(?:on |to |into ))\s+/, "");
     const called = byName.get(asked) ?? byName.get(`the ${asked}`) ?? byName.get(asked.replace(/^the /, ""));
     if (called) return pinPlan(called, ctx);
+    const cup = goals?.guess(asked);
+    if (cup?.named) return cup.plan(ctx);
 
     // "Is the Clevelander in the game?" A real place by its real name, and nothing else in the sentence.
     const known = realIn(own, realNames);
@@ -1267,7 +1314,7 @@ export function createBrain(data: GuideData) {
     // ── Plan a hunt ──
     const minutes = t.match(/\b(\d{1,3}|an?|one|two|half an) ?(minutes?|mins?|hours?|hrs?)\b/);
     if (
-      /\b(what should i do|what do i do (next|now)|what (is )?next|where (should|do) i (go|start|begin)|where to (go|start)( next)?|plan|hunt list|hunt|to ?do list|tonight|session)\b/.test(t) ||
+      /\b(what should i do|what do i do (next|now)|what (is |to do )?next|where (should|do) i (go|start|begin)|where to (go|start)( next)?|plan|hunt list|hunt|to ?do list|tonight|session)\b/.test(t) ||
       (minutes && /\b(have|got|with|only|for)\b/.test(t))
     ) {
       let mins = 0;
@@ -1389,7 +1436,7 @@ export function createBrain(data: GuideData) {
     }
 
     // ── "The nearest Pay 'n' Spray" ──
-    if (/\b(nearest|closest)\b/.test(t) && (!said.category || ["service", "money", "vehicle", "collectible"].includes(said.category))) {
+    if (/\b(nearest|closest)\b/.test(t) && (!said.category || ["service", "money", "vehicle", "collectible", "activity"].includes(said.category))) {
       const from = said.place ? ([said.place.lng, said.place.lat] as [number, number]) : said.region ? middleOf(said.region) : hereOf(ctx);
       const what = nearestWhat(t, said.cut);
       if (contentWords(what).length) {
@@ -1426,12 +1473,25 @@ export function createBrain(data: GuideData) {
     if ((said.category || said.anySecret) && !leftover.length) {
       let xs = said.category ? locations.filter((l) => l.category === said.category) : locations.filter((l) => l.category !== "service");
       if (CREEPY.test(t)) xs = xs.filter((l) => /(ghost|haunt|creep|eerie|ritual|demon|hell|killer|cult|alien|ufo|skunk ape|paranormal|spook)/i.test(`${l.name} ${l.summary} ${(l.tags ?? []).join(" ")}`));
+      const all = xs;
       if (said.place) {
         const ids = new Set(pinsAt(said.place).map((l) => l.id));
         xs = xs.filter((l) => ids.has(l.id));
       } else if (said.region) xs = xs.filter((l) => l.region === said.region!.id);
       if (/\b(unfound|left|missing|havent found|remaining)\b/.test(t)) xs = xs.filter((l) => !ctx.found.has(l.id));
       const spot = said.place?.name ?? said.region?.name;
+      // Cinemas, golf courses and the like are sets with a branch in most towns: they count wherever they have one.
+      if (said.category === "activity" && spot) {
+        const c: [number, number] = said.place ? [said.place.lng, said.place.lat] : middleOf(said.region!);
+        const within = said.place ? Math.max(3, said.place.radiusKm * 1.5) : 0;
+        const ranked = byNearestSpot(c, all);
+        const here = said.place
+          ? ranked.filter((x) => x.d <= within)
+          : ranked.filter(({ l }) => l.region === said.region!.id || itemsOf(l).some((x) => regionOfPlace.get(normalize(x.point.place ?? l.place ?? "")) === said.region!.id));
+        if (here.length) return listPlan(here.map((x) => x.l), ctx, `${kindName("activity", here.length)} in ${spot}`, { inOrder: true });
+        const p = listPlan(ranked.slice(0, 4).map((x) => x.l), ctx, "things to do close by", { inOrder: true });
+        return { ...p, reply: { ...p.reply, text: `Nothing charted right in ${spot}. ${p.reply.text}`, speak: `Nothing right in ${spot}. ${p.reply.speak ?? p.reply.text}` } };
+      }
       return listPlan(xs, ctx, `${CREEPY.test(t) ? "creepy " : ""}${kindName(said.category, xs.length)}${spot ? ` in ${spot}` : ""}`, { category: said.category, region: said.place ? undefined : said.region?.id });
     }
     const aspectFree = contentWords(stripAspect(said.rest(t)));
@@ -1459,12 +1519,34 @@ export function createBrain(data: GuideData) {
       return tipPlan([...xs.slice(start), ...xs.slice(0, start)], ctx);
     }
 
+    // "How do I get a gun?" wants a shop, not a tip that has "gun" in it.
+    if (/\b(get|buy|find|sells?) (a |an |any |some |more |better |new |good )*(guns?|weapons?|ammo|pistols?|rifles?|shotguns?)$/.test(t)) {
+      const shop = pins.search("gun stores", { limit: 1, minCoverage: 0.9, filter: (l) => l.category === "service" })[0];
+      if (shop) return pinPlan(shop.ref, ctx);
+    }
+
+    // "How do I get rich?" is a question about money, not about the jeweller called Rococo Rich.
+    const about = contentWords(query).filter((w) => !TOPIC_FILLER.test(w));
+    const only = howTo && about.length ? TOPIC_ONLY.find(([, re]) => about.every((w) => re.test(w)))?.[0] : undefined;
+    if (only) {
+      const best = tipHits.filter((h) => h.nameCoverage > 0 && h.ref.topic === only).map((h) => h.ref);
+      const p = tipPlan([...best, ...tips.filter((x) => x.topic === only && !best.includes(x))], ctx);
+      return only === "money" ? { ...p, reply: { ...p.reply, chips: ["Places to rob", ...(p.reply.chips ?? [])].slice(0, 4) } } : p;
+    }
+
+    // "How do I steal a tank?" is a trophy, unless a find or a tip explains it as well.
+    const cupHit = goals?.guess(query);
+    if (cupHit && !one && (topPin?.nameCoverage ?? 0) < 0.5 && cupHit.coverage > Math.max(topPin?.coverage ?? 0, topTip?.coverage ?? 0) + 0.05) return cupHit.plan(ctx);
+
     if (one && !wantsTip && !(topPlace && topPlace.nameCoverage >= 0.95 && !leftover.length)) return itemPlan(one, ctx, aspect ?? "summary");
 
     const strongPin = topPin && (topPin.nameCoverage >= 0.6 || topPin.coverage >= 0.72);
     const strongTip = topTip && topTip.coverage >= 0.55;
     if (topPlace && topPlace.nameCoverage >= 0.95 && !(topPin && topPin.nameCoverage > 0.6 && topPin.score > topPlace.score)) return placePlan(topPlace.ref, ctx);
     if (strongTip && (wantsTip || howTo || topic) && (!strongPin || topPin.nameCoverage < 0.5) && topTip.score >= (topPin?.score ?? 0) * 0.55) return tipPlan(tipHits.map((h) => h.ref), ctx);
+    // "Are there cheats?": a tip about just that beats pins that mention it in passing.
+    const whether = /^(are|is) there\b|\b(can|do) (i|you|we|they)\b|\bdoes\b|\bcheats?\b/.test(t);
+    if (whether && strongTip && topTip.nameCoverage > 0 && topTip.coverage >= 0.9 && strongPin && topPin.nameCoverage === 0 && topTip.score > topPin.score) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (strongPin) return answer(topPin, pinHits, t, ctx, aspect);
     if (strongTip) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (topic && (wantsTip || howTo)) {
@@ -1508,6 +1590,7 @@ export function createBrain(data: GuideData) {
       return listPlan(rivals.map((h) => h.ref), ctx, "matches");
     }
     const l = top.ref;
+    if (goals && aspect === "needs" && /\bmiss(able|ables|ed)?\b/.test(t) && !l.spoiler) return goals.missable(l);
     if (aspect === "steps" && !l.steps?.length) return pinPlan(l, ctx, "summary");
     if (aspect && aspect !== "more") {
       if (aspect === "needs" && !l.requirements?.length && !l.chapter) {
