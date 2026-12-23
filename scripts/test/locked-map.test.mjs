@@ -38,6 +38,14 @@ test("the published file gives nothing away and opens with its own key only", as
   assert.equal(await unlock(new Uint8Array(4), one.key), null);
 });
 
+test("a link that has been sent can show a newer map", async () => {
+  const sent = await lock(await packMap(map(3)));
+  const newer = await lock(await packMap(map(5)), { id: sent.id, key: sent.key });
+  assert.equal(`${newer.id}.${newer.key}`, `${sent.id}.${sent.key}`);
+  assert.equal((await unpackMap(await unlock(newer.file, sent.key))).places.length, 5);
+  assert.notDeepEqual(newer.file.slice(0, 12), sent.file.slice(0, 12), "never the same starting value twice with one key");
+});
+
 test("long preview links and half a short link aren't taken for short ones", async () => {
   assert.equal(readShort(await packMap(map(3))), null);
   for (const x of ["", "abcd2345", "abcd2345.", "abcd2345.short", "ABCD2345.aaaaaaaaaaaaaaaaaaaaaa", "../../etc.aaaaaaaaaaaaaaaaaaaaaa"]) assert.equal(readShort(x), null, x);

@@ -18,17 +18,20 @@ export function readShort(hash: string): { id: string; key: string } | null {
 const toText = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const toBytes = (text: string) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
-/** Locks a packed map. The file is safe to publish; `key` isn't stored anywhere. */
-export async function lock(packed: string): Promise<{ id: string; key: string; file: Uint8Array }> {
+/**
+ * Locks a packed map. The file is safe to publish; `key` isn't stored anywhere.
+ * Give it the two halves of a link you've already sent, and that link opens the new map.
+ */
+export async function lock(packed: string, same?: { id: string; key: string } | null): Promise<{ id: string; key: string; file: Uint8Array }> {
   const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
-  const raw = random(16);
+  const raw = same ? toBytes(same.key) : random(16);
   const iv = random(12);
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
   const locked = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, toBytes(packed)));
   const file = new Uint8Array(iv.length + locked.length);
   file.set(iv);
   file.set(locked, iv.length);
-  const id = [...random(8)].map((b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+  const id = same?.id ?? [...random(8)].map((b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
   return { id, key: toText(raw), file };
 }
 

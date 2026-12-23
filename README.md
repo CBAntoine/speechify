@@ -54,7 +54,7 @@ Add `--travel driving` when the places are a car ride apart. Three maps are up a
 
 For a tour in a set order, number the stops in a column called `stop` and leave it empty for extras like cafés, or add `--tour` to use every row in order. The map then leads people from stop to stop. Hands-free mode follows their location and speaks up when they reach each one, for as long as the page stays open.
 
-To show somebody a finished sample first, run `node scripts/lock-map.mjs path/to/map.json`. It prints a short link that fits in an email, a contact form or a QR code. The map is published encrypted in `public/p/`, and the key is only in the link, so nobody can read it from this repo. Delete the file to take the sample down.
+To show somebody a finished sample first, run `node scripts/lock-map.mjs path/to/map.json`. It prints a short link that fits in an email, a contact form or a QR code. The map is published encrypted in `public/p/`, and the key is only in the link, so nobody can read it from this repo. Put the link after the file name to update a sample you've already sent; the link stays the same. With only the link, it prints the map behind it. Delete the file to take the sample down.
 
 It reads a spreadsheet, a Google My Maps export or GeoJSON, looks up missing coordinates (at the front door, not the middle of the building), shows what it found and writes `data/maps/old-town.json`. Check the pins, commit and deploy. The top of the script lists every option. Everything in `data/maps` is as public as the map itself, so keep customers' private details out of it.
 
