@@ -181,6 +181,10 @@ export interface Basic {
   a: string;
   /** What the page adds. */
   more?: string;
+  /** Finds the guide opens while it answers: "jasons-house", or "airports-and-airstrips/1" for one item of a set. */
+  pins?: string[];
+  /** What it offers to ask next, before the other questions in this part of the page. */
+  followUps?: string[];
   confidence: Confidence;
   sources: Source[];
 }

@@ -73,7 +73,7 @@ export default function GuidesPage() {
         <Link href={BASICS_PAGE} className="guide-card" style={{ "--cc": "#c9b6ff" } as React.CSSProperties}>
           <Icon name="news" size={24} />
           <strong>Quick answers</strong>
-          <span>How long it is, how big the map is, PC, Online and what else people ask about the game.</span>
+          <span>How to save, heal, make money or keep a car, how long it is, PC, Online and what else people ask.</span>
           <b>{BASICS.items.length}</b>
         </Link>
       </div>

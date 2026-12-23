@@ -1726,9 +1726,11 @@ export function createBrain(data: GuideData) {
     }
 
     // ── Everything else: best match across secrets, tips and places ──
-    const query = stripAspect(t).trim() || t;
     // "Can you surf?" wants a yes, and a find that has the word somewhere in its small print isn't one.
     const canI = CAN_I.test(t);
+    const plain = stripAspect(t).trim() || t;
+    // "Can you play basketball?" is about basketball.
+    const query = canI ? plain.replace(/\bplay (?:a |an |some |any |the )*(?=[a-z])/, "") : plain;
     const onIt = canI ? new Set(fronts.search(query, { limit: 60, minCoverage: 0.9 }).map((h) => h.ref)) : null;
     const pinHits = heard(pins.search(query, { limit: 16, minCoverage: 0.34 }), query)
       .filter((h) => !onIt || h.nameCoverage > 0 || onIt.has(h.ref))
@@ -1776,7 +1778,8 @@ export function createBrain(data: GuideData) {
 
     // "How do I steal a tank?" is a trophy, unless a find or a tip explains it as well.
     const cupHit = goals?.guess(query);
-    if (cupHit && !one && (topPin?.nameCoverage ?? 0) < 0.5 && cupHit.coverage > Math.max(topPin?.coverage ?? 0, topTip?.coverage ?? 0) + 0.05) return cupHit.plan(ctx);
+    // "Can you play basketball?" is about the hoops, though a trophy wants you to play as well.
+    if (cupHit && !one && (topPin?.nameCoverage ?? 0) < (canI ? 0.3 : 0.5) && cupHit.coverage > Math.max(topPin?.coverage ?? 0, topTip?.coverage ?? 0) + 0.05) return cupHit.plan(ctx);
 
     // "Is Yago missable?" is about the find that can be missed, not a car with Yago's name on it.
     if (goals && MISS_Q.test(t) && topPin && topPin.nameCoverage > 0 && !topPin.ref.spoiler && (topPin.ref.missable || !one)) return goals.missable(topPin.ref);
@@ -1810,6 +1813,8 @@ export function createBrain(data: GuideData) {
 
     const strongPin = topPin && (topPin.nameCoverage >= 0.6 || topPin.coverage >= 0.72);
     const strongTip = topTip && topTip.coverage >= 0.55;
+    // A tip called by its own title, against a find that happens to use the same words.
+    if (topTip && topTip.nameCoverage >= 0.95 && contentWords(query).length > 2 && (topPin?.nameCoverage ?? 0) < 0.6) return tipPlan(tipHits.map((h) => h.ref), ctx);
     if (topPlace && topPlace.nameCoverage >= 0.95 && !(topPin && topPin.nameCoverage > 0.6 && topPin.score > topPlace.score)) return placePlan(topPlace.ref, ctx);
     // A find that explains every word beats a tip, or a louder find, that only knows some of them ("the Chronic Vatra submachine gun").
     const fuller = !strongPin && !one && contentWords(query).length > 1 && (topTip?.coverage ?? 0) < 0.8 ? pinHits.find((h) => h.coverage >= 0.95) : undefined;

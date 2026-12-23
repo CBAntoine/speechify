@@ -20,6 +20,20 @@
   "addedAt": "2026-12-22"
  },
  {
+  "id": "one-handed-aim",
+  "title": "Aim with one hand",
+  "body": "With a pistol or another small gun out, hold R2 or RT halfway without aiming first. Jason and Lucia hold the gun out in one hand, which is quicker at close range. Press any harder and it goes off.",
+  "topic": "combat",
+  "confidence": "confirmed",
+  "sources": [
+   {
+    "label": "Game Rant: One-handed aiming",
+    "url": "https://gamerant.com/gta-6-one-handed-aiming-shooting-how/"
+   }
+  ],
+  "addedAt": "2026-12-23"
+ },
+ {
   "id": "quick-throw-grenades",
   "title": "Throw grenades without opening the weapon wheel",
   "body": "While you're aiming a gun, hold R1/RB to throw a grenade, Molotov or other explosive. Keep holding to cook it first, so it goes off sooner after it lands.",
@@ -108,6 +122,29 @@
    }
   ],
   "addedAt": "2026-12-22"
+ },
+ {
+  "id": "quick-buck-hearts",
+  "title": "Patch things up in five minutes",
+  "body": "Rob the Quick Buck in La Perle with Jason and Lucia together, and don't kill anyone. Then step out of the back room and in again. Each time, their relationship goes up a little, from the lowest level to the highest in about five minutes. It still worked after the December 8 update, but Rockstar may well fix it.",
+  "topic": "story",
+  "confidence": "reported",
+  "sources": [
+   {
+    "label": "VICE: The relationship trick",
+    "url": "https://www.vice.com/en/article/gta-6-relationship-glitch/"
+   },
+   {
+    "label": "Game Rant: Max relationship",
+    "url": "https://gamerant.com/gta-6-max-relationship-exploit/"
+   },
+   {
+    "label": "The Tab: The relationship trick",
+    "url": "https://thetab.com/2026/12/10/this-glitch-in-gta-6-means-you-can-max-out-lucia-and-jasons-relationship-in-minutes",
+    "date": "2026-12-10"
+   }
+  ],
+  "addedAt": "2026-12-23"
  },
  {
   "id": "focus-mode",

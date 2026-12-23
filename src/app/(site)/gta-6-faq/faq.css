@@ -1,5 +1,42 @@
+/* A question of your own goes to the guide on the map. */
+.quick-ask {
+  margin-top: 26px;
+  max-width: 620px;
+}
+.quick-ask label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+.quick-ask div {
+  display: flex;
+  gap: 8px;
+}
+.quick-ask input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.quick-ask .btn {
+  min-height: 48px;
+}
+.quick-ask input::placeholder {
+  color: var(--text-3);
+}
+.quick-ask input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
 .quick-groups {
-  margin-top: 22px;
+  margin-top: 26px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -34,6 +71,15 @@
 .quick .quick__more {
   color: var(--text-2);
 }
+.quick .quick__map {
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+.quick__map svg {
+  display: inline-block;
+  vertical-align: -2px;
+  color: var(--teal);
+}
 .quick:target h3 {
   color: var(--teal);
 }
@@ -47,12 +93,14 @@
   color: var(--text-3);
 }
 .quick__src a,
+.quick__map a,
 .quick-jump a {
   text-decoration: underline;
   text-decoration-color: var(--line-2);
   text-underline-offset: 3px;
 }
 .quick__src a:hover,
+.quick__map a:hover,
 .quick-jump a:hover {
   color: var(--text);
 }

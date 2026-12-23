@@ -5931,8 +5931,8 @@
    "6156 is the code Polygon gives. Skip the cell tower part and you will find the garage empty."
   ],
   "steps": [
-   "Go to the top of Manifest Canyon and visit the office at the cell tower.",
-   "Wait a few in-game days, then go back.",
+   "Go to the top of Manifest Canyon and try the locked office at the cell tower.",
+   "Come back after two to four in-game days, when the door is open.",
    "Look at the computer in the office.",
    "Go to the house southwest of MacAlister Gold Mine.",
    "Enter 6156 on the garage keypad."
@@ -5950,8 +5950,7 @@
    "garage code",
    "special car",
    "all-terrain",
-   "gold mine",
-   "cell tower"
+   "gold mine"
   ],
   "sources": [
    {
@@ -5963,12 +5962,17 @@
     "label": "The Games Wiki: Lummox County",
     "url": "https://thegameswiki.com/gta6/wiki/lummox-county",
     "date": "2026-12-10"
+   },
+   {
+    "label": "Middle East Gamer: The woman at the radio tower",
+    "url": "https://www.middleeastgamer.com/gta-6-radio-tower-woman/"
    }
   ],
   "addedAt": "2026-12-22",
   "lng": -86.22,
   "lat": 30.885,
-  "radiusKm": 2
+  "radiusKm": 2,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "uncle-jacks-stormy-safe",
@@ -18682,7 +18686,11 @@
    "marked bills",
    "tyrone",
    "yasmani",
-   "dunk"
+   "dunk",
+   "sell items",
+   "sell loot",
+   "sell stolen goods",
+   "buyer"
   ],
   "sources": [
    {
@@ -20872,7 +20880,8 @@
    "drag strip",
    "tuning",
    "hot rod",
-   "cheap"
+   "cheap",
+   "best car"
   ],
   "sources": [
    {
@@ -20986,7 +20995,9 @@
    "fastest bike",
    "getaway",
    "reload trick",
-   "tyrone"
+   "tyrone",
+   "best motorcycle",
+   "best bike"
   ],
   "sources": [
    {
@@ -21439,12 +21450,15 @@
   "area": "House with a locked garage, southwest of MacAlister Gold Mine",
   "summary": "An off-road car that only shows up if you've done some snooping first.",
   "details": [
-   "Knowing the code isn't enough. Open the garage too soon and there's nothing in it. You have to visit the cell tower office, come back a few days later and check the computer there. Then the car appears."
+   "Knowing the code isn't enough. Open the garage too soon and there's nothing in it. You have to visit the cell tower office, come back a few days later and check the computer there. Then the car appears.",
+   "Try the locked door on your first visit all the same. A voice on the speaker tells you to leave. Keep forcing the door and your phone rings: somebody has been watching, and knows a lot about Jason. Every new try gets you a bit more. It works as Lucia too.",
+   "The computer has a second code on it, 7522. Nobody has found out what it opens yet."
   ],
   "steps": [
    "Climb Manifest Canyon and find the office by the cell tower.",
-   "Leave and wait a few in-game days.",
-   "Go back and look at the computer.",
+   "Try the locked door until your phone rings.",
+   "Leave and come back after two to four in-game days.",
+   "The door is open now. Look at the computer.",
    "Drive to the garage southwest of the gold mine.",
    "Enter 6156 and take the car."
   ],
@@ -21479,18 +21493,31 @@
    "code",
    "off-road",
    "standout",
-   "puzzle"
+   "puzzle",
+   "manifest canyon",
+   "phone call",
+   "mystery"
   ],
   "sources": [
    {
     "label": "Polygon: Lummox County standout vehicles",
     "url": "https://www.polygon.com/gta-6-standout-vehicles-lummox-county-locations-list-grand-theft-auto/",
     "date": "2026-12-18"
+   },
+   {
+    "label": "PlayStation LifeStyle: The Manifest Canyon mystery",
+    "url": "https://www.playstationlifestyle.net/2026/12/21/gta-6-manifest-canyon-jason-duval-mystery",
+    "date": "2026-12-21"
+   },
+   {
+    "label": "Middle East Gamer: The woman at the radio tower",
+    "url": "https://www.middleeastgamer.com/gta-6-radio-tower-woman/"
    }
   ],
   "addedAt": "2026-12-22",
   "lng": -86.22181,
-  "lat": 30.88422
+  "lat": 30.88422,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "scoop-container-cars",
@@ -27250,7 +27277,10 @@
    "go-kart",
    "closed",
    "bowling",
-   "tennis"
+   "tennis",
+   "poker",
+   "blackjack",
+   "slot machines"
   ],
   "sources": [
    {
@@ -31319,5 +31349,71 @@
   "lng": -81.49614,
   "lat": 25.39833,
   "radiusKm": 12
+ },
+ {
+  "id": "christmas-house",
+  "name": "The Christmas House",
+  "category": "secret",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Waterfront side of Sunset Drive, about half a mile southwest of Jason's house, just past the Badger R&D Tower",
+  "summary": "One house in Key Lento keeps its Christmas lights up all year. There are three things to log while you're there: the house, the boat and the dog.",
+  "details": [
+   "It isn't part of a holiday event. The house is there from the start of the game and it stays, and you don't need a mission or money to visit. The lights only come on after sunset, so go in the evening.",
+   "Scan the house with WAiNK and it counts as a curiosity. Scan the Rudolph Tao, the speedboat on the trailer, and it counts as a standout vehicle. You don't have to take the boat for that.",
+   "The dog works differently. Walk up to the Festive Poodle and study it. If you want the boat as well, do all three first: it has an alarm but no tracker, and you need a truck with a tow hitch to pull the trailer away."
+  ],
+  "steps": [
+   "From Jason's house, follow Sunset Drive southwest past the Badger R&D Tower.",
+   "Look for the house covered in lights on the water side.",
+   "Scan the house, then the Rudolph Tao on its trailer.",
+   "Walk up to the Festive Poodle and study it."
+  ],
+  "rewards": [
+   "A WAiNK curiosity",
+   "The Rudolph Tao for your standout vehicles",
+   "The Festive Poodle for your animal list"
+  ],
+  "tags": [
+   "christmas",
+   "christmas lights",
+   "holiday",
+   "festive poodle",
+   "dog",
+   "rudolph tao",
+   "speedboat",
+   "santa",
+   "waink"
+  ],
+  "sources": [
+   {
+    "label": "Insider Gaming: The Christmas House",
+    "url": "https://insider-gaming.com/christmas-house-gta-6/"
+   },
+   {
+    "label": "GTA Scoop: The Christmas House",
+    "url": "https://gtascoop.com/guides/gta-6-christmas-house/"
+   },
+   {
+    "label": "GTA Culture: The Christmas House",
+    "url": "https://gtaculture.com/guides/gta-6-christmas-house"
+   },
+   {
+    "label": "Push Square: WAiNK curiosities",
+    "url": "https://www.pushsquare.com/guides/gta-6-waink-curiosities-locations",
+    "date": "2026-12-13"
+   },
+   {
+    "label": "Polygon: Key Lento standout vehicles",
+    "url": "https://www.polygon.com/gta-6-standout-vehicles-key-lento-locations-list-grand-theft-auto/",
+    "date": "2026-11-25"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.41784,
+  "lat": 25.12134,
+  "radiusKm": 0.4
  }
 ]

@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import AdSlot from "@/components/AdSlot";
 import { ConfidenceBadge } from "@/components/Badges";
 import { Icon } from "@/components/icons";
-import { BASICS, BASICS_PAGE } from "@/lib/basics-data";
+import { BASICS, BASICS_PAGE, spotsOf } from "@/lib/basics-data";
 import { longDate } from "@/lib/format";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
 import { REAL_PAGE } from "@/lib/real-life";
 import { SITE } from "@/lib/site";
 import "./faq.css";
 
-const TITLE = "GTA 6 FAQ: Length, Missions, Map Size, PC and Online";
-const DESCRIPTION = "How long GTA 6 is, how many missions it has, how big the map is, whether it's on PC and when Online comes out. Short answers with sources, and no spoilers.";
+const TITLE = "GTA 6 FAQ: Length, Map Size, Saving, Money, PC and Online";
+const DESCRIPTION = `How long GTA 6 is, how to save, heal, make money and keep a car, how big the map is and when it comes to PC. ${BASICS.items.length} short answers with sources, and no spoilers.`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -20,7 +21,19 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, type: "article" },
 };
 
-const COLORS: Record<string, string> = { play: "#ff4f9a", size: "#ffb347", how: "#25e2d0", story: "#b18cff", next: "#4db2ff" };
+const COLORS: Record<string, string> = {
+  play: "#ff4f9a",
+  size: "#ffb347",
+  how: "#25e2d0",
+  health: "#ff6f5e",
+  cars: "#4db2ff",
+  money: "#c3f55a",
+  do: "#6dfc9b",
+  story: "#b18cff",
+  made: "#ffd166",
+  next: "#8ea6ff",
+};
+const MOST_ASKED = ["length", "map-size", "save", "money", "keep-cars", "fast-travel", "difficulty", "offline", "pc", "online"];
 
 export default function FaqPage() {
   const jsonLd = [
@@ -47,15 +60,16 @@ export default function FaqPage() {
       </nav>
       <p className="eyebrow">Checked {longDate(BASICS.updatedAt)}</p>
       <h1 style={{ marginTop: 10 }}>GTA 6 questions, answered</h1>
-      <p className="page__lede">How long it is, how big the map is, what it runs on and what&apos;s still to come. No spoilers, and every answer says where it comes from.</p>
-      <div className="hub-actions">
-        <Link className="btn btn--sunset" href="/#map">
-          <Icon name="map" size={18} /> Open the map
-        </Link>
-        <Link className="btn btn--ghost" href="/?guide=1#map">
-          <Icon name="mic" size={18} /> Ask {SITE.guideName}
-        </Link>
-      </div>
+      <p className="page__lede">How long it is, how to save, heal, make money or keep a car, and what&apos;s still to come. No spoilers, and every answer says where it comes from.</p>
+      <form className="quick-ask" action="/#map" role="search">
+        <label htmlFor="quick-ask">Ask {SITE.guideName}, and the map shows you where</label>
+        <div>
+          <input id="quick-ask" name="ask" type="text" required maxLength={160} autoComplete="off" placeholder="How do I get into the President's Bunker?" />
+          <button type="submit" className="btn btn--sunset">
+            <Icon name="mic" size={18} /> Ask
+          </button>
+        </div>
+      </form>
 
       <nav className="quick-groups" aria-label="Sections">
         {BASICS.groups.map((g) => (
@@ -79,6 +93,17 @@ export default function FaqPage() {
                     <h3>{x.q}</h3>
                     <p>{x.a}</p>
                     {x.more && <p className="quick__more">{x.more}</p>}
+                    {!!x.pins?.length && (
+                      <p className="quick__map">
+                        <Icon name="map" size={15} /> On the map:{" "}
+                        {spotsOf(x).map((s, i) => (
+                          <Fragment key={s.href}>
+                            {i > 0 && ", "}
+                            <Link href={s.href}>{s.name}</Link>
+                          </Fragment>
+                        ))}
+                      </p>
+                    )}
                     <div className="quick__src">
                       <ConfidenceBadge value={x.confidence} withHelp />
                       {x.sources.map((s) => (
@@ -96,7 +121,7 @@ export default function FaqPage() {
           <nav className="card" aria-label="On this page">
             <h2 className="card__title">Most asked</h2>
             <ul className="quick-jump">
-              {["length", "map-size", "missions", "endings", "pc", "online"].map((id) => {
+              {MOST_ASKED.map((id) => {
                 const x = BASICS.items.find((y) => y.id === id)!;
                 return (
                   <li key={id}>

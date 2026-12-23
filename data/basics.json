@@ -11,11 +11,31 @@
   },
   {
    "id": "how",
-   "name": "How it works"
+   "name": "Playing it"
+  },
+  {
+   "id": "health",
+   "name": "Health and police"
+  },
+  {
+   "id": "cars",
+   "name": "Cars, boats and planes"
+  },
+  {
+   "id": "money",
+   "name": "Money and guns"
+  },
+  {
+   "id": "do",
+   "name": "Things to do"
   },
   {
    "id": "story",
    "name": "The story, without spoilers"
+  },
+  {
+   "id": "made",
+   "name": "Behind the game"
   },
   {
    "id": "next",
@@ -40,21 +60,6 @@
      "label": "Xbox Wire: On Xbox Cloud Gaming at launch",
      "url": "https://news.xbox.com/en-us/2026/11/10/grand-theft-auto-6-comes-to-xbox-cloud-gaming-november-19/",
      "date": "2026-11-10"
-    }
-   ]
-  },
-  {
-   "id": "awards",
-   "group": "play",
-   "q": "Did GTA 6 win Game of the Year?",
-   "short": "Did it win Game of the Year?",
-   "a": "Yes. It won Game of the Year and seven more awards at The Game Awards 2026.",
-   "confidence": "confirmed",
-   "sources": [
-    {
-     "label": "VGC: The full list of winners",
-     "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/",
-     "date": "2026-12-11"
     }
    ]
   },
@@ -167,6 +172,96 @@
     {
      "label": "GTA Zone: Can you play with friends?",
      "url": "https://gta-zone.com/news/gta-6-co-op-can-you-play-with-friends/"
+    }
+   ]
+  },
+  {
+   "id": "ultimate",
+   "group": "play",
+   "q": "What's in the Ultimate Edition?",
+   "short": "What's in the Ultimate Edition?",
+   "a": "For $20 more you get bonus cars, guns and clothes, a few shops that stay closed otherwise and a couple of side activities. It has no extra story missions and no extra cash.",
+   "more": "The items unlock as the story moves on. The Typhoon Squalo boat, for one, turns up in Chapter 4. On Xbox you can upgrade later for $20. Reports differ on whether PS5 lets you.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Forbes: What the $20 upgrade buys",
+     "url": "https://www.forbes.com/sites/brianmazique/2026/10/30/what-gta-vis-20-ultimate-edition-upgrade-actually-buys-you/",
+     "date": "2026-10-30"
+    },
+    {
+     "label": "Push Square: Ultimate Edition items",
+     "url": "https://www.pushsquare.com/guides/gta-6-how-to-get-ultimate-edition-items-and-pre-order-bonuses"
+    }
+   ]
+  },
+  {
+   "id": "offline",
+   "group": "play",
+   "q": "Can you play GTA 6 offline?",
+   "short": "Can I play offline?",
+   "a": "Yes. Once it's downloaded, the whole story works without internet, and you don't need PS Plus or Game Pass to play it.",
+   "more": "GameSpot's early copy wanted to check its license again after about an hour offline, so a quick connection now and then may be needed. Streaming on an Xbox One always needs one.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GameSpot: Can you play offline?",
+     "url": "https://www.gamespot.com/articles/can-you-play-gta-6-offline/"
+    },
+    {
+     "label": "GTA.media: Playing offline",
+     "url": "https://gta.media/gta-6-offline/"
+    }
+   ]
+  },
+  {
+   "id": "game-pass",
+   "group": "play",
+   "q": "Is GTA 6 on Game Pass or PS Plus?",
+   "short": "Is it on Game Pass?",
+   "a": "No. You have to buy it, and there's no demo or free trial. Anything that calls itself a free download is a scam.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "TimeSaver: GTA 6 and Game Pass",
+     "url": "https://timesaver.gg/blog/gta-6-game-pass"
+    },
+    {
+     "label": "EndgameTools: Game Pass and cloud",
+     "url": "https://endgametools.com/en/gta-6/news/gta-6-game-pass-cloud"
+    }
+   ]
+  },
+  {
+   "id": "gta-plus",
+   "group": "play",
+   "q": "What is GTA+, and do I need it?",
+   "short": "Do I need GTA+?",
+   "a": "No. The story doesn't need it. GTA+ is Rockstar's membership, $7.99 a month in the US. In GTA 6 it adds an Annis Elegy, a garage from Chapter 3 and a few discounts.",
+   "more": "You keep the car and the garage if you cancel. The rest is mostly for GTA Online.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GameSpot: What GTA+ adds to GTA 6",
+     "url": "https://www.gamespot.com/articles/gta-6-gta-subscription-includes-a-free-supercar-discounts-and-more/"
+    },
+    {
+     "label": "Engadget: Is GTA+ worth it?",
+     "url": "https://www.engadget.com/2323323/gta-plus-benefits-gta-6-is-it-worth-it/"
+    }
+   ]
+  },
+  {
+   "id": "keyboard",
+   "group": "play",
+   "q": "Can you use a keyboard and mouse?",
+   "short": "Can I use a keyboard and mouse?",
+   "a": "No. The PS5 and Xbox versions only work with a controller.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "TechWiser: Keyboard and mouse on console",
+     "url": "https://techwiser.com/play-gta-6-console-using-keyboard-mouse/"
     }
    ]
   },
@@ -308,6 +403,24 @@
    ]
   },
   {
+   "id": "songs",
+   "group": "size",
+   "q": "How many songs are in GTA 6?",
+   "short": "How many songs are in it?",
+   "a": "More than 700 on the radio, by the lists fans have made. One counts 742, another over 800. Rockstar hasn't given a number. The official album has 34 tracks.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Mobalytics: Soundtrack and stations",
+     "url": "https://mobalytics.gg/gamebase/guides/gta-6-soundtrack-radio-stations"
+    },
+    {
+     "label": "Cocoteo Radio: Every song by station",
+     "url": "https://cocoteoradio.com/gta-6-radio-stations/"
+    }
+   ]
+  },
+  {
    "id": "vehicles",
    "group": "size",
    "q": "How many cars does GTA 6 have?",
@@ -422,8 +535,327 @@
    ]
   },
   {
-   "id": "wanted",
+   "id": "fast-travel",
    "group": "how",
+   "q": "Is there fast travel?",
+   "short": "Is there fast travel?",
+   "a": "Not by clicking the map. Call a taxi or a RydeMe on your phone, though, and $100 skips the whole trip.",
+   "followUps": [
+    "Vice City Metro"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "TheGamesWiki: Map and regions",
+     "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+     "date": "2026-12-17"
+    },
+    {
+     "label": "GamesRadar: How to get a Truffade Thrax",
+     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-truffade-thrax/",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "id": "cheats",
+   "group": "how",
+   "q": "Are there cheats in GTA 6?",
+   "short": "Are there cheats?",
+   "a": "Yes. They open up once you finish the story, and each one has its own task to unlock it. Using one stops you saving and earning trophies in that session, so save first.",
+   "more": "There are 61. You type them on your phone, which you open with up on the D-pad. The one for money adds $250,000.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Kotaku: GTA 6 cheats and how to use them",
+     "url": "https://kotaku.com/the-most-helpful-gta-6-cheat-codes-and-how-to-access-them-2000758546",
+     "date": "2026-11-19"
+    },
+    {
+     "label": "AlcastHQ: All GTA 6 codes",
+     "url": "https://alcasthq.com/gta-6-codes/",
+     "date": "2026-12-11"
+    },
+    {
+     "label": "Red Bull: All 61 cheat codes",
+     "url": "https://www.redbull.com/us-en/gta-6-cheat-codes"
+    },
+    {
+     "label": "GameSpot: How to unlock every cheat",
+     "url": "https://www.gamespot.com/articles/all-gta-6-cheats-and-how-to-unlock-them/"
+    }
+   ]
+  },
+  {
+   "id": "first-person",
+   "group": "how",
+   "q": "Is there a first-person mode?",
+   "short": "Is there a first-person mode?",
+   "a": "Only for looking around. Hold L2, or LT on Xbox, to look at something closely, then press R3. You can't move while you're in it.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GameSpot: Secret controls and features",
+     "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+     "date": "2026-11-23"
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "group": "how",
+   "q": "How do you save in GTA 6?",
+   "short": "How do I save?",
+   "a": "Pause, open the Game tab and pick Save Game. You can do it anywhere while roaming, with no bed needed. It won't work on a mission, with a wanted level or with a cheat on.",
+   "more": "There are 15 slots, plus one autosave that keeps getting overwritten.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GTABase: How to save your game",
+     "url": "https://www.gtabase.com/gta-6/articles/how-to-save-your-game-in-gta-6"
+    },
+    {
+     "label": "Nerdschalk: Manual saves",
+     "url": "https://nerdschalk.com/grand-theft-auto-vi-manual-save/"
+    }
+   ]
+  },
+  {
+   "id": "difficulty",
+   "group": "how",
+   "q": "Can you change the difficulty?",
+   "short": "Can I change the difficulty?",
+   "a": "No. There are no levels to pick, but three switches under Settings, Gameplay make it easier: Accessible Combat, Reduced Vehicle Damage and Simplified Minigames. Trophies still work.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Push Square: The hidden easy mode",
+     "url": "https://www.pushsquare.com/news/2026/11/gta-6-has-an-easy-mode-buried-in-an-impressive-range-of-accessibility-options"
+    },
+    {
+     "label": "GTA Scoop: Difficulty settings",
+     "url": "https://gtascoop.com/guides/gta-6-difficulty-settings/"
+    }
+   ]
+  },
+  {
+   "id": "skip",
+   "group": "how",
+   "q": "Can you skip cutscenes and missions?",
+   "short": "Can I skip cutscenes?",
+   "a": "Yes. Hold X, or A on Xbox, to skip most cutscenes. You can't skip a whole mission, but after a few fails the game offers to jump to the next checkpoint.",
+   "more": "When you fail, you can also retry from the last checkpoint or restart the mission.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Dot Esports: Pausing and retrying missions",
+     "url": "https://dotesports.com/gta/guides/gta-6-pause-retry-cancel-mission"
+    },
+    {
+     "label": "ALLGTA World: Skipping missions",
+     "url": "https://allgtaworld.com/guides/gta-6-skip-missions-checkpoints"
+    },
+    {
+     "label": "eGamers: Skipping cutscenes",
+     "url": "https://egamers.io/gta-6-skip-cutscenes-buttons-rewatch/"
+    }
+   ]
+  },
+  {
+   "id": "map-open",
+   "group": "how",
+   "q": "Is the whole map open from the start?",
+   "short": "Is the whole map open?",
+   "a": "Yes. No part of the state is locked, and the fog on your map clears as you travel. You can roam as Jason early in Chapter 1, and as Lucia once that chapter is over.",
+   "more": "Flying clears the fog fastest. Your home moves with the story: Key Lento first, Port Gellhorn in Chapter 2, Vice City in Chapter 3.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Games.gg: How to reveal the full map",
+     "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-map-unlock-how-to-reveal-full-map/"
+    },
+    {
+     "label": "Happy Gamer: Map regions and fog",
+     "url": "https://happygamer.com/gta-6-map-regions-unlock-fog-190035/"
+    }
+   ]
+  },
+  {
+   "id": "hud",
+   "group": "how",
+   "q": "How do you turn off the minimap?",
+   "short": "How do I turn off the minimap?",
+   "a": "Pause, open Settings and go to the UI tab. The minimap and the compass can each be on, dynamic or off, and there's a switch for street names too.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "AllThings.How: HUD settings",
+     "url": "https://allthings.how/gta-6-hud-settings-minimap-street-names/"
+    },
+    {
+     "label": "ShowGamer: Hiding the minimap",
+     "url": "https://showgamer.com/en/guides/9357-kak-otklyuchit-mini-kartu-v-gta-6-i-ostavit-kompas-i-gps"
+    }
+   ]
+  },
+  {
+   "id": "crouch",
+   "group": "how",
+   "q": "How do you crouch?",
+   "short": "How do I crouch?",
+   "a": "Tap Circle, or B on Xbox, and tap it again to stand up. You can't lie flat on the ground.",
+   "more": "With the Classic button layout it's L3, or the left stick on Xbox.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Happy Gamer: Crouching",
+     "url": "https://happygamer.com/gta-6-crouch-prone-192250/"
+    },
+    {
+     "label": "VULKK: The controls list",
+     "url": "https://vulkk.com/2026/11/20/the-gta-vi-controls-list-and-guide/",
+     "date": "2026-11-20"
+    }
+   ]
+  },
+  {
+   "id": "day-length",
+   "group": "how",
+   "q": "How long is a day in GTA 6?",
+   "short": "How long is a day in the game?",
+   "a": "About 2 hours 24 minutes of real time, three times as long as in GTA 5. Sleep at a safehouse to skip to the morning, noon, the evening or midnight.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Cultured Vultures: How long a day is",
+     "url": "https://culturedvultures.com/gta-6-how-long-is-an-in-game-day/"
+    },
+    {
+     "label": "ALLGTA World: Weather, day and night",
+     "url": "https://allgtaworld.com/guides/gta-6-weather-day-night"
+    }
+   ]
+  },
+  {
+   "id": "relationship",
+   "group": "how",
+   "q": "What does the relationship meter do?",
+   "short": "What does the relationship meter do?",
+   "a": "It shows how Jason and Lucia are getting on, in four steps from Running on Empty to Hot Together. It's also one of the things that decide your ending.",
+   "more": "Dates, meals, workouts, texts and jobs together raise it, and ignoring each other lowers it. Find it on the Jason & Lucia tab of the map.",
+   "followUps": [
+    "Where can they go on a date?"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA Culture: Relationship levels",
+     "url": "https://gtaculture.com/guides/gta-6-relationship-levels"
+    },
+    {
+     "label": "Tech4Gamers: Relationship levels",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/relationship-levels/"
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "group": "how",
+   "q": "What can you do on the phone?",
+   "short": "What can I do on the phone?",
+   "a": "Press up on the D-pad to open it. You can text people, check your bank, book a ride, call your car, scan vehicles, buy garages and scroll Snapmatic, the game's social feed.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Games.gg: Every phone app",
+     "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-phone-apps-every-app-and-what-they/"
+    },
+    {
+     "label": "GTA Town: Phone apps",
+     "url": "https://gtatown.com/guides/phone-apps"
+    }
+   ]
+  },
+  {
+   "id": "store-hours",
+   "group": "how",
+   "q": "Do shops close at night?",
+   "short": "Do shops close at night?",
+   "a": "No. Every store is open around the clock. There are over 700 of them, and Rockstar didn't want you to turn up at a locked door. Only a shop you've just robbed stays shut for a while.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Kotaku: Why shops never close",
+     "url": "https://kotaku.com/heres-why-you-can-get-a-haircut-at-3-am-in-gta-6-2000757815"
+    },
+    {
+     "label": "GTA Cheat Sheet: Closed after a robbery",
+     "url": "https://gtacheatsheet.com/gta-6/fixes/gta-6-store-closed-after-robbery-wont-reopen-mission-stuck"
+    }
+   ]
+  },
+  {
+   "id": "change-station",
+   "group": "how",
+   "q": "How do you change the radio station?",
+   "short": "How do I change the radio station?",
+   "a": "In a car, hold left on the D-pad and pick a station with L1 and R1, or LB and RB. Double-tap left to turn the radio off or on.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GamesRadar: Radio, podcasts and headphones",
+     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-headphones-music-radio-podcasts-how-to-use/"
+    },
+    {
+     "label": "Rare Thief: Changing the station",
+     "url": "https://rarethief.com/how-to-change-the-radio-station-in-gta-vi/"
+    }
+   ]
+  },
+  {
+   "id": "heal",
+   "group": "health",
+   "q": "How do you heal in GTA 6?",
+   "short": "How do I heal?",
+   "a": "Health only comes back by itself up to the white line. After that, take Zombix from a convenience store, eat something with a heart icon or sleep at a safehouse.",
+   "more": "To take Zombix, hold L1 and press Square, or LB and X on Xbox. Body armor from a gun store is a separate bar, and it doesn't refill by itself.",
+   "followUps": [
+    "Nearest convenience store"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Sportskeeda: How to heal",
+     "url": "https://www.sportskeeda.com/gta/how-heal-gta-6-and-get-healing-items"
+    },
+    {
+     "label": "AllThings.How: Healing buttons",
+     "url": "https://allthings.how/gta-6-how-to-heal-with-l1-and-square-on-ps5/"
+    }
+   ]
+  },
+  {
+   "id": "die",
+   "group": "health",
+   "q": "What happens when you die or get arrested?",
+   "short": "What do I lose when I die?",
+   "a": "You lose the cash you're carrying and any guns you picked up from others. Money in the bank or a stash is safe apart from a small fee, and you get your own guns back from a gun store.",
+   "more": "Guides don't agree on how big the fee is. There's no time in jail: you carry on right away.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Games.gg: Dying and getting arrested",
+     "url": "https://games.gg/grand-theft-auto-vi/guides/what-happens-when-you-die-or-get-arrested-in-gta-6/"
+    },
+    {
+     "label": "6cheats: What you lose",
+     "url": "https://www.6cheats.com/en/guides/gta-6-death-arrest-what-you-lose"
+    }
+   ]
+  },
+  {
+   "id": "wanted",
+   "group": "health",
    "q": "What's the highest wanted level?",
    "short": "What's the highest wanted level?",
    "a": "Six stars. You can shake off five, but losing six is meant to be impossible.",
@@ -442,32 +874,529 @@
    ]
   },
   {
-   "id": "fast-travel",
-   "group": "how",
-   "q": "Is there fast travel?",
-   "short": "Is there fast travel?",
-   "a": "Not by clicking the map. Call a taxi or a RydeMe on your phone, though, and $100 skips the whole trip.",
+   "id": "surrender",
+   "group": "health",
+   "q": "Can you surrender to the police?",
+   "short": "Can I surrender?",
+   "a": "Yes. Put your gun away and hold R1, or RB on Xbox, when officers come up to you on foot. It counts as being arrested. With a high wanted level you don't get the chance.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Tech4Gamers: Surrendering",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/surrender-to-police/"
+    },
+    {
+     "label": "AllThings.How: How to surrender",
+     "url": "https://allthings.how/gta-6-how-to-surrender/"
+    }
+   ]
+  },
+  {
+   "id": "respray",
+   "group": "health",
+   "q": "Does a respray lose the police?",
+   "short": "Does a respray lose the cops?",
+   "a": "Not by itself. They stop recognizing the car, but they still know your face and clothes. No shop opens while police can see you, and none of them take motorcycles.",
+   "more": "Switching to another car works as well.",
+   "pins": [
+    "pay-n-spray-locations"
+   ],
+   "followUps": [
+    "Nearest Pay 'n' Spray"
+   ],
    "confidence": "confirmed",
    "sources": [
     {
-     "label": "TheGamesWiki: Map and regions",
-     "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
-     "date": "2026-12-17"
+     "label": "Red Bull: Wanted and heat levels",
+     "url": "https://www.redbull.com/ca-en/gta-6-wanted-heat-levels"
     },
     {
-     "label": "GamesRadar: How to get a Truffade Thrax",
-     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-truffade-thrax/",
-     "date": "2026-12-18"
+     "label": "Games.gg: Losing the wanted level",
+     "url": "https://games.gg/grand-theft-auto-vi/guides/how-to-lose-the-wanted-level-fast-in-gta-6/"
+    },
+    {
+     "label": "BroModding: Pay 'n' Spray",
+     "url": "https://bromodding.com/gta-6-pay-n-spray/"
+    }
+   ]
+  },
+  {
+   "id": "eat-sleep",
+   "group": "health",
+   "q": "Do you have to eat and sleep?",
+   "short": "Do I need to eat and sleep?",
+   "a": "No. You won't die without it, but hunger slows your healing, and two days without sleep cost you stamina. Food gives you a short boost as well.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "AllThings.How: Hungry and tired",
+     "url": "https://allthings.how/gta-6-hungry-tired-how-to-fix/"
+    },
+    {
+     "label": "GTA Dojo: Eating and sleeping",
+     "url": "https://gtadojo.com/guides/do-you-need-to-eat-and-sleep"
+    }
+   ]
+  },
+  {
+   "id": "animals",
+   "group": "health",
+   "q": "Which animals attack you?",
+   "short": "Do alligators attack?",
+   "a": "Alligators and panthers can kill you, and rattlesnakes bite. Sharks mostly leave you alone.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Red Bull: Wildlife",
+     "url": "https://www.redbull.com/us-en/gta-6-wildlife"
+    },
+    {
+     "label": "6cheats: Alligators and sharks",
+     "url": "https://www.6cheats.com/en/guides/gta-6-alligator-shark-can-they-kill-you"
+    }
+   ]
+  },
+  {
+   "id": "steal-cars",
+   "group": "cars",
+   "q": "How do you steal a locked car?",
+   "short": "How do I steal a locked car?",
+   "a": "Smash the window, or use the Slim Jim that Moses gives you in Chapter 2, then play the short hotwire game. Keyless cars need the Key Cloner, which Randy gives you later.",
+   "more": "Scan the car with WAiNK first. It shows whether there's an alarm or a tracker.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GameSpot: Stealing cars and trackers",
+     "url": "https://www.gamespot.com/articles/how-to-steal-cars-and-remove-trackers-in-gta-6/"
+    },
+    {
+     "label": "Rare Thief: How to steal cars",
+     "url": "https://rarethief.com/how-to-steal-cars-in-gta-vi/"
+    },
+    {
+     "label": "space4games: Gadgets and tools",
+     "url": "https://space4games.com/en/games-en/gta-6-gadgets-tools-unlock-guide/"
+    }
+   ]
+  },
+  {
+   "id": "buy-cars",
+   "group": "cars",
+   "q": "Can you buy cars in GTA 6?",
+   "short": "Can I buy cars?",
+   "a": "No. There's no dealership and no website that sells them. You steal a car, then register it to keep it. In Chapter 4 the mission Company Cars does let you pick two for free.",
+   "more": "What you can buy is somewhere to put them: eight garages, $160,000 for the lot.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GTA Culture: Can you buy cars?",
+     "url": "https://gtaculture.com/guides/gta-6-can-you-buy-cars"
+    },
+    {
+     "label": "Happy Gamer: How to own a car instead",
+     "url": "https://happygamer.com/can-you-buy-cars-gta-6-181135/"
+    },
+    {
+     "label": "GTABase: How to get vehicles",
+     "url": "https://www.gtabase.com/gta-6/articles/can-you-buy-cars-in-gta-6-how-to-acquire-vehicles"
+    }
+   ]
+  },
+  {
+   "id": "keep-cars",
+   "group": "cars",
+   "q": "How do you keep a car you stole?",
+   "short": "How do I keep a car?",
+   "a": "Register it at a Pay 'n' Spray or with Moses, for a fee. After that the Scooter Bros app can bring it to you. Just parking it in a garage isn't enough.",
+   "pins": [
+    "pay-n-spray-locations"
+   ],
+   "followUps": [
+    "Nearest Pay 'n' Spray",
+    "Which garages can I buy?"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VGC: Property, garages and safehouses",
+     "url": "https://www.videogameschronicle.com/guide/can-you-buy-houses-in-gta-6-property-garages-and-safehouses-explained/",
+     "date": "2026-11-24"
+    },
+    {
+     "label": "GTABase: How to get vehicles",
+     "url": "https://www.gtabase.com/gta-6/articles/can-you-buy-cars-in-gta-6-how-to-acquire-vehicles"
+    }
+   ]
+  },
+  {
+   "id": "car-mods",
+   "group": "cars",
+   "q": "How do you customize a car?",
+   "short": "How do I customize a car?",
+   "a": "Take it to a mod shop. There are 14, and each has its own specialty, so pick the one that suits your car. Two need the Ultimate Edition. A Pay 'n' Spray only does paint and repairs.",
+   "more": "A blue wrench shows up on your map when there's a specialist for the car you're driving.",
+   "pins": [
+    "mod-shops"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GTA Zone: All 14 mod shops",
+     "url": "https://gta-zone.com/news/gta-6-car-customization-tuning/"
+    },
+    {
+     "label": "OutputLag: Mod shops",
+     "url": "https://outputlag.com/guides/gta-6-mod-shops-car-customization/"
+    }
+   ]
+  },
+  {
+   "id": "trunk",
+   "group": "cars",
+   "q": "How do you use the trunk?",
+   "short": "How do I use the trunk?",
+   "a": "Walk to the back of your own car and press Triangle, or Y on Xbox. With it open, hold L1 or LB and press Square or X to put a long gun away. You can change outfits there too.",
+   "more": "At the wheel, hold L1 or LB to take a gun out of the trunk.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Rare Thief: Storing weapons",
+     "url": "https://rarethief.com/how-to-store-weapons-in-gta-vi/"
+    },
+    {
+     "label": "The Games Wiki: Putting weapons away",
+     "url": "https://thegameswiki.com/gta6/wiki/how-to-put-away-and-store-weapons"
+    },
+    {
+     "label": "Kotaku: 24 advanced GTA 6 tips",
+     "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+     "date": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "id": "boats-planes",
+   "group": "cars",
+   "q": "Can you buy a boat, a plane or a helicopter?",
+   "short": "Can I buy a boat or a plane?",
+   "a": "No. You can steal one and use it, but you can't buy it or register it as yours. The exceptions are Jason's fishing boat in Chapter 1 and the Ultimate Edition's speedboat.",
+   "followUps": [
+    "Where are the free planes?",
+    "Special boats"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTABase: How to get vehicles",
+     "url": "https://www.gtabase.com/gta-6/articles/can-you-buy-cars-in-gta-6-how-to-acquire-vehicles"
+    },
+    {
+     "label": "ALLGTA World: Planes, helicopters and boats",
+     "url": "https://allgtaworld.com/guides/gta-6-planes-helicopters-boats"
+    },
+    {
+     "label": "GTA 6 Bible: Owning an aircraft",
+     "url": "https://gta6bible.com/can-you-own-an-aircraft-in-gta-6/"
+    }
+   ]
+  },
+  {
+   "id": "fuel",
+   "group": "cars",
+   "q": "Do cars need gas?",
+   "short": "Do cars need gas?",
+   "a": "Yes. Stop next to a pump, pick Services, then Refuel, and hold R2 or RT. Press down on the D-pad to see what's left. Electric cars use a charger instead.",
+   "more": "If you run dry, you can get out and push.",
+   "followUps": [
+    "Nearest gas station"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Tech4Gamers: How to refuel",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/refuel-vehicles/"
+    },
+    {
+     "label": "GTA Culture: Fuel and refuelling",
+     "url": "https://gtaculture.com/guides/gta-6-fuel-and-refuelling"
+    },
+    {
+     "label": "Kotaku: 24 advanced GTA 6 tips",
+     "url": "https://kotaku.com/24-advanced-gta-6-tips-you-probably-didnt-know-about-2001009942",
+     "date": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "id": "fastest-car",
+   "group": "cars",
+   "q": "What's the fastest car?",
+   "short": "What's the fastest car?",
+   "a": "The Fathom FR36, once Stockyard Speedshop gives it the Elite hot rod build for $20,275. That takes its speed to 9.9, and VGC says no other car can match it.",
+   "pins": [
+    "fathom-fr36"
+   ],
+   "followUps": [
+    "How do I do it?"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VGC: Fathom FR36, the new fastest car",
+     "url": "https://www.videogameschronicle.com/guide/gta-6-fastest-car-fathom-fr36-vehicle-location/"
+    }
+   ]
+  },
+  {
+   "id": "fastest-bike",
+   "group": "cars",
+   "q": "What's the fastest motorcycle?",
+   "short": "What's the fastest motorcycle?",
+   "a": "The Nagasaki SFB 1000. Find one on the street, or destroy all 20 Kitty Litter labs and Tyrone gives you one for nothing.",
+   "pins": [
+    "nagasaki-sfb-1000"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VGC: Nagasaki SFB 1000, the fastest bike",
+     "url": "https://www.videogameschronicle.com/guide/gta-6-fastest-bike-nagasaki-sfb-1000-motorcycle-location/"
+    }
+   ]
+  },
+  {
+   "id": "fastest-boat",
+   "group": "cars",
+   "q": "What's the fastest boat?",
+   "short": "What's the fastest boat?",
+   "a": "The Blade 500, most guides say. Look for one at the moorings in Peacock Bay, Ocean Beach and the Rialto Islands.",
+   "more": "GameSpot puts the Speeder 700 GT first, but that one only comes from a cheat. The game gives no official speeds.",
+   "followUps": [
+    "Special boats"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GameSpot: The fastest vehicles",
+     "url": "https://www.gamespot.com/articles/fastest-land-air-and-sea-vehicles-in-gta-6-and-how-to-get-them/"
+    },
+    {
+     "label": "GameTA: Fastest planes and boats",
+     "url": "https://gameta.gg/gta6/guides/fastest-planes-and-boats/"
+    }
+   ]
+  },
+  {
+   "id": "fastest-plane",
+   "group": "cars",
+   "q": "What's the fastest plane?",
+   "short": "What's the fastest plane?",
+   "a": "The P-996 Lazer, a fighter jet, most guides say. They stand at Mile Zero Air Station, and taking one brings a lot of police.",
+   "pins": [
+    "airports-and-airstrips/1"
+   ],
+   "followUps": [
+    "Where are the free planes?"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GameSpot: The fastest vehicles",
+     "url": "https://www.gamespot.com/articles/fastest-land-air-and-sea-vehicles-in-gta-6-and-how-to-get-them/"
+    },
+    {
+     "label": "GameTA: Fastest planes and boats",
+     "url": "https://gameta.gg/gta6/guides/fastest-planes-and-boats/"
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "group": "money",
+   "q": "How do you make money fast?",
+   "short": "How do I make money fast?",
+   "a": "Early on, sell Moses cars without a tracker, for $1,000 to $5,000 each. From Chapter 3, rob jewelry stores and small banks. After Chapter 4, the big vaults pay up to $205,000.",
+   "more": "Randy's wish list pays well too: some of those cars bring in $30,000 or more.",
+   "pins": [
+    "moses-car-sales",
+    "pawn-and-jewelry-stores",
+    "banks-and-payday-loans",
+    "bank-vaults",
+    "randys-wish-list"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GamesRadar: Making money fast",
+     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-make-money-fast/"
+    },
+    {
+     "label": "GTABase: How to make money fast",
+     "url": "https://www.gtabase.com/gta-6/articles/how-to-make-money-fast-in-gta-6"
+    }
+   ]
+  },
+  {
+   "id": "property",
+   "group": "money",
+   "q": "Can you buy a house or a business?",
+   "short": "Can I buy a house?",
+   "a": "No. The only property for sale is eight garages. They show up in the Vice City Real Estate app after the mission Daily Driver in Chapter 2.",
+   "more": "The homes you sleep in come with the story.",
+   "pins": [
+    "garages-for-sale"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VGC: Property, garages and safehouses",
+     "url": "https://www.videogameschronicle.com/guide/can-you-buy-houses-in-gta-6-property-garages-and-safehouses-explained/",
+     "date": "2026-11-24"
+    },
+    {
+     "label": "OutputLag: Businesses and property",
+     "url": "https://outputlag.com/guides/gta-6-businesses-property/"
+    }
+   ]
+  },
+  {
+   "id": "mug",
+   "group": "money",
+   "q": "Can you rob people on the street?",
+   "short": "Can I rob people?",
+   "a": "Yes. Aim a gun at someone, and if the game offers to rob them, press Triangle, or Y on Xbox. It's pocket change, and some of them fight back.",
+   "more": "Stores, banks and loan offices pay far better.",
+   "followUps": [
+    "Places to rob"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Shacknews: Robbing people on the street",
+     "url": "https://www.shacknews.com/article/151646/gta-6-robbing-npcs-on-street"
+    },
+    {
+     "label": "Gfinity: Robbery guide",
+     "url": "https://www.gfinityesports.com/article/gta-6-robbery-guide-how-to-rob-stores-banks-and-npcs"
+    }
+   ]
+  },
+  {
+   "id": "carry",
+   "group": "money",
+   "q": "How many guns can you carry?",
+   "short": "How many guns can I carry?",
+   "a": "Two pistols and two long guns, though the second long gun has to stay in your hands. One melee weapon and some explosives fit too. The rest waits in your car's trunk or a gun locker.",
+   "more": "A car you've just stolen isn't a safe place to keep them.",
+   "followUps": [
+    "Nearest gun store"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Game Rant: How weapons work",
+     "url": "https://gamerant.com/gta-6-how-weapons-work/"
+    },
+    {
+     "label": "Tech4Gamers: Weapon slots",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/weapon-slots/"
+    }
+   ]
+  },
+  {
+   "id": "attachments",
+   "group": "money",
+   "q": "How do you customize a gun?",
+   "short": "How do I customize a gun?",
+   "a": "At a gun store. Stand at the counter with a gun you own, pick Modify, then Attachments. There are suppressors, scopes, magazines and grips. One-off guns and guns you picked up can't be changed.",
+   "more": "A suppressor costs roughly $700 to $950. You can take one off again in the weapon wheel.",
+   "followUps": [
+    "Nearest gun store"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Tech4Gamers: Weapon attachments",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/weapon-attachments/"
+    },
+    {
+     "label": "GTA Top: Weapon attachments",
+     "url": "https://gta-top.com/en/guides/gta-6-weapon-attachments"
+    }
+   ]
+  },
+  {
+   "id": "loot-bags",
+   "group": "money",
+   "q": "How much loot can you carry?",
+   "short": "How much loot can I carry?",
+   "a": "Two stash bags each, one on your back and one in your hand, so four between Jason and Lucia. You can't buy a bigger bag. For more, use the trunk. Vans hold the most.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Tech4Gamers: Stash bags",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/stash-bags/"
+    },
+    {
+     "label": "eGamers: Loot bag limits",
+     "url": "https://egamers.io/gta-6-inventory-guide-loot-bag-limits-handing-over-bags-and-weapon-slots/"
+    }
+   ]
+  },
+  {
+   "id": "best-gun",
+   "group": "money",
+   "q": "What's the best gun in GTA 6?",
+   "short": "What's the best gun?",
+   "a": "Many guides pick the Duke 556 assault rifle. It costs $1,450, and you can buy it early in Chapter 1. The hardest hitter is the Hauners H-AT rocket launcher, for $16,000.",
+   "more": "For a sniper rifle, they pick the Fairview FF-SR.",
+   "followUps": [
+    "Nearest gun store"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Pro Game Guides: Best weapons",
+     "url": "https://progameguides.com/gta/best-weapons-in-gta-6/"
+    },
+    {
+     "label": "MetaForge: Best weapons",
+     "url": "https://metaforge.app/gta-6/best-weapons-gta-6"
+    }
+   ]
+  },
+  {
+   "id": "locks",
+   "group": "money",
+   "q": "How do you open locked doors?",
+   "short": "How do I open locked doors?",
+   "a": "Force them, which is noisy, or use a Snap Gun. Yasmani gives you one in Chapter 3, after you bring in the goods from a jewelry store. Some doors need a code instead.",
+   "more": "Use Focus on a door first. White means it's open, and red means it has an alarm.",
+   "followUps": [
+    "Show me all the safe codes"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "RetroBroker: Burglary guide",
+     "url": "https://retrobroker.com/en-CA/ca/blog/lockpick-doors-gta-6-burglary-guide"
+    },
+    {
+     "label": "space4games: Gadgets and tools",
+     "url": "https://space4games.com/en/games-en/gta-6-gadgets-tools-unlock-guide/"
     }
    ]
   },
   {
    "id": "swim",
-   "group": "how",
+   "group": "do",
    "q": "Can you swim and dive?",
    "short": "Can I swim and dive?",
    "a": "Yes. There are 33 things to find underwater, and 100% completion needs them all.",
    "more": "Kenton's treasure sets take you to every one of them.",
+   "followUps": [
+    "Where can I dive for treasure?"
+   ],
    "confidence": "confirmed",
    "sources": [
     {
@@ -478,10 +1407,13 @@
   },
   {
    "id": "photo-mode",
-   "group": "how",
+   "group": "do",
    "q": "Is there a photo mode?",
    "short": "Is there a photo mode?",
    "a": "Yes. You can pose people and play with the light and effects. For a quick shot, use your phone.",
+   "followUps": [
+    "Snapmatic animals"
+   ],
    "confidence": "confirmed",
    "sources": [
     {
@@ -491,37 +1423,263 @@
    ]
   },
   {
-   "id": "cheats",
-   "group": "how",
-   "q": "Are there cheats in GTA 6?",
-   "short": "Are there cheats?",
-   "a": "Yes. They open up once you finish the story, and each one has its own task to unlock it. Using one stops you saving and earning trophies in that session, so save first.",
+   "id": "minigames",
+   "group": "do",
+   "q": "What mini-games are there?",
+   "short": "What mini-games are there?",
+   "a": "Pool, basketball, golf, mini golf, races, shooting ranges, drone races, cage fights and arcade machines, plus fishing and hunting. You can't bowl or gamble.",
+   "pins": [
+    "pool-tables-and-opponents",
+    "basketball-hoops",
+    "full-size-golf-courses",
+    "mini-golf-courses",
+    "race-tracks",
+    "griffin-shooting-range",
+    "top-fun-drone-races",
+    "arcade-machines"
+   ],
    "confidence": "confirmed",
    "sources": [
     {
-     "label": "Kotaku: GTA 6 cheats and how to use them",
-     "url": "https://kotaku.com/the-most-helpful-gta-6-cheat-codes-and-how-to-access-them-2000758546",
-     "date": "2026-11-19"
+     "label": "OutputLag: Activities and mini-games",
+     "url": "https://outputlag.com/guides/gta-6-activities-minigames/"
     },
     {
-     "label": "AlcastHQ: All GTA 6 codes",
-     "url": "https://alcasthq.com/gta-6-codes/",
-     "date": "2026-12-11"
+     "label": "AllThings.How: Everything you can do",
+     "url": "https://allthings.how/gta-6-activities-and-minigames-everything-you-can-do-in-leonida/"
+    },
+    {
+     "label": "Insider Gaming: Why the casinos are locked",
+     "url": "https://insider-gaming.com/gta-6-casino-why-cant-you-access-locked-reason/",
+     "date": "2026-12-03"
+    },
+    {
+     "label": "Notebookcheck: The two missing mini-games",
+     "url": "https://www.notebookcheck.net/GTA-6-is-missing-two-popular-minigames-Rockstar-explains-why.1457662.0.html"
     }
    ]
   },
   {
-   "id": "first-person",
-   "group": "how",
-   "q": "Is there a first-person mode?",
-   "short": "Is there a first-person mode?",
-   "a": "Only for looking around. Hold L2, or LT on Xbox, to look at something closely, then press R3. You can't move while you're in it.",
+   "id": "fishing",
+   "group": "do",
+   "q": "How do you fish?",
+   "short": "How do I fish?",
+   "a": "Take the free rod from the dock behind Jason's house and equip it in the weapon wheel. Use Focus to spot fish. Hold L2 or LT to raise the rod, then hold R2 or RT and let go to cast.",
+   "more": "You start with two small lures, and tackle shops sell the rest. You can't sell the fish.",
+   "pins": [
+    "all-fish-species"
+   ],
+   "followUps": [
+    "Nearest bait shop"
+   ],
    "confidence": "confirmed",
    "sources": [
     {
-     "label": "GameSpot: Secret controls and features",
-     "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
-     "date": "2026-11-23"
+     "label": "Red Bull: Fishing guide",
+     "url": "https://www.redbull.com/us-en/gta-6-fishing-guide"
+    },
+    {
+     "label": "GTA.media: Fishing",
+     "url": "https://gta.media/gta-6-fishing/"
+    }
+   ]
+  },
+  {
+   "id": "hunting",
+   "group": "do",
+   "q": "How do you go hunting?",
+   "short": "How do I go hunting?",
+   "a": "It opens in Chapter 2. After the mission Coffee Break, Jason's friend Bret Vogel texts him. His first job gives you a rifle, and after that hunting spots show up on your map.",
+   "more": "One clean shot to the head or heart pays the most. Sell what you catch to Bret.",
+   "pins": [
+    "bret-vogel-hunting"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "KeenGamer: Hunting guide",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-hunting-guide-all-61-hunting-animals-and-locations/"
+    },
+    {
+     "label": "TimeSaver: Hunting",
+     "url": "https://timesaver.gg/blog/gta-6-hunting"
+    }
+   ]
+  },
+  {
+   "id": "parachute",
+   "group": "do",
+   "q": "How do you get a parachute?",
+   "short": "How do I get a parachute?",
+   "a": "Gun stores sell them for about $300, and there's a free one at the top of the Badger R&D Tower. You also have one whenever you fly. In the air, press X, or A on Xbox, to open it.",
+   "pins": [
+    "base-jumps"
+   ],
+   "followUps": [
+    "Nearest gun store"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PC Gamer: How to get a parachute",
+     "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-parachute-how-to-get/"
+    },
+    {
+     "label": "Game Rant: Getting and using a parachute",
+     "url": "https://gamerant.com/gta-6-how-get-use-parachute/"
+    }
+   ]
+  },
+  {
+   "id": "pets",
+   "group": "do",
+   "q": "Can you have a pet?",
+   "short": "Can I have a pet?",
+   "a": "Only Dolores, the corn snake at Jason's house. You can't own a dog or a cat, but you can pet them: hold L2 or LT, praise them until they come over, then press Triangle or Y.",
+   "pins": [
+    "jasons-house"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Happy Gamer: Petting dogs and cats",
+     "url": "https://happygamer.com/gta-6-pets-how-to-pet-dogs-cats-179847/"
+    },
+    {
+     "label": "Games.gg: Pets",
+     "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-pets-can-you-have-a-pet-and-pet-animals/"
+    }
+   ]
+  },
+  {
+   "id": "clothes",
+   "group": "do",
+   "q": "How do you change clothes?",
+   "short": "How do I change clothes?",
+   "a": "Use the wardrobe at a safehouse, or a changing room in a clothes store or a gym. You can save about ten outfits and keep up to five in your car's trunk.",
+   "followUps": [
+    "Nearest clothes store"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "AllThings.How: Changing clothes",
+     "url": "https://allthings.how/gta-6-how-to-change-clothes-wardrobe/"
+    },
+    {
+     "label": "Gamer Tweak: Outfits",
+     "url": "https://gamertweak.com/how-to-change-clothes-outfits-gta-6/"
+    }
+   ]
+  },
+  {
+   "id": "weight",
+   "group": "do",
+   "q": "Can you gain weight or muscle?",
+   "short": "Can I gain weight?",
+   "a": "Yes, within limits. What you eat and how you train slowly change how Jason and Lucia look, and you see it after they sleep. Strength training also raises your maximum health.",
+   "pins": [
+    "gyms-and-fitness"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "KeenGamer: Fitness explained",
+     "url": "https://www.keengamer.com/articles/guides/gta-vi-jason-lucias-fitness-system-explained-strenght-stamina-and-body-types/"
+    },
+    {
+     "label": "GTA 6 Bible: Is there a weight system?",
+     "url": "https://gta6bible.com/does-gta-6-have-a-weight-system/"
+    }
+   ]
+  },
+  {
+   "id": "drunk",
+   "group": "do",
+   "q": "Can you get drunk?",
+   "short": "Can I get drunk?",
+   "a": "Yes. Order at a bar or take a drink from a safehouse fridge. After about three, your sight blurs, you stagger and driving gets harder. You can smoke too, which adds a little Focus.",
+   "followUps": [
+    "Nearest bar"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "FreeRoam: Bars and nightlife",
+     "url": "https://freeroam.fyi/guides/gta-vi-bars-nightlife-drinking-getting-drunk"
+    },
+    {
+     "label": "Leonida Bay: Can you get drunk?",
+     "url": "https://leonidabay.com/en/gta-6-can-you/get-drunk"
+    },
+    {
+     "label": "GTA Wiki: Cigarettes",
+     "url": "https://gta.wiki/w/Cigarettes"
+    }
+   ]
+  },
+  {
+   "id": "movies",
+   "group": "do",
+   "q": "Can you go to the movies or watch TV?",
+   "short": "Can I go to the movies?",
+   "a": "You can't go to the movies, because the theaters never open. You can watch TV at a safehouse, with channels such as Weazel and Megamundo.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA Dojo: Where to watch TV",
+     "url": "https://gtadojo.com/guides/where-to-watch-tv"
+    },
+    {
+     "label": "Mobsters Daily: The movie theaters",
+     "url": "https://mobstersdaily.com/blogs/articles/gta-6-movie-theaters-explained"
+    }
+   ]
+  },
+  {
+   "id": "hurricanes",
+   "group": "do",
+   "q": "Are there hurricanes?",
+   "short": "Are there hurricanes?",
+   "a": "Yes, but you have to unlock them. Beat the defenses at Freddie's bunker, north of Lake Leonida, twice, with a few days in between. After that a hurricane can roll in now and then.",
+   "pins": [
+    "freddies-bunker"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "KeenGamer: Hurricanes and Freddie's missions",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-hurricane-weather-guide-freddies-questline-walkthrough/"
+    },
+    {
+     "label": "GTA Scoop: Weather and hurricanes",
+     "url": "https://gtascoop.com/guides/gta-6-weather-hurricanes/"
+    }
+   ]
+  },
+  {
+   "id": "snow",
+   "group": "do",
+   "q": "Is there snow or a Christmas event?",
+   "short": "Is there a Christmas event?",
+   "a": "No. It doesn't snow in GTA 6, and so far there's no holiday event. The snow is in GTA Online, which still runs on GTA 5. One house in Key Lento does have Christmas lights, though.",
+   "more": "Snowy GTA 6 clips are made with mods on unofficial PC versions.",
+   "pins": [
+    "christmas-house"
+   ],
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA BOOM: Is there a Christmas update?",
+     "url": "https://www.gtaboom.com/will-gta-6-get-a-christmas-update-heres-whats-in-leonida-right-now-9b5b"
+    },
+    {
+     "label": "RetroBroker: Christmas event and snow",
+     "url": "https://retrobroker.com/blog/gta-6-christmas-event-snow-update"
+    },
+    {
+     "label": "Insider Gaming: The Christmas House",
+     "url": "https://insider-gaming.com/christmas-house-gta-6/"
     }
    ]
   },
@@ -623,6 +1781,172 @@
      "label": "PowerPyx: Endings (spoilers)",
      "url": "https://www.powerpyx.com/gta-6-all-endings-guide/",
      "date": "2026-11-27"
+    }
+   ]
+  },
+  {
+   "id": "returning",
+   "group": "story",
+   "q": "Are there characters from the older games?",
+   "short": "Are GTA 5 characters in it?",
+   "a": "Yes. Michael's son Jimmy turns up in person, and so does Kent Paul from Vice City. Trevor, Michael and Franklin are only mentioned. The rest I'll leave for you to find.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Games.gg: Cameos (spoilers)",
+     "url": "https://games.gg/grand-theft-auto-vi/guides/gta-6-cameos/"
+    },
+    {
+     "label": "Gfinity: Michael, Franklin and Trevor",
+     "url": "https://www.gfinityesports.com/article/are-michael-franklin-or-trevor-in-gta-6-cameos-and-references-explained"
+    }
+   ]
+  },
+  {
+   "id": "ages",
+   "group": "story",
+   "q": "How old are Jason and Lucia?",
+   "short": "How old are Jason and Lucia?",
+   "a": "Jason is 30 and Lucia is 26, going by the driver's licenses in the game. Jason was born on May 1, 1996, and Lucia on November 20, 2000.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VICE: How old are they?",
+     "url": "https://www.vice.com/en/article/how-old-are-jason-and-lucia-in-gta-6/"
+    },
+    {
+     "label": "The Tab: Their birthdays",
+     "url": "https://thetab.com/2026/11/27/people-have-only-just-discovered-how-old-lucia-and-jason-are-in-gta-6",
+     "date": "2026-11-27"
+    }
+   ]
+  },
+  {
+   "id": "prison",
+   "group": "story",
+   "q": "Why was Lucia in prison?",
+   "short": "Why was Lucia in prison?",
+   "a": "She was caught running from a robbery at a payday loan store in Little Cuba. You play that part in the prologue. Rockstar puts it down to her fighting for her family.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Stealthy Gaming: Jason and Lucia",
+     "url": "https://stealthygaming.com/gta-6-jason-and-lucia/"
+    },
+    {
+     "label": "PlayStation: Grand Theft Auto VI",
+     "url": "https://www.playstation.com/en-us/games/grand-theft-auto-vi/"
+    }
+   ]
+  },
+  {
+   "id": "post-credits",
+   "group": "story",
+   "q": "Is there a post-credits scene?",
+   "short": "Is there a post-credits scene?",
+   "a": "Yes. Don't skip the credits. What you see depends on your ending, and that's all I'll say.",
+   "more": "The credits are long: one outlet timed them at 82 minutes.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Insider Gaming: The scene after the credits (spoilers)",
+     "url": "https://insider-gaming.com/gta-6-post-credit-cutscene/"
+    },
+    {
+     "label": "GamesRadar: Post-credits (spoilers)",
+     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-post-credit-scene-cal/"
+    }
+   ]
+  },
+  {
+   "id": "awards",
+   "group": "made",
+   "q": "Did GTA 6 win Game of the Year?",
+   "short": "Did it win Game of the Year?",
+   "a": "Yes. It won Game of the Year and seven more awards at The Game Awards 2026.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VGC: The full list of winners",
+     "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/",
+     "date": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "sales",
+   "group": "made",
+   "q": "How many copies has GTA 6 sold?",
+   "short": "How many copies has it sold?",
+   "a": "Take-Two counted 32.5 million before release and $3.79 billion on the first day. Alinea Analytics estimates 61.4 million copies by December 14, 2026.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VICE: Sales so far",
+     "url": "https://www.vice.com/en/article/gta-6-sales-so-far-december-2026/"
+    },
+    {
+     "label": "Make Tech Easier: The day-one record",
+     "url": "https://maketecheasier.com/gta-6-day-one-sales-record/"
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "group": "made",
+   "q": "How much did GTA 6 cost to make?",
+   "short": "How much did it cost to make?",
+   "a": "Rockstar has never said. Analysts guess $1 billion to $1.5 billion, and Rockstar's head of publishing has called guesses above that wrong.",
+   "more": "It reportedly took about ten years and thousands of people.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GameTyrant: The billion-dollar gamble",
+     "url": "https://gametyrant.com/news/gta-vis-billion-dollar-gamble-how-much-did-gta-6-cost-to-make"
+    },
+    {
+     "label": "ViceSplat: Budget and development",
+     "url": "https://vicesplat.com/news/gta-6-budget-and-development/"
+    },
+    {
+     "label": "GTA 6 Index: The Guardian's inside story",
+     "url": "https://gta6index.com/news/gta-6-inside-story-guardian-report-billion-dollar-ten-year-development/"
+    }
+   ]
+  },
+  {
+   "id": "engine",
+   "group": "made",
+   "q": "What engine does GTA 6 run on?",
+   "short": "What engine does it use?",
+   "a": "RAGE, Rockstar's own engine. Rockstar hasn't put a version number on it. Digital Foundry found that the lighting uses ray tracing.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA Zone: Graphics and the RAGE engine",
+     "url": "https://gta-zone.com/news/gta-6-graphics-rage-engine/"
+    },
+    {
+     "label": "Wiki GTA VI: The engine",
+     "url": "https://www.wikigtavi.com/guides/gta-6-rage-engine"
+    }
+   ]
+  },
+  {
+   "id": "trailer-songs",
+   "group": "made",
+   "q": "What songs are in the trailers?",
+   "short": "What's the song in the trailer?",
+   "a": "The first trailer has Love Is a Long Road by Tom Petty, and the second has Hot Together by The Pointer Sisters. The launch trailer has Flower in a Hurricane, by Justice and others.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GamesRadar: Songs in GTA 6",
+     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-soundtrack-songs/"
+    },
+    {
+     "label": "GTA Culture: Trailer songs",
+     "url": "https://gtaculture.com/guides/gta-6-trailer-songs"
     }
    ]
   },

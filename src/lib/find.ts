@@ -32,6 +32,8 @@ export function normalize(s: string): string {
     .replace(/[’']s\b/g, "")
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, " ")
+    // One word, or somebody after a jet gets a dog on a jet ski.
+    .replace(/\bjet ski/g, "jetski")
     .trim();
 }
 
@@ -48,6 +50,7 @@ export function plainText(raw: string): string {
       .replace(/\blet's\b/gi, "let us")
       .replace(/n't\b/gi, "nt")
       .replace(/(\d)\s*%/g, "$1 percent")
+      .replace(/\bgta ?\+/gi, "gta plus ")
       .replace(/&/g, " and "),
   )
     .replace(/\bpay (and|in|an|n)? ?sprays?\b/g, "pay n spray")
@@ -293,7 +296,7 @@ export class TextIndex<T> {
       for (const v of this.postings.keys()) {
         if (v.length < 4) continue;
         let q = 0;
-        if ((v.startsWith(word) && v.length - word.length <= 4) || (word.startsWith(v) && word.length - v.length <= 3)) q = 0.85;
+        if ((v.startsWith(word) && v.length - word.length <= 4) || (word.startsWith(v) && word.length - v.length <= (v.length > 4 ? 3 : 2))) q = 0.85;
         else if (max && v[0] === word[0]) {
           // Two slips are fine in a long word; in a shorter one the start has to agree ("marble" → marbelle).
           const room = max === 1 && word.length >= 6 && v.length >= 8 && v.slice(0, 4) === word.slice(0, 4) ? 2 : max;

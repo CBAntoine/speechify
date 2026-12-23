@@ -17,7 +17,7 @@ An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, 
 | Progress | Tick off what you've found. It lives in the browser, with a link that carries it to another device. No account. |
 | Guide pages | `/guides`, one page per topic (safe codes, secret missions, Easter eggs and so on, defined in `src/lib/hubs.ts`), and a page for every find. |
 | Checklists | `data/goals.json` has the 100% list and the trophies. `/gta-6-100-percent-checklist` and `/gta-6-trophies` fill in from what's ticked on the map. |
-| Quick answers | `data/basics.json` has the questions everyone asks about the game (length, map size, PC, Online), each with sources. They're on `/gta-6-faq`, and Sol gives the same answers (`src/lib/basics.ts` decides which one a question is after). |
+| Quick answers | `data/basics.json` has about 100 questions everyone asks about the game (length, map size, saving, healing, money, cars, PC, Online), each with sources. Some open a pin or a list on the map as well (`pins`) and offer what to ask next (`followUps`). They're on `/gta-6-faq`, where a question of your own goes to Sol through `/?ask=…`, and Sol gives the same answers (`src/lib/basics.ts` decides which one a question is after). |
 | Sol, free | Runs in the browser: the browser's own speech recognition and voice, plus `src/lib/guide-brain.ts`, which answers only from this site's data. No key, no cost, no limit. |
 | Sol, live | Optional ElevenLabs agent (`agent_7001m7t6yy2fekkta6jf0fnq0t14`) with 12 client tools that drive the map (`src/components/voice/voice-tools.ts`). Paid by the minute, so it's capped: one chat a week for visitors, ten with a Crew Pass. |
 | Routes and hunts | `/api/route` proxies any OSRM server. A hunt strings up to 20 stops into one route. If routing is down, the site draws straight lines and says so. |
@@ -95,7 +95,7 @@ npm test                     # guide, map logic, data checks, daily pipeline
 | `plan_hunt` | Line up stops for the time they have, in one route |
 | `mark_found` | Tick off a find or one item of a set. An unknown name ticks nothing, and one thing never ticks a whole collection |
 | `trophies_and_completion` | Answer from the 100% checklist and the trophy list: what's left, how to get one, what can be missed. Ticks one off when told |
-| `game_facts` | The quick answers (length, map size, PC, Online and so on), how many there are of something, and questions about this site |
+| `game_facts` | The quick answers (length, map size, saving, healing, money, cars, PC, Online and so on), how many there are of something, and questions about this site |
 | `search_map`, `focus_region`, `get_tips`, `get_latest_news`, `reset_map` | Search and highlight pins, region overviews, tips, today's news, reset |
 
 At connect time the page sends the agent the date, the player's tier and what they're viewing. Fourteen agent tests cover flying to pins, shops and streets, routes, hunts, ticking off, trophies, things to do, facts about the game, reading codes, news, never inventing a code and refusing piracy. Re-run them after changing the prompt. The limits set on the agent itself: 40 chats a day, 5 at once, 3 minutes each, no audio recording, transcripts deleted after 30 days. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.

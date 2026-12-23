@@ -246,6 +246,17 @@ export default function VoiceGuide() {
     return () => window.removeEventListener("na:ask", onAsk);
   }, [ask]);
 
+  // /?ask=… is a question somebody typed on another page: it's put here, once, and the map moves with the answer.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const text = url.searchParams.get("ask")?.trim().slice(0, 160);
+    if (!text) return;
+    url.searchParams.delete("ask");
+    window.history.replaceState(null, "", url);
+    mapStore.setVoiceOpen(true);
+    queueMicrotask(() => void respond(text, false));
+  }, [respond]);
+
   useEffect(() => {
     const log = scrollRef.current;
     if (!log) return;
