@@ -15,6 +15,7 @@ test("both ends, in either order", () => {
   for (const q of ["take me to Ocean Beach from the airport", "how do I get to Ocean Beach from the airport", "how far is Ocean Beach from the airport?", "how far away is Ocean Beach from the airport", "drive to Ocean Beach from the airport"]) assert.deepEqual(trip(q), ["the airport", "ocean beach"], q);
   assert.deepEqual(trip("Vice City to Key Lento"), ["vice city", "key lento"]);
   assert.deepEqual(trip("route from here to Ocean Beach"), ["here", "ocean beach"]);
+  for (const q of ["how long to get to Port Gellhorn", "how long does it take to drive to Port Gellhorn", "how long would it take me to reach Port Gellhorn"]) assert.equal(trip(q)?.[1], "port gellhorn", q);
 });
 
 test("'there' is what's open on the map", () => {

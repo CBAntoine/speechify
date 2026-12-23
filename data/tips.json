@@ -894,18 +894,18 @@
  {
   "id": "manual-saves",
   "title": "Save manually before big missions",
-  "body": "Launch guides say mission replay isn't available at launch, and players are confused about how auto-save behaves. Make a manual save before anything important.",
+  "body": "You can't replay missions, and there's only one autosave. Make a manual save before anything important. You get 15 slots.",
   "topic": "story",
-  "confidence": "reported",
+  "confidence": "confirmed",
   "sources": [
    {
-    "label": "GTA6Fans — Beginner checklist",
-    "url": "https://gta6fans.net/gta-6/tips/gta-6-beginner-checklist-your-first-24-hours/"
+    "label": "PowerPyx: Trophy guide",
+    "url": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/"
    },
    {
-    "label": "TechRadar — Launch-day live: auto save confusion",
-    "url": "https://www.techradar.com/live/news/gta-6-launch-day-november-19",
-    "date": "2026-11-19"
+    "label": "GameSpot: Why you can't replay missions",
+    "url": "https://www.gamespot.com/articles/why-gta-6-doesnt-let-you-replay-missions-it-felt-alien-and-disconnected/",
+    "date": "2026-11-25"
    }
   ],
   "addedAt": "2026-11-19"

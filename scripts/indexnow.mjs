@@ -33,6 +33,7 @@ export function changedPaths(changedFiles, oldLocations, newLocations) {
     }
   }
   if (changedFiles.includes("data/tips.json")) paths.add("/tips");
+  if (changedFiles.includes("data/basics.json")) paths.add("/gta-6-faq");
   return [...paths];
 }
 

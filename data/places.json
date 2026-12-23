@@ -1780,7 +1780,10 @@
   "id": "mile-zero-air-station",
   "name": "Mile Zero Air Station",
   "aliases": [
-   "Mile Zero"
+   "Mile Zero",
+   "military base",
+   "army base",
+   "air force base"
   ],
   "type": "landmark",
   "parent": "Goose Key",

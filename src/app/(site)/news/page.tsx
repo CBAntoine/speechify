@@ -55,7 +55,7 @@ export default function NewsPage() {
             GTA 6 news, <span className="grad-text">every day</span>
           </>
         }
-        lede="We scan the major gaming outlets every morning for GTA VI stories, guides first. Headlines link straight to the original reporting."
+        lede="We scan the major gaming outlets every day for GTA VI stories, guides first. Headlines link straight to the original reporting."
       />
       {fresh.total > 0 && (
         <section className="new-finds" id="new-finds" aria-labelledby="new-finds-title">
@@ -78,7 +78,7 @@ export default function NewsPage() {
       {FEATURES.newsletter && (
         <div className="newsletter-block" style={{ marginTop: 32, maxWidth: 640 }}>
           <h3>Get it by email</h3>
-          <p>The daily brief, every morning. No spam, one-click unsubscribe.</p>
+          <p>The daily brief. No spam, one-click unsubscribe.</p>
           <NewsletterForm />
         </div>
       )}

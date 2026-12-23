@@ -23,11 +23,22 @@ const UNDO = /\b(?:un ?mark|un ?tick|un ?check|(?:dont|do not) have|havent (?:go
 const MISSABLE = /\bmissables?\b|\b(?:can|could|do|will|did) (?:i|you|we) (?:be )?(?:miss|locked? out)\b|\b(?:possible|easy) to miss\b|\bmiss(?:ed)? (?:any|some|every)(?:thing)?\b/;
 const LEFT = /\b(left|remaining|missing|still|next|first|close|far|progress|my|start|easy|easiest|quick(?:est)?)\b/;
 
+/** Questions about a total, and the line of the checklist that has it. */
+const COUNTED: [RegExp, string][] = [
+  [/^how many (?:gang |enemy )?(?:hide ?outs?|gangs?)(?: are there| can (?:i|you|we) (?:rob|raid|clear))?$/, "gang-operations"],
+  [/^how many banks?(?: are there| can (?:i|you|we) (?:rob|hit))?$/, "bank-jobs"],
+  [/^how many (?:street )?races?(?: are there| can (?:i|you|we) (?:do|win|enter))?$/, "races"],
+  [/^how many (?:stores?|shops?|places) can (?:i|you|we) (?:rob|hold up|stick up)$/, "stick-ups"],
+  [/^how many (?:(?:kinds|types|species) of |different |wild )*(?:animals?|species)(?: species)?(?: are there)?$/, "animals"],
+];
+
 const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? ""));
 
 export interface GoalTalk {
   /** An answer about 100% or the trophies. Null when that's not what was asked. */
   answer(t: string, ctx: GuideContext): Plan | null;
+  /** "How many hideouts are there?", for things the game keeps a total of but the map has no single find for. */
+  count(t: string, ctx: GuideContext): Plan | null;
   /** The trophy these words name or describe, when nobody said "trophy" ("how do I steal a tank?"). */
   guess(words: string): { plan: (ctx: GuideContext) => Plan; coverage: number; named: boolean } | null;
   /** "Is the Marbelle Hotel missable?" */
@@ -84,12 +95,12 @@ export function goalTalk(goals: GoalsFile, locations: readonly MapLocation[]): G
   const remember = (act: Act): Plan["remember"] =>
     act.type === "pin" ? { pinId: act.id, item: act.item ?? null, spoilerFor: null } : act.type === "list" ? { pinId: null, item: null, list: act.ids, listPos: -1 } : undefined;
 
-  function goalPlan(g: Goal, ctx: GuideContext, lead = ""): Plan {
+  function goalPlan(g: Goal, ctx: GuideContext, lead = "", named = true): Plan {
     const act = showFinds(g);
     const n = ticked(rules[goalKey(g.id)], ctx.found);
     const mine = isDone(rules, goalKey(g.id), ctx.found) ? "You have this one done." : n ? `You've ticked off ${n} on the map.` : "";
     const need = amount(g);
-    const facts = [`${g.name}${need ? `: ${need}` : ""}.`, g.how, g.opens ? `It opens in ${g.opens}.` : "", mine].filter(Boolean).join(" ");
+    const facts = [named && `${g.name}${need ? `: ${need}` : ""}.`, g.how, g.opens ? `It opens in ${g.opens}.` : "", mine].filter(Boolean).join(" ");
     return {
       act,
       remember: remember(act),
@@ -209,6 +220,15 @@ export function goalTalk(goals: GoalsFile, locations: readonly MapLocation[]): G
 
   return {
     missable: pinMissable,
+
+    count(t, ctx) {
+      const asked = t.replace(/ (?:in (?:the (?:whole |entire )?)?(?:game|map|state|gta6|leonida)|in total|total|altogether|overall)$/, "");
+      const g = byGoal.get(COUNTED.find(([re]) => re.test(asked))?.[1] ?? "");
+      if (!g?.of) return null;
+      const p = goalPlan(g, ctx, `There are ${g.of}${g.need === g.of ? ", and 100% needs them all" : `. You need ${g.need} for 100%`}. `, false);
+      // Several finds are worth showing. One fish isn't "the animals".
+      return p.act.type === "list" ? p : { ...p, act: { type: "none" }, remember: undefined };
+    },
 
     answer(t, ctx) {
       const platinum = t.search(PLATINUM) >= 0 && (t.search(TROPHY) >= 0 || !contentWords(t.replace(PLATINUM, " ").replace(FILLER, " ").replace(/\b(?:long|takes?|hours?|hard|difficult|easy|time|game|gta ?6?|progress|left|close|far|go|going|trying|want|you|we|i)\b/g, " ")).length);

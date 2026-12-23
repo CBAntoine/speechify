@@ -4,6 +4,7 @@ import AdSlot from "@/components/AdSlot";
 import { SectionHead } from "@/components/sections";
 import { Icon } from "@/components/icons";
 import { LOCATIONS, REGIONS, STATS } from "@/lib/data";
+import { BASICS, BASICS_PAGE } from "@/lib/basics-data";
 import { CHECKLIST_PAGE, GOALS, TROPHY_PAGE } from "@/lib/goals";
 import { hubColor, hubFinds, hubLede, liveHubs } from "@/lib/hubs";
 import { AREA_PAGES, GAME_STREETS, KIND_PAGES, NAMED_COUNT, PLACES_PAGE, STREETS_PAGE } from "@/lib/place-pages";
@@ -68,6 +69,12 @@ export default function GuidesPage() {
           <strong>Street names</strong>
           <span>Every street we know a name for, by town, and the real Florida roads behind them.</span>
           <b>{GAME_STREETS.length}</b>
+        </Link>
+        <Link href={BASICS_PAGE} className="guide-card" style={{ "--cc": "#c9b6ff" } as React.CSSProperties}>
+          <Icon name="news" size={24} />
+          <strong>Quick answers</strong>
+          <span>How long it is, how big the map is, PC, Online and what else people ask about the game.</span>
+          <b>{BASICS.items.length}</b>
         </Link>
       </div>
       <h2 className="guide-head">By region</h2>

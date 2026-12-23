@@ -169,6 +169,28 @@ export interface GoalsFile {
   trophies: Trophy[];
 }
 
+/** A question everyone asks about the game itself, and its answer in our own words. */
+export interface Basic {
+  id: string;
+  /** Its part of the page (an id in `groups`). */
+  group: string;
+  q: string;
+  /** The question for a button in the guide, where the game goes without saying. */
+  short: string;
+  /** What the guide says. Has to make sense without `more`. */
+  a: string;
+  /** What the page adds. */
+  more?: string;
+  confidence: Confidence;
+  sources: Source[];
+}
+
+export interface BasicsFile {
+  updatedAt: string;
+  groups: { id: string; name: string }[];
+  items: Basic[];
+}
+
 /** A real place in Florida that the game borrows, with its own coordinates (not a stand-in). */
 export interface RealPlace {
   id: string;

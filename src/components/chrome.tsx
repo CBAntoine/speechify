@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { NEWEST, REGIONS } from "@/lib/data";
 import { shortDate } from "@/lib/format";
+import { BASICS_PAGE } from "@/lib/basics.ts";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
 import { liveHubs } from "@/lib/hubs";
 import { PLACES_PAGE, STREETS_PAGE } from "@/lib/place-paths";
@@ -83,6 +84,7 @@ export function SiteFooter() {
             <Link href={PLACES_PAGE}>Shops and buildings</Link>
             <Link href={STREETS_PAGE}>Street names</Link>
             <Link href="/tips">Tips &amp; tricks</Link>
+            <Link href={BASICS_PAGE}>Quick answers</Link>
           </div>
           <div>
             <h3>Regions</h3>

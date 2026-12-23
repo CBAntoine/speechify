@@ -46,7 +46,7 @@ export function DailyIntel({ limit = 6, showAll = true }: { limit?: number; show
             ))}
           </ul>
           <p className="brief__foot">
-            Updated automatically every morning. Every line links to the original story.
+            Updated automatically every day. Every line links to the original story.
             {brief.model === "ai" ? " Summaries drafted by AI from those stories." : ""}
           </p>
         </article>
@@ -290,7 +290,7 @@ export function Faq() {
     ],
     [
       "How often is it updated?",
-      `The news refreshes automatically every morning. New pins go live as soon as we've checked them${FEATURES.submissions ? ", including ones players send in" : ""}.`,
+      `The news refreshes automatically every day. New pins go live as soon as we've checked them${FEATURES.submissions ? ", including ones players send in" : ""}.`,
     ],
     [
       "Is it free?",

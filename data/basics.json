@@ -1,0 +1,686 @@
+{
+ "updatedAt": "2026-12-23",
+ "groups": [
+  {
+   "id": "play",
+   "name": "Before you play"
+  },
+  {
+   "id": "size",
+   "name": "How big it is"
+  },
+  {
+   "id": "how",
+   "name": "How it works"
+  },
+  {
+   "id": "story",
+   "name": "The story, without spoilers"
+  },
+  {
+   "id": "next",
+   "name": "Online, PC and what's next"
+  }
+ ],
+ "items": [
+  {
+   "id": "release",
+   "group": "play",
+   "q": "When did GTA 6 come out, and on what?",
+   "short": "When did the game come out?",
+   "a": "November 19, 2026, on PS5 and Xbox Series X and S. On an Xbox One you can only stream it, with Xbox Cloud Gaming.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PlayStation Blog: Launches tomorrow",
+     "url": "https://blog.playstation.com/2026/11/18/grand-theft-auto-vi-launches-tomorrow-november-19/",
+     "date": "2026-11-18"
+    },
+    {
+     "label": "Xbox Wire: On Xbox Cloud Gaming at launch",
+     "url": "https://news.xbox.com/en-us/2026/11/10/grand-theft-auto-6-comes-to-xbox-cloud-gaming-november-19/",
+     "date": "2026-11-10"
+    }
+   ]
+  },
+  {
+   "id": "awards",
+   "group": "play",
+   "q": "Did GTA 6 win Game of the Year?",
+   "short": "Did it win Game of the Year?",
+   "a": "Yes. It won Game of the Year and seven more awards at The Game Awards 2026.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "VGC: The full list of winners",
+     "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/",
+     "date": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "price",
+   "group": "play",
+   "q": "How much does GTA 6 cost?",
+   "short": "How much is the game?",
+   "a": "In the US it's $79.99, or $99.99 for the Ultimate Edition. The story and the map are the same in both. Ultimate adds bonus items.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Take-Two: Pre-orders announced (PDF)",
+     "url": "https://ir.take2games.com/node/32311/pdf"
+    },
+    {
+     "label": "Techloy: Prices and editions",
+     "url": "https://www.techloy.com/gta-6-preorder-prices-editions/"
+    }
+   ]
+  },
+  {
+   "id": "disc",
+   "group": "play",
+   "q": "Is there a GTA 6 disc?",
+   "short": "Is there a disc?",
+   "a": "No. The boxed copy has a download code in it instead.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Techloy: Prices and editions",
+     "url": "https://www.techloy.com/gta-6-preorder-prices-editions/"
+    }
+   ]
+  },
+  {
+   "id": "age",
+   "group": "play",
+   "q": "What is GTA 6 rated?",
+   "short": "What's the age rating?",
+   "a": "Mature 17+ in the US, and 18 in Europe.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Engaged Family Gaming: GTA 6 for parents",
+     "url": "https://engagedfamilygaming.com/gta6-is-coming-everything-parents-need-to-know/"
+    }
+   ]
+  },
+  {
+   "id": "older-consoles",
+   "group": "play",
+   "q": "Is GTA 6 on PS4, Xbox One or Switch?",
+   "short": "Is it on PS4?",
+   "a": "Not on PS4 or Switch. It's made for PS5 and Xbox Series X and S. An Xbox One can only stream it, with Xbox Cloud Gaming.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PlayStation: Grand Theft Auto VI",
+     "url": "https://www.playstation.com/en-us/games/grand-theft-auto-vi/"
+    },
+    {
+     "label": "Xbox Wire: On Xbox Cloud Gaming at launch",
+     "url": "https://news.xbox.com/en-us/2026/11/10/grand-theft-auto-6-comes-to-xbox-cloud-gaming-november-19/",
+     "date": "2026-11-10"
+    }
+   ]
+  },
+  {
+   "id": "download",
+   "group": "play",
+   "q": "How big is the GTA 6 download?",
+   "short": "How big is the download?",
+   "a": "Launch checklists say up to 212 GB, so clear some room first.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA6Fans — Beginner checklist",
+     "url": "https://gta6fans.net/gta-6/tips/gta-6-beginner-checklist-your-first-24-hours/"
+    }
+   ]
+  },
+  {
+   "id": "frame-rate",
+   "group": "play",
+   "q": "Does GTA 6 run at 60 fps?",
+   "short": "Does it run at 60 fps?",
+   "a": "No. It runs at 30 frames a second on every console, the PS5 Pro included, and there's no performance mode.",
+   "more": "The Pro uses its extra power for a sharper picture.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GTA Zone: Frame rate on every console",
+     "url": "https://gta-zone.com/news/gta-6-60-fps/"
+    },
+    {
+     "label": "EndgameTools: Digital Foundry's tests",
+     "url": "https://endgametools.com/en/gta-6/news/gta-6-30-fps-target"
+    }
+   ]
+  },
+  {
+   "id": "co-op",
+   "group": "play",
+   "q": "Can you play GTA 6 with a friend?",
+   "short": "Can I play with a friend?",
+   "a": "No. There's no co-op and no split screen. You play both Jason and Lucia yourself, one at a time.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GTA Zone: Can you play with friends?",
+     "url": "https://gta-zone.com/news/gta-6-co-op-can-you-play-with-friends/"
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "group": "size",
+   "q": "How long is GTA 6?",
+   "short": "How long is the game?",
+   "a": "Most people need 45 to 80 hours for the story, or 75 to 100 with side missions. For 100%, plan on 100 to 200.",
+   "more": "Critics took anywhere from 42 to 115 hours to reach the credits. One speedrunner did it in under 24.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Game Rant: How long to beat GTA 6",
+     "url": "https://gamerant.com/gta-6-how-long-story-completion/",
+     "date": "2026-12-03"
+    },
+    {
+     "label": "PowerPyx: Full walkthrough",
+     "url": "https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/",
+     "date": "2026-12-22"
+    },
+    {
+     "label": "GTA Culture: Mission list",
+     "url": "https://gtaculture.com/guides/gta-6-mission-list",
+     "date": "2026-12-22"
+    },
+    {
+     "label": "IGN: Beaten in under 24 hours",
+     "url": "https://www.ign.com/articles/gta-6-speedrun-world-record-any-percent",
+     "date": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "id": "missions",
+   "group": "size",
+   "q": "How many missions does GTA 6 have?",
+   "short": "How many missions are there?",
+   "a": "About 91 main missions in five chapters. By chapter that's 22, 11, 26, 25 and 7.",
+   "more": "Rockstar hasn't given a number. Guides that count every phone call and errand get closer to 120. Side missions come on top.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA Culture: Mission list",
+     "url": "https://gtaculture.com/guides/gta-6-mission-list",
+     "date": "2026-12-22"
+    },
+    {
+     "label": "GTA Top: Walkthrough",
+     "url": "https://gta-top.com/en/guides/gta-6-walkthrough",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "PowerPyx: Full walkthrough",
+     "url": "https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/",
+     "date": "2026-12-22"
+    }
+   ]
+  },
+  {
+   "id": "chapters",
+   "group": "size",
+   "q": "How many chapters are there?",
+   "short": "How many chapters are there?",
+   "a": "Five, plus a short prologue. Chapters 3 and 4 are the big ones, and Chapter 5 is the shortest.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PowerPyx: Full walkthrough",
+     "url": "https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/",
+     "date": "2026-12-22"
+    },
+    {
+     "label": "GTA Top: Walkthrough",
+     "url": "https://gta-top.com/en/guides/gta-6-walkthrough",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  {
+   "id": "map-size",
+   "group": "size",
+   "q": "How big is the GTA 6 map?",
+   "short": "How big is the map?",
+   "a": "About twice the size of GTA 5's, going by what Rockstar told Edge and Game Informer. South to north takes 11 minutes by car, 6 in a propeller plane, and 3 hours 21 minutes on foot.",
+   "more": "Rockstar hasn't given a figure in miles. Kotaku timed the crossings. The map on this site is real Florida, which is far bigger, so use it for what's next to what.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA Zone: What Rockstar said",
+     "url": "https://gta-zone.com/news/gta-6-map-size/",
+     "date": "2026-10-29"
+    },
+    {
+     "label": "Hectareometer: Size and crossing times",
+     "url": "https://hectareometro.com/en/how-big-is-the-gta-6-map/",
+     "date": "2026-11-23"
+    }
+   ]
+  },
+  {
+   "id": "buildings",
+   "group": "size",
+   "q": "How many buildings can you go into?",
+   "short": "How many buildings are open?",
+   "a": "A player counted 1,563 out of 5,588, so a bit more than one in four. Shops are the most likely to be open.",
+   "more": "Rockstar hasn't given a number.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "PC Gamer: All 5,588 buildings, counted",
+     "url": "https://www.pcgamer.com/games/grand-theft-auto/someone-counted-all-5-588-buildings-in-gta-6-and-it-turns-out-you-can-go-inside-28-percent-of-them/",
+     "date": "2026-11-25"
+    },
+    {
+     "label": "Game Rant: 1,563 buildings you can enter",
+     "url": "https://gamerant.com/gta-6-how-many-buildings-can-you-enter/"
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "group": "size",
+   "q": "How many radio stations are there?",
+   "short": "How many radio stations are there?",
+   "a": "Between 21 and 24, depending on who's counting and whether the talk shows and hidden ones are in.",
+   "more": "Two only open once you scan a poster with WAiNK: The Vault Radio and The Sniper of La Perle.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "GTA Culture: Every radio station",
+     "url": "https://gtaculture.com/wiki/gta-6-radio-stations"
+    },
+    {
+     "label": "GTA Wiki: Radio stations",
+     "url": "https://gta.wiki/w/Radio_Stations_in_GTA_VI"
+    }
+   ]
+  },
+  {
+   "id": "vehicles",
+   "group": "size",
+   "q": "How many cars does GTA 6 have?",
+   "short": "How many cars are there?",
+   "a": "The game's own scanner app counts 277 ordinary models, boats and aircraft included. On top of that there are 280 one-off standout vehicles.",
+   "more": "For 100% you only need to scan 200 of the ordinary ones. The cars worth a trip are on the map.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GameSpot: Secret controls and features",
+     "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+     "date": "2026-11-23"
+    },
+    {
+     "label": "PowerPyx: 100% completion checklist",
+     "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/",
+     "date": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "weapons",
+   "group": "size",
+   "q": "How many weapons does GTA 6 have?",
+   "short": "How many guns are there?",
+   "a": "The game's own progress list has 66: 53 guns, 9 melee weapons and 4 explosives.",
+   "more": "For 100% you need to have held 50 of them. Count every special version too and AlcastHQ gets to 196.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PowerPyx: 100% completion checklist",
+     "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/"
+    },
+    {
+     "label": "GTABase: Weapons list",
+     "url": "https://www.gtabase.com/gta-6/weapons/"
+    },
+    {
+     "label": "AlcastHQ: Weapons list",
+     "url": "https://alcasthq.com/gta-6-weapons-list/"
+    }
+   ]
+  },
+  {
+   "id": "switch",
+   "group": "how",
+   "q": "How do you switch between Jason and Lucia?",
+   "short": "How do I switch characters?",
+   "a": "Hold right on the D-pad and press R1, or RB on Xbox. It unlocks in Chapter 2, at the end of the mission Coffee Break. Some missions keep you on one of them.",
+   "more": "GameSpot's guide says L1 or LB, so try that if R1 does nothing.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Tech4Gamers: How to switch characters",
+     "url": "https://gta.tech4gamers.com/gta-6/guides/how-to-switch-characters/",
+     "date": "2026-11-22"
+    },
+    {
+     "label": "GTA Top: Walkthrough",
+     "url": "https://gta-top.com/en/guides/gta-6-walkthrough",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "GameSpot: How to switch",
+     "url": "https://www.gamespot.com/articles/how-to-switch-between-jason-and-lucia-in-gta-6/",
+     "date": "2026-11-18"
+    }
+   ]
+  },
+  {
+   "id": "replay",
+   "group": "how",
+   "q": "Can you replay missions?",
+   "short": "Can I replay missions?",
+   "a": "No. There's no mission replay and no New Game Plus. Keep a manual save before anything you want to see again. There are 15 slots.",
+   "more": "Mission replay was left out on purpose. Rockstar felt it got in the way of the story.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PowerPyx: Trophy guide",
+     "url": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/"
+    },
+    {
+     "label": "Kotaku: Why mission replay was dropped",
+     "url": "https://kotaku.com/gta-6-ditched-mission-replay-because-it-felt-at-odds-with-the-story-2001000335",
+     "date": "2026-11-25"
+    },
+    {
+     "label": "GameSpot: Why you can't replay missions",
+     "url": "https://www.gamespot.com/articles/why-gta-6-doesnt-let-you-replay-missions-it-felt-alien-and-disconnected/",
+     "date": "2026-11-25"
+    }
+   ]
+  },
+  {
+   "id": "after-story",
+   "group": "how",
+   "q": "Can you keep playing after the story?",
+   "short": "Can I play on after the story?",
+   "a": "Yes. You go back to roaming freely. Nearly every side mission is still there, and so is everything that counts toward 100%.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PowerPyx: Full walkthrough",
+     "url": "https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/",
+     "date": "2026-12-22"
+    },
+    {
+     "label": "GTABase: Strangers & Freaks",
+     "url": "https://www.gtabase.com/gta-6/strangers-missions/"
+    }
+   ]
+  },
+  {
+   "id": "wanted",
+   "group": "how",
+   "q": "What's the highest wanted level?",
+   "short": "What's the highest wanted level?",
+   "a": "Six stars. You can shake off five, but losing six is meant to be impossible.",
+   "more": "It ends when you're busted, wasted or load a save.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "IGN: Losing six stars",
+     "url": "https://www.ign.com/articles/losing-six-stars-in-gta-6",
+     "date": "2026-11-27"
+    },
+    {
+     "label": "GamesRadar: How to get six stars",
+     "url": "https://www.gamesradar.com/uk/games/grand-theft-auto/how-to-get-a-six-star-wanted-level-gta-6/"
+    }
+   ]
+  },
+  {
+   "id": "fast-travel",
+   "group": "how",
+   "q": "Is there fast travel?",
+   "short": "Is there fast travel?",
+   "a": "Not by clicking the map. Call a taxi or a RydeMe on your phone, though, and $100 skips the whole trip.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "TheGamesWiki: Map and regions",
+     "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
+     "date": "2026-12-17"
+    },
+    {
+     "label": "GamesRadar: How to get a Truffade Thrax",
+     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-truffade-thrax/",
+     "date": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "id": "swim",
+   "group": "how",
+   "q": "Can you swim and dive?",
+   "short": "Can I swim and dive?",
+   "a": "Yes. There are 33 things to find underwater, and 100% completion needs them all.",
+   "more": "Kenton's treasure sets take you to every one of them.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PowerPyx: 100% completion checklist",
+     "url": "https://www.powerpyx.com/gta-6-100-completion-checklist-guide/"
+    }
+   ]
+  },
+  {
+   "id": "photo-mode",
+   "group": "how",
+   "q": "Is there a photo mode?",
+   "short": "Is there a photo mode?",
+   "a": "Yes. You can pose people and play with the light and effects. For a quick shot, use your phone.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Insider Gaming: How photo mode works",
+     "url": "https://insider-gaming.com/does-gta-6-have-photomode-photo-studio-how-to/"
+    }
+   ]
+  },
+  {
+   "id": "cheats",
+   "group": "how",
+   "q": "Are there cheats in GTA 6?",
+   "short": "Are there cheats?",
+   "a": "Yes. They open up once you finish the story, and each one has its own task to unlock it. Using one stops you saving and earning trophies in that session, so save first.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Kotaku: GTA 6 cheats and how to use them",
+     "url": "https://kotaku.com/the-most-helpful-gta-6-cheat-codes-and-how-to-access-them-2000758546",
+     "date": "2026-11-19"
+    },
+    {
+     "label": "AlcastHQ: All GTA 6 codes",
+     "url": "https://alcasthq.com/gta-6-codes/",
+     "date": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "first-person",
+   "group": "how",
+   "q": "Is there a first-person mode?",
+   "short": "Is there a first-person mode?",
+   "a": "Only for looking around. Hold L2, or LT on Xbox, to look at something closely, then press R3. You can't move while you're in it.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "GameSpot: Secret controls and features",
+     "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
+     "date": "2026-11-23"
+    }
+   ]
+  },
+  {
+   "id": "jason-and-lucia",
+   "group": "story",
+   "q": "Who are Jason and Lucia?",
+   "short": "Who are Jason and Lucia?",
+   "a": "Jason Duval and Lucia Caminos, the couple you play as. Jason left the Army and works for drug runners in the Keys. Lucia is fresh out of prison. When an easy job goes wrong, they only have each other.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PlayStation: Grand Theft Auto VI",
+     "url": "https://www.playstation.com/en-us/games/grand-theft-auto-vi/"
+    }
+   ]
+  },
+  {
+   "id": "cast",
+   "group": "story",
+   "q": "Who plays Jason and Lucia?",
+   "short": "Who plays Jason and Lucia?",
+   "a": "Dylan Rourke is Jason and Manni L. Perez is Lucia. Perez won Best Performance at The Game Awards 2026 for it.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Push Square: The actor behind Jason",
+     "url": "https://www.pushsquare.com/guides/gta-6-who-is-the-real-actor-jason-is-based-on",
+     "date": "2026-11-19"
+    },
+    {
+     "label": "IGN: Perez wins Best Performance",
+     "url": "https://www.ign.com/articles/manni-l-perez-wins-best-performance-for-gta-6s-lucia-at-the-game-awards",
+     "date": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "gta-5-first",
+   "group": "story",
+   "q": "Do I need to play the older GTA games first?",
+   "short": "Should I play GTA 5 first?",
+   "a": "No. It's a new story with new characters. If you know the older games, you'll spot plenty of nods to them.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PlayStation: Grand Theft Auto VI",
+     "url": "https://www.playstation.com/en-us/games/grand-theft-auto-vi/"
+    }
+   ]
+  },
+  {
+   "id": "setting",
+   "group": "story",
+   "q": "Where is GTA 6 set?",
+   "short": "Where is the game set?",
+   "a": "In Leonida, the game's version of Florida. Vice City is its Miami, and the Leonida Keys are the Florida Keys.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PlayStation: Grand Theft Auto VI",
+     "url": "https://www.playstation.com/en-us/games/grand-theft-auto-vi/"
+    }
+   ]
+  },
+  {
+   "id": "year",
+   "group": "story",
+   "q": "What year is GTA 6 set in?",
+   "short": "What year is it set in?",
+   "a": "Rockstar hasn't said. It's set in the present day, and clues in the game point to 2026.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "Beebom: The story's timeline",
+     "url": "https://beebom.com/gta-6-story-timeline/"
+    },
+    {
+     "label": "GTA Wiki: Grand Theft Auto VI",
+     "url": "https://gta.wiki/w/Grand_Theft_Auto_VI"
+    }
+   ]
+  },
+  {
+   "id": "endings",
+   "group": "story",
+   "q": "How many endings does GTA 6 have?",
+   "short": "How many endings are there?",
+   "a": "At least six, and no spoilers from me. Which one you get depends on your choices, how Jason and Lucia are getting on, your Criminal Profile and your Family Savings.",
+   "more": "Guides count six, seven or more than a dozen, depending on how they treat small variations. Rockstar hasn't given a number.",
+   "confidence": "reported",
+   "sources": [
+    {
+     "label": "ComicBook.com: Every known ending (spoilers)",
+     "url": "https://comicbook.com/gaming/list/every-known-ending-of-gta-6-explained-how-to-unlock-each-of-them/",
+     "date": "2026-11-21"
+    },
+    {
+     "label": "PowerPyx: Endings (spoilers)",
+     "url": "https://www.powerpyx.com/gta-6-all-endings-guide/",
+     "date": "2026-11-27"
+    }
+   ]
+  },
+  {
+   "id": "online",
+   "group": "next",
+   "q": "Is there a GTA 6 Online?",
+   "short": "Is there GTA 6 Online?",
+   "a": "Not yet. GTA 6 is single-player for now, and Rockstar hasn't announced an online mode or a date.",
+   "more": "Kotaku's sources expect it in summer 2027 or later, maybe as a beta first. Any exact date you see is a guess.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Forbes: Online might not arrive until summer 2027",
+     "url": "https://www.forbes.com/sites/brianmazique/2026/12/15/gta-5-got-gta-online-two-weeks-after-launch-sources-say-gta-6s-online-mode-might-not-arrive-until-summer-2027/",
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  {
+   "id": "pc",
+   "group": "next",
+   "q": "Is GTA 6 on PC?",
+   "short": "Is it on PC?",
+   "a": "No. Rockstar hasn't announced a PC version. GamesBeat's sources say it's planned for early 2027, but nothing is official.",
+   "more": "The PC versions going around online are unofficial.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Forbes: Online might not arrive until summer 2027",
+     "url": "https://www.forbes.com/sites/brianmazique/2026/12/15/gta-5-got-gta-online-two-weeks-after-launch-sources-say-gta-6s-online-mode-might-not-arrive-until-summer-2027/",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "GamesBeat: PC slated for early 2027",
+     "url": "https://gamesbeat.com/grand-theft-auto-vis-pc-release-is-slated-for-q1-2027/"
+    },
+    {
+     "label": "IGN: Wait for the official PC version",
+     "url": "https://www.ign.com/articles/nexus-mods-encourages-gta-6-pc-patience",
+     "date": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "dlc",
+   "group": "next",
+   "q": "Will GTA 6 get story DLC?",
+   "short": "Will there be DLC?",
+   "a": "Rockstar hasn't announced any. It has said the map was built to last, with room kept for later, and that's all there is.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Forbes: A map built for the long term",
+     "url": "https://www.forbes.com/sites/brianmazique/2026/12/16/rockstar-said-gta-6s-map-was-built-for-the-long-term-and-fans-think-thats-a-hint-about-story-dlc/",
+     "date": "2026-12-16"
+    }
+   ]
+  }
+ ]
+}

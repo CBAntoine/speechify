@@ -89,6 +89,8 @@ export function tripIn(t: string, drawn = false): TripAsk | null {
   if (about && (m = bare.match(/\bto (.+?) from (.+)$/))) return trip(m[1], m[2]);
   if ((m = bare.match(new RegExp(`^${ASK}${TAKES}(?: away)? (?:is|are)(?: the (?:drive|walk|ride|trip|way))? (?:to )?(.+?)(?: away)? from (.+)$`)))) return trip(m[1], m[2]);
   if ((m = bare.match(new RegExp(`^${ASK}how far(?: away)? (?:is|are) (.+?)(?: away)?$`)))) return trip(m[1]);
+  // "How long to get to Port Gellhorn?"
+  if ((m = bare.match(new RegExp(`^${ASK}${TAKES}(?: (?:does|would|will) it take)?${WHO} to (?:(?:get|go|make it|drive|walk|travel|ride|fly) to|reach) (.+)$`)))) return trip(m[1]);
   // "Vice City to Key Lento", and nothing else.
   const both = !about && (m = bare.match(/^(.+?) to (.+)$/)) ? trip(m[2], m[1]) : null;
   return both?.to ? { ...both, maybe: "names" } : null;

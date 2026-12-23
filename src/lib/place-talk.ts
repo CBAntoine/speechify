@@ -437,7 +437,7 @@ export function placeTalk(g: Gazetteer, own: Own): PlaceTalk {
     twin(words, sure) {
       const q = words
         .replace(/^(?:is|are|was|does|do|where|what|whats|wheres|which)\b(?: (?:is|are|the))*/, " ")
-        .replace(/\b(?:in|into|exist in|called in|appear in)? ?(?:the )?(?:game|gta(?: 6| vi)?|leonida)\b.*$/, " ")
+        .replace(/\b(?:in|into|exist in|called in|appear in)? ?(?:the )?(?:game|gta(?:6| 6| vi)?|leonida)\b.*$/, " ")
         .replace(/\s+/g, " ")
         .trim();
       const xs = g.basedOn(q);

@@ -55,13 +55,13 @@ export default function About() {
         </p>
         <h2>The voice guide</h2>
         <p>
-          {SITE.guideName} answers only from the pins, tips and news on this site, and says so when something isn&apos;t charted yet.
+          {SITE.guideName} answers only from the pins, tips, quick answers and news on this site, and says so when something isn&apos;t charted yet.
           The everyday version runs in your browser. The optional live chat uses a conversational voice AI, which can still make
           mistakes, so check the sources linked on every pin.
         </p>
         <h2>Daily updates</h2>
         <p>
-          Every morning an automated job collects GTA VI headlines from major gaming outlets, removes duplicates and off-topic
+          Every day an automated job collects GTA VI headlines from major gaming outlets, removes duplicates and off-topic
           stories, and drafts a short brief with links to the original reporting.
           {FEATURES.submissions ? " Finds sent in by players are checked by a person before they appear on the map." : ""}
         </p>

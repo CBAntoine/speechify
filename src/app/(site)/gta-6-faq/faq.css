@@ -1,0 +1,69 @@
+.quick-groups {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-groups .chip:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+.hub-group h2 {
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+
+/* One question: the answer first, then what else there is to know, then who says so. */
+.quick {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+.quick:last-child {
+  border-bottom: 0;
+}
+.quick h3 {
+  font: 600 18px/1.35 var(--font-body);
+  letter-spacing: 0;
+}
+.quick p {
+  margin-top: 8px;
+  max-width: 66ch;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.quick .quick__more {
+  color: var(--text-2);
+}
+.quick:target h3 {
+  color: var(--teal);
+}
+.quick__src {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+.quick__src a,
+.quick-jump a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+.quick__src a:hover,
+.quick-jump a:hover {
+  color: var(--text);
+}
+.quick-jump {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+.quick-jump a {
+  display: block;
+  padding: 6px 0;
+}

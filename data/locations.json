@@ -17839,7 +17839,12 @@
    "liquor store",
    "fast food",
    "early game",
-   "100 percent"
+   "100 percent",
+   "rob a store",
+   "rob stores",
+   "robbery",
+   "hold up",
+   "gas station"
   ],
   "sources": [
    {
@@ -18797,7 +18802,9 @@
    "property",
    "real estate",
    "car storage",
-   "phone app"
+   "phone app",
+   "store cars",
+   "keep cars"
   ],
   "sources": [
    {
@@ -20001,7 +20008,9 @@
    "fitness",
    "strength",
    "stamina",
-   "relationship"
+   "relationship",
+   "lift weights",
+   "work out"
   ],
   "sources": [
    {

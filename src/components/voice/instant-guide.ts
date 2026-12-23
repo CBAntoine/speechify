@@ -3,6 +3,7 @@
  * means, moves the map, and hands back what to say. Free, instant and offline-friendly:
  * only street search and routing touch the network.
  */
+import { BASICS } from "@/lib/basics-data";
 import { CATEGORIES, LOCATIONS, NEWS, PLACES, REGIONS, TIPS, isPlaced, locationById, placeById, regionById } from "@/lib/data";
 import { formatDistance, formatDuration, haversineM } from "@/lib/geo-utils";
 import { createBrain, type GuideContext, type Plan, type Reply } from "@/lib/guide-brain.ts";
@@ -28,6 +29,7 @@ const brain = createBrain({
   categories: CATEGORIES,
   real: REAL_PLACES,
   goals: GOALS,
+  basics: BASICS,
   named: namedPlaces,
 });
 

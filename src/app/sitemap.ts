@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BASICS_PAGE } from "@/lib/basics.ts";
 import { LOCATIONS, NEWS, REGIONS } from "@/lib/data";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
 import { liveHubs } from "@/lib/hubs";
@@ -22,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/tips", 0.8),
     page("/guides", 0.8),
     ...liveHubs().map((h) => page(`/${h.slug}`, 0.9)),
+    page(BASICS_PAGE, 0.9, "weekly"),
     page(CHECKLIST_PAGE, 0.9, "weekly"),
     page(TROPHY_PAGE, 0.9, "weekly"),
     page(REAL_PAGE, 0.9, "weekly"),

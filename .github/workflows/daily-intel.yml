@@ -4,7 +4,9 @@ name: Daily intel
 # Each commit to the default branch redeploys the site (e.g. on Vercel).
 on:
   schedule:
-    - cron: "17 10 * * *" # every day at 10:17 UTC (≈ 5:17 a.m. ET)
+    # GitHub has been starting these 5 to 9 hours late, so the first one lands in the American morning.
+    - cron: "43 3 * * *"
+    - cron: "17 10 * * *"
   workflow_dispatch: {}
 
 permissions:

@@ -468,7 +468,7 @@ export function createGazetteer(raw: RawGazetteer, gamePlaces: readonly GamePlac
     },
 
     ask(asked, known) {
-      let t = gameNames(plainText(asked)).replace(/\bin (the )?(game|gta( 6| vi)?|leonida)\b/g, " ");
+      let t = gameNames(plainText(asked)).replace(/\bin (the )?(game|gta(6| 6| vi)?|leonida)\b/g, " ");
       let area = known?.area;
       if (known?.cut) t = without(t, known.cut);
       if (!area) {

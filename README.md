@@ -2,7 +2,7 @@
 
 > **Also in this repo: [Rainmaker](rainmaker/README.md)**, a separate app in `rainmaker/`. It's an AI-first agency CRM (a simpler GoHighLevel alternative) that finds local-business clients, runs your pipeline with Claude agents and builds tailored ads. It has its own `package.json`; run it with `cd rainmaker && npm install && npm run dev`.
 
-An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, wildlife and collectibles, each with sources and a confidence label. **Sol**, the voice guide, answers out loud, flies the map to the spot, plans hunts and draws routes. News refreshes every morning on its own.
+An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, wildlife and collectibles, each with sources and a confidence label. **Sol**, the voice guide, answers out loud, flies the map to the spot, plans hunts and draws routes. News refreshes every day on its own.
 
 > GTA 6 Secrets Map is a fan site. It is not affiliated with Rockstar Games or Take-Two Interactive. The map is **real-world Florida** (the place Leonida parodies) standing in for the game world. It never copies Rockstar's in-game map.
 
@@ -16,10 +16,12 @@ An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, 
 | Named places | `data/gazetteer.json` has about 2,600 shops, bars, hotels and buildings and about 170 streets that have a name in the game, from the [gtadb.org](https://map.gtadb.org) landmark list (CC BY 4.0). They show as rings from about zoom 13, with the game's street names. The search box and Sol answer from them ("the nearest gas station", "bars in Crosstown", "is Club Space in the game?"). |
 | Progress | Tick off what you've found. It lives in the browser, with a link that carries it to another device. No account. |
 | Guide pages | `/guides`, one page per topic (safe codes, secret missions, Easter eggs and so on, defined in `src/lib/hubs.ts`), and a page for every find. |
+| Checklists | `data/goals.json` has the 100% list and the trophies. `/gta-6-100-percent-checklist` and `/gta-6-trophies` fill in from what's ticked on the map. |
+| Quick answers | `data/basics.json` has the questions everyone asks about the game (length, map size, PC, Online), each with sources. They're on `/gta-6-faq`, and Sol gives the same answers (`src/lib/basics.ts` decides which one a question is after). |
 | Sol, free | Runs in the browser: the browser's own speech recognition and voice, plus `src/lib/guide-brain.ts`, which answers only from this site's data. No key, no cost, no limit. |
 | Sol, live | Optional ElevenLabs agent (`agent_7001m7t6yy2fekkta6jf0fnq0t14`) with 11 client tools that drive the map (`src/components/voice/voice-tools.ts`). Paid by the minute, so it's capped: one chat a week for visitors, ten with a Crew Pass. |
 | Routes and hunts | `/api/route` proxies any OSRM server. A hunt strings up to 20 stops into one route. If routing is down, the site draws straight lines and says so. |
-| Daily updates | `.github/workflows/daily-intel.yml` runs at 10:17 UTC: headlines from `data/sources.json`, filtered to GTA 6, tagged, ranked and written to `data/news.json`. It then checks that the live site is showing them and opens an issue if it isn't. |
+| Daily updates | `.github/workflows/daily-intel.yml` is set for 03:43 and 10:17 UTC (GitHub often starts it hours late): headlines from `data/sources.json`, filtered to GTA 6, tagged, ranked and written to `data/news.json`. It then checks that the live site is showing them and opens an issue if it isn't. |
 
 ## How it can earn
 

@@ -6,18 +6,20 @@
  * Pure on purpose (no aliases, no browser APIs) so Node's test runner can load it.
  * src/components/voice/instant-guide.ts carries the plans out on the map.
  */
+import { basicTalk } from "./basics.ts";
 import { gameNames, TextIndex, asStems, contentWords, nameInText, normalize, phraseOf, plainText, type Hit } from "./find.ts";
 import { formatDistance } from "./geo-utils.ts";
 import { goalTalk } from "./goal-answers.ts";
 import { orderStops } from "./hunt.ts";
 import { shortName, subtitle } from "./names.ts";
+import { STREETS_PAGE } from "./place-paths.ts";
 import { placeTalk, type PlaceTalk } from "./place-talk.ts";
 import { REAL_NAMES } from "./real-names.ts";
 import { bareTrip, modeOf, tripIn, type TripAsk } from "./trip-ask.ts";
 import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, namedAfterPlace, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { Gazetteer } from "./gazetteer.ts";
 import type { TravelMode } from "./geo-utils";
-import type { CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
+import type { BasicsFile, CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
 export interface GuideData {
   name: string;
@@ -31,6 +33,8 @@ export interface GuideData {
   real?: readonly RealPlace[];
   /** The 100% checklist and the trophies. */
   goals?: GoalsFile;
+  /** What everyone asks about the game itself. */
+  basics?: BasicsFile;
   /** The shops, bars, buildings and streets with a name in the game, once they're loaded. */
   named?: () => Gazetteer | null;
 }
@@ -113,7 +117,7 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
   ["easter-egg", /\b(easter ?eggs?|references?|cameos?)\b/g],
   ["safe", /\b(safe codes?|safes?(?! ?house)|vaults?|keypads?|door codes?|locked (rooms?|doors?)|combinations?)\b/g],
   ["wildlife", /\b(snapmatic animals?|unique animals?|legendary animals?|animals?|wildlife|creatures?|critters?|beasts?)\b/g],
-  ["mission", /\b(side ?missions?|side ?quests?|strangers?( and)? freaks?|stranger missions?|missions?|quests?)\b/g],
+  ["mission", /\b(side ?missions?|side ?quests?|strangers?( and)? freaks?|stranger missions?|strangers|missions?|quests?)\b/g],
   ["money", /\b(robber(y|ies)|places? to rob|stores? to rob|money spots?|cash spots?)\b/g],
   ["vehicle", /\b(rare cars?|fast(est)? cars?|supercars?|cars?|vehicles?)\b/g],
   ["collectible", /\b(collectibles?|loot|treasures?|stash(es)?)\b/g],
@@ -127,6 +131,9 @@ const ANY_SECRET = /\b(secrets?|hidden (things?|stuff|places?|spots?|missions?)|
 const BESIDES = /\b(besides|apart from|aside from|other than|except( for)?|instead of|outside( of)?|(in ?)?between|without( doing)?)( (the|all|doing|main|side|story|playing))* (missions?|story|quests?|campaign)\b/g;
 /** "How many stunt jumps are there?" asks for the stunt jumps: the entry says how many. */
 const HOW_MANY = /\bhow many\b|\b(in total|altogether)\b/g;
+/** A yes-or-no question about the game. "Can you show me…" is a request. */
+const CAN_I =
+  /^(?:can|could) (?:i|you|we|they|he|she|jason|lucia) (?:(?:actually|really|still|even|also|just|only|ever) )*(?!(?:show|tell|take|bring|give|help|find|look|search|explain|repeat|read|open|zoom|route|plan|list|name|mark|add|remove|describe|recommend|suggest|point|guide|lead|navigate|say|speak|hear|talk|check|do|be|have|please)\b)/;
 const CREEPY = /\b(creepy|scary|spooky|weird|paranormal|haunted|horror|supernatural|strange|strangest|weirdest|creepiest|scariest)\b/;
 
 const TOPIC_WORDS: [TipTopic, RegExp][] = [
@@ -205,6 +212,7 @@ export function createBrain(data: GuideData) {
   const placed = locations.filter(isPlaced);
   const items = itemFinder(locations);
   const goals = data.goals && goalTalk(data.goals, locations);
+  const basics = data.basics && basicTalk(data.basics);
   let now: GuideContext = { found: new Set() };
   let talkOf: Gazetteer | null = null;
   let talked: PlaceTalk | null = null;
@@ -252,6 +260,13 @@ export function createBrain(data: GuideData) {
     { text: [...(l.rewards ?? []), ...l.details, ...(l.steps ?? [])].join(" "), weight: 0.6 },
     { text: categories[l.category]?.label, weight: 0.7 },
     { text: regionById.get(l.region as RegionId)?.name, weight: 0.5 },
+  ]);
+  /** The same without the small print: what a find is about. */
+  const fronts = new TextIndex<MapLocation>(locations, (l) => [
+    { text: l.name, weight: 4, name: true },
+    { text: [l.id.replace(/-/g, " "), ...(l.tags ?? [])].join(" "), weight: 2.4 },
+    { text: `${l.place ?? ""} ${l.area ?? ""}`, weight: 1.5 },
+    { text: l.summary, weight: 1.3 },
   ]);
   /** What a find says, as plain stems: its name, then what it's about, then the rest. */
   const texts = new Map<string, string[]>();
@@ -1179,7 +1194,7 @@ export function createBrain(data: GuideData) {
       .filter((x) => new RegExp(`\\b${x.n}\\b`).test(q))
       .sort((a, b) => b.n.length - a.n.length)[0];
     const words = contentWords(
-      (area ? q.replace(new RegExp(`\\b${area.n}\\b`), " ") : q).replace(/\b(called|exist|place|location|spot|version|show|see|all|map|visit|game|gta|6|vi|city|state|town|real|which|there|any|list|every|everything|is|are|does|do|on|look|like|go)s?\b/g, " "),
+      (area ? q.replace(new RegExp(`\\b${area.n}\\b`), " ") : q).replace(/\b(called|exist|place|location|spot|version|show|see|all|map|visit|game|gta|gta6|city|state|town|real|which|there|any|list|every|everything|is|are|does|do|on|look|like|go)s?\b/g, " "),
     );
     const loose = words.length ? realIndex.search(words.join(" "), { limit: 1, minCoverage: 0.75 })[0] : undefined;
     if (loose && loose.nameCoverage > 0) return realOne(loose.ref, "game");
@@ -1230,11 +1245,69 @@ export function createBrain(data: GuideData) {
     },
   });
 
+  /** "How many counties are there?", "which cities are in the game?" */
+  function areasPlan(t: string): Plan | null {
+    const kind = t.match(
+      /^(?:how many|what|which|list(?: all)?(?: the)?|name(?: all)?(?: the)?) (counties|cities|towns|towns and cities|cities and towns|regions|areas|lakes|rivers|islands|neighbou?rhoods|streets|roads)(?: are there| are| does it have| can i visit| have names?)?(?: (?:in|on) (?:the )?(?:game|gta6|leonida|state|map))?$/,
+    )?.[1];
+    if (!kind) return null;
+    if (kind === "streets" || kind === "roads") {
+      const n = data.named?.()?.streets.length;
+      return n ? { act: { type: "link", href: STREETS_PAGE, label: "All the street names" }, reply: { text: `${n} on this map have a name. Ask for one and I'll show you where it runs.`, chips: ["Show me Shore Drive", "Surprise me"] } } : null;
+    }
+    const area = kind === "regions" || kind === "areas";
+    const type = kind === "counties" ? "county" : kind.startsWith("neighb") ? "neighborhood" : /^(lake|river|island)s$/.test(kind) ? kind.slice(0, -1) : null;
+    const names = area ? regions.map((r) => r.name) : places.filter((p) => (type ? p.type === type : p.type === "city" || p.type === "town")).map((p) => p.name);
+    const what = area ? "parts on this map" : type ? (type === "county" ? "counties" : `${type}s`) : "cities and towns";
+    // All of them when that's a sentence, else the first few.
+    return { act: { type: "none" }, reply: { text: `${names.length} ${what}: ${list(names, names.length > 14 ? 8 : names.length)}.`, chips: names.slice(0, 3).map((n) => `What's in ${n}?`) } };
+  }
+
+  /** Questions about this site: what it costs, where your ticks are kept, how fresh it is. */
+  function sitePlan(t: string, ctx: GuideContext): Plan | null {
+    const say = (text: string, chips = START_CHIPS): Plan => ({ act: { type: "none" }, reply: { text, chips } });
+    // "Is it free?" is about the find when one's open.
+    const open = !!(ctx.pinId || ctx.namedI != null || ctx.placeOpen || ctx.trip);
+    const SITE = "(?:(?:the |this |your )?(?:map|site|website|app|guide)|sol|you|everything(?: here| on here)?|(?:all|all of) (?:this|it))";
+    if (
+      new RegExp(`^(?:is|are) ${SITE}(?: really| all| completely| totally| actually)? free\\b|^do i (?:have|need) to pay for ${SITE}$`).test(t) ||
+      (!open && /^(?:is|are) (?:it|this|that)(?: really| all| completely| totally| actually)? free(?: to use)?$|^do i (?:have|need) to pay(?: for (?:it|this|anything))?$/.test(t))
+    ) {
+      return say("Yes, everything on the map is free, and so is asking me. You don't need an account.");
+    }
+    if (/\b(need|have|require|requires|make|create|without) (?:to )?(?:make |create |have )?(?:an? )?(account|log ?in|sign ?up|registration)$|^do i (?:have|need) to (?:sign ?(?:up|in)|log ?in|register)\b/.test(t)) {
+      return say("No account needed. Your ticks are kept in this browser.");
+    }
+    if (/^(?:is there|do you have|have you got|can i (?:get|download|install)|where is) (?:an? |the |this |your )?(?:mobile |phone |iphone |android |ios )?app(?: for (?:this|it|ios|android|iphone|my phone|the map))?$/.test(t)) {
+      return say("There's no app to install. The map runs right here in your browser, on a phone too.");
+    }
+    if (/^how (?:many|much) (?:places|pins|locations|finds|spots|things|stuff|secrets)(?: (?:is|are))?(?: there)? (?:on|in) (?:this|the|your|sols?) (?:map|site|website|guide)$|^how (?:many|much) (?:places|pins|locations|finds|spots|things) (?:do you (?:have|know)|have you got)\b/.test(t)) {
+      const g = data.named?.();
+      return say(`${locations.length} finds${g ? `, plus ${g.places.length.toLocaleString("en-US")} shops, bars and buildings and ${g.streets.length} streets by name` : ""}. More come in as they're checked.`, ["Newest secrets", "Show me all the safe codes", "Surprise me"]);
+    }
+    if (/\b(reset|clear|delete|erase|wipe)\b.*\b(progress|ticks|my finds|found list)\b/.test(t)) {
+      return say("Open a find and tap its tick again to take it off. To start from zero, clear this site's data in your browser.", ["My progress", "Surprise me"]);
+    }
+    if (/\b(progress|ticks|finds)\b.*\b(saved?|kept|stored|lost|sync|transfer|(?:another|other|new) (?:phone|device|computer))\b|\b(save|keep|sync|transfer|move|lose) my (progress|ticks|finds)\b/.test(t)) {
+      return say("On this map your ticks save themselves, in this browser and with no account. To carry them to another phone or computer, copy your progress link on the map and open it there.", ["My progress", "Can I replay missions?"]);
+    }
+    if (/^(?:when|how often)\b.*\b(this|you|it|map|site|website|guide|news)\b.*\b(updated?|refreshed)\b|^(?:are you|is (?:it|this|the (?:map|site|guide|news))) (?:still )?(?:up to date|updated|current)\b/.test(t)) {
+      const day = new Date(news.updatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+      return say(`The news comes in every day, last on ${day}. New finds go on the map as soon as they're checked.`, ["What's new today?", "Newest secrets", "Surprise me"]);
+    }
+    if (/^(?:does|do|can|will) (?:i use )?(?:this|it|you|sol|the (?:map|site|guide))(?: map| site| guide)? (?:work |run )?(?:offline|without (?:internet|wi ?fi|a connection|data))$/.test(t)) {
+      return say("No, the map needs a connection.");
+    }
+    return null;
+  }
+
   function understand(raw: string, ctx: GuideContext): Plan {
     now = ctx;
     // "Hey Sol, …" (and what speech recognition makes of it).
     let own = plainText(raw).replace(/^(?:(?:hey|hi|hello|ok|okay|yo|alright)\s+)?(?:sol|saul|soul|sole|salt)\b\s*(?=\S|$)/, "").trim();
     own = own.replace(/^(?:um+|uh+|so|well|right|ok|okay|please|and|also)\s+(?=\S)/, "").trim();
+    // One word, or its 6 would find "Ambrosia 6".
+    own = own.replace(/\b(?:gta|grand theft auto) ?(?:6|vi|six)\b/g, "gta6");
     // `own` keeps the real names people use ("Miami Beach"). Nearly everything here works with the game's.
     const t = gameNames(own);
     if (!t || /^(hi|hey|hello|yo|sup|howdy|hola|good (morning|evening|afternoon))( there)?$/.test(t)) return greet();
@@ -1261,6 +1334,10 @@ export function createBrain(data: GuideData) {
         reply: { text: vary(t, ["Anytime. What else are we hunting?", "Happy to help. Where to next?", "That's what I'm here for."]), chips: ["Next one", "Surprise me", "What's nearby?"] },
       };
     }
+    // ── "How long is the game?", "is it on PC?" ──
+    const basic = basics?.answer(t, ctx) ?? sitePlan(t, ctx) ?? goals?.count(t, ctx) ?? areasPlan(t);
+    if (basic) return basic;
+
     // "How far is it?" about whatever is drawn on the map.
     const aboutTrip = /\bhow (far|long)\b.*\b(it|that|this|there|take|away|hunt|route|trip|drive|walk|way)\b/.test(t) && !/\b(am|have|did) i\b/.test(t);
     if (aboutTrip && contentWords(t).every((w) => /^(far|long|away|hunt|route|trip|drive|way|walk)$/.test(w))) {
@@ -1297,7 +1374,7 @@ export function createBrain(data: GuideData) {
         reply: { text: "Everything on the map is free. Crew Pass is for people who want to back the site and get the extras. The details are on the Crew Pass page.", chips: ["Surprise me"] },
       };
     }
-    if (/\b(official (map|site)|made by rockstar|(is|are) (this|you) (official|rockstar)|accurate|is this the real map)\b/.test(t)) {
+    if (/\b(official (map|site)|made by rockstar|who (made|makes|built|created|runs|owns) (this|you|the (map|site|website|guide))|(is|are) (this|you) (official|rockstar)|accurate|is this the real map)\b/.test(t)) {
       return {
         act: { type: "none" },
         reply: {
@@ -1420,7 +1497,7 @@ export function createBrain(data: GuideData) {
     const known = realIn(own, realNames);
     if (known) {
       const rest = realNames(known).reduce((s, n) => s.replace(normalize(n), " "), own);
-      if (!contentWords(rest).filter((w) => !/^(game|gta|map|call|name|place|see|visit|look|like|hotel|bar|real|6|vi)$/.test(w)).length) return realOne(known, "real");
+      if (!contentWords(rest).filter((w) => !/^(game|gta|gta6|map|call|name|place|see|visit|look|like|hotel|bar|real)$/.test(w)).length) return realOne(known, "real");
     }
 
     const twin = /\b(in|into) (the )?(game|gta|leonida)\b|\bcalled\b/.test(own) ? talk()?.twin(own, true) : null;
@@ -1574,7 +1651,7 @@ export function createBrain(data: GuideData) {
     if (shops) return shops;
     // "Where can I find a body shop?" Nothing in the list of mod shops says "body", but that's what they are.
     const covering = talk()?.covered(t, inScope) ?? [];
-    if (covering.length) return covering.length > 1 && !aspect ? eitherPlan(covering, ctx) : pinPlan(covering[0], ctx, aspect ?? "summary");
+    if (covering.length) return covering.length > 1 && !aspect ? eitherPlan(covering, ctx, /^how many\b/.test(t)) : pinPlan(covering[0], ctx, aspect ?? "summary");
     const road = talk()?.street(asked, said.place);
     // Thompson Avenue is a place of its own on the map: that says more, unless they ask what's on it.
     if (road && !(said.place && bareName(asked) === bareName(said.place.name))) return road;
@@ -1624,6 +1701,10 @@ export function createBrain(data: GuideData) {
       } else if (said.region) xs = xs.filter((l) => l.region === said.region!.id);
       if (/\b(unfound|left|missing|havent found|remaining)\b/.test(t)) xs = xs.filter((l) => !ctx.found.has(l.id));
       const spot = said.place?.name ?? said.region?.name;
+      // "What's the fastest car?", when there's one that calls itself that.
+      const most = t.match(/\b(fastest|slowest|rarest|biggest|strongest|cheapest)\b/)?.[1];
+      const holder = most && !spot ? xs.find((l) => normalize(l.name).split(" ").includes(most)) : undefined;
+      if (holder) return pinPlan(holder, ctx);
       // Cinemas, golf courses and the like are sets with a branch in most towns: they count wherever they have one.
       if (said.category === "activity" && spot) {
         const c: [number, number] = said.place ? [said.place.lng, said.place.lat] : middleOf(said.region!);
@@ -1646,8 +1727,13 @@ export function createBrain(data: GuideData) {
 
     // ── Everything else: best match across secrets, tips and places ──
     const query = stripAspect(t).trim() || t;
-    const pinHits = heard(pins.search(query, { limit: 16, minCoverage: 0.34 }), query).slice(0, 6);
-    const tipHits = tipIndex.search(query, { limit: 4, minCoverage: 0.4 });
+    // "Can you surf?" wants a yes, and a find that has the word somewhere in its small print isn't one.
+    const canI = CAN_I.test(t);
+    const onIt = canI ? new Set(fronts.search(query, { limit: 60, minCoverage: 0.9 }).map((h) => h.ref)) : null;
+    const pinHits = heard(pins.search(query, { limit: 16, minCoverage: 0.34 }), query)
+      .filter((h) => !onIt || h.nameCoverage > 0 || onIt.has(h.ref))
+      .slice(0, 6);
+    const tipHits = tipIndex.search(query, { limit: 4, minCoverage: canI ? 0.9 : 0.4 });
     const placeHits = placeIndex.search(query, { limit: 2, minCoverage: 0.6 });
     const topPin = preferred(pinHits, t);
     const topTip = tipHits[0];
@@ -1655,7 +1741,8 @@ export function createBrain(data: GuideData) {
     const spelled = (name: string) => contentWords(query).every((w) => contentWords(name).includes(w));
     const misheard = !!placeHits[0] && !!topPin && spelled(topPin.ref.name) && ![placeHits[0].ref.name, ...(placeHits[0].ref.aliases ?? [])].some(spelled);
     const topPlace = misheard ? undefined : placeHits[0];
-    const one = items.named(query, { rival: topPin, near: said.place ? [said.place.lng, said.place.lat] : hereOf(ctx), found: ctx.found });
+    const item = items.named(query, { rival: topPin, near: said.place ? [said.place.lng, said.place.lat] : hereOf(ctx), found: ctx.found });
+    const one = canI && item && !contentWords(query).some((w) => contentWords(item.point.name).includes(w)) ? null : item;
     const topic = TOPIC_WORDS.find(([, re]) => re.test(t))?.[0];
     const wantsTip = /\b(tips?|tricks?|advice|hints?|best way|quickest way|easiest way|fastest way|should i)\b/.test(t);
     const howTo = STEPS_Q.test(t) || /^how\b/.test(t);
@@ -1782,9 +1869,10 @@ export function createBrain(data: GuideData) {
   }
 
   /** Two finds for the same words. */
-  function eitherPlan(xs: MapLocation[], ctx: GuideContext): Plan {
+  function eitherPlan(xs: MapLocation[], ctx: GuideContext, count = false): Plan {
     const p = listPlan(xs, ctx, "matches", { inOrder: true });
-    const text = `There are two: ${list(xs.map((l) => shortName(l.name)))}. Which one?`;
+    // "How many tattoos are there?" isn't answered by two finds about tattoos.
+    const text = `${count ? "I have two finds for that" : "There are two"}: ${list(xs.map((l) => shortName(l.name)))}. Which one?`;
     return { ...p, reply: { ...p.reply, text, speak: text } };
   }
 
@@ -1801,7 +1889,7 @@ export function createBrain(data: GuideData) {
       // "Randy's cars", "the drug labs": several asked for, so the set of them and not the one on its own.
       const sets = twins.filter((h) => (h.ref.points?.length ?? 0) > 2);
       if (sets.length === 1 && (/[^s]s$/.test(t) || /\bhow many\b/.test(t))) return pinPlan(sets[0].ref, ctx, "summary");
-      return eitherPlan(twins.map((h) => h.ref), ctx);
+      return eitherPlan(twins.map((h) => h.ref), ctx, /^how many\b/.test(t));
     }
     const l = top.ref;
     if (goals && aspect === "needs" && MISS_Q.test(t) && !l.spoiler) return goals.missable(l);

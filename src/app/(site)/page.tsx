@@ -13,6 +13,7 @@ import {
   SectionHead,
   TipsGrid,
 } from "@/components/sections";
+import { BASICS_PAGE } from "@/lib/basics.ts";
 import { STATS } from "@/lib/data";
 import { hubFinds, liveHubs } from "@/lib/hubs";
 import { CREW_PASS, FEATURES, SITE } from "@/lib/site";
@@ -48,7 +49,7 @@ export default function Home() {
               Today in <span className="grad-text">Leonida</span>
             </>
           }
-          lede="The day's GTA VI news in one place, new guides and discoveries first. Refreshed automatically every morning."
+          lede="The day's GTA VI news in one place, new guides and discoveries first. Refreshed automatically every day."
         />
         <DailyIntel limit={6} />
       </section>
@@ -140,6 +141,11 @@ export default function Home() {
       <section className="section" aria-labelledby="faq-title">
         <SectionHead id="faq-title" eyebrow="FAQ" title="Straight answers" />
         <Faq />
+        <p className="center">
+          <Link className="btn btn--ghost" href={BASICS_PAGE}>
+            Quick answers about the game itself
+          </Link>
+        </p>
       </section>
     </>
   );
