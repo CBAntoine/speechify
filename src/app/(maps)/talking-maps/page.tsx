@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./biz.css";
 import EnquiryForm from "@/components/tour/EnquiryForm";
+import MailUs from "@/components/tour/MailUs";
 import MapsHeader from "@/components/tour/MapsHeader";
 import TalkingMap from "@/components/tour/TalkingMap";
 import { mapBySlug } from "@/lib/server/maps";
@@ -150,7 +151,7 @@ export default function TalkingMaps() {
         </div>
       </section>
 
-      <section className="biz-qa" id={FEATURES.enquiries ? undefined : "ask"}>
+      <section className="biz-qa" id={FEATURES.contact ? undefined : "ask"}>
         <h2>Fair questions</h2>
         <dl>
           {QA.map(([q, a]) => (
@@ -162,13 +163,13 @@ export default function TalkingMaps() {
         </dl>
       </section>
 
-      {FEATURES.enquiries ? (
+      {FEATURES.contact ? (
         <section className="biz-ask" id="ask">
           <div>
             <h2>Tell us about your place</h2>
             <p>Describe it in a sentence or two. We&apos;ll reply by email, and nothing is charged until you&apos;ve agreed to a quote.</p>
           </div>
-          <EnquiryForm />
+          {FEATURES.enquiries ? <EnquiryForm /> : <MailUs />}
         </section>
       ) : (
         <section className="biz-ask">

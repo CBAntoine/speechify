@@ -78,6 +78,11 @@ test("works out what sort of place something is", () => {
   assert.equal(guessKind("Riverside Park"), "outdoors");
   assert.equal(guessKind("The Anchor", "A pub by the harbour."), "drink");
   assert.equal(guessKind("Nelson's Column"), "sight");
+  for (const [name, line, kind] of [["Joe's Stone Crab", "", "food"], ["Seaview Bed and Breakfast", "", "stay"], ["Splash Water Park", "", "fun"], ["Beer Garden", "", "drink"], ["Museum Cafe", "", "food"], ["Castle Inn", "", "stay"], ["Toilets", "By the market.", "help"], ["Castle", "Open daily, with a cafe.", "sight"], ["The Anchor", "Live jazz by the old church.", "music"]])
+    assert.equal(guessKind(name, line), kind, name);
+  assert.equal(guessKind("Long Beach Playhouse", "Plays all year in Long Beach.", undefined, "Long Beach, California"), "music");
+  assert.equal(guessKind("South Beach", "", undefined, "Miami Beach, Florida"), "outdoors");
+  assert.equal(toPlaces([{ name: "St Mary", address: "", line: "", kind: "Cathedral", lng: 1, lat: 2 }])[0].kind, "sight");
   const places = toPlaces([{ name: "Pier", address: "", line: "", lng: 1, lat: 2 }, { name: "Pier", address: "", line: "", lng: 1, lat: 2.1 }, { name: "Nowhere", address: "", line: "" }]);
   assert.deepEqual(places.map((p) => p.id), ["pier", "pier-2"]);
 });

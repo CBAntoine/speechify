@@ -7,6 +7,9 @@
 import { normalize, stem } from "./find.ts";
 import { parseHours } from "./hours.ts";
 import { askWords, type OwnAnswer } from "./own-answers.ts";
+import { readLines, spotIn } from "./typed-lines.ts";
+
+export { hasHouseNumber, spotIn } from "./typed-lines.ts";
 
 export interface TourKind {
   id: string;
@@ -94,11 +97,29 @@ export function kindsOf(map: Pick<TalkingMap, "kinds">): TourKind[] {
   return [...own, ...KINDS.filter((k) => !own.some((o) => o.id === k.id))];
 }
 
-/** A first guess at what sort of place something is, from its name and then its description. */
-export function guessKind(name: string, line = "", kinds: readonly TourKind[] = KINDS): string {
+/** Words that give a place away but aren't how anybody asks for one: "Joe's Stone Crab" is somewhere to eat. */
+const SIGNS: Record<string, string> = {
+  food: "crab, crabs, lobster, oyster, oysters, shrimp, fish and chips, chippy, grill, kitchen, bistro, brasserie, eatery, canteen, cafeteria, steak, steaks, steakhouse, sushi, ramen, noodles, taqueria, taco, burritos, sandwich, sandwiches, deli, bagel, bagels, donuts, doughnuts, cake, cakes, pastries, patisserie, gelato, creamery, trattoria, pizzeria, tapas, curry, barbecue, smokehouse, hot dog, hot dogs, buffet, food truck, tea room, tearoom, waffles, pancakes, churros, empanadas",
+  drink: "taproom, tap room, distillery, winery, vineyard, saloon, alehouse, speakeasy, beer garden, beer tent, wine bar, rooftop bar",
+  museum: "planetarium, science center, science centre, heritage center, heritage centre",
+  music: "bandstand, amphitheater, amphitheatre, auditorium, opera, opera house, playhouse, ballroom, jazz, karaoke",
+  shopping: "mall, marketplace, bookstore, bookshop, supermarket, flea market, farmers market, outlet, outlets",
+  outdoors: "picnic, picnic area, woods, forest, dunes, nature reserve, preserve, arboretum, botanical garden, boardwalk, promenade",
+  stay: "bed and breakfast, guest house, guesthouse, lodge, suites, cabins, glamping",
+  fun: "playground, mini golf, minigolf, bowling, cinema, movie theater, water park, theme park, amusement park, skate park, escape room, kids zone, kids area, face painting, carousel, ferris wheel, boat tours, boat trips, kayaks, swimming pool, workshop, workshops",
+  help: "toilet, toilets, restroom, restrooms, washrooms, entrance, main entrance, exit, box office, ticket office, tickets, bus stop, shuttle, taxis, lockers, cloakroom, water refill, meeting point, info point, information, tourist information, bike parking",
+  sight: "church, cathedral, chapel, castle, abbey, tower, lighthouse, bridge, fountain, mansion, ruins, mural, murals, memorial, temple, palace, fort, viewpoint, lookout, mill, town hall, city hall, library, cemetery",
+};
+const signs = new Map(Object.entries(SIGNS).map(([id, words]) => [id, words.split(", ")]));
+
+/** A first guess at what sort of place something is, from its name and then its description. The Long Beach Hotel isn't a beach, so say which `town` it's in. */
+export function guessKind(name: string, line = "", kinds: readonly TourKind[] = KINDS, town = ""): string {
+  const home = normalize(town.split(",")[0]);
   for (const text of [name, line]) {
-    const t = ` ${normalize(text)} `;
-    const hit = kinds.find((k) => k.words.some((w) => t.includes(` ${w} `)));
+    const t = ` ${normalize(text)} `.replaceAll(home ? ` ${home} ` : " ", " ");
+    const says = (k: TourKind, phrase: boolean) => [...k.words, ...(signs.get(k.id) ?? [])].some((w) => w.includes(" ") === phrase && t.includes(` ${w} `));
+    // Whole phrases first: a bed and breakfast isn't breakfast, and a water park isn't a park.
+    const hit = kinds.find((k) => says(k, true)) ?? kinds.find((k) => says(k, false));
     if (hit) return hit.id;
   }
   return "sight";
@@ -275,18 +296,6 @@ function fromGeoJson(text: string): Row[] {
   });
 }
 
-/** Coordinates typed as "25.78, -80.13" or sitting inside a full Google Maps or OpenStreetMap link. */
-export function spotIn(text: string): { lng: number; lat: number } | null {
-  const N = "(-?\\d{1,3}\\.\\d+)";
-  const t = decodeURIComponent(text.trim().replace(/%(?![0-9a-f]{2})/gi, "%25"));
-  const m =
-    t.match(new RegExp(`^${N}\\s*,\\s*${N}$`)) ??
-    (/^https?:\/\//.test(t) ? (t.match(new RegExp(`!3d${N}!4d${N}`)) ?? t.match(new RegExp(`[?&](?:q|query|ll|destination)=${N},${N}`)) ?? t.match(new RegExp(`@${N},${N}`)) ?? t.match(new RegExp(`#map=[\\d.]+/${N}/${N}`))) : null);
-  if (!m) return null;
-  const [lat, lng] = [Number(m[1]), Number(m[2])];
-  return Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lng, lat } : null;
-}
-
 /** "Booths 301–340" goes for every number in between. */
 export const RANGE = /(\d{1,4})\s*(?:[-–—]|to)\s*(\d{1,4})(?!\d)/i;
 
@@ -318,11 +327,8 @@ export function spreadBooths(rows: readonly Row[]): Row[] {
   });
 }
 
-/** "14 Pier Road" or "Hauptstraße 12" points at one door. "Grape Lane" is a whole street, so the place's own name finds it better. */
-export const hasHouseNumber = (address: string) => /^\d{1,5}[a-z]?(-\d+)?\s+\S/i.test(address.trim()) || /\s\d{1,4}[a-z]?\s*(,|$)/i.test(address);
-
-/** Whatever was pasted or uploaded, as rows. Throws a sentence a person can act on. */
-export function readRows(text: string): Row[] {
+/** Whatever was pasted or uploaded, as rows. `town` helps with typed lists: "The Mill, Whitby" is a name and where it is. Throws a sentence a person can act on. */
+export function readRows(text: string, town = ""): Row[] {
   const t = text.trim();
   let rows: Row[] = [];
   if (/^PK/.test(t)) throw new Error("That's a KMZ file. In Google My Maps, tick “Export as KML instead of KMZ” and try again.");
@@ -335,10 +341,10 @@ export function readRows(text: string): Row[] {
     }
   } else if (t) {
     const first = t.split("\n")[0];
-    const clear = ["\t", "|"].find((s) => first.includes(s));
+    const clear = ["\t", "|"].find((s) => first.includes(s)) ?? (t.split("\n").every((l) => !l.trim() || l.includes(";")) ? ";" : undefined);
     // Commas and semicolons belong in addresses too, so those only split a real table, one with headings.
     const table = clear ? readCells(t, clear) : [",", ";"].map((s) => readCells(t, s)).find((cells) => headings(cells[0]).some((h) => h === "name" || h === "maker"));
-    rows = table ? fromTable(table) : t.split("\n").map((name) => ({ name: name.trim(), address: "", line: "" })).filter((r) => r.name);
+    rows = table ? fromTable(table) : readLines(t, town);
   }
   if (!rows.length) throw new Error("I couldn't find any places in that. Each one needs at least a name.");
   return rows.map((r) => {
@@ -354,7 +360,7 @@ export const isAnswer = (r: Row) => /^(question|answer|faq|q ?& ?a)s?$/i.test(r.
 export const toAnswers = (rows: readonly Row[]): OwnAnswer[] => rows.filter(isAnswer).map((r) => ({ ask: [r.name, ...(r.says ?? [])], say: r.line }));
 
 /** Rows that have a spot on the map, as places. `before` keeps the ids of places that were already on it. */
-export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KINDS, before: readonly TourPlace[] = []): TourPlace[] {
+export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KINDS, before: readonly TourPlace[] = [], town = ""): TourPlace[] {
   const used = new Set<string>();
   const kept = new Map(before.map((p) => [p.name, p.id]));
   return rows
@@ -363,12 +369,12 @@ export function toPlaces(rows: readonly Row[], kinds: readonly TourKind[] = KIND
       let id = kept.get(r.name) ?? slugify(r.name);
       for (let n = 2; used.has(id); n++) id = `${slugify(r.name)}-${n}`;
       used.add(id);
-      const kind = kinds.find((k) => k.id === r.kind?.toLowerCase() || k.label === r.kind?.toLowerCase() || k.words.includes(r.kind?.toLowerCase() ?? ""));
+      const kind = kinds.find((k) => k.id === r.kind?.toLowerCase() || k.label === r.kind?.toLowerCase() || k.words.includes(r.kind?.toLowerCase() ?? "") || signs.get(k.id)?.includes(r.kind?.toLowerCase() ?? ""));
       return {
         id,
         name: r.name,
         ...(r.says?.length ? { says: r.says } : {}),
-        kind: kind?.id ?? guessKind(r.name, r.line, kinds),
+        kind: kind?.id ?? guessKind(r.name, r.line, kinds, town),
         address: r.address,
         line: r.line,
         tags: r.tags ?? [],

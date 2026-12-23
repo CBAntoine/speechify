@@ -1,3 +1,5 @@
+import { publicAddress } from "./mail.ts";
+
 /** On Vercel, the project's production domain (no protocol), exposed at build time. */
 const vercelHost = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
@@ -20,12 +22,17 @@ export const PUBLIC_CONFIG = {
   amazonTag: process.env.NEXT_PUBLIC_AMAZON_TAG || "",
   ebayCampaign: process.env.NEXT_PUBLIC_EBAY_CAMPAIGN || "",
   viatorPartner: process.env.NEXT_PUBLIC_VIATOR_PID || "",
+  /** Shown to anyone who wants to write to us. */
+  contactEmail: publicAddress(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
 } as const;
 
 /** What's switched on in this deployment (see `env` in next.config.ts). */
 export const FEATURES = {
   pass: process.env.NEXT_PUBLIC_PASS_ON_SALE === "1",
+  /** The contact form. */
   enquiries: process.env.NEXT_PUBLIC_ENQUIRIES_ON === "1",
+  /** Any way to reach us: the form, or an address. */
+  contact: process.env.NEXT_PUBLIC_ENQUIRIES_ON === "1" || !!PUBLIC_CONFIG.contactEmail,
   newsletter: process.env.NEXT_PUBLIC_NEWSLETTER_ON === "1",
   submissions: process.env.NEXT_PUBLIC_SUBMISSIONS_ON === "1",
 } as const;

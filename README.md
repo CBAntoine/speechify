@@ -30,7 +30,7 @@ Every stream stays hidden until its keys are set in Vercel (see `.env.example`),
 
 | Stream | Switches on with | Where |
 | --- | --- | --- |
-| **Talking Maps**: the same talking map built for tours, festivals and towns | `RESEND_API_KEY` + `ENQUIRIES_TO` open the enquiry form | `/talking-maps`, prices in `src/lib/site.ts` |
+| **Talking Maps**: the same talking map built for tours, festivals and towns | `NEXT_PUBLIC_CONTACT_EMAIL` shows an address to write to; `RESEND_API_KEY` + `ENQUIRIES_TO` open a form instead | `/talking-maps`, prices in `src/lib/site.ts` |
 | **Crew Pass**: one payment, no subscription | `STRIPE_SECRET_KEY` | `/crew-pass` |
 | Shop links | `NEXT_PUBLIC_AMAZON_TAG`, `NEXT_PUBLIC_EBAY_CAMPAIGN` | home page gear section |
 | Tour links | `NEXT_PUBLIC_VIATOR_PID` | `/gta-6-real-life-locations` |

@@ -56,12 +56,12 @@ export default function Privacy() {
         </p>
         <h2>The map</h2>
         <p>Street detail loads from OpenFreeMap, which sees the IP address of the browser asking for it, as any website does.</p>
-        {(FEATURES.newsletter || FEATURES.enquiries || FEATURES.pass) && (
+        {(FEATURES.newsletter || FEATURES.contact || FEATURES.pass) && (
           <>
             <h2>Email</h2>
             <p>
               {FEATURES.newsletter ? "If you join the daily brief, we keep your address with our email provider, Resend, until you unsubscribe with the link in any issue. " : ""}
-              {FEATURES.enquiries ? "If you write to us, we use your details only to reply. " : ""}
+              {FEATURES.contact ? "If you write to us, we use your details only to reply. " : ""}
               {FEATURES.pass ? "If you ask for your Crew Pass link again, Resend sends it to the address you paid with." : ""}
             </p>
           </>
@@ -85,9 +85,9 @@ export default function Privacy() {
           </>
         )}
         <h2>Your rights</h2>
-        {FEATURES.enquiries ? (
+        {FEATURES.contact ? (
           <p>
-            You can ask to see or delete anything we hold that is linked to you. Use the form on the <Link href="/about#contact">About page</Link>.
+            You can ask to see or delete anything we hold that is linked to you. How to reach us is on the <Link href="/about#contact">About page</Link>.
           </p>
         ) : (
           <p>

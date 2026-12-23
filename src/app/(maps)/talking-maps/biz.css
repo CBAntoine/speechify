@@ -273,6 +273,17 @@
 .biz-btn:disabled {
   opacity: 0.6;
 }
+/* An address instead of a form. */
+.mail-us {
+  align-self: center;
+  justify-self: start;
+  width: 100%;
+  max-width: 460px;
+}
+.mail-us .biz-small {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
 .biz-foot {
   display: flex;
   flex-wrap: wrap;

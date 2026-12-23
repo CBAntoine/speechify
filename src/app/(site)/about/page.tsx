@@ -3,7 +3,8 @@ import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import { CONFIDENCE } from "@/lib/data";
 import { GAZETTEER } from "@/lib/gazetteer-data";
-import { FEATURES, SITE } from "@/lib/site";
+import { mailLink } from "@/lib/mail";
+import { FEATURES, PUBLIC_CONFIG, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "How we verify",
@@ -79,6 +80,11 @@ export default function About() {
         )}
         {FEATURES.enquiries ? (
           <ContactForm />
+        ) : FEATURES.contact ? (
+          <p>
+            Write to <a href={mailLink(PUBLIC_CONFIG.contactEmail, `About ${SITE.name}`)}>{PUBLIC_CONFIG.contactEmail}</a>. For a correction, add a link to
+            your source.
+          </p>
         ) : (
           !FEATURES.submissions && (
             <p>A contact form is on its way. Until then, every pin links to the sources it was checked against, so you can check us.</p>

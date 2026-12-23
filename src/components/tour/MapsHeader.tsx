@@ -15,7 +15,7 @@ export default function MapsHeader() {
       <nav aria-label="Main">
         <Link href="/talking-maps/make">Make one</Link>
         <Link href="/talking-maps#price">Price</Link>
-        <Link href="/talking-maps#ask">{FEATURES.enquiries ? "Contact" : "Questions"}</Link>
+        <Link href="/talking-maps#ask">{FEATURES.contact ? "Contact" : "Questions"}</Link>
       </nav>
     </header>
   );

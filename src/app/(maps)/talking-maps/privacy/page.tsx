@@ -40,10 +40,13 @@ export default function MapsPrivacy() {
           somebody are the exception: those are stored encrypted on this site, and only their link opens them.) Addresses you add are
           sent through our server to OpenStreetMap&apos;s search and route services to find them on the map.
         </p>
-        {FEATURES.enquiries && (
+        {FEATURES.contact && (
           <>
             <h2>If you write to us</h2>
-            <p>Your message goes to us by email through Resend, our email provider. We use your details only to reply. Ask us to delete them and we will.</p>
+            <p>
+              {FEATURES.enquiries ? "Your message goes to us by email through Resend, our email provider." : "Your message reaches us as an ordinary email."} We use your
+              details only to reply. Ask us to delete them and we will.
+            </p>
           </>
         )}
         <p className="biz-small">Last changed on December 22, 2026.</p>

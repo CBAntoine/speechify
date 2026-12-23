@@ -113,7 +113,7 @@ async function atTheDoor(hit) {
   return { ...hit, lng, lat };
 }
 
-const everything = spreadBooths(positionals.flatMap((file) => readRows(readFileSync(file, "utf8"))));
+const everything = spreadBooths(positionals.flatMap((file) => readRows(readFileSync(file, "utf8"), o.town)));
 const rows = everything.filter((r) => !isAnswer(r));
 const answers = toAnswers(everything);
 let area = {};
@@ -156,7 +156,7 @@ if (missing.length && !o["skip-missing"]) stop(`\n${missing.length} not found: $
 
 if (o.tour) rows.forEach((r, i) => (r.stop = i));
 const kinds = before?.kinds ?? marketKinds(rows);
-const places = toPlaces(rows, kindsOf({ kinds }), before?.places);
+const places = toPlaces(rows, kindsOf({ kinds }), before?.places, o.town);
 // Without numbers in the file, a tour that was already there keeps the stops that are still on the map.
 const stops = toStops(rows, places) ?? before?.stops?.filter((id) => places.some((p) => p.id === id));
 const map = {

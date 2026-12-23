@@ -6,9 +6,11 @@ import { haversineM } from "@/lib/geo-utils";
 import { FEATURES, TALKING_MAPS } from "@/lib/site";
 import { askWords } from "@/lib/own-answers";
 import { PREVIEW_PLACES, hasHouseNumber, isAnswer, kindsOf, marketKinds, packMap, readRows, spotIn, spreadBooths, toAnswers, toPlaces, toStops, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
+import { canLookUp, withTown } from "@/lib/typed-lines";
 import { Icon } from "../icons";
 import CopyBox from "./CopyBox";
 import EnquiryForm from "./EnquiryForm";
+import MailUs from "./MailUs";
 import TalkingMap from "./TalkingMap";
 
 interface Entry extends Omit<Row, "stop"> {
@@ -37,9 +39,9 @@ interface Draft {
 const EMPTY: Draft = { town: "", name: "", travel: "walking", tour: false, main: "#0b7285", accent: "#ffd23f", entries: [], answers: [] };
 const MOST_ANSWERS = 12;
 const SAVED = "talking-map-draft";
-const EXAMPLE = `Clock Tower | 5 Market Square | Built in 1840. Climb it for the best view in town.
-Corner Bakery | 12 High Street | Open from 7. Ask for the plum cake.
-Riverside Park | Mill Road | Playground, picnic tables and toilets.`;
+const EXAMPLE = `Clock Tower, 5 Market Square - Built in 1840. Climb it for the best view in town.
+Corner Bakery, 12 High Street - Open from 7. Ask for the plum cake.
+Riverside Park, Mill Road - Playground, picnic tables and toilets.`;
 const FAR_M = 200_000;
 
 async function find(q: string): Promise<{ lng: number; lat: number; label: string } | null> {
@@ -121,7 +123,7 @@ export default function MapMaker() {
 
   const add = (raw: string) => {
     try {
-      const all = spreadBooths(readRows(raw));
+      const all = spreadBooths(readRows(raw, draft.town));
       const rows = all.filter((r) => !isAnswer(r));
       const room = PREVIEW_PLACES - draft.entries.length;
       const numbered = rows.some((r) => r.stop !== undefined);
@@ -168,7 +170,7 @@ export default function MapMaker() {
           continue;
         }
         let hit = null;
-        const searches = [`${e.name}, ${draft.town}`, e.address && `${e.address}, ${draft.town}`];
+        const searches = [`${e.name}, ${draft.town}`, canLookUp(e.address) && withTown(e.address, draft.town)];
         if (hasHouseNumber(e.address)) searches.reverse();
         for (const q of searches) {
           if (!q || hit) continue;
@@ -181,7 +183,7 @@ export default function MapMaker() {
       const placed = entries.filter((e) => e.state === "found").map((e, i): Entry & Row => ({ ...e, ...(draft.tour && !e.extra ? { stop: i } : {}) }));
       if (!placed.length) throw new Error("None of those addresses could be found. Try fuller addresses, or paste a Google Maps link into the address box.");
       const kinds = marketKinds(placed);
-      const places = toPlaces(placed.map((e) => ({ ...e, line: e.line.trim() || (e.address && !spotIn(e.address) ? `It's at ${e.address}.` : "It's on the map.") })), kindsOf({ kinds }));
+      const places = toPlaces(placed.map((e) => ({ ...e, line: e.line.trim() || (e.address && !spotIn(e.address) ? `It's at ${e.address}.` : "It's on the map.") })), kindsOf({ kinds }), [], draft.town);
       const map: TalkingMapData = {
         slug: "preview",
         name: draft.name.trim() || `${draft.town.split(",")[0].trim()} guide`,
@@ -245,8 +247,8 @@ export default function MapMaker() {
         <section>
           <h2>Add your places</h2>
           <p>
-            One per line{draft.tour ? ", in the order people visit them" : ""}: name, address, and what the guide should say, with a | between them.
-            Or paste rows straight from a spreadsheet, or upload a CSV or a Google My Maps file (KML).
+            One per line{draft.tour ? ", in the order people visit them" : ""}: the name, the address, then a dash and what the guide should say. Rows
+            from a spreadsheet work too, and so does a CSV or a Google My Maps file (KML).
           </p>
           <label className="sr-only" htmlFor="make-paste">
             Places
@@ -385,7 +387,7 @@ export default function MapMaker() {
             <h2>It works. Show somebody.</h2>
             <p>This link opens your map on any phone or computer. The whole map is inside the link, so we don&apos;t keep a copy.</p>
             <CopyBox text={made.link} label="link" />
-            {FEATURES.enquiries ? (
+            {FEATURES.contact ? (
               <div className="biz-ask make__ask">
                 <div>
                   <h2>Want it on your website?</h2>
@@ -394,7 +396,7 @@ export default function MapMaker() {
                     {TALKING_MAPS.build} to build, then {TALKING_MAPS.monthly} a month.
                   </p>
                 </div>
-                <EnquiryForm map={made.link} place={made.map.town} />
+                {FEATURES.enquiries ? <EnquiryForm map={made.link} place={made.map.town} /> : <MailUs map={made.link} place={made.map.town} />}
               </div>
             ) : (
               <p className="make__later">Keep that link. When we open for orders, it&apos;s all we need to finish your map.</p>
