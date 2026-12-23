@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import nextConfig from "../../next.config.ts";
+import { haversineM } from "../../src/lib/geo-utils.ts";
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
 const src = (f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), "utf8");
@@ -77,6 +78,19 @@ test("a spot with an entry of its own points at one that exists", () => {
   none(links.filter((p) => !byId.has(p.see) || p.see === p.from).map((p) => p.key), "no such find");
   // The list shows a "More" button for it, so it can't give away a story find without a warning.
   none(links.filter((p) => byId.get(p.see)?.spoiler).map((p) => p.key), "leads to a spoiler");
+});
+
+test("a car that's in two lists stands at one spot", () => {
+  const cars = finds.filter((l) => l.category === "vehicle").flatMap((l) => (l.points ?? []).map((p, i) => ({ ...p, set: l.id, key: `${l.id}/${i}`, name: p.name.toLowerCase() }))).filter(has);
+  const twice = cars.flatMap((a, n) =>
+    cars.slice(n + 1).flatMap((b) => {
+      if (a.set === b.set || a.name !== b.name || a.place !== b.place) return [];
+      const km = haversineM([a.lng, a.lat], [b.lng, b.lat]) / 1000;
+      return [{ keys: `${a.key} and ${b.key}: ${km.toFixed(2)} km`, km }];
+    }),
+  );
+  assert.ok(twice.length > 5);
+  none(twice.filter((x) => x.km > 0.3).map((x) => x.keys), "two spots for one car");
 });
 
 test("a find's place is one the map knows", () => {

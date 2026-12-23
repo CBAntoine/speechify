@@ -423,10 +423,10 @@
  },
  {
   "id": "vice-city-sign",
-  "position": "Between Three Toe Lake and the airport.",
+  "position": "At the west end of the airport, near Three Toe Lake.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Between the Three Toe Lake stand-in and Miami International.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice-Dale County",
@@ -442,6 +442,11 @@
     "label": "The Games Wiki: Map and regions",
     "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
     "date": "2026-02-10"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -1209,7 +1214,7 @@
   "position": "Balsero, next door to the Black Eagle gun shop.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "West side of the Balsero stand-in, spaced from the other warehouses.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Space4Games: Safe codes and locations",
@@ -1225,6 +1230,11 @@
     "label": "AlcastHQ: GTA 6 codes",
     "url": "https://alcasthq.com/gta-6-codes/",
     "date": "2026-12-11"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -2053,10 +2063,10 @@
  },
  {
   "id": "sound4sound-studio",
-  "position": "Off Coral Avenue in North Vice City. The vintage shop Dr Froogal is one corner away. No guide names the neighbourhood.",
+  "position": "In the Stockyard, off Coral Avenue. The vintage shop Dr Froogal is one corner away.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Between the northern neighbourhood points, with a wide radius.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: North Vice City standout vehicles",
@@ -2072,6 +2082,11 @@
     "label": "GamesRadar+: Illegal operations",
     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-illegal-operations/",
     "date": "2026-12-10"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -3797,10 +3812,10 @@
  },
  {
   "id": "henry-j-edwards-airport",
-  "position": "Southern Bobcat Key, north-west of Watson Bay. The official map prints it south-east of the Bobcat Key and Tola Bay labels.",
+  "position": "Just north-west of the town of Watson Bay, by Bobcat Key.",
   "inspiration": "Everglades Airpark",
   "inspirationBasis": "our-inference",
-  "coordBasis": "South end of the Bobcat Key stand-in, close to the real airstrip at Everglades City.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Watson Bay",
@@ -3816,15 +3831,20 @@
     "label": "Polygon: Watson Bay standout vehicles",
     "url": "https://www.polygon.com/gta-6-standout-vehicles-watson-bay-locations-list-grand-theft-auto/",
     "date": "2026-12-11"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
  {
   "id": "palmer-fishing-warehouse",
-  "position": "On Bobcat Key, west of Watson Bay.",
+  "position": "On the west side of Watson Bay, next to Bobcat Key.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Northern half of the Bobcat Key stand-in, away from the airport.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Space4Games: Safe codes and locations",
@@ -3845,6 +3865,11 @@
     "label": "Insider Gaming: Illegal Operations",
     "url": "https://insider-gaming.com/all-illegal-operations-locations-key-valuables-in-gta-6/",
     "date": "2026-12-03"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -4116,7 +4141,7 @@
   "position": "East side of Capri.",
   "inspiration": "Lake Mirror in Lakeland",
   "inspirationBasis": "stated-by-source",
-  "coordBasis": "East side of Naples, since the lake sits on Capri's east side.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Capri",
@@ -4132,6 +4157,11 @@
     "label": "The Games Wiki: Map and regions",
     "url": "https://thegameswiki.com/gta6/wiki/map-and-regions",
     "date": "2026-02-10"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -4326,7 +4356,7 @@
   "position": "In Key Lento, close to the shore. One guide finds flamingos on the rocks to its north-west.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Southern Key Largo, near the water.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Key Lento",
@@ -4342,6 +4372,11 @@
     "label": "GAMES.GG: Cocaine Flamingos",
     "url": "https://games.gg/grand-theft-auto-vi/guides/all-cocaine-flamingo-locations-in-gta-6/",
     "date": "2026-11-19"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -4555,7 +4590,7 @@
   "position": "Kenton's dive shop in Key Lento, on the water with its own dock. A substation is to the north, a small island with a meteorite is opposite, and the first wreck you dive is out to the north-east.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Ocean side of Key Largo, facing the reefs.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Click: Kenton treasure locations",
@@ -4581,6 +4616,11 @@
     "label": "KeenGamer: Collectible cards",
     "url": "https://www.keengamer.com/articles/guides/all-collectible-cards-in-gta-6-locations-sets-prices-and-rewards/",
     "date": "2026-11-23"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -5616,15 +5656,20 @@
  },
  {
   "id": "tuckers-citrus-farms",
-  "position": "Just north of Emerald Springs and east of Howe Dairy.",
+  "position": "On the edge of Emerald Springs, east of Howe Dairy.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Citrus country west of Clewiston.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
     "url": "https://thegameswiki.com/gta6/wiki/kelly-county",
     "date": "2026-04-05"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -6181,10 +6226,10 @@
  },
  {
   "id": "mount-hailes-country-club",
-  "position": "North of Waning Sands, between the east shore of Lake Leonida and the coast, and west of Richard Barebone State Park.",
+  "position": "Just north-west of Waning Sands, beside Sabal Palms.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Inland from Jupiter, between Lake Okeechobee and the state park stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Space4Games: Safe codes and locations",
@@ -6205,12 +6250,17 @@
     "label": "KeenGamer: Safe codes and locations",
     "url": "https://www.keengamer.com/articles/guides/gta-6-all-safe-codes-and-locations/",
     "date": "2026-12-02"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
  {
   "id": "richard-barebone-state-park",
-  "position": "On the north-east coast. The Mount Hailes Country Club is inland to the west and Little Hardin Island is just offshore. Interstate 97 crosses it on a half-built bridge.",
+  "position": "On the north-east coast. The Mount Hailes Country Club is further south and inland, and Little Hardin Island is just offshore. Interstate 97 crosses it on a half-built bridge.",
   "inspiration": "Jonathan Dickinson State Park",
   "inspirationBasis": "our-inference",
   "coordBasis": "The real state park on the same stretch of coast, right behind Jupiter Island.",
@@ -6412,10 +6462,10 @@
  },
  {
   "id": "thirsty-wolf",
-  "position": "South shore of Lake Leonida, near Belville. Four guides put it east of Ambrosia. One wiki says west, which doesn't fit the rest.",
+  "position": "On the east side of Ambrosia, near the south shore of Lake Leonida.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South shore of Lake Okeechobee, between Clewiston and Belle Glade.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "KeenGamer: Safe codes and locations",
@@ -6436,6 +6486,11 @@
     "label": "The Games Wiki: Leonard County",
     "url": "https://thegameswiki.com/gta6/wiki/leonard-county",
     "date": "2026-04-05"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -7697,10 +7752,10 @@
  },
  {
   "id": "jacobs-tavern",
-  "position": "In south-east Millport, near Chestnut Drive.",
+  "position": "In the middle of Millport, next to the pharmacy and the supermarket.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South-east side of the Fernandina Beach stand-in, away from the harbour.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Lummox County",
@@ -7711,6 +7766,11 @@
     "label": "Polygon: Lummox County standout vehicles",
     "url": "https://www.polygon.com/gta-6-standout-vehicles-lummox-county-locations-list-grand-theft-auto/",
     "date": "2026-12-18"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  },
@@ -7966,15 +8026,34 @@
  },
  {
   "id": "saunders-airfield",
-  "position": "Somewhere in Lummox County. Our source gives no more than that.",
+  "position": "Beside Moreau, in the north of Lummox County.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Middle of the county's stand-in strip, with a very wide radius.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: State of Leonida",
     "url": "https://gta.wiki/w/State_of_Leonida",
     "date": "2026-12-22"
+   },
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "id": "gator-plaza",
+  "position": "In Southside, on the south-west side of Vice City.",
+  "inspiration": null,
+  "inspirationBasis": null,
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
+  "sources": [
+   {
+    "label": "GTADB: GTA VI Landmarks Map",
+    "url": "https://map.gtadb.org/",
+    "date": "2026-12-23"
    }
   ]
  }

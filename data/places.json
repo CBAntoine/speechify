@@ -178,7 +178,8 @@
   "aliases": [
    "Turtle Head Power Station",
    "Tortoise Head Power Station",
-   "Tortoise Head"
+   "Tortoise Head",
+   "Tortoise Head Power Plant"
   ],
   "type": "landmark",
   "parent": "Vice-Dale County",
@@ -228,12 +229,12 @@
   "id": "vice-city-sign",
   "name": "Vice City Sign",
   "type": "landmark",
-  "parent": "West Vice-Dale County",
+  "parent": "Vice City International Airport",
   "region": "vice-city",
   "about": "The huge Vice City sign from the trailers. You can scan it as a landmark.",
-  "lng": -80.33,
-  "lat": 25.788,
-  "radiusKm": 0.6
+  "lng": -80.31047,
+  "lat": 25.79625,
+  "radiusKm": 0.4
  },
  {
   "id": "vice-city-international-airport",
@@ -611,9 +612,9 @@
   "parent": "Balsero",
   "region": "vice-city",
   "about": "Locked gun warehouse with a keypad office and a rare rifle in the safe.",
-  "lng": -80.2925,
-  "lat": 25.8155,
-  "radiusKm": 0.7
+  "lng": -80.2857,
+  "lat": 25.8336,
+  "radiusKm": 0.3
  },
  {
   "id": "leonida-carrier-warehouse",
@@ -1066,12 +1067,12 @@
    "San4San Recording Studio"
   ],
   "type": "landmark",
-  "parent": "North Vice City",
+  "parent": "Stockyard",
   "region": "vice-city",
   "about": "San4San recording studio and Illegal Operation, with a rare Windsor inside.",
-  "lng": -80.211,
-  "lat": 25.8085,
-  "radiusKm": 2
+  "lng": -80.201,
+  "lat": 25.8042,
+  "radiusKm": 0.4
  },
  {
   "id": "la-perle-trap-house",
@@ -1491,11 +1492,11 @@
    "Gator Plaza Mall"
   ],
   "type": "landmark",
-  "parent": "West Vice-Dale County",
+  "parent": "Southside",
   "region": "vice-city",
-  "about": "Big mall out west. You can go inside and walk around.",
-  "lng": -80.38029,
-  "lat": 25.78775,
+  "about": "Big mall in Southside. You can go inside and walk around.",
+  "lng": -80.3577,
+  "lat": 25.59294,
   "radiusKm": 0.4
  },
  {
@@ -2084,23 +2085,23 @@
    "Bobcat Key airport"
   ],
   "type": "landmark",
-  "parent": "Bobcat Key",
+  "parent": "Watson Bay",
   "region": "grassrivers",
   "about": "Small island airport where planes and a few rare cars wait.",
-  "lng": -81.45,
-  "lat": 25.872,
-  "radiusKm": 1.5
+  "lng": -81.4009,
+  "lat": 25.8699,
+  "radiusKm": 1
  },
  {
   "id": "palmer-fishing-warehouse",
   "name": "Palmer Fishing Warehouse",
   "type": "landmark",
-  "parent": "Bobcat Key",
+  "parent": "Watson Bay",
   "region": "grassrivers",
   "about": "Cartel-run fish warehouse and Illegal Operation with a safe upstairs.",
-  "lng": -81.472,
-  "lat": 25.902,
-  "radiusKm": 1
+  "lng": -81.3916,
+  "lat": 25.8596,
+  "radiusKm": 0.5
  },
  {
   "id": "bobcat-bight",
@@ -2244,9 +2245,9 @@
   "parent": "Capri",
   "region": "grassrivers",
   "about": "City lake with collectible cards around its edge.",
-  "lng": -81.762,
-  "lat": 26.153,
-  "radiusKm": 1
+  "lng": -81.7943,
+  "lat": 26.1421,
+  "radiusKm": 0.5
  },
  {
   "id": "muspachee-river",
@@ -2367,9 +2368,9 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Shop and whale statue in Key Lento.",
-  "lng": -80.4562,
-  "lat": 25.0775,
-  "radiusKm": 1.2
+  "lng": -80.4202,
+  "lat": 25.1178,
+  "radiusKm": 0.6
  },
  {
   "id": "dolphin-drive",
@@ -2504,15 +2505,16 @@
   "name": "Island Dreams",
   "aliases": [
    "Kenton's Shop",
-   "Kenton's Scuba Shop"
+   "Kenton's Scuba Shop",
+   "Island Dreams Boat Charters"
   ],
   "type": "landmark",
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Kenton's dive shop. Borrow gear, take his boat and sell him what you find.",
-  "lng": -80.4335,
-  "lat": 25.0896,
-  "radiusKm": 1
+  "lng": -80.40377,
+  "lat": 25.13022,
+  "radiusKm": 0.5
  },
  {
   "id": "kelly-county",
@@ -2931,7 +2933,10 @@
   "about": "Named spot in the hills past Manifest Canyon.",
   "lng": -85.385,
   "lat": 30.385,
-  "radiusKm": 2
+  "radiusKm": 2,
+  "aliases": [
+   "Three Needles Recreational Area"
+  ]
  },
  {
   "id": "south-kelly-county",
@@ -3053,9 +3058,9 @@
   "parent": "Kelly County",
   "region": "ambrosia",
   "about": "Orange groves with a water tower you can scan as a landmark.",
-  "lng": -81.07,
-  "lat": 26.685,
-  "radiusKm": 1.5
+  "lng": -81.012,
+  "lat": 26.622,
+  "radiusKm": 1
  },
  {
   "id": "howe-dairy",
@@ -3413,9 +3418,9 @@
   "parent": "Leonard County",
   "region": "leonard-county",
   "about": "Golf club with a safe in its office. The golf flags on the wall give away the code.",
-  "lng": -80.26,
-  "lat": 26.96,
-  "radiusKm": 2
+  "lng": -80.2185,
+  "lat": 26.049,
+  "radiusKm": 1.2
  },
  {
   "id": "richard-barebone-state-park",
@@ -3451,7 +3456,10 @@
   "about": "Old lighthouse with a ghost story attached.",
   "lng": -80.138,
   "lat": 27.1088,
-  "radiusKm": 1
+  "radiusKm": 1,
+  "aliases": [
+   "St. Lucia Lighthouse"
+  ]
  },
  {
   "id": "sharktooth-island",
@@ -3523,12 +3531,12 @@
    "Thirsty Wolf"
   ],
   "type": "landmark",
-  "parent": "Leonard County",
+  "parent": "Ambrosia",
   "region": "ambrosia",
   "about": "Biker bar and Final Chapter clubhouse with a chopper and a safe in the back.",
-  "lng": -80.805,
-  "lat": 26.692,
-  "radiusKm": 1.5
+  "lng": -80.9138,
+  "lat": 26.7543,
+  "radiusKm": 0.6
  },
  {
   "id": "lake-leonida",
@@ -4168,7 +4176,8 @@
   "id": "rushwood-logging-company-paper-mill",
   "name": "Rushwood Logging Company Paper Mill",
   "aliases": [
-   "Rushwood Logging Company"
+   "Rushwood Logging Company",
+   "Rushwood Logging"
   ],
   "type": "landmark",
   "parent": "Millport",
@@ -4185,9 +4194,12 @@
   "parent": "Millport",
   "region": "mount-kalaga",
   "about": "Millport bar with a pool table. A chopper is often parked at the side.",
-  "lng": -81.4535,
-  "lat": 30.6645,
-  "radiusKm": 1
+  "lng": -81.46295,
+  "lat": 30.67042,
+  "radiusKm": 0.4,
+  "aliases": [
+   "Jacob's Tavern Bar"
+  ]
  },
  {
   "id": "millport-basin",
@@ -4374,11 +4386,11 @@
   "id": "saunders-airfield",
   "name": "Saunders Airfield",
   "type": "landmark",
-  "parent": "Lummox County",
+  "parent": "Moreau",
   "region": "mount-kalaga",
   "about": "Lummox County's only listed airfield.",
-  "lng": -84,
-  "lat": 30.62,
-  "radiusKm": 15
+  "lng": -85.9726,
+  "lat": 30.8758,
+  "radiusKm": 1
  }
 ]

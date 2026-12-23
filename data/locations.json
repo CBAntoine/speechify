@@ -137,8 +137,8 @@
     "name": "Effigy 1",
     "place": "Pelican Valley",
     "area": "A short way south of Thorpe Adventures, in the northwest of the swamp",
-    "lng": -80.80153,
-    "lat": 25.36478
+    "lng": -81.3636,
+    "lat": 25.85851
    },
    {
     "name": "Effigy 2",
@@ -1188,9 +1188,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -81.76555,
-  "lat": 26.15621,
-  "radiusKm": 0.6
+  "lng": -81.79608,
+  "lat": 26.14371,
+  "radiusKm": 0.5
  },
  {
   "id": "the-final-flush",
@@ -1323,9 +1323,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.19359,
-  "lat": 25.76102,
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-23",
+  "lng": -80.19372,
+  "lat": 25.76606
  },
  {
   "id": "no-flusher-tags",
@@ -1398,8 +1398,8 @@
     "name": "Tag 5",
     "place": "Ocean Beach",
     "area": "Corner of Shore Drive and Huevo Street, on the sidewalk by the Banana Hole bar. Head east from tag 4",
-    "lng": -80.13035,
-    "lat": 25.78101
+    "lng": -80.13145,
+    "lat": 25.77785
    },
    {
     "name": "Tag 6",
@@ -1790,8 +1790,8 @@
     "name": "Mural 1: Piker Financial",
     "place": "Downtown",
     "area": "Skyscraper by Mama Cita's Cafe on Mariner's Highway. Take the west door near the ATM up to the roof, climb the red and white tower and look down",
-    "lng": -80.19251,
-    "lat": 25.77501
+    "lng": -80.18753,
+    "lat": 25.77235
    },
    {
     "name": "Mural 2: New Quay Plaza",
@@ -1919,8 +1919,8 @@
     "name": "3. Ei: press •",
     "place": "Key Lento",
     "area": "North of Kenton's scuba shop. Breaking in sets off an alarm",
-    "lng": -80.43376,
-    "lat": 25.10067
+    "lng": -80.40383,
+    "lat": 25.13704
    },
    {
     "name": "4. S: press A",
@@ -2047,8 +2047,8 @@
     "name": "Bonanza lighthouse",
     "place": "Bonanza",
     "area": "Near empty bungalows and an old church, across Okchiloha Bay from the Featherstone Islands",
-    "lng": -86.2211,
-    "lat": 30.96501
+    "lng": -86.22107,
+    "lat": 30.96753
    },
    {
     "name": "Grayson church",
@@ -2190,9 +2190,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.44566,
-  "lat": 25.08615,
-  "radiusKm": 5
+  "lng": -80.40711,
+  "lat": 25.1326,
+  "radiusKm": 0.3
  },
  {
   "id": "the-vault-playlist",
@@ -2282,8 +2282,8 @@
     "name": "Aunt Zola's Soul Food",
     "place": "La Perle",
     "area": "Left wall inside, on NW 11th St, southwest of Tyrone's place",
-    "lng": -80.19834,
-    "lat": 25.82351
+    "lng": -80.20016,
+    "lat": 25.82434
    },
    {
     "name": "Jack of Hearts",
@@ -3831,9 +3831,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.80485,
-  "lat": 26.692,
-  "radiusKm": 1.5
+  "lng": -80.91373,
+  "lat": 26.7543,
+  "radiusKm": 0.6
  },
  {
   "id": "sunrise-rv-park-safe",
@@ -4051,9 +4051,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -81.472,
-  "lat": 25.902,
-  "radiusKm": 1
+  "lng": -81.3916,
+  "lat": 25.8596,
+  "radiusKm": 0.5
  },
  {
   "id": "leonida-carrier-warehouse-safe",
@@ -4711,8 +4711,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -85.66317,
-  "lat": 30.17516,
+  "lng": -85.5914,
+  "lat": 30.1505,
   "radiusKm": 0.3
  },
  {
@@ -4983,9 +4983,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.80519,
-  "lat": 26.69322,
-  "radiusKm": 1.5
+  "lng": -80.91389,
+  "lat": 26.75472,
+  "radiusKm": 0.6
  },
  {
   "id": "big-day-motel-room-115",
@@ -5100,7 +5100,7 @@
   "place": "Mount Hailes Country Club",
   "confidence": "confirmed",
   "placement": "approximate",
-  "area": "Golf club near the east shore of Lake Leonida. The office is next to the clubhouse",
+  "area": "Golf club just north of Waning Sands. The office is next to the clubhouse",
   "summary": "The golf club keeps a safe in an office next to the clubhouse. Think golf for the code.",
   "details": [
    "KeenGamer and space4games both give 1818. The hint is the golf flags and the 18 markings in the office.",
@@ -5143,9 +5143,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.26,
-  "lat": 26.96,
-  "radiusKm": 2
+  "lng": -80.21865,
+  "lat": 26.049,
+  "radiusKm": 1.2
  },
  {
   "id": "burg-facility-1-safe",
@@ -5579,9 +5579,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.29276,
-  "lat": 25.81582,
-  "radiusKm": 0.7
+  "lng": -80.28561,
+  "lat": 25.8336,
+  "radiusKm": 0.3
  },
  {
   "id": "apple-farm-garage-code",
@@ -6445,8 +6445,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.19916,
-  "lat": 25.82502,
+  "lng": -80.19791,
+  "lat": 25.83228,
   "radiusKm": 0.3
  },
  {
@@ -7141,8 +7141,8 @@
     "name": "White Sand Jewelry Pawn",
     "place": "Rockridge",
     "area": "Paper inside the back-room desk",
-    "lng": -80.2125,
-    "lat": 25.77857
+    "lng": -80.21648,
+    "lat": 25.77313
    },
    {
     "name": "Victoria Lee Jeweler",
@@ -7169,8 +7169,8 @@
     "name": "Fleeca at the airport",
     "place": "Vice City International Airport",
     "area": "Computer in the security office",
-    "lng": -80.28702,
-    "lat": 25.79492
+    "lng": -80.27593,
+    "lat": 25.79536
    },
    {
     "name": "Slum House",
@@ -7473,8 +7473,8 @@
     "name": "Jacob's Tavern",
     "place": "Jacob's Tavern",
     "area": "A novel about a cowboy in New Austin",
-    "lng": -81.45373,
-    "lat": 30.66453
+    "lng": -81.46294,
+    "lat": 30.67042
    },
    {
     "name": "Brian's office",
@@ -7526,8 +7526,8 @@
   ],
   "addedAt": "2026-11-19",
   "updatedAt": "2026-12-22",
-  "lng": -81.45373,
-  "lat": 30.66453
+  "lng": -81.46294,
+  "lat": 30.67042
  },
  {
   "id": "jasons-house",
@@ -7854,8 +7854,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.19956,
-  "lat": 25.82532,
+  "lng": -80.19839,
+  "lat": 25.83278,
   "radiusKm": 0.3
  },
  {
@@ -8081,8 +8081,8 @@
     "name": "The hotel room",
     "place": "Shore Drive",
     "area": "Second floor of Bobby Hurricanes. Little Friend is inside",
-    "lng": -80.13035,
-    "lat": 25.78101
+    "lng": -80.13149,
+    "lat": 25.77726
    },
    {
     "name": "The red Manana",
@@ -8696,9 +8696,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.94259,
-  "lat": 26.74516,
-  "radiusKm": 1.5
+  "lng": -80.942,
+  "lat": 26.74891,
+  "radiusKm": 0.3
  },
  {
   "id": "bret-unique-animals",
@@ -10735,8 +10735,8 @@
     "name": "Smoky blue",
     "place": "Port Gellhorn",
     "area": "Easy Inn, north side of town. It's on the floor by the pool",
-    "lng": -85.6647,
-    "lat": 30.19715
+    "lng": -85.65882,
+    "lat": 30.18296
    },
    {
     "name": "Sunset blush",
@@ -11311,8 +11311,8 @@
     "name": "Delord Nathan Alford",
     "place": "The Thirsty Wolf",
     "area": "Vice City Manatees, $60. Laundromat across from The Thirsty Wolf. Drop in through the hatch on the old motel roof",
-    "lng": -80.80485,
-    "lat": 26.692
+    "lng": -80.91373,
+    "lat": 26.7543
    },
    {
     "name": "Tusi Taufua (Pink)",
@@ -11388,8 +11388,8 @@
     "name": "Demario Richardson (Gold)",
     "place": "Port Gellhorn",
     "area": "Liberty City Penetrators, $800. Shelf in Buck's Jewelry and Pawn Shop. The back roll-up door avoids the alarm",
-    "lng": -85.66467,
-    "lat": 30.1744
+    "lng": -85.61824,
+    "lat": 30.15404
    },
    {
     "name": "Noah Marcus (Gold)",
@@ -11458,8 +11458,8 @@
     "name": "Marquise Bernard",
     "place": "Island Dreams",
     "area": "Los Santos Panic, $20. On the white water container just outside Kenton's shop",
-    "lng": -80.4335,
-    "lat": 25.08958
+    "lng": -80.40377,
+    "lat": 25.13022
    },
    {
     "name": "Santiago Lopez",
@@ -11598,8 +11598,8 @@
     "name": "Wokester (Blue)",
     "place": "The Wonder Whale",
     "area": "The Legends of Ratface, $75. White bench by the side entrance of the Wonder Whale shop, Key Lento",
-    "lng": -80.45589,
-    "lat": 25.07778
+    "lng": -80.4202,
+    "lat": 25.1178
    },
    {
     "name": "Immigrantasma (Red)",
@@ -11703,15 +11703,15 @@
     "name": "Capri Classic card",
     "place": "Tortoise Lake",
     "area": "At Capri Classic, the muscle car shop near the lake",
-    "lng": -81.76205,
-    "lat": 26.153
+    "lng": -81.79692,
+    "lat": 26.13588
    },
    {
     "name": "Tortoise Lake warehouse card",
     "place": "Tortoise Lake",
     "area": "In the warehouse west of the lake",
-    "lng": -81.76222,
-    "lat": 26.15355
+    "lng": -81.7943,
+    "lat": 26.1421
    },
    {
     "name": "Breakwater Quarry cards",
@@ -11887,15 +11887,15 @@
     "name": "C0-B8 debris",
     "place": "Featherstone Islands",
     "area": "Buried rocket debris. The guide only names the island group",
-    "lng": -86.94981,
-    "lat": 30.36548
+    "lng": -86.96139,
+    "lat": 30.36509
    },
    {
     "name": "C0-B8 fairing",
     "place": "Featherstone Islands",
     "area": "Rocket part on the eastern island",
-    "lng": -86.93429,
-    "lat": 30.36878
+    "lng": -86.95185,
+    "lat": 30.3654
    },
    {
     "name": "C0-B8 engine",
@@ -11929,8 +11929,8 @@
     "name": "Fingerpost",
     "place": "Permit Keys",
     "area": "Liberty City sign among the trees, in the sandy northern part of the central island",
-    "lng": -81.59316,
-    "lat": 24.63407
+    "lng": -81.59335,
+    "lat": 24.63702
    },
    {
     "name": "Dead Sharks",
@@ -12020,8 +12020,8 @@
     "name": "Intriguing Substance",
     "place": "Lake Tallaloko",
     "area": "Just north of Millport. Green ooze on the dam wall, next to the graffiti",
-    "lng": -81.62977,
-    "lat": 30.68629
+    "lng": -81.46441,
+    "lat": 30.67499
    },
    {
     "name": "Pet Cemetery",
@@ -12062,8 +12062,8 @@
     "name": "Fairy Lane",
     "place": "South West Lummox County",
     "area": "Red fairy house in the forest, just southwest of Grayson Assembly",
-    "lng": -86.503,
-    "lat": 30.50594
+    "lng": -86.47862,
+    "lat": 30.52556
    },
    {
     "name": "Camp Moonflower",
@@ -12097,8 +12097,8 @@
     "name": "Fossilized Prints",
     "place": "Moreau",
     "area": "On the riverbank, just west of the Lawton Co. Paper Mill",
-    "lng": -86.0056,
-    "lat": 30.8569
+    "lng": -86.0003,
+    "lat": 30.87178
    },
    {
     "name": "Lovers Lookout",
@@ -12715,8 +12715,8 @@
     "name": "Island opposite Kenton's shop",
     "place": "Island Dreams",
     "area": "On the island across from the shop, in Key Lento. Up the bank just off the beach, under a tree",
-    "lng": -80.4335,
-    "lat": 25.08958
+    "lng": -80.40377,
+    "lat": 25.13022
    },
    {
     "name": "Selkie Hole caves",
@@ -13053,15 +13053,15 @@
     "name": "Key Lento 1",
     "place": "The Wonder Whale",
     "area": "South of The Wonder Whale, outside a house with animal decorations",
-    "lng": -80.45589,
-    "lat": 25.07778
+    "lng": -80.4202,
+    "lat": 25.1178
    },
    {
     "name": "Key Lento 2",
     "place": "The Wonder Whale",
     "area": "Northwest of The Wonder Whale, on the rocks by the water",
-    "lng": -80.45531,
-    "lat": 25.07725
+    "lng": -80.42009,
+    "lat": 25.11735
    },
    {
     "name": "Key Lento 3",
@@ -13200,8 +13200,8 @@
     "name": "La Perle 2",
     "place": "La Perle",
     "area": "Southeast of Aunt Zola's Soul Food, in a front yard full of decorations",
-    "lng": -80.19772,
-    "lat": 25.82293
+    "lng": -80.19976,
+    "lat": 25.82371
    },
    {
     "name": "La Perle 3",
@@ -13515,8 +13515,8 @@
     "name": "Ambrosia 3",
     "place": "Ambrosia",
     "area": "West of The Thirsty Wolf, inside the market building covered in flags",
-    "lng": -80.9336,
-    "lat": 26.7547
+    "lng": -80.92235,
+    "lat": 26.7543
    },
    {
     "name": "Ambrosia 4",
@@ -13865,8 +13865,8 @@
     "name": "Crowex Octane Elite Bobby Ambrose (Jason)",
     "place": "Palmer Fishing Warehouse",
     "area": "Upstairs lounge safe. Key valuable. Code 1886, or 1887 for some players: check the computer downstairs",
-    "lng": -81.472,
-    "lat": 25.902
+    "lng": -81.3916,
+    "lat": 25.8596
    },
    {
     "name": "B&G Ark Royal Ashore Chrono, platinum and blue (Lucia)",
@@ -13970,8 +13970,8 @@
     "name": "Novak Laurent Haute Grandeur, green (Jason)",
     "place": "Ocean Beach",
     "area": "Condatis building. On the southwest roof, on a couch",
-    "lng": -80.13639,
-    "lat": 25.77485
+    "lng": -80.1363,
+    "lat": 25.76793
    },
    {
     "name": "B&G Ark Royal Ashore Chrono, platinum and white (Lucia)",
@@ -14183,8 +14183,8 @@
     "name": "La Polilla Negra KZ-59",
     "place": "Palmer Fishing Warehouse",
     "area": "Palmer Fishing Warehouse, just west of Watson Bay. Building over the water, top floor, in an open case",
-    "lng": -81.472,
-    "lat": 25.902
+    "lng": -81.3916,
+    "lat": 25.8596
    },
    {
     "name": "Guardian ES18 pistol",
@@ -14759,8 +14759,8 @@
     "name": "Mariana County billboard",
     "place": "North Mariana County",
     "area": "Between the lanes of US-82, just east of Richardson Hunting Supplies. Scan the west side",
-    "lng": -81.00318,
-    "lat": 25.80216
+    "lng": -80.99465,
+    "lat": 25.7943
    },
    {
     "name": "Vice-Dale County billboard",
@@ -14773,8 +14773,8 @@
     "name": "Prize: Peewees in Belville",
     "place": "Belville",
     "area": "Northwest side of town. Talk to the manager at the counter after your fourth scan",
-    "lng": -80.68256,
-    "lat": 26.6979
+    "lng": -80.66934,
+    "lat": 26.6856
    }
   ],
   "tags": [
@@ -15027,8 +15027,8 @@
     "name": "Vice City sign",
     "place": "Vice City Sign",
     "area": "Landmark. Between Three Toe Lake and the airport",
-    "lng": -80.3301,
-    "lat": 25.788
+    "lng": -80.31047,
+    "lat": 25.79625
    },
    {
     "name": "Courtland Park Stadium",
@@ -15090,8 +15090,8 @@
     "name": "Tucker's water tower",
     "place": "Tucker's Citrus Farms",
     "area": "Landmark. North of Emerald Springs",
-    "lng": -81.07,
-    "lat": 26.685
+    "lng": -81.01461,
+    "lat": 26.62223
    },
    {
     "name": "Farmer Scrumpy's barn",
@@ -15139,8 +15139,8 @@
     "name": "Grassrivers Visitor Center Statue",
     "place": "Grassrivers Visitor Center",
     "area": "Sculpture. By the road, opposite the visitor center",
-    "lng": -80.92398,
-    "lat": 25.14131
+    "lng": -80.92451,
+    "lat": 25.14166
    },
    {
     "name": "Tallaloko Amphitheater",
@@ -15216,22 +15216,22 @@
     "name": "Downtown Periscope",
     "place": "Downtown",
     "area": "Landmark. In the park on the southeast edge of Downtown",
-    "lng": -80.18695,
-    "lat": 25.77379
+    "lng": -80.18751,
+    "lat": 25.77507
    },
    {
     "name": "Pelican Valley Observation Tower",
     "place": "Pelican Valley",
     "area": "Landmark. North of Paradise RV Park",
-    "lng": -80.78649,
-    "lat": 25.47137
+    "lng": -80.76627,
+    "lat": 25.75892
    },
    {
     "name": "Outlaw's Cabin",
     "place": "Moreau",
     "area": "Landmark. Between Bonanza and Moreau",
-    "lng": -85.96282,
-    "lat": 30.892
+    "lng": -85.97174,
+    "lat": 30.88084
    },
    {
     "name": "Belpoint Lighthouse",
@@ -15279,8 +15279,8 @@
     "name": "Leonida Snow",
     "place": "Downtown",
     "area": "Sculpture. Just west of the Downtown Periscope",
-    "lng": -80.18728,
-    "lat": 25.77383
+    "lng": -80.18797,
+    "lat": 25.77507
    },
    {
     "name": "Gimme All Your Oil",
@@ -15293,15 +15293,15 @@
     "name": "Flam Gummies",
     "place": "Panos Plaza",
     "area": "Sculpture. On the waterfront at Panos Plaza",
-    "lng": -80.18652,
-    "lat": 25.78624
+    "lng": -80.18545,
+    "lat": 25.78952
    },
    {
     "name": "Junkyard T-Rex",
     "place": "Tallaloko Amphitheater",
     "area": "Sculpture. Just north of the amphitheater",
-    "lng": -81.72266,
-    "lat": 30.69913
+    "lng": -81.72493,
+    "lat": 30.7065
    },
    {
     "name": "Fatal Incursion Plaque",
@@ -15335,8 +15335,8 @@
     "name": "Mother Rushwood",
     "place": "Millport Harbor",
     "area": "Sculpture. At the harbor in Millport",
-    "lng": -81.4654,
-    "lat": 30.67149
+    "lng": -81.46031,
+    "lat": 30.67619
    },
    {
     "name": "Large Lure",
@@ -15391,15 +15391,15 @@
     "name": "The Wonder Whale",
     "place": "The Wonder Whale",
     "area": "Sculpture. Right next to the souvenir shop with the same name",
-    "lng": -80.45589,
-    "lat": 25.07778
+    "lng": -80.4202,
+    "lat": 25.1178
    },
    {
     "name": "Princess Robot Bubblegum Statue",
     "place": "Y Hotel",
     "area": "Sculpture. By the Y Hotel Fitness Club",
-    "lng": -80.1274,
-    "lat": 25.7974
+    "lng": -80.12638,
+    "lat": 25.79995
    }
   ],
   "tags": [
@@ -15500,9 +15500,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.3301,
-  "lat": 25.788,
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-23",
+  "lng": -80.31047,
+  "lat": 25.79625
  },
  {
   "id": "basketball-hoops",
@@ -15624,8 +15624,8 @@
     "name": "City of Vice Fire Station hoop",
     "place": "Vice City",
     "area": "On the wall of the fire station",
-    "lng": -80.19565,
-    "lat": 25.83017
+    "lng": -80.19401,
+    "lat": 25.82591
    },
    {
     "name": "Fire Rescue Station hoop",
@@ -17050,8 +17050,8 @@
     "name": "Palmer Fishing Warehouse",
     "place": "Palmer Fishing Warehouse",
     "area": "West of Watson Bay, on the water. High security. Take $4,400 to $6,400, plus a KZ-59 rifle and the Elite watch",
-    "lng": -81.472,
-    "lat": 25.902
+    "lng": -81.38883,
+    "lat": 25.85779
    }
   ],
   "tags": [
@@ -17153,8 +17153,8 @@
     "name": "Biker Hideout",
     "place": "The Thirsty Wolf",
     "area": "Behind The Thirsty Wolf, on the south shore of Lake Leonida. High security. Take $6,100 to $9,300, plus the Ride Free .38 and Monarch Avarus",
-    "lng": -80.80485,
-    "lat": 26.692
+    "lng": -80.91373,
+    "lat": 26.7543
    },
    {
     "name": "Farm Fix Meth Lab",
@@ -17275,8 +17275,8 @@
     "name": "Sound4Sound Studio",
     "place": "Vice City",
     "area": "Off Coral Ave, round the corner from the Dr Froogal vintage store. High security. Take $7,200 to $14,600, plus a K17 pistol and the Bourbon Windsor",
-    "lng": -80.21101,
-    "lat": 25.8085
+    "lng": -80.20067,
+    "lat": 25.80412
    },
    {
     "name": "Parlor Apartments",
@@ -17677,15 +17677,15 @@
     "name": "Exotic Animals Front",
     "place": "Key Lento",
     "area": "Behind Three Sheets Liquor. Medium security. Take $2,500 to $3,500",
-    "lng": -80.42009,
-    "lat": 25.11639
+    "lng": -80.41411,
+    "lat": 25.12351
    },
    {
     "name": "Mill Station Radar Base",
     "place": "Grassrivers",
     "area": "North of Watson Bay. High security. Take $12,900 to $25,800, plus the Hostile Super400 shotgun",
-    "lng": -80.9,
-    "lat": 25.6
+    "lng": -81.35,
+    "lat": 25.92
    },
    {
     "name": "Industrial Weed Grow",
@@ -18046,22 +18046,22 @@
     "name": "Payday Loans, Little Cuba",
     "place": "Little Cuba",
     "area": "Loan store. Take $15,000 to $25,000",
-    "lng": -80.2195,
-    "lat": 25.76557
+    "lng": -80.23968,
+    "lat": 25.76446
    },
    {
     "name": "Fleeca, Key Lento",
     "place": "Key Lento",
     "area": "Bank. Take $5,000 to $20,000",
-    "lng": -80.4449,
-    "lat": 25.09009
+    "lng": -80.41705,
+    "lat": 25.12123
    },
    {
     "name": "Shorefront, Watson Bay",
     "place": "Watson Bay",
     "area": "Bank. Take $5,000 to $20,000",
-    "lng": -81.38488,
-    "lat": 25.858
+    "lng": -81.38651,
+    "lat": 25.85727
    },
    {
     "name": "Shorefront, Ambrosia",
@@ -18081,15 +18081,15 @@
     "name": "Payday Loan Southside",
     "place": "Southside",
     "area": "Loan store. Take $5,000 to $15,000. One of the two in Yasmani's tip",
-    "lng": -80.35704,
-    "lat": 25.607
+    "lng": -80.35683,
+    "lat": 25.59909
    },
    {
     "name": "Payday Loan Rockridge",
     "place": "Rockridge",
     "area": "Loan store. Take $5,000 to $15,000. The other one in Yasmani's tip",
-    "lng": -80.2125,
-    "lat": 25.77857
+    "lng": -80.21745,
+    "lat": 25.77328
    },
    {
     "name": "Quick Buck, Hamlet",
@@ -18528,8 +18528,8 @@
     "place": "La Perle",
     "area": "Status Auto Imports: go right, then left, to the end of the showroom",
     "see": "buckingham-windsor-drop",
-    "lng": -80.19859,
-    "lat": 25.826
+    "lng": -80.18977,
+    "lat": 25.79677
    },
    {
     "name": "Grotti Carbonizzare",
@@ -18750,8 +18750,8 @@
     "name": "7th Avenue Garage",
     "place": "Vice City International Airport",
     "area": "Near the airport. $12,000",
-    "lng": -80.28702,
-    "lat": 25.79492
+    "lng": -80.28979,
+    "lat": 25.76472
    },
    {
     "name": "Store n' Bolt",
@@ -18832,15 +18832,15 @@
     "name": "Key Lento",
     "place": "Key Lento",
     "area": "Mariana County. The one to use while you live at Jason's house",
-    "lng": -80.40838,
-    "lat": 25.13252
+    "lng": -80.41418,
+    "lat": 25.12268
    },
    {
     "name": "Southwind",
     "place": "Southwind",
     "area": "Mariana County",
-    "lng": -81.65704,
-    "lat": 24.598
+    "lng": -81.65833,
+    "lat": 24.59984
    },
    {
     "name": "Watson Bay",
@@ -18853,8 +18853,8 @@
     "name": "Grassrivers",
     "place": "Grassrivers",
     "area": "Mariana County",
-    "lng": -80.9,
-    "lat": 25.6
+    "lng": -81.78607,
+    "lat": 26.12858
    },
    {
     "name": "Hamlet",
@@ -18867,8 +18867,8 @@
     "name": "West Vice-Dale County",
     "place": "West Vice-Dale County",
     "area": "Off Riverbend Rd",
-    "lng": -80.395,
-    "lat": 25.795
+    "lng": -80.3625,
+    "lat": 25.78471
    },
    {
     "name": "Salton",
@@ -18881,29 +18881,29 @@
     "name": "Downtown",
     "place": "Downtown",
     "area": "Vice City",
-    "lng": -80.19251,
-    "lat": 25.77501
+    "lng": -80.19175,
+    "lat": 25.77351
    },
    {
     "name": "Balsero",
     "place": "Balsero",
     "area": "Vice City",
-    "lng": -80.27909,
-    "lat": 25.8225
+    "lng": -80.25783,
+    "lat": 25.82148
    },
    {
     "name": "La Perle",
     "place": "La Perle",
     "area": "Vice City, northwest of Peterson's Autoshop in Rockridge",
-    "lng": -80.20127,
-    "lat": 25.82128
+    "lng": -80.20174,
+    "lat": 25.82185
    },
    {
     "name": "Stockyard",
     "place": "Stockyard",
     "area": "Vice City",
-    "lng": -80.19899,
-    "lat": 25.80388
+    "lng": -80.20242,
+    "lat": 25.80077
    },
    {
     "name": "Waxman Island",
@@ -18916,50 +18916,50 @@
     "name": "Ocean Beach",
     "place": "Ocean Beach",
     "area": "Vice Beach",
-    "lng": -80.13254,
-    "lat": 25.77851
+    "lng": -80.13155,
+    "lat": 25.78522
    },
    {
     "name": "Washington Beach",
     "place": "Washington Beach",
     "area": "Vice Beach",
-    "lng": -80.12578,
-    "lat": 25.80935
+    "lng": -80.12933,
+    "lat": 25.82093
    },
    {
     "name": "Port Gellhorn",
     "place": "Port Gellhorn",
     "area": "Off Gellhorn Ave, south of the northern docks",
-    "lng": -85.66248,
-    "lat": 30.1858
+    "lng": -85.5905,
+    "lat": 30.15925
    },
    {
     "name": "Ambrosia",
     "place": "Ambrosia",
     "area": "Kelly County",
-    "lng": -80.93398,
-    "lat": 26.754
+    "lng": -80.93549,
+    "lat": 26.75358
    },
    {
     "name": "Waning Sands",
     "place": "Waning Sands",
     "area": "The only one in Leonard County",
-    "lng": -80.18,
-    "lat": 26.01001
+    "lng": -80.17338,
+    "lat": 26.00747
    },
    {
     "name": "Grayson",
     "place": "Grayson",
     "area": "Lummox County",
-    "lng": -86.48006,
-    "lat": 30.53091
+    "lng": -86.48279,
+    "lat": 30.52634
    },
    {
     "name": "Millport",
     "place": "Millport",
     "area": "Lummox County",
-    "lng": -81.4626,
-    "lat": 30.66972
+    "lng": -81.46259,
+    "lat": 30.67103
    }
   ],
   "tags": [
@@ -19018,8 +19018,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.41733,
-  "lat": 25.12192
+  "lng": -80.41552,
+  "lat": 25.12213
  },
  {
   "id": "one-eyed-willies",
@@ -19097,8 +19097,8 @@
     "name": "Whisler Motorsport",
     "place": "Gellhorn Raceway",
     "area": "Racing cars. Right by the raceway, south of Port Gellhorn",
-    "lng": -85.6,
-    "lat": 30.088
+    "lng": -85.59442,
+    "lat": 30.09217
    },
    {
     "name": "Wasteland Off-Road",
@@ -19111,8 +19111,8 @@
     "name": "Dirt Merchants",
     "place": "Port Gellhorn",
     "area": "Dirt bikes. The second floor sells its own shirts and caps",
-    "lng": -85.66403,
-    "lat": 30.17437
+    "lng": -85.60587,
+    "lat": 30.1542
    },
    {
     "name": "Ledford Motorcycle Workshop",
@@ -19146,8 +19146,8 @@
     "name": "Two Wheel Fury Motorsport",
     "place": "South Vice City",
     "area": "Sports bikes. PowerPyx tunes the Nagasaki SFB 1000 here for the race challenges",
-    "lng": -80.235,
-    "lat": 25.75
+    "lng": -80.36218,
+    "lat": 25.59595
    }
   ],
   "tags": [
@@ -19248,22 +19248,22 @@
     "name": "Woodhatch",
     "place": "Capri",
     "area": "Expanded store. Sells the Woodhatch Longshot for $2,990",
-    "lng": -81.79491,
-    "lat": 26.14201
+    "lng": -81.79875,
+    "lat": 26.13683
    },
    {
     "name": "Rusty Willis Jr. Hunting Supplies",
     "place": "Kalaga Reservoir",
     "area": "Hunting store northwest of the reservoir, Lummox County. Sells the Firebreak SM-69 for $3,890",
-    "lng": -82.6,
-    "lat": 30.45
+    "lng": -82.665,
+    "lat": 30.485
    },
    {
     "name": "Richardson Hunting Supplies",
     "place": "Pelican Valley",
     "area": "Standard store on US-82, next to the Gator Shack deli",
-    "lng": -80.73,
-    "lat": 25.42
+    "lng": -80.99396,
+    "lat": 25.79418
    },
    {
     "name": "Gellhorn Outfitters",
@@ -19401,9 +19401,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.44196,
-  "lat": 25.08172,
-  "radiusKm": 5
+  "lng": -80.40861,
+  "lat": 25.13262,
+  "radiusKm": 0.3
  },
  {
   "id": "enterable-buildings",
@@ -19500,8 +19500,8 @@
     "name": "Henry J Edwards Airport",
     "place": "Bobcat Key",
     "area": "Southwest coast near Watson Bay. A special plane waits on the grass outside the hangar",
-    "lng": -81.45,
-    "lat": 25.872
+    "lng": -81.4009,
+    "lat": 25.8699
    },
    {
     "name": "Grassrivers airstrip",
@@ -19711,36 +19711,36 @@
     "name": "Crosstown station",
     "place": "Crosstown",
     "area": "Vice City",
-    "lng": -80.20049,
-    "lat": 25.7905
+    "lng": -80.19292,
+    "lat": 25.78904
    },
    {
     "name": "Downtown stations",
     "place": "Downtown",
     "area": "Two stops: Downtown and Downtown North",
-    "lng": -80.19251,
-    "lat": 25.77501
+    "lng": -80.19071,
+    "lat": 25.7825
    },
    {
     "name": "Tequesta station",
     "place": "Tequesta",
     "area": "Vice City",
-    "lng": -80.19359,
-    "lat": 25.76102
+    "lng": -80.19261,
+    "lat": 25.76028
    },
    {
     "name": "Vice City Airport Central",
     "place": "Vice City International Airport",
     "area": "There's also an Airport Village stop",
-    "lng": -80.28702,
-    "lat": 25.79492
+    "lng": -80.29117,
+    "lat": 25.77025
    },
    {
     "name": "Waning Sands station",
     "place": "Waning Sands",
     "area": "Leonard County",
-    "lng": -80.18,
-    "lat": 26.01001
+    "lng": -80.17877,
+    "lat": 26.01074
    },
    {
     "name": "Amloco Railway station",
@@ -19753,22 +19753,22 @@
     "name": "Capri station",
     "place": "Capri",
     "area": "Mariana County",
-    "lng": -81.79491,
-    "lat": 26.14201
+    "lng": -81.79303,
+    "lat": 26.14343
    },
    {
     "name": "Grayson station",
     "place": "Grayson",
     "area": "Lummox County",
-    "lng": -86.48006,
-    "lat": 30.53091
+    "lng": -86.47892,
+    "lat": 30.52853
    },
    {
     "name": "Millport station",
     "place": "Millport",
     "area": "Lummox County",
-    "lng": -81.4626,
-    "lat": 30.66972
+    "lng": -81.45718,
+    "lat": 30.66605
    }
   ],
   "tags": [
@@ -19920,8 +19920,8 @@
     "name": "Ajax Gym",
     "place": "Oldby Island",
     "area": "$1,800. The most expensive one, with every machine and its own smoothie bar",
-    "lng": -80.14381,
-    "lat": 25.80115
+    "lng": -80.13234,
+    "lat": 25.81372
    },
    {
     "name": "Dynamix Fitness",
@@ -19962,8 +19962,8 @@
     "name": "Zenith",
     "place": "Downtown",
     "area": "$750. On the ground floor",
-    "lng": -80.19251,
-    "lat": 25.77501
+    "lng": -80.19377,
+    "lat": 25.77043
    },
    {
     "name": "Aichi Condominiums Outdoor Gym",
@@ -19976,8 +19976,8 @@
     "name": "Y Hotel Fitness Club",
     "place": "Y Hotel",
     "area": "$1,200. On the second floor",
-    "lng": -80.1274,
-    "lat": 25.7974
+    "lng": -80.12638,
+    "lat": 25.79995
    },
    {
     "name": "Jason's House",
@@ -20082,8 +20082,8 @@
     "name": "Salon Perez",
     "place": "Little Cuba",
     "area": "NW 3rd Ave, by the Safia Restaurant and just south of Yasmani's",
-    "lng": -80.21729,
-    "lat": 25.76584
+    "lng": -80.21799,
+    "lat": 25.76706
    },
    {
     "name": "The Inked Mermaid",
@@ -20110,8 +20110,8 @@
     "name": "Hair By Clair",
     "place": "Capri",
     "area": "Luxury salon with classic cuts",
-    "lng": -81.79491,
-    "lat": 26.14201
+    "lng": -81.79821,
+    "lat": 26.14072
    },
    {
     "name": "Crosstown Cutz",
@@ -20131,8 +20131,8 @@
     "name": "Oomph!",
     "place": "Washington Beach",
     "area": "Side Part Curtains for Jason",
-    "lng": -80.12578,
-    "lat": 25.80935
+    "lng": -80.12575,
+    "lat": 25.80095
    },
    {
     "name": "Au Courant",
@@ -20341,9 +20341,9 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -85.59467,
-  "lat": 30.14985,
-  "radiusKm": 1.5
+  "lng": -85.6003,
+  "lat": 30.15182,
+  "radiusKm": 0.3
  },
  {
   "id": "permanent-stat-boosts",
@@ -20420,15 +20420,15 @@
     "name": "Shirley's rum (Focus)",
     "place": "Key Lento",
     "area": "Bring Jason's neighbor a bottle of rum in Chapter 1, before \"Tourist Trap\"",
-    "lng": -80.4449,
-    "lat": 25.09009
+    "lng": -80.40836,
+    "lat": 25.13232
    },
    {
     "name": "Gary the alligator (Focus)",
     "place": "Key Lento",
     "area": "Ms. Sharleen's yard sale near Shirley's house, by day, after \"Island Dreams\". Ask to pet Gary",
-    "lng": -80.4335,
-    "lat": 25.08958
+    "lng": -80.40868,
+    "lat": 25.1322
    },
    {
     "name": "The merman (Focus)",
@@ -21340,8 +21340,8 @@
    }
   ],
   "addedAt": "2026-12-22",
-  "lng": -80.95687,
-  "lat": 26.75257
+  "lng": -80.94734,
+  "lat": 26.75254
  },
  {
   "id": "applesauce-bobcat",
@@ -21538,8 +21538,8 @@
     "name": "Flipside Enduro",
     "place": "Mount Kalaga",
     "area": "Trail up the mountain by a group of off-road cars, southwest of the Taco Bomb on US-628",
-    "lng": -83.35,
-    "lat": 30.55993
+    "lng": -83.33805,
+    "lat": 30.56951
    },
    {
     "name": "Bullion Gauntlet",
@@ -21552,8 +21552,8 @@
     "name": "Oubliette Coquette",
     "place": "La Perle",
     "area": "NW 11th St, beside Aunt Zola's Soul Food",
-    "lng": -80.19834,
-    "lat": 25.82351
+    "lng": -80.20016,
+    "lat": 25.82434
    },
    {
     "name": "Donk Verus",
@@ -21594,8 +21594,8 @@
     "name": "Muckspreader Bandito",
     "place": "Hamlet",
     "area": "West side of the junkyard, southeast of Boone Speedway",
-    "lng": -80.47754,
-    "lat": 25.46304
+    "lng": -80.48135,
+    "lat": 25.46817
    },
    {
     "name": "Royal Sanchez",
@@ -21770,8 +21770,8 @@
     "name": "Cellerica Shamal",
     "place": "Belville",
     "area": "Top of the Cellerica estate, north of town. Appears a while after Andy's \"Puff Puff Pass\"",
-    "lng": -80.655,
-    "lat": 26.722
+    "lng": -80.65628,
+    "lat": 26.72179
    }
   ],
   "tags": [
@@ -21954,8 +21954,8 @@
     "name": "Big Game Airboat",
     "place": "Buckskin Swamp",
     "area": "Against the bank north of The Chomp Stop",
-    "lng": -80.95999,
-    "lat": 26.45582
+    "lng": -80.99819,
+    "lat": 26.58185
    }
   ],
   "tags": [
@@ -22070,8 +22070,8 @@
     "name": "Vanessa's Growler",
     "place": "La Perle",
     "area": "Pick Muffins, Queen and 15 on Vanessa's laptop in Chapter 3 to get the garage code",
-    "lng": -80.19865,
-    "lat": 25.82241
+    "lng": -80.19791,
+    "lat": 25.83228
    },
    {
     "name": "Nagasaki SFB 1000",
@@ -22084,8 +22084,8 @@
     "name": "Cellerica Shamal",
     "place": "Belville",
     "area": "A private jet, a while after Andy's last job, \"Puff Puff Pass\"",
-    "lng": -80.655,
-    "lat": 26.722
+    "lng": -80.65628,
+    "lat": 26.72179
    },
    {
     "name": "Gentrifier Comet",
@@ -22279,8 +22279,8 @@
     "name": "Bourbon Windsor",
     "place": "Vice City",
     "area": "At the San4San recording studio hideout off Coral Ave, round the corner from the Dr Froogal vintage store",
-    "lng": -80.21101,
-    "lat": 25.8085
+    "lng": -80.20067,
+    "lat": 25.80412
    },
    {
     "name": "Sunrise Emperor",
@@ -22326,17 +22326,17 @@
    },
    {
     "name": "Vanessa's Growler",
-    "place": "Rockridge",
-    "area": "Locked garage, opened with the laptop clue in Chapter 3. Other guides place it in La Perle, by Auntie's Place",
-    "lng": -80.2125,
-    "lat": 25.77857
+    "place": "La Perle",
+    "area": "Locked garage on Del Rio Boulevard, by Auntie's Place, opened with the laptop clue in Chapter 3. One guide says Rockridge",
+    "lng": -80.19791,
+    "lat": 25.83228
    },
    {
     "name": "Oubliette Coquette",
     "place": "La Perle",
     "area": "Scoop container on NW 11th St, beside Aunt Zola's Soul Food. Needs the cut-off tool",
-    "lng": -80.19834,
-    "lat": 25.82351
+    "lng": -80.20016,
+    "lat": 25.82434
    },
    {
     "name": "Peppermint Stanier",
@@ -22412,8 +22412,8 @@
     "name": "Cultist Nightblade",
     "place": "Balsero",
     "area": "Warehouse in the south, near the shutter door, beside SR-25. The Pay 'n' Spray is at the other end of the street",
-    "lng": -80.28537,
-    "lat": 25.82656
+    "lng": -80.28214,
+    "lat": 25.83096
    },
    {
     "name": "Gunrunner Kamacho",
@@ -22961,15 +22961,15 @@
     "name": "DriveShaft Banshee",
     "place": "Hamlet",
     "area": "Hamlet junkyard, on its west side. Boone Speedway is to the northwest",
-    "lng": -80.47754,
-    "lat": 25.46304
+    "lng": -80.48135,
+    "lat": 25.46817
    },
    {
     "name": "Muckspreader Bandito",
     "place": "Hamlet",
     "area": "Scoop container on the west side of the same junkyard. Needs the cut-off tool",
-    "lng": -80.50621,
-    "lat": 25.4329
+    "lng": -80.48106,
+    "lat": 25.46805
    },
    {
     "name": "Blood Moon Bandito",
@@ -23108,8 +23108,8 @@
     "name": "Flipside Enduro",
     "place": "Mount Kalaga",
     "area": "Scoop container by a group of off-roaders, on a trail up the mountain. The West Kalaga Taco Bomb (US-628) is to the northeast. Needs the cut-off tool",
-    "lng": -83.33804,
-    "lat": 30.56953
+    "lng": -83.33805,
+    "lat": 30.56951
    },
    {
     "name": "Dirt Rocket Zombie Bobber",
@@ -23122,8 +23122,8 @@
     "name": "Flower Powered Rancher",
     "place": "Kalaga Reservoir",
     "area": "Barn at Land of Plenty Farms, southeast of the reservoir, down a turning off Forest Mill Rd",
-    "lng": -82.61299,
-    "lat": 30.46112
+    "lng": -82.535,
+    "lat": 30.395
    },
    {
     "name": "DriveShaft Devanity",
@@ -23143,8 +23143,8 @@
     "name": "Broken Oak Bobcat",
     "place": "Leonard County",
     "area": "Ranch off US-628, northwest of Mount Hailes Golf Club",
-    "lng": -80.3,
-    "lat": 27
+    "lng": -80.247,
+    "lat": 26.075
    },
    {
     "name": "Truther Burrito",
@@ -23157,15 +23157,15 @@
     "name": "DriveShaft Youga",
     "place": "Millport",
     "area": "South of Jacob's Tavern. Follow the lane off Chestnut Dr to the last house and look behind it",
-    "lng": -81.45355,
-    "lat": 30.65332
+    "lng": -81.4629,
+    "lat": 30.66454
    },
    {
     "name": "Hellraiser Avarus",
     "place": "Millport",
     "area": "Beside Jacob's Tavern. It won't be there while a gang is robbing the bar",
-    "lng": -81.45373,
-    "lat": 30.66453
+    "lng": -81.46294,
+    "lat": 30.67042
    },
    {
     "name": "Bullion Gauntlet",
@@ -23206,8 +23206,8 @@
     "name": "Apocalypse Stallion",
     "place": "Lummox County",
     "area": "Garage beside a metal dinosaur statue off Sassafrass Rd, northeast of Killtelligence Provisions",
-    "lng": -83.40772,
-    "lat": 30.47046
+    "lng": -81.72493,
+    "lat": 30.7065
    },
    {
     "name": "Thirsty Grouse",
@@ -23220,8 +23220,8 @@
     "name": "Grady's Slamvan",
     "place": "Lummox County",
     "area": "Under a rusty metal awning behind Grady's Store",
-    "lng": -85.9659,
-    "lat": 30.8862
+    "lng": -85.97267,
+    "lat": 30.87893
    },
    {
     "name": "Tormentor Street Blazer",
@@ -23468,15 +23468,15 @@
     "name": "Monarch Avarus",
     "place": "Belville",
     "area": "At the Biker Hideout, a guarded spot beside The Thirsty Wolf on the south shore of Lake Leonida, east of Ambrosia",
-    "lng": -80.668,
-    "lat": 26.68507
+    "lng": -80.91373,
+    "lat": 26.7543
    },
    {
     "name": "Hung Carbon RS",
     "place": "Belville",
     "area": "Motorcycle hanging from a tree behind the motel, southeast of The Thirsty Wolf",
-    "lng": -80.66777,
-    "lat": 26.68435
+    "lng": -80.91375,
+    "lat": 26.75387
    },
    {
     "name": "Searing Zombie Bobber",
@@ -23489,8 +23489,8 @@
     "name": "Cellerica Shamal",
     "place": "Belville",
     "area": "Jet on the Cellerica estate north of town, right at the top. It arrives a little while after Andy's last mission, \"Puff Puff Pass\"",
-    "lng": -80.655,
-    "lat": 26.722
+    "lng": -80.65628,
+    "lat": 26.72179
    },
    {
     "name": "Bloodless Jugular",
@@ -23697,8 +23697,8 @@
     "name": "Gator Shack Bison",
     "place": "Mariana County",
     "area": "By the Gator Shack deli and Richardson Hunting Supplies on US-82",
-    "lng": -81.00155,
-    "lat": 25.80105
+    "lng": -80.99409,
+    "lat": 25.79392
    },
    {
     "name": "Cultivator Sandking",
@@ -24010,29 +24010,29 @@
     "name": "Punk Putter Caddy",
     "place": "Mount Hailes Golf Club",
     "area": "Behind the pro shop near the center, just east of the westernmost lake",
-    "lng": -80.26,
-    "lat": 26.96
+    "lng": -80.21865,
+    "lat": 26.049
    },
    {
     "name": "Celebration Caddy",
     "place": "Mount Hailes Golf Club",
     "area": "Small garage by the two-lane road to the center. Push the trolley of boxes away from the small door, as the shutter won't open from outside",
-    "lng": -80.26002,
-    "lat": 26.95942
+    "lng": -80.21863,
+    "lat": 26.04856
    },
    {
     "name": "Glamor Caddy",
     "place": "Mount Hailes Golf Club",
     "area": "By an electric car charger at the south entrance, off Pitcher Rd",
-    "lng": -80.25995,
-    "lat": 26.96058
+    "lng": -80.21834,
+    "lat": 26.04944
    },
    {
     "name": "Jackals Sanchez",
     "place": "Waning Sands",
     "area": "By a ruined bunker at the motocross stunt run, southeast of Mount Hailes Golf Club",
-    "lng": -80.18,
-    "lat": 26.01001
+    "lng": -80.20824,
+    "lat": 26.03981
    },
    {
     "name": "Rampant Stallion",
@@ -24239,8 +24239,8 @@
     "name": "Cherry Popper Boxville",
     "place": "Watson Bay",
     "area": "By The Cherry Popper dessert shop, where Sweetbay Rd meets Seabell Ave",
-    "lng": -81.36987,
-    "lat": 25.86914
+    "lng": -80.76969,
+    "lat": 25.75901
    },
    {
     "name": "Royal Sanchez",
@@ -24356,15 +24356,15 @@
     "name": "Big Game Airboat",
     "place": "Buckskin Swamp",
     "area": "Against the bank, north of The Chomp Stop",
-    "lng": -80.95999,
-    "lat": 26.45582
+    "lng": -80.99819,
+    "lat": 26.58185
    },
    {
     "name": "Swampy Sal's Caddy",
     "place": "Buckskin Swamp",
     "area": "At Swampy Sal's, round the back of a little hut with a forklift by it",
-    "lng": -80.9907,
-    "lat": 26.43447
+    "lng": -80.99621,
+    "lat": 26.57996
    }
   ],
   "tags": [
@@ -24472,8 +24472,8 @@
     "name": "Flower Child Woodland",
     "place": "Key Lento",
     "area": "Outside the Psychic Boutique & Garden on Sunset Highway, just south of The Wonder Whale",
-    "lng": -80.46151,
-    "lat": 25.07012
+    "lng": -80.42008,
+    "lat": 25.11639
    },
    {
     "name": "Cousin Carlo's Akane",
@@ -25048,8 +25048,8 @@
     "name": "Toros outside Nine1Nine",
     "place": "Vice City",
     "area": "Sometimes outside the Nine1Nine club",
-    "lng": -80.205,
-    "lat": 25.77495
+    "lng": -80.19356,
+    "lat": 25.785
    }
   ],
   "chapter": 3,
@@ -25168,8 +25168,8 @@
     "name": "Windsor Drop at Status Auto Imports",
     "place": "La Perle",
     "area": "At the end of the showroom: right, then left",
-    "lng": -80.19859,
-    "lat": 25.826
+    "lng": -80.18977,
+    "lat": 25.79677
    },
    {
     "name": "Windsor Drop at Vice City Pawn",
@@ -25199,8 +25199,8 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.1987,
-  "lat": 25.82765
+  "lng": -80.18977,
+  "lat": 25.79677
  },
  {
   "id": "pfister-growler",
@@ -25554,16 +25554,16 @@
     "name": "Bourbon Windsor Drop",
     "place": "Stockyard",
     "area": "Photo studio inside Sound4Sound Studio",
-    "lng": -80.21101,
-    "lat": 25.8085
+    "lng": -80.20067,
+    "lat": 25.80412
    },
    {
     "name": "Emancipator Stallion",
     "place": "Ambrosia",
     "area": "Locked wooden garage. See our entry for the code",
     "see": "emancipator-stallion",
-    "lng": -80.93398,
-    "lat": 26.754
+    "lng": -80.94475,
+    "lat": 26.74929
    }
   ],
   "tags": [
@@ -25674,8 +25674,8 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.12727,
-  "lat": 25.80915
+  "lng": -80.12981,
+  "lat": 25.81708
  },
  {
   "id": "balsero-rv-bunker",
@@ -26021,8 +26021,8 @@
     "name": "Mount Hailes Country Club",
     "place": "Mount Hailes Country Club",
     "area": "18 holes and a driving range. Plan some time for this one",
-    "lng": -80.26,
-    "lat": 26.96
+    "lng": -80.21865,
+    "lat": 26.049
    }
   ],
   "tags": [
@@ -26320,15 +26320,15 @@
     "name": "The Thirsty Wolf",
     "place": "The Thirsty Wolf",
     "area": "Opponent. Table on the north side of the bar",
-    "lng": -80.80485,
-    "lat": 26.692
+    "lng": -80.91373,
+    "lat": 26.7543
    },
    {
     "name": "Jacob's Tavern",
     "place": "Jacob's Tavern",
     "area": "Opponent. Table on the north side of the bar",
-    "lng": -81.45373,
-    "lat": 30.66453
+    "lng": -81.46294,
+    "lat": 30.67042
    },
    {
     "name": "Delights Cabaret Club",
@@ -26627,8 +26627,8 @@
     "name": "Redshaw's",
     "place": "Mount Kalaga National Park",
     "area": "Two races start here. Look for Redshaw's gas station and general store",
-    "lng": -83.39999,
-    "lat": 30.46927
+    "lng": -82.66469,
+    "lat": 30.48539
    },
    {
     "name": "Ranchers",
@@ -26971,8 +26971,8 @@
     "name": "Game Horde",
     "place": "Port Gellhorn",
     "area": "Has Bang For Your Buck. VGC's pick for the trophy",
-    "lng": -85.66323,
-    "lat": 30.176
+    "lng": -85.5914,
+    "lat": 30.15072
    },
    {
     "name": "Outside Bargain World",
@@ -27142,8 +27142,8 @@
     "name": "One Stracathro Tower",
     "place": "Bayside",
     "area": "On the roof. There are parachutes in a green crate, and two yellow cones mark the ledge to jump from",
-    "lng": -80.18792,
-    "lat": 25.79645
+    "lng": -80.19215,
+    "lat": 25.75924
    },
    {
     "name": "Jump from Mount Kalaga",
@@ -27310,8 +27310,8 @@
     "name": "Nine1Nine",
     "place": "Downtown",
     "area": "Upscale club with a dance floor. It's partly a cabaret club too",
-    "lng": -80.19289,
-    "lat": 25.77432
+    "lng": -80.19356,
+    "lat": 25.785
    },
    {
     "name": "Jack of Hearts",
@@ -27358,8 +27358,8 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.19251,
-  "lat": 25.77501
+  "lng": -80.19356,
+  "lat": 25.785
  },
  {
   "id": "place-challenges",
@@ -27481,8 +27481,8 @@
     "name": "Slinger",
     "place": "Vice Decor District",
     "area": "Denim: jackets, slim jeans and ready-made outfits. Also in Ocean Beach, Waning Sands and four other parts of Vice City",
-    "lng": -80.193,
-    "lat": 25.81288
+    "lng": -80.19527,
+    "lat": 25.81208
    },
    {
     "name": "Mid",
@@ -27502,8 +27502,8 @@
     "name": "Suburban",
     "place": "Downtown",
     "area": "Cargo pants, hoodies, crop tops and bandanas. There's only one",
-    "lng": -80.19251,
-    "lat": 25.77501
+    "lng": -80.19015,
+    "lat": 25.77553
    },
    {
     "name": "Urban Legendz",
@@ -27530,8 +27530,8 @@
     "name": "Endzone",
     "place": "Ocean Beach",
     "area": "Jerseys, baseball jackets and sweatpants. Not cheap. Also in Downtown",
-    "lng": -80.1321,
-    "lat": 25.77796
+    "lng": -80.13195,
+    "lat": 25.78127
    },
    {
     "name": "Alpha Sports",
@@ -27572,15 +27572,15 @@
     "name": "WHS (We Have Shoes)",
     "place": "Downtown",
     "area": "Sneakers, high-tops and espadrilles at fair prices. Two here, plus Little Cuba, Ocean Beach and Port Gellhorn",
-    "lng": -80.19239,
-    "lat": 25.77434
+    "lng": -80.18961,
+    "lat": 25.77539
    },
    {
     "name": "Podium Sports",
     "place": "Ocean Beach",
     "area": "Running, basketball and tennis shoes. Three here, plus Downtown, Tequesta, Southside and Waning Sands",
-    "lng": -80.1317,
-    "lat": 25.77871
+    "lng": -80.13907,
+    "lat": 25.77486
    },
    {
     "name": "Flip Flop House",
@@ -27607,29 +27607,29 @@
     "name": "Bargain World",
     "place": "Port Gellhorn",
     "area": "Thrift store with a biker jacket for Lucia, an old V-Rock shirt for Jason, and watches",
-    "lng": -85.66467,
-    "lat": 30.1744
+    "lng": -85.66313,
+    "lat": 30.159
    },
    {
     "name": "Aline's Thrift Store",
     "place": "La Perle",
     "area": "Thrift store with balaclavas, a bandana top and a rocker shirt and jacket",
-    "lng": -80.19956,
-    "lat": 25.82532
+    "lng": -80.19839,
+    "lat": 25.83278
    },
    {
     "name": "Dr Froogal",
     "place": "Stockyard",
     "area": "Thrift store with faded plaid shirts, cargo pants and the Imorol Racer Jacket",
-    "lng": -80.19862,
-    "lat": 25.80445
+    "lng": -80.20138,
+    "lat": 25.80224
    },
    {
     "name": "The Wonder Whale",
     "place": "The Wonder Whale",
     "area": "The souvenir shop with its own stock: retro shirts, swimwear, eyewear and flip-flops",
-    "lng": -80.45589,
-    "lat": 25.07778
+    "lng": -80.4202,
+    "lat": 25.1178
    },
    {
     "name": "De'Luge Swimwear",
@@ -27735,15 +27735,15 @@
     "name": "Aline's Thrift Store",
     "place": "La Perle",
     "area": "Balaclavas, including the yellow smiley",
-    "lng": -80.19956,
-    "lat": 25.82532
+    "lng": -80.19839,
+    "lat": 25.83278
    },
    {
     "name": "Suburban",
     "place": "Downtown",
     "area": "Bandanas in different styles",
-    "lng": -80.19251,
-    "lat": 25.77501
+    "lng": -80.19015,
+    "lat": 25.77553
    },
    {
     "name": "Stock 305",
@@ -27838,8 +27838,8 @@
     "name": "Jason: rocker",
     "place": "La Perle",
     "area": "T-shirt and jacket at Aline's Thrift Store, slip-ons at Mid, and headphones at any tech shop",
-    "lng": -80.19956,
-    "lat": 25.82532
+    "lng": -80.19839,
+    "lat": 25.83278
    }
   ],
   "tags": [
@@ -27913,9 +27913,9 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.1355,
-  "lat": 25.77975,
-  "radiusKm": 1.1
+  "lng": -80.13195,
+  "lat": 25.78127,
+  "radiusKm": 0.3
  },
  {
   "id": "tourist-camera",
@@ -27993,8 +27993,8 @@
     "name": "Ice cream truck T-shirt",
     "place": "Grassrivers",
     "area": "In the back of the Cherry Popper truck. You have to break in",
-    "lng": -80.9,
-    "lat": 25.6
+    "lng": -80.76969,
+    "lat": 25.75901
    },
    {
     "name": "Electric Fang secret T-shirt",
@@ -28137,8 +28137,8 @@
     "name": "Goliath Global Quarry: five jumps",
     "place": "Mariana County",
     "area": "All in one quarry: Railroad, Storage, Heap, Lakeside and Conveyor",
-    "lng": -81.08,
-    "lat": 25.47
+    "lng": -80.30976,
+    "lat": 25.78646
    },
    {
     "name": "Saltrock Bridge: two jumps",
@@ -28516,8 +28516,8 @@
     "name": "Peggy's house",
     "place": "Key Lento",
     "area": "The scooter is in the driveway, next to the stairs",
-    "lng": -80.44554,
-    "lat": 25.09003
+    "lng": -80.4085,
+    "lat": 25.13303
    }
   ],
   "chapter": 1,
@@ -29217,8 +29217,8 @@
     "name": "Dorado Pawn",
     "place": "Rockridge",
     "area": "Possible spot for the necklace: the safe on the right",
-    "lng": -80.21241,
-    "lat": 25.77914
+    "lng": -80.21709,
+    "lat": 25.78485
    },
    {
     "name": "Emilio's Auto Center",
@@ -29238,8 +29238,8 @@
     "name": "Café Orquídea",
     "place": "Ocean Beach",
     "area": "Wait at the window for the security van in \"That's Where the Money Is...\"",
-    "lng": -80.13254,
-    "lat": 25.77851
+    "lng": -80.1329,
+    "lat": 25.78893
    }
   ],
   "chapter": 3,
@@ -29491,15 +29491,15 @@
     "name": "Thorpe Adventures: the shed",
     "place": "Grassrivers",
     "area": "Somebody got here first. Half a brick of cocaine in the shed, with two enemies",
-    "lng": -80.90064,
-    "lat": 25.59997
+    "lng": -81.3636,
+    "lat": 25.85932
    },
    {
     "name": "Drop-off: Donnie's trailer",
     "place": "Key Lento",
     "area": "Drop-off point",
-    "lng": -80.4449,
-    "lat": 25.09009
+    "lng": -80.41675,
+    "lat": 25.1225
    }
   ],
   "chapter": 1,
@@ -29564,8 +29564,8 @@
     "name": "Kenton's shop",
     "place": "Island Dreams",
     "area": "Start of the mission",
-    "lng": -80.4335,
-    "lat": 25.08958
+    "lng": -80.40377,
+    "lat": 25.13022
    },
    {
     "name": "The cargo ship",
@@ -29614,8 +29614,8 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.43277,
-  "lat": 25.09033
+  "lng": -80.40377,
+  "lat": 25.13022
  },
  {
   "id": "courtyard-bar-date",
@@ -29797,8 +29797,8 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.44618,
-  "lat": 25.07697
+  "lng": -80.40861,
+  "lat": 25.13218
  },
  {
   "id": "fountain-of-youth",
@@ -30332,22 +30332,22 @@
     "name": "Lombank north",
     "place": "Ocean Beach",
     "area": "Near Thompson Avenue. Go in through the back alley",
-    "lng": -80.13247,
-    "lat": 25.78712
+    "lng": -80.13166,
+    "lat": 25.79035
    },
    {
     "name": "Lombank south",
     "place": "Ocean Beach",
     "area": "Thompson Avenue, across from a Fleeca bank. The quick way in is on the west side",
-    "lng": -80.13235,
-    "lat": 25.78432
+    "lng": -80.13529,
+    "lat": 25.76971
    },
    {
     "name": "Lombank west",
     "place": "Ocean Beach",
     "area": "Just west of Veny Fitness. No back door",
-    "lng": -80.13254,
-    "lat": 25.77851
+    "lng": -80.14054,
+    "lat": 25.77709
    }
   ],
   "tags": [
@@ -30572,9 +30572,9 @@
    }
   ],
   "addedAt": "2026-12-23",
-  "lng": -80.14128,
-  "lat": 25.77847,
-  "radiusKm": 0.7
+  "lng": -80.14244,
+  "lat": 25.78495,
+  "radiusKm": 0.3
  },
  {
   "id": "storage-unit-cup",

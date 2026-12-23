@@ -27,7 +27,8 @@ const finds = await read("locations.json");
 /**
  * Aims set by hand, for finds whose own words don't say enough:
  * { "<find id>": …, "<find id>/<n>": …, "<find id>/*": every item of the set }, with any of
- * place, area, at: [lng, lat], radiusKm, wet, wild, gap.
+ * place, area, at: [lng, lat], radiusKm, wet, wild, gap, or
+ * ring: the number of the named place in data/gazetteer.json that it's in, or right next to.
  */
 const hints = JSON.parse(await readFile(new URL("place-hints.json", import.meta.url), "utf8"));
 const index = placeIndex(places);
@@ -84,6 +85,12 @@ function isDoor(p) {
 /** Where the words point, taking in every building and street of the game they name. A find that already stands at a landmark stays there. */
 function aimAt(words) {
   const base = index.find(words.place);
+  if (words.ring) {
+    const row = gazetteer.places.find((r) => r[0] === words.ring);
+    if (!row) throw new Error(`No named place ${words.ring} in data/gazetteer.json (${words.name})`);
+    const [, name, , , , , , lng, lat] = row;
+    return { base, anchor: { name, type: "building", region: base?.region, radiusKm: 0.1 }, at: [lng, lat], leash: 250, radiusKm: 0.3, how: `at ${name}` };
+  }
   const there = base && isDoor(base);
   const named = base && !there ? buildingsIn(`${words.name}. ${words.area ?? ""}`, base, book, index) : [];
   const target = aim(words, named.length ? placeIndex([...places, ...named]) : index);

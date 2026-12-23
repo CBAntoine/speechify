@@ -14,7 +14,7 @@ import { flat } from "./warp.mjs";
 const SCENERY =
   /^(?:(?:abandoned|empty|big|small|old|train|gas|cell|radio|office|gate|prison|bus|car|storage|container|parking|strip|guard|foot|entrance|marina|covered|excavator|rusty town) )*(?:bridge|footbridge|tunnel|tunnel entrance|parking lot|parking garage|car park|lot|tower lot|prison building|prison tower|container crane|crane|tanks?|water tank|cell tower|radio tower|radio mast|mast|lock|canal|river|lake|runway|docks?|warehouse|office building|building|gate building|silo|hangars?|garage|strip mall|construction site|under development|for rent|for lease|for sale|guard booth|guardhouse|booth|grandstands?|entrance|entrance sculpture|sign|billboard|mural|pool|ruins|park|cabin|house|gate|smokestacks?|chimneys?|substation|pipeline|train|train cars?|boat|sculpture|statue|fountain|bench|playground|shelter|shed|stage|gazebo|containers?|berth|interchange|intersection|level|platform|tents?)(?: ?\(?\d+\)?)?$|^(?:turn|berth|stage|hole|gate|dock|pier) \d+\w?$/i;
 
-const STREET = /\b(?:st|street|ave|avenue|dr|drive|rd|road|blvd|boulevard|ln|lane|ct|court|pl|place|way|hwy|highway|cswy|causeway|ter|terrace|cir|circle|pkwy|parkway|expy|trail|trl|loop|walk)\.?(?: [nsew]{1,2})?$|^(?:sr|us|i|cr|route|state road)[- ]?\d+\b/i;
+const STREET = /\b(?:st|street|ave|avenue|dr|drive|rd|road|blvd|boulevard|ln|lane|ct|court|pl|place|way|hwy|highway|cswy|causeway|ter|terrace|cir|circle|pkwy|parkway|expy|trail|trl|loop|walk)\.?(?: [nsew]{1,2})?$|^(?:historic )?(?:sr|us|i|cr|route|state road)[- ]?\d+\b/i;
 export const isStreet = (part) => part.split("&").every((p) => STREET.test(p.trim()));
 
 const LONG = {
@@ -66,6 +66,20 @@ const ROWS = {
   "Port Gellhorn Town Hall and Port Gellhorn Fire Station": ["Port Gellhorn Town Hall", "Port Gellhorn Fire Station"],
   "Ruth & Tamar's Market-Ewo A Botanica": ["Ruth & Tamar's Market", "Ewo A Botanica"],
   "The Juice Jam-El Chavalo": ["The Juice Jam", "El Chavalo"],
+};
+
+/** Places our own map calls something else: record → the label's name in data/places.json. */
+export const LABELLED = {
+  L40: "Hotel Boardwalk",
+  L3813: "Tucker's Citrus Farms",
+  L6556: "Friends of Freedom Memorial",
+};
+/** The address only gives a county, or a district too wide to help, but the guides say where: next to a label, or a spot on our map. */
+export const NEAR = {
+  L282: "Gellhorn Raceway",
+  L4780: "Tallaloko Amphitheater",
+  L5778: [-80.8912, 26.754], // on the lake shore, east of Ambrosia
+  L7007: "Tallaloko Amphitheater",
 };
 
 /** Areas a landmark's address may name. A street or a building isn't one. */

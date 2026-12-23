@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createGazetteer, realAddressOf, realLine, realUrl } from "../../src/lib/gazetteer.ts";
+import { haversineM } from "../../src/lib/geo-utils.ts";
 import { KIND_IDS } from "../../src/lib/place-kinds.ts";
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), "utf8"));
@@ -35,6 +36,35 @@ test("a street counts the places that are on it", () => {
   assert.ok(G.street("Thompson Avenue").count > 50);
   // Known from addresses alone. It still has a name and a spot.
   assert.ok(G.streets.some((s) => !s.count));
+});
+
+const km = (a, b) => haversineM([a.lng, a.lat], [b.lng, b.lat]) / 1000;
+
+test("the shops of one mall, and the cabins of one camp, stand together", () => {
+  const groups = Map.groupBy(G.places.filter((p) => p.within && p.within !== "Peregrine Bay"), (p) => p.within);
+  const wide = [...groups].flatMap(([name, xs]) => {
+    const most = Math.max(...xs.flatMap((a) => xs.map((b) => km(a, b))));
+    return most > 1 ? [`${name}: ${most.toFixed(1)} km`] : [];
+  });
+  assert.ok(groups.size > 10);
+  none(wide, "torn apart");
+});
+
+test("a find in a building with a name stands at it", () => {
+  // After a rebuild of the list: scripts/place-finds.mjs --redo with these.
+  const hints = read("../scripts/place-hints");
+  const finds = new Map(read("locations").map((l) => [l.id, l]));
+  const at = new Map(raw.places.map((r) => [r[0], { lng: r[7], lat: r[8] }]));
+  const tied = Object.entries(hints).filter(([, h]) => h.ring);
+  assert.ok(tied.length > 100);
+  none(tied.filter(([, h]) => !at.has(h.ring)).map(([key]) => key), "tied to a number that isn't there");
+  const off = tied.flatMap(([key, h]) => {
+    const [id, i] = key.split("/");
+    const spot = i == null ? finds.get(id) : finds.get(id).points[i];
+    const far = km(spot, at.get(h.ring));
+    return far > 0.15 ? [`${key}: ${far.toFixed(2)} km`] : [];
+  });
+  none(off, "away from their building");
 });
 
 test("somebody's home never gets an address", () => {

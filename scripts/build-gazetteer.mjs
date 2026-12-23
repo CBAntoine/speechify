@@ -13,11 +13,12 @@
  *   node scripts/build-gazetteer.mjs https://map.gtadb.org/data/6/landmarks.json
  *
  * --check changes nothing and exits 1 when the file would change.
+ * --labels only says where the source would put the labels in data/places.json.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { read, readAnchor } from "./lib/gazetteer.mjs";
+import { LABELLED, NEAR, read, readAnchor } from "./lib/gazetteer.mjs";
 import { norm, placeIndex, round5, settle } from "./lib/place.mjs";
 import { Ground, metresBetween, streetKey } from "./lib/tiles.mjs";
 import { PLACE_KINDS } from "../src/lib/place-kinds.ts";
@@ -39,6 +40,8 @@ const TOWN = new Set(["neighborhood", "town", "city", "island"]);
 const AREA = new Set([...TOWN, "region", "park", "lake"]);
 /** An area small enough to say where something is. "Kelly County" isn't. */
 const local = (p) => !!p && (AREA.has(p.type) || p.name === "Gellhorn Raceway" || /Airport$/.test(p.name));
+/** Nor is a swamp or a national park: there, what stands next to a place says more. */
+const tight = (p) => local(p) && (TOWN.has(p.type) || p.radiusKm <= 6);
 
 // ---- 1. What ties the game to the real map ----------------------------------
 const known = Object.entries(landmarks).map(([id, r]) => readAnchor(id, r, index)).filter(Boolean);
@@ -91,10 +94,13 @@ const closestArea = (xy, county) => {
 };
 
 // ---- 2. The places with a name ----------------------------------------------
+/** Big enough to be photographed from several sides, and never two of a name side by side. */
+const WHOLE = new Set(["prison", "nature", "attraction", "industry", "airport", "park", "golf", "farm"]);
 /** One place per name and corner: an aquarium photographed from thirteen sides is still one. */
 const merged = [];
 for (const row of rows) {
-  const twin = merged.find((m) => norm(m.name) === norm(row.name) && km(m.xy, row.xy) < 0.2);
+  const reach = WHOLE.has(row.kind) || index.find(row.name) ? 0.6 : 0.2;
+  const twin = merged.find((m) => norm(m.name) === norm(row.name) && km(m.xy, row.xy) < reach);
   if (!twin) {
     merged.push(row);
     continue;
@@ -115,26 +121,131 @@ const clamp = (p, area, share) => {
   const most = area.radiusKm * share;
   return d <= most ? p : [c[0] + ((p[0] - c[0]) * most) / d, c[1] + ((p[1] - c[1]) * most) / d];
 };
+/**
+ * Our own label for a place in the source. A name with a place to itself in the whole game is the
+ * same place, whichever district the source files it under.
+ */
+const labels = new Map();
+const fits = (p) => {
+  const chain = index.chain(p);
+  const same = merged.filter((o) => namesOf(p).includes(norm(o.name)) || LABELLED[o.id] === p.name);
+  const here = same.filter((o) => !o.area || o.area.type === "county" || chain.includes(o.area) || index.chain(o.area).some((q) => q.name === p.parent));
+  return here.length ? here : same.length === 1 && / /.test(same[0].name) ? same : [];
+};
+for (const p of places.filter((p) => p.type !== "county")) {
+  const xs = fits(p).filter((o) => !labels.has(o));
+  if (xs.length === 1) labels.set(xs[0], p);
+}
+
+/** Where the real building it copies stands, when that's in the same part of the state. */
+function twinSpot({ id, real, area }) {
+  if (!real || real.home || !area || real.state !== "FL") return null;
+  const to = flat(real.at);
+  const near = km(to, spot(area)) <= (local(area) ? area.radiusKm * 1.6 + 0.3 : area.radiusKm);
+  return near && !(anchorOf.get(id)?.off > 1.2) ? to : null;
+}
+/** Everything that stands at its real twin, named or not. */
+const twins = known.flatMap((k) => (twinSpot(k) ? [{ ...k, to: twinSpot(k) }] : []));
+/** Our own labels that shops are inside of: a mall, a flea market. */
+const halls = [...labels].filter(([, p]) => p.type === "landmark" && p.radiusKm <= 1).map(([o, p]) => ({ from: o.xy, to: spot(p), names: namesOf(p) }));
+/** Next to something that never moves, as far apart as in the game. */
+const beside = (xy, t, scale = LIFE) => [t.to[0] + (xy[0] - t.from[0]) * scale, t.to[1] + (xy[1] - t.from[1]) * scale];
+/** Towns are nearly life-size; the empty miles between them are longer than in the game. */
+const stretch = (d) => LIFE + Math.min(1.5, Math.max(0, d - 0.3) * 2);
+const closest = (xy, xs) => xs.reduce((best, x) => (!best || km(x.from, xy) < km(best.from, xy) ? x : best), null);
+
 function target(row) {
-  const { real, xy } = row;
+  const { xy } = row;
   const own = local(row.area);
   // The district it's in, or for one out in the country the closest area we do know.
   const host = own ? row.area : closestArea(xy, row.area);
-  if (real && !real.home && row.area && real.state === "FL") {
-    const to = flat(real.at);
-    const near = km(to, spot(row.area)) <= (own ? row.area.radiusKm * 1.6 + 0.3 : row.area.radiusKm);
-    if (near && !(anchorOf.get(row.id)?.off > 1.2)) return { at: to, how: "its real twin", exact: true };
-  }
+  const twin = twinSpot(row);
+  if (twin) return { at: twin, how: "its real twin", exact: true };
+  // The shops of one mall stay together, also where the rest of the town was shuffled.
+  const mall = row.within && closest(xy, [...twins.filter((t) => t.within === row.within && t.area === row.area), ...halls.filter((h) => h.names.includes(norm(row.within)))]);
+  if (mall && km(mall.from, xy) < 0.5) return { at: beside(xy, mall), how: "the same building", leash: 150 };
   const near = around(xy, anchors, { reach: 1 });
   const sure = near.reduce((n, x) => n + (copied.has(x.area) ? x.w : -x.w), 0) > 0;
   if (sure && near.filter((n) => n.d < 0.7).length >= 3) {
     const p = carry(xy, near);
     if (km(p, spot(host)) <= host.radiusKm * 1.6 + 0.3) return { at: own ? clamp(p, host, 1.2) : p, how: "its neighbours", leash: 250 };
   }
+  const door = own && closest(xy, twins.filter((t) => t.area === row.area));
+  if (door && km(door.from, xy) < 0.08) return { at: beside(xy, door), how: "next door", leash: 150 };
   const f = frames.get(host);
   const c = spot(host);
   const p = [c[0] + (xy[0] - f.c[0]) * f.scale, c[1] + (xy[1] - f.c[1]) * f.scale];
   return { at: clamp(p, host, own ? 1 : 1.6), how: own ? "its district" : "the closest area", leash: own ? 600 : 1500 };
+}
+
+/**
+ * Out in the country there's no district to go by, and real Florida is a lot bigger than the game.
+ * So what stands together there stays together, next to the closest thing whose spot we do know:
+ * one of our labels, something named after one ("Tucker's Citrus Farms Water Tower"), a place in
+ * a town, or a building at its real twin.
+ */
+const country = new Map();
+{
+  const countyOf = (p) => (p ? index.chain(p).find((q) => q.type === "county") : null);
+  const out = merged.filter((o) => (NEAR[o.id] || !tight(o.area)) && !twinSpot(o) && !labels.has(o));
+  const fixed = [
+    ...[...labels].map(([o, p]) => ({ from: o.xy, to: spot(p), county: countyOf(p), name: p.name, p })),
+    ...twins.map((t) => ({ from: t.from, to: t.to, county: countyOf(t.area), name: `${t.id} at its twin` })),
+    ...known.filter((k) => tight(k.area)).map((k) => ({ from: k.from, to: target({ ...k, xy: k.from }).at, county: countyOf(k.area), name: `${k.id} in ${k.area.name}` })),
+  ];
+  // Named after a label, or inside it. The name of a town, a river or a big region only says roughly where.
+  const says = (p) => ["landmark", "lake", "region", "park"].includes(p.type) && p.radiusKm <= 6;
+  const names = places.flatMap((p) => namesOf(p).filter((n) => n.length >= 8 || / /.test(n)).map((n) => [n, p])).sort((a, b) => b[0].length - a[0].length);
+  const after = (o) => {
+    const hit = [names.find(([n]) => ` ${norm(o.name)} `.includes(` ${n} `)), o.within && names.find(([n]) => n === norm(o.within))].find((h) => h && says(h[1]));
+    const p = typeof NEAR[o.id] === "string" ? index.find(NEAR[o.id]) : hit?.[1];
+    return p && { p, own: [...labels].find(([, q]) => q === p)?.[0].xy };
+  };
+  const kin = Map.groupBy(out.filter((o) => after(o)), (o) => after(o).p);
+  for (const [p, xs] of kin) {
+    const c = after(xs[0]).own ?? [0, 1].map((k) => xs.reduce((n, x) => n + x.xy[k], 0) / xs.length);
+    for (const o of xs) {
+      const to = beside(o.xy, { from: c, to: spot(p) });
+      country.set(o, { at: km(to, spot(p)) > 4 ? clamp(to, p, 1) : to, how: "its namesake", leash: 600 });
+      fixed.push({ from: o.xy, to: country.get(o).at, county: countyOf(p) });
+    }
+  }
+  // A few whose spot the guides describe.
+  for (const o of out) {
+    if (!Array.isArray(NEAR[o.id])) continue;
+    country.set(o, { at: flat(NEAR[o.id]), how: "by hand", leash: 300 });
+    fixed.push({ from: o.xy, to: country.get(o).at, county: countyOf(o.area) });
+  }
+  // The rest goes in groups, each as a whole.
+  const loose = new Set(out.filter((o) => !country.has(o)));
+  while (loose.size) {
+    const group = [loose.values().next().value];
+    loose.delete(group[0]);
+    for (const a of group) for (const b of loose) if (km(a.xy, b.xy) <= 0.25) loose.delete(b), group.push(b);
+    let best = null;
+    for (const o of group) for (const f of fixed) {
+      const d = km(o.xy, f.from) * (o.area && f.county && o.area !== f.county ? 1.5 : 1);
+      if (!best || d < best.d) best = { d, o, f };
+    }
+    const d = km(best.o.xy, best.f.from);
+    const at = beside(best.o.xy, best.f, stretch(d));
+    for (const o of group) country.set(o, { at: beside(o.xy, { from: best.o.xy, to: at }), how: "what's next to it", leash: 600 });
+  }
+  if (args.includes("--labels")) {
+    // Our own labels came from what guides wrote. This is where the source would put them.
+    const rowsOf = [...labels].map(([o, p]) => ({ o, p }));
+    for (const { o, p } of rowsOf) {
+      const others = fixed.filter((f) => f.p !== p);
+      const t = twinSpot(o) ? { at: twinSpot(o), how: "its real twin" } : tight(o.area) ? target(o) : null;
+      const f = t ? null : closest(o.xy, others);
+      const at = t?.at ?? beside(o.xy, f, stretch(km(f.from, o.xy)));
+      const off = km(at, spot(p));
+      if (off < 0.4) continue;
+      const [lng, lat] = unflat(at);
+      console.log(`${off.toFixed(1).padStart(6)} km  ${p.id} (${p.type}, in ${p.parent}, ${p.radiusKm} km) ${p.lng},${p.lat} → ${lng.toFixed(4)},${lat.toFixed(4)}  ${t ? `${t.how} in ${o.area.name}` : `${km(f.from, o.xy).toFixed(2)} km from ${f.name}`}  [${o.id} ${o.name}]`);
+    }
+    process.exit(0);
+  }
 }
 
 const ground = new Ground();
@@ -142,7 +253,7 @@ const WATER = /\b(?:river|creek|bayou|canal|bay|sound|straits?|bight|ocean|gulf|
 const taken = [];
 const out = [];
 // Those that stand where they really are come first; the rest make room for them.
-const queue = merged.map((row) => ({ row, t: target(row) })).sort((a, b) => Number(!!b.t.exact) - Number(!!a.t.exact));
+const queue = merged.map((row) => ({ row, t: country.get(row) ?? target(row) })).sort((a, b) => Number(!!b.t.exact) - Number(!!a.t.exact));
 for (const { row, t } of queue) {
   how[t.how] = (how[t.how] ?? 0) + 1;
   let p = unflat(t.at);
@@ -156,7 +267,7 @@ for (const { row, t } of queue) {
     p = (await settle(row.id + row.name, { at: p, leash: t.leash }, ground, { gap: 20, taken }))?.p ?? p;
   }
   taken.push(p);
-  out.push({ ...row, at: p, exact: !!t.exact, how: t.how });
+  out.push({ ...row, row, at: p, exact: !!t.exact, how: t.how });
 }
 
 // ---- 4. The streets -----------------------------------------------------------
@@ -222,13 +333,13 @@ function bend(a, p, b) {
 // ---- 5. Write it down -------------------------------------------------------
 /** Its own label on the map already, from data/places.json: listed, but not drawn a second time. */
 const mine = new Map();
+const placedAs = new Map(out.map((o) => [o.row, o]));
 for (const p of places.filter((p) => p.type !== "county")) {
-  const chain = index.chain(p);
-  const fits = out
-    .filter((o) => namesOf(p).includes(norm(o.name)) && !mine.has(o))
-    .filter((o) => !o.area || o.area.type === "county" || chain.includes(o.area) || index.chain(o.area).some((q) => q.name === p.parent))
+  const xs = fits(p)
+    .map((row) => placedAs.get(row))
+    .filter((o) => !mine.has(o))
     .sort((a, b) => metresBetween(a.at, [p.lng, p.lat]) - metresBetween(b.at, [p.lng, p.lat]));
-  if (fits.length) mine.set(fits[0], p);
+  if (xs.length) mine.set(xs[0], p);
 }
 
 const text = (s) => (s ? s.replace(/[<>"\\\u0000-\u001f]/g, "").slice(0, 80) : 0);
