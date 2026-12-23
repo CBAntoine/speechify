@@ -1,33 +1,43 @@
 {
-  "updatedAt": "2026-12-23T12:49:54.875Z",
+  "updatedAt": "2026-12-23T17:26:00.761Z",
   "brief": {
     "date": "2026-12-23",
-    "headline": "1 new guide and 7 stories today",
+    "headline": "2 new stories today",
     "bullets": [
       {
-        "text": "Where to find the ghost cats and pet cemetary in GTA 6",
-        "url": "https://www.polygon.com/gta-6-ghost-cat-pet-sematery-cemetary-easter-egg/"
+        "text": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
+        "url": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/"
       },
       {
-        "text": "Rockstar Explains Why It Brought Back THAT Character in GTA 6's Story",
-        "url": "https://www.ign.com/articles/rockstar-explains-why-it-brought-back-that-character-in-gta-6s-story"
-      },
-      {
-        "text": "Rockstar Reveals It Tried to Have GTA 6's Endgame Extend Past the Final Mission, but It Wasn't Working",
-        "url": "https://www.ign.com/articles/rockstar-reveals-it-tried-to-have-gta-6s-endgame-extend-past-the-final-mission-but-it-wasnt-working"
-      },
-      {
-        "text": "GTA 6 Boobie Ike Actor Says He's Received Death Threats for the Way His Character Treats Lucia",
-        "url": "https://www.ign.com/articles/gta-6-actor-harassment-bookie-ike-mike-forbs"
-      },
-      {
-        "text": "GTA 6 is \"a once in a generation title,\" says Fable creator Peter Molyneux: \"I am blown away\"",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-a-once-in-a-generation-title-says-fable-creator-peter-molyneux-i-am-blown-away/"
+        "text": "The most impressive part of GTA 6, according to other game developers",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/the-most-impressive-part-of-gta-6-according-to-other-game-developers-this-will-probably-be-the-last-game-of-its-kind/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "f0d2926b19b11a96",
+      "title": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
+      "url": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-23T17:05:16.000Z",
+      "summary": "Here's a breakdown on which VIPs are the best choices in the GTA 6 \"Headliners\" mission.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "7d443721343dbc12",
+      "title": "The most impressive part of GTA 6, according to other game developers",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/the-most-impressive-part-of-gta-6-according-to-other-game-developers-this-will-probably-be-the-last-game-of-its-kind/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-23T17:00:00.000Z",
+      "summary": "What game devs think of Grand Theft Auto 6",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "f481ce17021e79e9",
       "title": "GTA 6 Boobie Ike Actor Says He's Received Death Threats for the Way His Character Treats Lucia",
