@@ -164,7 +164,14 @@
   line-height: 1.5;
   color: var(--text-2);
 }
-.goal-order a {
+.goal-order__note {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.goal-order a,
+.goal-order__note a {
   color: var(--teal);
   text-decoration: underline;
   text-underline-offset: 3px;

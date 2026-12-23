@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { longDate } from "@/lib/format";
 import { midSentence, trophyKey } from "@/lib/goal-logic";
 import { CHECKLIST_PAGE, GOALS, RULES, TIERS, TROPHY_GROUPS, TROPHY_PAGE } from "@/lib/goals";
+import { MISSABLES_PAGE } from "@/lib/missables.ts";
 import { SITE } from "@/lib/site";
 import type { Trophy } from "@/lib/types";
 import "../goals.css";
@@ -130,6 +131,9 @@ export default function TrophiesPage() {
                 </li>
                 <li>Finish the strangers&apos; stories, then pick up the odd ones.</li>
               </ol>
+              <p className="goal-order__note">
+                No trophy can be missed. Some guns, favors and side jobs can: <Link href={MISSABLES_PAGE}>see them chapter by chapter</Link>.
+              </p>
               <MoveTicks />
             </div>
             <AdSlot variant="sidebar" />

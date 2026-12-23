@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { BASICS, BASICS_PAGE, spotsOf } from "@/lib/basics-data";
 import { longDate } from "@/lib/format";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
+import { MISSABLES_PAGE } from "@/lib/missables.ts";
 import { REAL_PAGE } from "@/lib/real-life";
 import { SITE } from "@/lib/site";
 import "./faq.css";
@@ -139,6 +140,9 @@ export default function FaqPage() {
               </li>
               <li>
                 <Link href={TROPHY_PAGE}>All trophies and achievements</Link>
+              </li>
+              <li>
+                <Link href={MISSABLES_PAGE}>What you can miss, chapter by chapter</Link>
               </li>
               <li>
                 <Link href={REAL_PAGE}>The real places behind the map</Link>
