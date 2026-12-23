@@ -121,6 +121,14 @@ test("reads a real public-router answer into spoken directions", () => {
   ]);
 });
 
+test("a house without a name goes by its number and street", () => {
+  const [house] = fromNominatim([
+    { name: "", display_name: "1000, Ocean Drive, Española Way, Miami Beach, Florida", lat: "25.780653", lon: "-80.13068", category: "place", type: "house", address: { house_number: "1000", road: "Ocean Drive", neighbourhood: "Española Way", city: "Miami Beach" } },
+  ]);
+  assert.equal(house.name, "1000 Ocean Drive");
+  assert.equal(house.label, "1000 Ocean Drive, Española Way, Miami Beach");
+});
+
 test("reads a real place-search answer (Nominatim jsonv2)", () => {
   // Recorded 2026-11-20 from nominatim.openstreetmap.org for "Ocean Drive, Miami Beach".
   const [hit] = fromNominatim([

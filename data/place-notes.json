@@ -125,7 +125,7 @@
   "position": "North side of Hamlet.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Northern edge of Homestead, matching \"north Hamlet\".",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice-Dale County",
@@ -149,7 +149,7 @@
   "position": "South-west corner of Hamlet.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South-west edge of Homestead. The real speedway is east of town, so the in-game direction wins.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice-Dale County",
@@ -168,7 +168,7 @@
   "position": "In Hamlet, beside the highway and just east of the Layin' Ink tattoo shop.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Highway side of Homestead, a little east of the town centre.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Space4Games: Safe codes and locations",
@@ -197,7 +197,7 @@
   "position": "Runs north from Hamlet into the farm roads of Bluegrass.",
   "inspiration": "Krome Avenue",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Krome Avenue is Homestead's main road and also heads north through farmland.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice-Dale County",
@@ -293,7 +293,7 @@
   "position": "In Bluegrass, just north of Hamlet.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Farmland directly north of Homestead.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice-Dale County",
@@ -542,7 +542,7 @@
   "position": "Southern Crosstown, on NW 8th Street.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Where the real NW 8th Street crosses Overtown.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "VGC: Paranormal and secret missions",
@@ -571,7 +571,7 @@
   "position": "Just north of Crosstown, on NE 4th Avenue.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Northern edge of Overtown, short of the Stockyard stand-in.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice City",
@@ -711,7 +711,7 @@
   "position": "In La Perle. The stash apartment is upstairs, across the alley from the shop.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Inside Little Haiti, set apart from the other La Perle points.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "KeenGamer: Safe codes and locations",
@@ -735,7 +735,7 @@
   "position": "Runs through south and south-west La Perle, on toward north Rockridge.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Southern edge of Little Haiti, matching \"south La Perle\".",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: North Vice City standout vehicles",
@@ -778,7 +778,7 @@
   "position": "In Bayside.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Inside the Bayside stand-in area.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Bayside",
@@ -802,7 +802,7 @@
   "position": "Off Catalan Boulevard, on the south side of Bayside. The building holds the Future Leonida Art Museum.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Bayfront just north of the arena, beside the FLAM point.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: North Vice City standout vehicles",
@@ -917,7 +917,7 @@
   "position": "In Tequesta.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Brickell Avenue's bank row.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice City",
@@ -1133,7 +1133,7 @@
   "position": "Western Balsero. Tisha-Wocka began as a neighbourhood name, but only the flea market kept it.",
   "inspiration": "Opa-locka (its original name)",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Kept in western Balsero, where the market stands, rather than up at the real Opa-locka.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice City",
@@ -1152,7 +1152,7 @@
   "position": "In Balsero.",
   "inspiration": "Magic City Casino",
   "inspirationBasis": "our-inference",
-  "coordBasis": "South-east side of the Balsero stand-in, toward the real casino.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Balsero",
@@ -1166,7 +1166,7 @@
   "position": "Runs through Balsero, past the Saber Shipping Facility.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Industrial streets on the airport's north side.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Balsero",
@@ -1320,7 +1320,7 @@
   "position": "Runs through north Southside.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North side of the Southside stand-in.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Southside",
@@ -1502,7 +1502,7 @@
   "position": "North end of Catalan Key, south of Tequesta Retreat.",
   "inspiration": "Miami Seaquarium",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Miami Seaquarium, on the causeway toward Key Biscayne.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice City",
@@ -1665,7 +1665,7 @@
   "position": "On Waxman Island.",
   "inspiration": "Jungle Island",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Jungle Island, the animal park on Watson Island.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: Vice Beach standout vehicles",
@@ -1938,7 +1938,7 @@
   "position": "Downtown tower with an east entrance on Catalan Boulevard. Take the elevator up to the roof helipad.",
   "inspiration": "Southeast Financial Center",
   "inspirationBasis": "our-inference",
-  "coordBasis": "The tall tower by the south end of Biscayne Boulevard.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: South Vice City standout vehicles",
@@ -1952,7 +1952,7 @@
   "position": "On Tequesta Retreat, across the water from The Oarhouse in Tequesta.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South end of Brickell Key, the real island hotel spot.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: South Vice City standout vehicles",
@@ -1966,7 +1966,7 @@
   "position": "Apartment tower in Tequesta with a helipad on top.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Southern Brickell, among the bayside towers.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: South Vice City standout vehicles",
@@ -2104,7 +2104,7 @@
   "position": "Palmis Liquor, on the west side of Del Rio Boulevard in south La Perle.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South end of the La Perle stand-in.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: North Vice City standout vehicles",
@@ -2133,7 +2133,7 @@
   "position": "South-west La Perle, on the opposite side of the road from a trailer park.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "West side of the La Perle stand-in.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GamesRadar+: Kitty Litter Labs",
@@ -2195,7 +2195,7 @@
   "position": "North Southside, on El Joven Boulevard, beside the Ron Stop 'N' Snack.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Next to the El Joven Boulevard point.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: South Vice City standout vehicles",
@@ -2378,7 +2378,7 @@
   "position": "West and north-west side of Ocean Beach, facing the bay.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Bay side of South Beach.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Vice Beach",
@@ -2397,7 +2397,7 @@
   "position": "Runs from northern Ocean Beach down to the south-west, where it meets Koko Boulevard. The car park above the Shorefront bank is at the north end.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North end of South Beach, inland from the sand.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: Vice Beach standout vehicles",
@@ -2445,7 +2445,7 @@
   "position": "On Penmarch Isle, across from the Zimmermann parking garage.",
   "inspiration": "Mount Sinai Medical Center",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Mount Sinai Medical Center, on the bay side of Miami Beach.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice City",
@@ -2555,7 +2555,7 @@
   "position": "North Washington Beach.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Hotel strip at the north end of the Washington Beach stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: Vice Beach standout vehicles",
@@ -2574,7 +2574,7 @@
   "position": "On Harborside Avenue in Ocean Beach.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Bay side of South Beach, near the Harborside Avenue point.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice-Dale County",
@@ -2598,7 +2598,7 @@
   "position": "On Shore Drive, Ocean Beach.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "On Ocean Drive, the Shore Drive stand-in.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Vice City",
@@ -2746,7 +2746,7 @@
   "position": "In Key Lento, on stilts, close to a small airstrip and the abandoned party house. One guide puts the party house in the north of the island, so this should be too.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Northern Key Largo, next to the Dolphin Drive point.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Mariana County",
@@ -2794,7 +2794,7 @@
   "position": "In Key Lento.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Key Largo's marina side, spaced from the other Key Lento points.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Key Lento",
@@ -2808,7 +2808,7 @@
   "position": "The stretch of US-1 through Key Lento.",
   "inspiration": "Overseas Highway",
   "inspirationBasis": "our-inference",
-  "coordBasis": "The Overseas Highway as it runs through Key Largo.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Key Lento",
@@ -3206,7 +3206,7 @@
   "position": "Far south-west corner of the map, next to Southwind.",
   "inspiration": "Naval Air Station Key West",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Naval Air Station Key West, on Boca Chica Key.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Mariana County",
@@ -3393,7 +3393,7 @@
   "position": "In the Grassrivers. No source gives a tighter spot.",
   "inspiration": "Shark Valley Visitor Center",
   "inspirationBasis": "our-inference",
-  "coordBasis": "The Everglades visitor centre beside the real cross-swamp highway.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Map and regions",
@@ -3719,7 +3719,7 @@
   "position": "In Watson Bay.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Waterfront side of Everglades City.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "KeenGamer: Safe codes and locations",
@@ -4279,7 +4279,7 @@
   "position": "In Key Lento. The Christmas House, the Plunge Masters dive shop, the Bugners Getaway apartments and a mini mart are all on it.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Residential Key Largo, spaced from the other town points.",
+  "coordBasis": "Between the Christmas House and the Plunge Masters shop, which both stand on it.",
   "sources": [
    {
     "label": "Push Square: WAiNK Curiosities",
@@ -4298,7 +4298,7 @@
   "position": "On Sunset Drive.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Along the Sunset Drive stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Push Square: WAiNK Curiosities",
@@ -4312,7 +4312,7 @@
   "position": "On Sunset Drive. The mural you scan is on the back wall.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Along the Sunset Drive stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Push Square: WAiNK Curiosities",
@@ -4350,7 +4350,7 @@
   "position": "In north Key Lento, near Jason's house. The abandoned party house is on it.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Northern Key Largo.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Space4Games: Safe codes and locations",
@@ -4398,7 +4398,7 @@
   "position": "Southwind's gun shop, facing the biggest of the Permit Keys.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "East side of the Southwind stand-in, toward the Permit Keys point.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Mariana County",
@@ -4417,7 +4417,7 @@
   "position": "At the southern end of Southwind.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South shore of the Southwind stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Southwind",
@@ -4508,7 +4508,7 @@
   "position": "North-west Capri, just before a bridge heading east.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North-west side of Naples.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: Capri standout vehicles",
@@ -4527,7 +4527,7 @@
   "position": "Rural edge of Capri, east of US-183.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "East side of Naples.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Capri",
@@ -4700,7 +4700,7 @@
   "position": "North side of Port Gellhorn, by the water and north of the Pay 'n' Spray.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Waterfront on the north-west side of Panama City.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -4729,7 +4729,7 @@
   "position": "Port Gellhorn, just south of the Pawn & Gun store.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South side of Panama City.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -4753,7 +4753,7 @@
   "position": "In Port Gellhorn. June Warehouse is just to the west and the Avery Inn just to the north-east.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Central Panama City, spaced from the other town points.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -4806,7 +4806,7 @@
   "position": "Runs through north Port Gellhorn, past the Stash House, a taxi garage, the Pay 'n' Spray, the drive-in theatre and a junkyard.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Northern Panama City, between the boatyard and the drive-in points.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "PC Gamer: Missing Persons locations",
@@ -4921,7 +4921,7 @@
   "position": "On Wild Hog Point, south of Draper Bay.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North side of the Wild Hog Point stand-in, facing the bay.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -5514,7 +5514,7 @@
   "position": "Northern Ambrosia, on US-35 near Jackson's Tire Co.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North-west side of Clewiston.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Space4Games: Safe codes and locations",
@@ -5600,7 +5600,7 @@
   "position": "On Emerald Springs Drive.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Just south-west of the Emerald Springs point.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -5700,7 +5700,7 @@
   "position": "In Buckskin Swamp.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North-west side of the Buckskin Swamp stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -5719,7 +5719,7 @@
   "position": "In Port Gellhorn, where Interstate 404 meets US-183.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "East side of Panama City, on its main road and spaced from the other town points.",
+  "coordBasis": "At the real building it's modelled on, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Map and regions",
@@ -5752,7 +5752,7 @@
   "position": "North-west Port Gellhorn, a little inland. Head west from here to reach an empty trailer park near the beach.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "North-west side of Panama City.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "PC Gamer: Missing Persons locations",
@@ -5800,7 +5800,7 @@
   "position": "Inside the Pearl House Hair Salon, south Port Gellhorn.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South side of Panama City.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -5824,7 +5824,7 @@
   "position": "On the Port Gellhorn beachfront.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "West side of Panama City, by the water.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Port Gellhorn",
@@ -5895,7 +5895,7 @@
   "position": "On the river in Emerald Springs.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "By the Emerald Springs point, on the Emerald River side.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Kelly County",
@@ -5937,7 +5937,7 @@
   "position": "West side of Ambrosia. Follow the dirt track south off Birch Street until it stops.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "South-west edge of Clewiston.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: Ambrosia and Belville standout vehicles",
@@ -6065,7 +6065,7 @@
   "position": "In Waning Sands, just above the big Leonard County label.",
   "inspiration": "Aventura Mall",
   "inspirationBasis": "our-inference",
-  "coordBasis": "Aventura Mall, nudged north over the real county line so it stays in Leonard County.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Leonard County",
@@ -6160,7 +6160,7 @@
   "position": "In Leonard County, on the Waning Sands side.",
   "inspiration": "North Perry Airport",
   "inspirationBasis": "our-inference",
-  "coordBasis": "The small real airfield at Pembroke Pines.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Leonard County",
@@ -6535,7 +6535,7 @@
   "position": "On Flamingo Parkway, east Waning Sands.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "East side of Hollywood, the Waning Sands stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "Polygon: Waning Sands standout vehicles",
@@ -6582,7 +6582,7 @@
   "position": "Main street through the middle of Belville, also signed as County Route 62.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Main road through Belle Glade.",
+  "coordBasis": "Where the places on it stand, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Belville",
@@ -6620,7 +6620,7 @@
   "position": "On Discovery Street, Belville.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Central Belle Glade, along the Discovery Street stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Belville",
@@ -7013,7 +7013,7 @@
   "position": "South of Grayson, by SR-73.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Just south of the Grayson stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "GTA Wiki: Grayson",
@@ -7790,7 +7790,7 @@
   "position": "Downtown Grayson.",
   "inspiration": null,
   "inspirationBasis": null,
-  "coordBasis": "Middle of the Grayson stand-in.",
+  "coordBasis": "Set between its neighbours the way it is in the game, from gtadb.org (CC BY 4.0).",
   "sources": [
    {
     "label": "The Games Wiki: Lummox County",

@@ -11,8 +11,10 @@ import { formatDistance } from "./geo-utils.ts";
 import { goalTalk } from "./goal-answers.ts";
 import { orderStops } from "./hunt.ts";
 import { shortName, subtitle } from "./names.ts";
+import { placeTalk, type PlaceTalk } from "./place-talk.ts";
 import { REAL_NAMES } from "./real-names.ts";
 import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, namedAfterPlace, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
+import type { Gazetteer } from "./gazetteer.ts";
 import type { TravelMode } from "./geo-utils";
 import type { CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
@@ -28,6 +30,8 @@ export interface GuideData {
   real?: readonly RealPlace[];
   /** The 100% checklist and the trophies. */
   goals?: GoalsFile;
+  /** The shops, bars, buildings and streets with a name in the game, once they're loaded. */
+  named?: () => Gazetteer | null;
 }
 
 export interface GuideContext {
@@ -35,8 +39,10 @@ export interface GuideContext {
   pinId?: string | null;
   /** The open item, when that pin is a set (its number in the set). */
   item?: number | null;
+  /** The shop, bar or building on screen (its number in the gazetteer). */
+  namedI?: number | null;
   regionId?: RegionId | null;
-  /** The last list read out, so "next" and "the second one" work. Finds by id, items of sets as "<id>/<n>". */
+  /** The last list read out, so "next" and "the second one" work. Finds by id, items of sets as "<id>/<n>", shops and buildings as "@<n>". */
   list?: string[];
   listPos?: number;
   /** A story spoiler was held back and Sol asked before telling it. */
@@ -76,6 +82,10 @@ export type Act =
   | { type: "hunt"; ids: string[] }
   /** A real place behind the game's. null: all of them. */
   | { type: "real"; id: string | null }
+  /** One shop, bar or building, by its number in the gazetteer. */
+  | { type: "named"; i: number }
+  /** Several of those, or all on one street (its key). */
+  | { type: "nameds"; title: string; ids: number[]; street?: string }
   | { type: "link"; href: string; label: string };
 
 export interface Plan {
@@ -192,6 +202,29 @@ export function createBrain(data: GuideData) {
   const placed = locations.filter(isPlaced);
   const items = itemFinder(locations);
   const goals = data.goals && goalTalk(data.goals, locations);
+  let now: GuideContext = { found: new Set() };
+  let talkOf: Gazetteer | null = null;
+  let talked: PlaceTalk | null = null;
+  /** Null until the list of shops, bars and buildings is there. */
+  const talk = (): PlaceTalk | null => {
+    const g = data.named?.() ?? null;
+    if (g !== talkOf) {
+      talkOf = g;
+      talked =
+        g &&
+        placeTalk(g, {
+          place: (id) => {
+            const p = places.find((x) => x.id === id);
+            return p ? placePlan(p, now) : null;
+          },
+          setChip: (id) => {
+            const l = byId.get(id);
+            return l ? showChip(l) : null;
+          },
+        });
+    }
+    return talked;
+  };
 
   const pins = new TextIndex<MapLocation>(locations, (l) => [
     { text: shortName(l.name), weight: 4, name: true },
@@ -380,6 +413,37 @@ export function createBrain(data: GuideData) {
         Number(isPlaced(b)) - Number(isPlaced(a)) ||
         b.addedAt.localeCompare(a.addedAt),
     );
+
+  // ---------- Whose name is it? ----------
+
+  const wordsOf = (s: string) => contentWords(asStems(s)).filter((w) => !/^(find|get|do|tell|show|nearest|closest|see)$/.test(w));
+  let names: string[][] | null = null;
+  /** Whether a find or an item of a set has just this name, or these words in its name. */
+  function goesBy(words: string): "exact" | "part" | null {
+    names ??= locations.flatMap((l) => [l.name, shortName(l.name), ...(l.points ?? []).map((p) => p.name)]).map(wordsOf);
+    const asked = wordsOf(words);
+    if (!asked.length) return null;
+    let part = false;
+    for (const n of names) {
+      if (!asked.every((w) => n.includes(w))) continue;
+      if (new Set(n).size === new Set(asked).size) return "exact";
+      part = true;
+    }
+    return part ? "part" : null;
+  }
+  let tags: Set<string> | null = null;
+  /** The finds are tagged by hand with what people call them: a fence is somebody who buys stolen goods, not the hotel of that name. */
+  const isTag = (words: string) => (tags ??= new Set(locations.flatMap((l) => (l.tags ?? []).map((x) => wordsOf(x).join(" "))))).has(wordsOf(words).join(" "));
+  let plain: Set<string> | null = null;
+  /** Everyday words, as the finds and tips use them. Shops are called This, Health and Moon, and nobody who says so means the shop. */
+  function isPlain(words: string): boolean {
+    plain ??= new Set(
+      [...locations.flatMap((l) => [l.summary, ...l.details, ...(l.steps ?? [])]), ...tips.flatMap((x) => [x.title, ...(Object.values(x).filter((v) => typeof v === "string") as string[])])]
+        .flatMap((s) => s.match(/(?<![.!?“"]\s?)\b[a-z][a-z']+\b/g) ?? [])
+        .flatMap((w) => contentWords(asStems(w))),
+    );
+    return wordsOf(words).every((w) => plain!.has(w));
+  }
 
   // ---------- Saying it ----------
 
@@ -610,6 +674,7 @@ export function createBrain(data: GuideData) {
   /** What a remembered list entry opens: a find, or one item of a set. */
   function entryPlan(key: string | undefined, ctx: GuideContext): Plan | null {
     if (!key) return null;
+    if (key.startsWith("@")) return talk()?.entry(key, ctx) ?? null;
     const one = items.byKey(key);
     if (one) return itemPlan(one, ctx);
     const l = byId.get(key);
@@ -1098,6 +1163,8 @@ export function createBrain(data: GuideData) {
         },
       };
     }
+    const shop = talk()?.real(q, ctx);
+    if (shop) return shop;
     // "What is this in real life?", about whatever is open.
     const pin = ctx.pinId ? byId.get(ctx.pinId) : undefined;
     if (pin && !words.length && /\b(this|it|that|here)\b/.test(t)) {
@@ -1131,6 +1198,7 @@ export function createBrain(data: GuideData) {
   });
 
   function understand(raw: string, ctx: GuideContext): Plan {
+    now = ctx;
     // "Hey Sol, …" (and what speech recognition makes of it).
     let own = plainText(raw).replace(/^(?:(?:hey|hi|hello|ok|okay|yo|alright)\s+)?(?:sol|saul|soul|sole|salt)\b\s*(?=\S|$)/, "").trim();
     own = own.replace(/^(?:um+|uh+|so|well|right|ok|okay|please|and|also)\s+(?=\S)/, "").trim();
@@ -1218,7 +1286,7 @@ export function createBrain(data: GuideData) {
 
     // ── "What's the Rusty Anchor in real life?", "is the Ocean View Hotel real?" ──
     const asksReal = t.search(REAL_Q) >= 0;
-    if (asksReal || t.search(MAYBE_REAL_Q) >= 0 || /^(is|are|was|which|what) .+ real( (hotel|bar|town|city|beach|bridge|building|street|road|park|island))?$/.test(t)) {
+    if (asksReal || t.search(MAYBE_REAL_Q) >= 0 || /^(is|are|was|which|what) .+ real( (hotel|bar|town|city|beach|bridge|building|street|road|park|island))?$|^(what|which|where) (is|s) the real /.test(t)) {
       const plan = realPlan(asksReal ? t : t.replace(/\breal\b/, " "), own, ctx, asksReal);
       if (plan) return plan;
     }
@@ -1301,8 +1369,13 @@ export function createBrain(data: GuideData) {
 
     // "What's The Vault?" is the club, not the list of safes and vaults.
     const asked = t.replace(/^(?:(?:where|what|who) (?:is|are|was)|(?:tell me|what) about|show(?: me)?|find(?: me)?|open|take me to|go to|fly to|zoom (?:in )?(?:on |to |into ))\s+/, "");
-    const called = byName.get(asked) ?? byName.get(`the ${asked}`) ?? byName.get(asked.replace(/^the /, ""));
+    const named = (n: string) => byName.get(n) ?? byName.get(`the ${n}`) ?? byName.get(n.replace(/^the /, ""));
+    const called = named(asked);
     if (called) return pinPlan(called, ctx);
+    // "How do I get into the Kingpin Bowling safe?": nothing but its name, so it's about that one.
+    const how = t.match(/^how (?:do|can|would|did) (?:i|you|we) (find|get|do|open|start|unlock|beat|reach|finish|complete|win|crack|play|solve)(?: to| in| into| inside)? (.+)$/);
+    const wanted = how && named(how[2]);
+    if (wanted) return pinPlan(wanted, ctx, how[1] !== "find" && wanted.steps?.length && !wanted.spoiler ? "steps" : "summary");
     const cup = goals?.guess(asked);
     if (cup?.named) return cup.plan(ctx);
 
@@ -1313,7 +1386,11 @@ export function createBrain(data: GuideData) {
       if (!contentWords(rest).filter((w) => !/^(game|gta|map|call|name|place|see|visit|look|like|hotel|bar|real|6|vi)$/.test(w)).length) return realOne(known, "real");
     }
 
+    const twin = /\b(in|into) (the )?(game|gta|leonida)\b|\bcalled\b/.test(own) ? talk()?.twin(own, true) : null;
+    if (twin) return twin;
+
     const said = scope(t);
+    const inScope = { area: said.place, cut: said.place ? said.cut : [], here: hereOf(ctx), mine: goesBy(stripAspect(asked)) };
 
     // "Secrets near the Clevelander"
     if (known && /\b(near|nearby|around|close to|next to|by|nearest|closest)\b/.test(t)) {
@@ -1388,6 +1465,7 @@ export function createBrain(data: GuideData) {
     if (toFrom && /\b(route|directions?|navigate|navigation|plot|drive me|walk me|drive to|walk to|bike to|cycle to|the way to|path to)\b/.test(bare)) {
       const to = toFrom[1].replace(/^(to|there|me|here)\b/g, "").trim();
       const pronoun = !contentWords(to).length;
+      if (pronoun && !pin && ctx.namedI != null) return { act: { type: "route", to: `@${ctx.namedI}`, from: toFrom[2], mode }, reply: { text: "Plotting that route…", speak: "" } };
       if (pronoun && pin) {
         // "There" is the open item. For a whole set it's the closest one still to find.
         const one =
@@ -1400,6 +1478,8 @@ export function createBrain(data: GuideData) {
       }
       if (!pronoun) {
         const from = hereOf(ctx) ?? ctx.center;
+        const shop = /\b(nearest|closest)\b/.test(to) ? talk()?.nearest(to, from, inScope) : null;
+        if (shop) return { act: { type: "route", to: `@${shop.i}`, from: toFrom[2], mode }, reply: { text: "Plotting that route…", speak: "" } };
         const closest = /\b(nearest|closest)\b/.test(to) && from ? items.nearest(nearestWhat(to, []), from, ctx.found) : null;
         return { act: { type: "route", to: closest ? itemKey(closest) : to, from: toFrom[2], mode }, reply: { text: "Plotting that route…", speak: "" } };
       }
@@ -1465,12 +1545,24 @@ export function createBrain(data: GuideData) {
       }
     }
 
+    // ── "The nearest gas station", "bars in Crosstown", "what's on Huevo Street?" ──
+    const shops = (!pin && talk()?.open(t, ctx)) || talk()?.kind(t, ctx, inScope);
+    if (shops) return shops;
+    const road = talk()?.street(asked, said.place);
+    // Thompson Avenue is a place of its own on the map: that says more, unless they ask what's on it.
+    if (road && !(said.place && bareName(asked) === bareName(said.place.name))) return road;
+
     // ── "The nearest Pay 'n' Spray" ──
     if (/\b(nearest|closest)\b/.test(t) && (!said.category || ["service", "money", "vehicle", "collectible", "activity"].includes(said.category))) {
       const from = said.place ? ([said.place.lng, said.place.lat] as [number, number]) : said.region ? middleOf(said.region) : hereOf(ctx);
       const what = nearestWhat(t, said.cut);
       if (contentWords(what).length) {
         const hit = from ? items.nearest(what, from, ctx.found) : null;
+        // Every Pay 'n' Spray is a set of ours. Three of the seven Lombanks are, and Fleeca Field isn't a Fleeca.
+        const shop = goesBy(what) === "exact" ? null : talk()?.called(`nearest ${what}`, ctx, from);
+        const branches = shop && (shop.act.type === "nameds" ? shop.act.ids.length : (shop.remember?.list?.length ?? 1));
+        const whole = !!hit && !!branches && itemsOf(hit.loc).length >= branches && contentWords(what).every((w) => contentWords(hit.loc.name).includes(w));
+        if (shop && !whole) return shop;
         if (hit) return itemPlan(hit, ctx, "summary", `The closest I have${hit.distanceM ? ` is ${formatDistance(hit.distanceM)} away` : ""}: `);
         // Zoomed right out, "nearest" has nothing to measure from: show them all.
         const all = from ? undefined : pins.search(what, { limit: 1, minCoverage: 0.75, filter: (l) => itemsOf(l).length > 1 })[0];
@@ -1488,7 +1580,9 @@ export function createBrain(data: GuideData) {
     }
 
     // ── "What's around here?" ──
-    if (/\b(near ?by|around here|near (here|me|this|there|it)|close by|closest|nearest|what (is|else is) (here|around)|in this area)\b/.test(t) && !said.region && !said.place) {
+    // "The nearest Burger Shot" isn't that. It's a name, or something nobody has charted.
+    const somewhere = !/\b(closest|nearest)\b/.test(t) || !!said.category || contentWords(nearestWhat(t, said.cut)).every((w) => /^(pin|find|thing|secret|stuff|marker)$/.test(w));
+    if (somewhere && /\b(near ?by|around here|near (here|me|this|there|it)|close by|closest|nearest|what (is|else is) (here|around)|in this area)\b/.test(t) && !said.region && !said.place) {
       const at = hereOf(ctx) ?? ctx.center;
       const xs = at ? near(at, 6, new Set(pin ? [pin.id] : []), said.category) : [];
       if (xs.length && at) {
@@ -1587,6 +1681,24 @@ export function createBrain(data: GuideData) {
       return same.length > 1 && !aspect ? listPlan([full, ...same.filter((l) => l !== full)], ctx, "matches") : pinPlan(full, ctx, aspect ?? "summary");
     }
 
+    // The Hoodwinks Bar, Fleeca, Bean Machine: by name, unless a find or a place of ours has that very name.
+    // Lombank's Ocean Beach branches aren't the Fleeca in Ocean Beach, though one is across the street from it.
+    const whereWords = said.place ? contentWords(said.place.name) : [];
+    const what = contentWords(query).filter((w) => !whereWords.includes(w));
+    const onlyWhere = (name: string) => whereWords.length > 0 && what.length > 0 && !what.some((w) => contentWords(name).includes(w));
+    const ours =
+      inScope.mine === "exact" ||
+      (topPlace && topPlace.nameCoverage >= 0.95 && !onlyWhere(topPlace.ref.name)) ||
+      (topPin && topPin.nameCoverage >= 0.5 && topPin.coverage > 0.9 && !onlyWhere(topPin.ref.name)) ||
+      isTag(query);
+    if (!ours && !wantsTip && !isPlain(query)) {
+      // "Xero" and "Hoodwinks" too, when the finds only mention them in passing.
+      const exact = talk()?.called(query, ctx, inScope.here) ?? ((topPin?.nameCoverage ?? 0) === 0 && !one && !topPlace ? talk()?.like(query, ctx, inScope.here) : null);
+      if (exact) return exact;
+    }
+    // "Take me to Key West": a real town, whatever a find happens to mention.
+    if (!ours && !one && !topPlace && (topPin?.nameCoverage ?? 0) < 0.9 && talk()?.town(own)) return { act: { type: "place", query: realSpot(own) }, reply: { text: `Looking for ${realSpot(own)}…`, speak: "" } };
+
     if (one && !wantsTip && !(topPlace && topPlace.nameCoverage >= 0.95 && (!leftover.length || normalize(one.point.name) === normalize(topPlace.ref.name)))) return itemPlan(one, ctx, aspect ?? "summary");
 
     const strongPin = topPin && (topPin.nameCoverage >= 0.6 || topPin.coverage >= 0.72);
@@ -1618,13 +1730,11 @@ export function createBrain(data: GuideData) {
 
     if (known && !/\b\d{2,5} [a-z]/.test(own)) return realOne(known, "real");
 
+    const partly = talk()?.called(query, ctx, inScope.here) ?? talk()?.twin(own, false) ?? (isPlain(query) ? null : talk()?.like(query, ctx, inScope.here));
+    if (partly) return partly;
+
     // Maybe a real street or landmark: the stand-in map knows those.
-    const spot = own
-      .replace(/^(can|could|would|will) you\b/, " ")
-      .replace(/\b(please|where (is|are|(can|could|do|should|would) (i|we|you|one)( (find|go|get|see))?)|show( me)?|find( me)?|zoom( in| into)?( on| to)?|fly( me)?( to)?|go( to)?|take me( to)?|look( at| for)?|bring me( to)?|search( for)?|locate|navigate to|i want to (see|go to)|on the map|whats? (is )?(at|in|on|near))\b/g, " ")
-      .replace(/^(the|a|an|to|in|on|at)\b/, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const spot = realSpot(own);
     // "Where can I go surfing?" is after something to do, and there's no street called Surfing.
     const activity = /\bwhere (can|could|do|should|would) (i|we|you|one) (?!find\b|get to\b|see\b)/.test(t);
     const looksLikePlace =
@@ -1635,6 +1745,16 @@ export function createBrain(data: GuideData) {
     }
 
     return miss(topPin ? pinHits.slice(0, 3) : [], tipHits.slice(0, 1));
+  }
+
+  /** "Can you take me to Lincoln Road please" → "lincoln road", for the street search. */
+  function realSpot(own: string): string {
+    return own
+      .replace(/^(can|could|would|will) you\b/, " ")
+      .replace(/\b(please|where (is|are|(can|could|do|should|would) (i|we|you|one)( (find|go|get|see))?)|show( me)?|find( me)?|zoom( in| into)?( on| to)?|fly( me)?( to)?|go( to)?|take me( to)?|look( at| for)?|bring me( to)?|search( for)?|locate|navigate to|i want to (see|go to)|on the map|whats? (is )?(at|in|on|near))\b/g, " ")
+      .replace(/^(the|a|an|to|in|on|at)\b/, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
   function withPos(p: Plan, listPos: number): Plan {
@@ -1761,7 +1881,7 @@ export function createBrain(data: GuideData) {
       .trim();
   }
 
-  return { understand, miss, pinPlan, itemPlan, foundPlan, greet, startChips: START_CHIPS };
+  return { understand, miss, pinPlan, itemPlan, entryPlan, foundPlan, greet, startChips: START_CHIPS };
 }
 
 export type Brain = ReturnType<typeof createBrain>;

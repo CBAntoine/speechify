@@ -57,8 +57,8 @@
   "parent": "Hamlet",
   "region": "vice-city",
   "about": "The maximum-security prison where Jason picks Lucia up on her release.",
-  "lng": -80.487,
-  "lat": 25.505,
+  "lng": -80.47862,
+  "lat": 25.47683,
   "radiusKm": 1
  },
  {
@@ -68,8 +68,8 @@
   "parent": "Hamlet",
   "region": "vice-city",
   "about": "Race track that hosts two elimination races.",
-  "lng": -80.515,
-  "lat": 25.44,
+  "lng": -80.48637,
+  "lat": 25.47098,
   "radiusKm": 1
  },
  {
@@ -79,8 +79,8 @@
   "parent": "Hamlet",
   "region": "vice-city",
   "about": "M7 gang junkyard and Illegal Operation, with a lowrider parked in the garage.",
-  "lng": -80.459,
-  "lat": 25.477,
+  "lng": -80.47607,
+  "lat": 25.47074,
   "radiusKm": 0.8
  },
  {
@@ -93,8 +93,8 @@
   "parent": "Hamlet",
   "region": "vice-city",
   "about": "Hamlet's main drag, running up into Bluegrass farm country.",
-  "lng": -80.4777,
-  "lat": 25.488,
+  "lng": -80.47736,
+  "lat": 25.47091,
   "radiusKm": 2
  },
  {
@@ -143,8 +143,8 @@
   "parent": "Bluegrass",
   "region": "vice-city",
   "about": "Very tall radio mast you can BASE jump from. The literal Easter egg nest is at the top.",
-  "lng": -80.462,
-  "lat": 25.533,
+  "lng": -80.44967,
+  "lat": 25.56334,
   "radiusKm": 1.5
  },
  {
@@ -282,8 +282,8 @@
   "parent": "Crosstown",
   "region": "vice-city",
   "about": "Abandoned, haunted hotel with a Silent Hill nod and a safe on the ground floor.",
-  "lng": -80.2005,
-  "lat": 25.782,
+  "lng": -80.19189,
+  "lat": 25.78811,
   "radiusKm": 0.6
  },
  {
@@ -293,8 +293,8 @@
   "parent": "Crosstown",
   "region": "vice-city",
   "about": "Boobie Ike's strip club, near where Crosstown meets Bayside. Its dancers have their own card set.",
-  "lng": -80.1975,
-  "lat": 25.7962,
+  "lng": -80.19272,
+  "lat": 25.79535,
   "radiusKm": 0.6
  },
  {
@@ -354,8 +354,8 @@
   "parent": "La Perle",
   "region": "vice-city",
   "about": "Sneaker shop hiding San4San's Illegal Sneaker Trade operation.",
-  "lng": -80.1925,
-  "lat": 25.8315,
+  "lng": -80.19232,
+  "lat": 25.82761,
   "radiusKm": 0.6
  },
  {
@@ -368,8 +368,8 @@
   "parent": "La Perle",
   "region": "vice-city",
   "about": "La Perle's main southern street, handy for finding Janjak's Garage.",
-  "lng": -80.1985,
-  "lat": 25.8222,
+  "lng": -80.20214,
+  "lat": 25.82126,
   "radiusKm": 0.8
  },
  {
@@ -393,8 +393,8 @@
   "parent": "Bayside",
   "region": "vice-city",
   "about": "Boobie Ike's building. Apartment 201 is the Chapter 3 safehouse.",
-  "lng": -80.1895,
-  "lat": 25.7995,
+  "lng": -80.18763,
+  "lat": 25.79511,
   "radiusKm": 0.6
  },
  {
@@ -404,8 +404,8 @@
   "parent": "Bayside",
   "region": "vice-city",
   "about": "Huge plaza building off Catalan Boulevard with an art museum inside.",
-  "lng": -80.1877,
-  "lat": 25.7885,
+  "lng": -80.18619,
+  "lat": 25.78593,
   "radiusKm": 0.6
  },
  {
@@ -465,8 +465,8 @@
   "parent": "Tequesta",
   "region": "vice-city",
   "about": "Big bank in Tequesta that anchors one of the main heists.",
-  "lng": -80.1912,
-  "lat": 25.7645,
+  "lng": -80.19274,
+  "lat": 25.75963,
   "radiusKm": 0.6
  },
  {
@@ -567,8 +567,8 @@
   "parent": "Balsero",
   "region": "vice-city",
   "about": "Sprawling flea market with a pool table and stalls to poke around.",
-  "lng": -80.302,
-  "lat": 25.8245,
+  "lng": -80.2802,
+  "lat": 25.83202,
   "radiusKm": 0.7
  },
  {
@@ -578,8 +578,8 @@
   "parent": "Balsero",
   "region": "vice-city",
   "about": "Balsero's casino.",
-  "lng": -80.263,
-  "lat": 25.812,
+  "lng": -80.27693,
+  "lat": 25.81892,
   "radiusKm": 0.7
  },
  {
@@ -589,8 +589,8 @@
   "parent": "Balsero",
   "region": "vice-city",
   "about": "Industrial road through Balsero, seen in a trailer street race.",
-  "lng": -80.273,
-  "lat": 25.8105,
+  "lng": -80.29111,
+  "lat": 25.77506,
   "radiusKm": 0.8
  },
  {
@@ -661,8 +661,8 @@
   "parent": "Southside",
   "region": "vice-city",
   "about": "Southside's main street, where the gang garage sits.",
-  "lng": -80.3525,
-  "lat": 25.6165,
+  "lng": -80.35275,
+  "lat": 25.60197,
   "radiusKm": 0.8
  },
  {
@@ -753,8 +753,8 @@
   "parent": "Catalan Key",
   "region": "vice-city",
   "about": "Marine park with a mermaid display by the docks.",
-  "lng": -80.1655,
-  "lat": 25.7335,
+  "lng": -80.15627,
+  "lat": 25.70009,
   "radiusKm": 0.6
  },
  {
@@ -836,8 +836,8 @@
   "parent": "Waxman Island",
   "region": "vice-city",
   "about": "Zoo on Waxman Island that you can walk around.",
-  "lng": -80.1747,
-  "lat": 25.7871,
+  "lng": -80.1718,
+  "lat": 25.78145,
   "radiusKm": 0.6
  },
  {
@@ -983,8 +983,8 @@
   "parent": "Downtown",
   "region": "vice-city",
   "about": "Downtown tower with a rare helicopter on the roof.",
-  "lng": -80.1886,
-  "lat": 25.7725,
+  "lng": -80.1872,
+  "lat": 25.77215,
   "radiusKm": 0.6
  },
  {
@@ -994,8 +994,8 @@
   "parent": "Tequesta Retreat",
   "region": "vice-city",
   "about": "Island hotel with a standout car parked out front.",
-  "lng": -80.1853,
-  "lat": 25.7662,
+  "lng": -80.1854,
+  "lat": 25.76499,
   "radiusKm": 0.6
  },
  {
@@ -1008,8 +1008,8 @@
   "parent": "Tequesta",
   "region": "vice-city",
   "about": "Tequesta apartment tower. Check the roof for a helicopter.",
-  "lng": -80.1921,
-  "lat": 25.7578,
+  "lng": -80.19598,
+  "lat": 25.7681,
   "radiusKm": 0.6
  },
  {
@@ -1094,8 +1094,8 @@
   "parent": "La Perle",
   "region": "vice-city",
   "about": "Liquor store hiding a small Illegal Operation in the back room.",
-  "lng": -80.1995,
-  "lat": 25.817,
+  "lng": -80.19745,
+  "lat": 25.82545,
   "radiusKm": 0.6
  },
  {
@@ -1105,8 +1105,8 @@
   "parent": "La Perle",
   "region": "vice-city",
   "about": "Pawn shop that sells guns too. A Kitty Litter Lab is over the road.",
-  "lng": -80.2045,
-  "lat": 25.8235,
+  "lng": -80.20054,
+  "lat": 25.82978,
   "radiusKm": 0.6
  },
  {
@@ -1142,8 +1142,8 @@
   "parent": "Southside",
   "region": "vice-city",
   "about": "PTT Youngin$ Illegal Operation. You need the Ultimate Edition.",
-  "lng": -80.3505,
-  "lat": 25.6178,
+  "lng": -80.35518,
+  "lat": 25.60329,
   "radiusKm": 0.6
  },
  {
@@ -1232,8 +1232,8 @@
   "parent": "Ocean Beach",
   "region": "vice-city",
   "about": "Bayside road in Ocean Beach, near the police headquarters.",
-  "lng": -80.1415,
-  "lat": 25.785,
+  "lng": -80.14024,
+  "lat": 25.78785,
   "radiusKm": 0.7
  },
  {
@@ -1246,8 +1246,8 @@
   "parent": "Ocean Beach",
   "region": "vice-city",
   "about": "Ocean Beach street with a Fleeca bank on it.",
-  "lng": -80.1352,
-  "lat": 25.7888,
+  "lng": -80.13228,
+  "lat": 25.78701,
   "radiusKm": 0.6
  },
  {
@@ -1268,8 +1268,8 @@
   "parent": "Penmarch Isle",
   "region": "vice-city",
   "about": "The bay islands' hospital.",
-  "lng": -80.1411,
-  "lat": 25.8134,
+  "lng": -80.13939,
+  "lat": 25.8389,
   "radiusKm": 0.6
  },
  {
@@ -1326,8 +1326,8 @@
   "parent": "Washington Beach",
   "region": "vice-city",
   "about": "Condos with the Gold Rush Tempesta parked round the back.",
-  "lng": -80.1222,
-  "lat": 25.8185,
+  "lng": -80.12834,
+  "lat": 25.81558,
   "radiusKm": 0.6
  },
  {
@@ -1341,8 +1341,8 @@
   "parent": "Ocean Beach",
   "region": "vice-city",
   "about": "Where the Vice Beach cops are based.",
-  "lng": -80.1402,
-  "lat": 25.7815,
+  "lng": -80.13322,
+  "lat": 25.78231,
   "radiusKm": 0.6
  },
  {
@@ -1352,8 +1352,8 @@
   "parent": "Ocean Beach",
   "region": "vice-city",
   "about": "Seafront hotel on Shore Drive.",
-  "lng": -80.1306,
-  "lat": 25.7795,
+  "lng": -80.13159,
+  "lat": 25.77717,
   "radiusKm": 0.6
  },
  {
@@ -1544,8 +1544,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Jason's stilt house and your first safehouse.",
-  "lng": -80.4165,
-  "lat": 25.1205,
+  "lng": -80.40838,
+  "lat": 25.13252,
   "radiusKm": 1
  },
  {
@@ -1572,8 +1572,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Brian Heder's boatyard, where Jason picks up early work.",
-  "lng": -80.424,
-  "lat": 25.11,
+  "lng": -80.41359,
+  "lat": 25.12718,
   "radiusKm": 1.5
  },
  {
@@ -1583,8 +1583,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Key Lento's main road, better known as US-1.",
-  "lng": -80.4745,
-  "lat": 25.0595,
+  "lng": -80.42002,
+  "lat": 25.11649,
   "radiusKm": 2
  },
  {
@@ -1782,8 +1782,8 @@
   "parent": "Goose Key",
   "region": "leonida-keys",
   "about": "Military air base and the earliest place to grab a fighter jet.",
-  "lng": -81.689,
-  "lat": 24.576,
+  "lng": -81.69035,
+  "lat": 24.58516,
   "radiusKm": 1.5
  },
  {
@@ -1873,8 +1873,8 @@
   "parent": "Grassrivers",
   "region": "grassrivers",
   "about": "Tourist stop with rental lockers, a rooftop card and a roadside sculpture.",
-  "lng": -80.77,
-  "lat": 25.755,
+  "lng": -80.9239,
+  "lat": 25.14128,
   "radiusKm": 2.5
  },
  {
@@ -2040,8 +2040,8 @@
   "parent": "Watson Bay",
   "region": "grassrivers",
   "about": "Marina warehouse with a locked safe upstairs.",
-  "lng": -81.3935,
-  "lat": 25.8535,
+  "lng": -81.3782,
+  "lat": 25.8571,
   "radiusKm": 1
  },
  {
@@ -2327,8 +2327,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Key Lento street with a few things to scan and collect.",
-  "lng": -80.4515,
-  "lat": 25.0835,
+  "lng": -80.41868,
+  "lat": 25.12032,
   "radiusKm": 1
  },
  {
@@ -2338,8 +2338,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "House you can't miss, thanks to its festive lights. Scan it for a curiosity.",
-  "lng": -80.4532,
-  "lat": 25.0818,
+  "lng": -80.41784,
+  "lat": 25.12134,
   "radiusKm": 0.8
  },
  {
@@ -2353,8 +2353,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Dive center with a scannable mural round the back.",
-  "lng": -80.4492,
-  "lat": 25.0852,
+  "lng": -80.41953,
+  "lat": 25.1193,
   "radiusKm": 0.8
  },
  {
@@ -2381,8 +2381,8 @@
   "parent": "Key Lento",
   "region": "leonida-keys",
   "about": "Street with a party house. Its garage hides the Spiderweb Coquette.",
-  "lng": -80.4115,
-  "lat": 25.1235,
+  "lng": -80.40581,
+  "lat": 25.13109,
   "radiusKm": 1
  },
  {
@@ -2406,8 +2406,8 @@
   "parent": "Southwind",
   "region": "leonida-keys",
   "about": "The gun shop at the far end of the keys.",
-  "lng": -81.6461,
-  "lat": 24.6047,
+  "lng": -81.65801,
+  "lat": 24.59879,
   "radiusKm": 1
  },
  {
@@ -2417,8 +2417,8 @@
   "parent": "Southwind",
   "region": "leonida-keys",
   "about": "Boatyard with a little runway for seaplanes.",
-  "lng": -81.655,
-  "lat": 24.582,
+  "lng": -81.65813,
+  "lat": 24.59286,
   "radiusKm": 1
  },
  {
@@ -2470,8 +2470,8 @@
   "parent": "Capri",
   "region": "grassrivers",
   "about": "Capri street with a house and a car both covered in paint.",
-  "lng": -81.8064,
-  "lat": 26.1665,
+  "lng": -81.799,
+  "lat": 26.13887,
   "radiusKm": 0.8
  },
  {
@@ -2484,8 +2484,8 @@
   "parent": "Capri",
   "region": "grassrivers",
   "about": "Home of the Capri City Jackals.",
-  "lng": -81.742,
-  "lat": 26.135,
+  "lng": -81.79332,
+  "lat": 26.13461,
   "radiusKm": 1
  },
  {
@@ -2572,8 +2572,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Gang-held boatyard. Its wall map gives you three safe codes.",
-  "lng": -85.697,
-  "lat": 30.207,
+  "lng": -85.66642,
+  "lat": 30.18293,
   "radiusKm": 1
  },
  {
@@ -2583,8 +2583,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Bowling alley and Kolt & Associates hideout with a safe in the back office.",
-  "lng": -85.645,
-  "lat": 30.148,
+  "lng": -85.61822,
+  "lat": 30.15532,
   "radiusKm": 1
  },
  {
@@ -2598,8 +2598,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "The town strip club, with a pool table and a safe job in Chapter 2.",
-  "lng": -85.662,
-  "lat": 30.156,
+  "lng": -85.66323,
+  "lat": 30.17128,
   "radiusKm": 0.8
  },
  {
@@ -2623,8 +2623,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Port Gellhorn street with the drive-in and the Pay 'n' Spray.",
-  "lng": -85.672,
-  "lat": 30.1945,
+  "lng": -85.66248,
+  "lat": 30.1858,
   "radiusKm": 1.2
  },
  {
@@ -2682,8 +2682,8 @@
   "parent": "Wild Hog Point",
   "region": "port-gellhorn",
   "about": "Small airfield where the flying job The Last Mile: Backseat Pilot begins.",
-  "lng": -85.7503,
-  "lat": 30.1523,
+  "lng": -85.73725,
+  "lat": 30.132,
   "radiusKm": 1
  },
  {
@@ -2998,8 +2998,8 @@
   "parent": "Ambrosia",
   "region": "ambrosia",
   "about": "Motel where a man in the Room 115 bathtub mutters the safe code.",
-  "lng": -80.948,
-  "lat": 26.76,
+  "lng": -80.93883,
+  "lat": 26.75383,
   "radiusKm": 1
  },
  {
@@ -3042,8 +3042,8 @@
   "parent": "Emerald Springs",
   "region": "ambrosia",
   "about": "Old summer camp with a sign worth finding.",
-  "lng": -81.045,
-  "lat": 26.592,
+  "lng": -81.02122,
+  "lat": 26.58924,
   "radiusKm": 1.5
  },
  {
@@ -3100,8 +3100,8 @@
   "parent": "Buckskin Swamp",
   "region": "ambrosia",
   "about": "Alligator-themed mini golf course.",
-  "lng": -81.015,
-  "lat": 26.452,
+  "lng": -80.98902,
+  "lat": 26.42116,
   "radiusKm": 2
  },
  {
@@ -3114,8 +3114,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Strip mall where several Chapter 2 jobs start.",
-  "lng": -85.625,
-  "lat": 30.16,
+  "lng": -85.59155,
+  "lat": 30.15026,
   "radiusKm": 1
  },
  {
@@ -3136,8 +3136,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Waffle spot that points the way to the first missing person.",
-  "lng": -85.6855,
-  "lat": 30.189,
+  "lng": -85.6603,
+  "lat": 30.18569,
   "radiusKm": 0.8
  },
  {
@@ -3164,8 +3164,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Hair salon with a small Illegal Operation in the back.",
-  "lng": -85.6525,
-  "lat": 30.152,
+  "lng": -85.66272,
+  "lat": 30.16688,
   "radiusKm": 0.8
  },
  {
@@ -3175,8 +3175,8 @@
   "parent": "Port Gellhorn",
   "region": "port-gellhorn",
   "about": "Seaside funfair, long abandoned.",
-  "lng": -85.7,
-  "lat": 30.179,
+  "lng": -85.66502,
+  "lat": 30.16552,
   "radiusKm": 1
  },
  {
@@ -3225,8 +3225,8 @@
   "parent": "Emerald Springs",
   "region": "ambrosia",
   "about": "Riverside ride worth a stop on a collectible run.",
-  "lng": -81.031,
-  "lat": 26.604,
+  "lng": -81.02354,
+  "lat": 26.612,
   "radiusKm": 1.5
  },
  {
@@ -3264,8 +3264,8 @@
   "parent": "Ambrosia",
   "region": "ambrosia",
   "about": "House with a grudge against sugar. There's a standout Sungrazer in the garage.",
-  "lng": -80.956,
-  "lat": 26.746,
+  "lng": -80.94025,
+  "lat": 26.73982,
   "radiusKm": 1
  },
  {
@@ -3344,8 +3344,8 @@
   "parent": "Waning Sands",
   "region": "leonard-county",
   "about": "Huge mall with a Top Fun Drones course and a bridge to fly under.",
-  "lng": -80.143,
-  "lat": 25.981,
+  "lng": -80.18216,
+  "lat": 26.01126,
   "radiusKm": 0.8
  },
  {
@@ -3399,8 +3399,8 @@
   "parent": "Leonard County",
   "region": "leonard-county",
   "about": "Where Pilot Pete's plane waits in Chapter 4, with a safe in the hangar.",
-  "lng": -80.24,
-  "lat": 26.001,
+  "lng": -80.19273,
+  "lat": 26.0167,
   "radiusKm": 1.5
  },
  {
@@ -3585,8 +3585,8 @@
   "parent": "Waning Sands",
   "region": "leonard-county",
   "about": "Retirement village full of custom rides. You may spot a resident out cruising in one.",
-  "lng": -80.1385,
-  "lat": 26.0165,
+  "lng": -80.17126,
+  "lat": 26.01421,
   "radiusKm": 0.8
  },
  {
@@ -3628,8 +3628,8 @@
   "parent": "Belville",
   "region": "ambrosia",
   "about": "Belville's main street, with the strip mall and the bank.",
-  "lng": -80.6715,
-  "lat": 26.6865,
+  "lng": -80.66686,
+  "lat": 26.68581,
   "radiusKm": 1.2
  },
  {
@@ -3653,8 +3653,8 @@
   "parent": "Belville",
   "region": "ambrosia",
   "about": "Belville's bank. A job here pays $15,000 to $45,000.",
-  "lng": -80.6745,
-  "lat": 26.684,
+  "lng": -80.66946,
+  "lat": 26.68433,
   "radiusKm": 0.8
  },
  {
@@ -3852,8 +3852,8 @@
   "parent": "Grayson",
   "region": "mount-kalaga",
   "about": "Creepy pet cemetery tied to the black cat mystery.",
-  "lng": -86.468,
-  "lat": 30.513,
+  "lng": -86.48171,
+  "lat": 30.52582,
   "radiusKm": 1
  },
  {
@@ -4244,8 +4244,8 @@
   "parent": "Grayson",
   "region": "mount-kalaga",
   "about": "A landmark in the middle of Grayson.",
-  "lng": -86.4785,
-  "lat": 30.5225,
+  "lng": -86.47888,
+  "lat": 30.52994,
   "radiusKm": 0.8
  },
  {

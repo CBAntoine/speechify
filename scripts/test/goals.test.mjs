@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { completionOf, doneByItself, goalKey, isDone, midSentence, refsOf, rulesFor, ticked, trophyKey } from "../../src/lib/goal-logic.ts";
+import { createGazetteer } from "../../src/lib/gazetteer.ts";
 import { createBrain } from "../../src/lib/guide-brain.ts";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
@@ -80,7 +81,8 @@ test("the story brings its trophies, and everything brings the platinum", () => 
 // ---------- Asking about them ----------
 const dataSrc = readFileSync(new URL("../../src/lib/data.ts", import.meta.url), "utf8");
 const categories = Object.fromEntries([...dataSrc.matchAll(/^\s+"?([a-z-]+)"?: \{ label: "([^"]+)", plural: "([^"]+)"/gm)].map((m) => [m[1], { label: m[2], plural: m[3] }]));
-const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals });
+const named = createGazetteer(read("gazetteer"), read("places"));
+const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals, named: () => named });
 const ask = (q, ctx = {}) => brain.understand(q, { found: new Set(), center: [-80.19, 25.77], zoom: 11, ...ctx });
 
 test("the guide answers questions about 100%", () => {

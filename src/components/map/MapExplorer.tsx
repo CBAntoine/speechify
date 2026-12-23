@@ -15,15 +15,20 @@ import { peekProgress } from "@/lib/progress-all";
 import { realById, realFocus } from "@/lib/real-life";
 import { FEATURES } from "@/lib/site";
 import { setItems, showItem } from "@/lib/spots";
+import { showFromLink } from "@/lib/named-places";
 import type { CategoryId } from "@/lib/types";
 import { Icon } from "@/components/icons";
 
-/** Deep links: /?loc=<id> (&spot=<n> for one item of a set), /?region=<id>, /?cat=<type> or /?real=<id> on load; a selection keeps the URL shareable. */
+/**
+ * Deep links: /?loc=<id> (&spot=<n> for one item of a set), /?region=<id>, /?cat=<type>, /?real=<id>, /?place=<key> for a shop or
+ * building, /?street=<key> and /?places=<kind>&in=<district> on load; a selection keeps the URL shareable.
+ */
 function useUrlSync() {
   const selectedId = useMapStore((s) => s.selectedId);
   const selectedItem = useMapStore((s) => s.selectedItem);
   const selectedRegion = useMapStore((s) => s.selectedRegion);
   const realId = useMapStore((s) => s.place?.realId);
+  const named = useMapStore((s) => s.place?.named?.key);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const loc = params.get("loc");
@@ -41,7 +46,7 @@ function useUrlSync() {
     else if (real) {
       const place = realById(real);
       mapStore.showReal(place && realFocus(place)); // ?real=1 just switches them on
-    }
+    } else void showFromLink(params);
   }, []);
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -50,13 +55,17 @@ function useUrlSync() {
     url.searchParams.delete("region");
     url.searchParams.delete("cat");
     url.searchParams.delete("real");
+    url.searchParams.delete("place");
+    // These two open a list. It's gone from the address once something else is.
+    if (selectedId || selectedRegion || realId || named) for (const k of ["street", "places", "in"]) url.searchParams.delete(k);
     if (selectedId) {
       url.searchParams.set("loc", selectedId);
       if (selectedItem != null) url.searchParams.set("spot", String(selectedItem));
     } else if (selectedRegion) url.searchParams.set("region", selectedRegion);
     else if (realId) url.searchParams.set("real", realId);
+    else if (named) url.searchParams.set("place", named);
     if (url.toString() !== window.location.href) window.history.replaceState(null, "", url);
-  }, [selectedId, selectedItem, selectedRegion, realId]);
+  }, [selectedId, selectedItem, selectedRegion, realId, named]);
 }
 
 /** /?progress=CODE carries finds over from another device. Asks first: links get shared. */

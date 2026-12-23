@@ -5,13 +5,13 @@
  *
  *   node scripts/place-finds.mjs            fill in what's missing
  *   node scripts/place-finds.mjs --check    only list what's missing (exit 1 if anything is)
- *   node scripts/place-finds.mjs --redo id  forget those positions first (comma-separated ids, or "all")
+ *   node scripts/place-finds.mjs --redo id  forget those positions first (comma-separated ids, "id/3" for one item, "id/pin" for a set's own pin, or "all")
  *   --verbose                               say how each one was placed
  *
  * How a position is worked out: scripts/lib/place.mjs.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { aim, isWet, norm, placeIndex, round5, settle, streetsIn } from "./lib/place.mjs";
+import { aim, buildingBook, buildingsIn, isWet, norm, placeIndex, round5, settle, streetBook, streetsIn } from "./lib/place.mjs";
 import { Ground, metresBetween } from "./lib/tiles.mjs";
 
 const arg = (name) => {
@@ -31,6 +31,9 @@ const finds = await read("locations.json");
  */
 const hints = JSON.parse(await readFile(new URL("place-hints.json", import.meta.url), "utf8"));
 const index = placeIndex(places);
+const gazetteer = await read("gazetteer.json");
+const book = buildingBook(gazetteer);
+const roads = streetBook(gazetteer);
 const ground = new Ground();
 
 const placed = (x) => typeof x.lng === "number" && typeof x.lat === "number";
@@ -38,11 +41,15 @@ const redo = arg("--redo");
 if (redo) {
   const ids = new Set(redo.split(","));
   for (const f of finds) {
-    if (redo !== "all" && !ids.has(f.id)) continue;
-    for (const x of [f, ...(f.points ?? [])]) {
+    const whole = redo === "all" || ids.has(f.id);
+    for (const [i, x] of (f.points ?? []).entries()) {
+      if (!whole && !ids.has(`${f.id}/${i}`)) continue;
       delete x.lng;
       delete x.lat;
     }
+    if (!whole && !ids.has(`${f.id}/pin`)) continue;
+    delete f.lng;
+    delete f.lat;
     delete f.radiusKm;
     f.placement = "unplaced";
   }
@@ -52,23 +59,58 @@ const missing = finds.flatMap((f) => [
   ...(f.place && !placed(f) ? [f.id] : []),
   ...(f.points ?? []).flatMap((p, i) => (placed(p) || !index.find(p.place ?? f.place) ? [] : [`${f.id}/${i}`])),
 ]);
+if (has("--aims")) {
+  // For a change to the places or the rules: what each find's words point at now.
+  for (const f of finds) {
+    for (const [i, p] of [[null, f], ...(f.points ?? []).entries()]) {
+      const key = i === null ? f.id : `${f.id}/${i}`;
+      const words = { name: p.name, area: i === null && (f.points?.length ?? 0) > 2 ? "" : p.area, place: p.place ?? f.place };
+      const hint = { ...hints[key.replace(/\/\d+$/, "/*")], ...hints[key] };
+      const t = words.place && aimAt({ ...words, ...hint });
+      if (t) console.log(JSON.stringify([key, hint.at ?? t.at, hint.at ? "by hand" : `${t.how}${t.road ? ` on ${t.road}` : ""}`, placed(p) ? [p.lng, p.lat] : null, streetsIn(p.area)]));
+    }
+  }
+  process.exit(0);
+}
 if (has("--check")) {
   console.log(missing.length ? `${missing.length} without a position:\n${missing.join("\n")}` : "Everything with a known place is on the map.");
   process.exit(missing.length ? 1 : 0);
+}
+
+function isDoor(p) {
+  return p.type === "building" || (p.type === "landmark" && p.radiusKm <= 1.2);
+}
+
+/** Where the words point, taking in every building and street of the game they name. A find that already stands at a landmark stays there. */
+function aimAt(words) {
+  const base = index.find(words.place);
+  const there = base && isDoor(base);
+  const named = base && !there ? buildingsIn(`${words.name}. ${words.area ?? ""}`, base, book, index) : [];
+  const target = aim(words, named.length ? placeIndex([...places, ...named]) : index);
+  // A building stands where it stands, whatever street the text adds.
+  if (!target || there || isDoor(target.anchor)) return target;
+  let on = null;
+  for (const name of streetsIn(words.area)) {
+    const hit = roads.find(name, on?.at ?? target.at, Math.max(1500, target.leash * 1.5));
+    if (hit) on ??= hit;
+  }
+  return on ? { ...target, at: on.at, road: on.name, leash: Math.min(target.leash, 500) } : target;
 }
 
 const WILD = new Set(["region", "park", "lake", "river", "county"]);
 /** Animals roam; a wreck is under water; everything else stands beside a street if there is one. */
 async function locate(key, words, category, taken, gap) {
   const hint = { ...hints[key.replace(/\/\d+$/, "/*")], ...hints[key] };
-  const target = aim({ ...words, ...hint }, index);
+  const target = aimAt({ ...words, ...hint });
   if (!target) return null;
   if (hint.at) Object.assign(target, { at: hint.at, radiusKm: hint.radiusKm ?? target.radiusKm, how: "by hand" });
   if (hint.radiusKm) target.radiusKm = hint.radiusKm;
   const text = `${words.name}. ${words.area ?? ""}`;
   const wet = hint.wet ?? isWet(text);
   const wild = hint.wild ?? (category === "wildlife" || (WILD.has(target.anchor.type) && !/\b(house|building|store|shop|garage|motel|street|road|avenue)\b/i.test(text)));
-  const spot = await settle(key, target, ground, { gap: hint.gap ?? gap, wet, wild, streets: wet ? [] : streetsIn(words.area), taken });
+  // Room to breathe matters in a town. At a building or a small landmark, being there matters more.
+  const near = target.anchor.type === "building" ? 25 : isDoor(target.anchor) ? 45 : gap;
+  const spot = await settle(key, target, ground, { gap: hint.gap ?? Math.min(gap, near), wet, wild, taken });
   return spot && { ...target, ...spot, wet };
 }
 

@@ -13,6 +13,7 @@ An unofficial GTA VI companion site: a map of secrets, safe codes, Easter eggs, 
 | Map | MapLibre GL (WebGL). The state view is built from Natural Earth plus AWS seafloor data, self-hosted in `public/geo`. From about zoom 10 it shows every street, building, shop and house number from OpenStreetMap through OpenFreeMap vector tiles, with 3D buildings when you tilt. In-game place names (`data/places.json`) sit on top. |
 | Finds | `data/locations.json`. Each has a confidence label, sources, steps, codes, rewards and, for sets, every known spot. Nearby pins group together as you zoom out. |
 | Real life | `data/real-life.json` holds the real Florida places behind the game's, each with an exact pin, what matches, sources and how sure we are. They have a page (`/gta-6-real-life-locations`), a layer on the map (camera pins) and answers from Sol ("what's the Rusty Anchor in real life?"). |
+| Named places | `data/gazetteer.json` has about 2,600 shops, bars, hotels and buildings and 168 streets that have a name in the game, from the [gtadb.org](https://map.gtadb.org) landmark list (CC BY 4.0). They show as rings from about zoom 13, with the game's street names. The search box and Sol answer from them ("the nearest gas station", "bars in Crosstown", "is Club Space in the game?"). |
 | Progress | Tick off what you've found. It lives in the browser, with a link that carries it to another device. No account. |
 | Guide pages | `/guides`, one page per topic (safe codes, secret missions, Easter eggs and so on, defined in `src/lib/hubs.ts`), and a page for every find. |
 | Sol, free | Runs in the browser: the browser's own speech recognition and voice, plus `src/lib/guide-brain.ts`, which answers only from this site's data. No key, no cost, no limit. |
@@ -94,7 +95,7 @@ npm test                     # guide, map logic, data checks, daily pipeline
 | `trophies_and_completion` | Answer from the 100% checklist and the trophy list: what's left, how to get one, what can be missed. Ticks one off when told |
 | `search_map`, `focus_region`, `get_tips`, `get_latest_news`, `reset_map` | Search and highlight pins, region overviews, tips, today's news, reset |
 
-At connect time the page sends the agent the date, the player's tier and what they're viewing. Nine agent tests cover flying to pins and streets, routes, hunts, ticking off, reading codes, news, never inventing a code and refusing piracy. Re-run them after changing the prompt. The limits set on the agent itself: 40 chats a day, 5 at once, 3 minutes each, no audio recording, transcripts deleted after 30 days. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.
+At connect time the page sends the agent the date, the player's tier and what they're viewing. Eleven agent tests cover flying to pins and streets, routes, hunts, ticking off, trophies, things to do, reading codes, news, never inventing a code and refusing piracy. Re-run them after changing the prompt. The limits set on the agent itself: 40 chats a day, 5 at once, 3 minutes each, no audio recording, transcripts deleted after 30 days. `.claude/settings.json` pre-approves agent-config edits for Claude Code sessions in this repo.
 
 ## Adding finds
 
@@ -102,13 +103,17 @@ At connect time the page sends the agent the date, the player's tier and what th
 2. Run `node scripts/place-finds.mjs`. It gives every find and item without coordinates a spot in its place, on land or in water as it should be, beside a street that matches the description. Finds that already have a position never move. For exact control, set `lng` and `lat` yourself (open the map with `?edit=1` to copy them by clicking) or add a line to `scripts/place-hints.json`.
 3. Run `npm test`. It checks ids, sources, places and coordinates, that every find and item can be ticked off by name, that asking for any code gets the right one, and that no code is printed where the game makes it random.
 
+`place-finds.mjs --aims` shows what each description points at without changing anything, and `--redo` starts over for finds that already have a pin (`--redo some-id/3` for one item of a set). Corrections by hand go in `scripts/place-hints.json`.
+
+To refresh the shops, buildings and street names, run `node --no-warnings scripts/build-gazetteer.mjs https://map.gtadb.org/data/6/landmarks.json`. It sorts every place into a kind, puts it at its real twin or works out a spot from its neighbours, and leaves out private addresses. The game's own coordinates are never saved.
+
 **Only ever add to the end of a set's `points`.** Players' ticks are saved as `<find id>/<position in the list>`, so reordering or removing an item would tick the wrong thing for everyone.
 
 With a submissions token set, "Pin a find" files a GitHub issue labelled `submission`; add the `approved` label and the next daily run publishes it.
 
 ## Data and credits
 
-Map data © OpenStreetMap contributors (ODbL) via OpenFreeMap and OpenMapTiles. Natural Earth (public domain). AWS Terrain Tiles. News headlines link to the original publishers; the site never republishes articles. Pins carry confidence labels: **Confirmed**, **Reported** or **Theory**. Theories are the site's own inferences and are labelled as such. Several in-game names and real-life pairs come from the community map at [GTADB](https://map.gtadb.org/) (CC BY 4.0).
+Map data © OpenStreetMap contributors (ODbL) via OpenFreeMap and OpenMapTiles. Natural Earth (public domain). AWS Terrain Tiles. Names of shops, buildings and streets in the game: [gtadb.org](https://map.gtadb.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted (sorted into kinds, private addresses left out, positions worked out again). News headlines link to the original publishers; the site never republishes articles. Pins carry confidence labels: **Confirmed**, **Reported** or **Theory**. Theories are the site's own inferences and are labelled as such. Several in-game names and real-life pairs come from the community map at [GTADB](https://map.gtadb.org/) (CC BY 4.0).
 
 ## Also in this repo: Clip Factory, gameplay VODs into shorts
 

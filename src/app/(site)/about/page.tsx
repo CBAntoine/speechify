@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import { CONFIDENCE } from "@/lib/data";
+import { GAZETTEER } from "@/lib/gazetteer-data";
 import { FEATURES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function About() {
+  const exact = GAZETTEER.places.filter((p) => p.exact).length;
   return (
     <article className="page">
       <p className="eyebrow">About</p>
@@ -37,6 +39,19 @@ export default function About() {
           the state view, then every street, building and shop from OpenStreetMap as you zoom in. It is not Rockstar&apos;s map,
           and the in-game layout differs. In-game place names sit near their real-world counterparts, and a shaded circle around a
           pin is the area to look in, not an exact spot. The directions in each write-up are the part to follow in the game.
+        </p>
+        <h2 id="places">Shops, buildings and street names</h2>
+        <p>
+          The {GAZETTEER.places.length.toLocaleString("en-US")} shops, bars, hotels, buildings and streets with a name in the game come from the landmark list at{" "}
+          <a href={GAZETTEER.source.url} target="_blank" rel="noopener">
+            {GAZETTEER.source.name}
+          </a>
+          , put together by its community and shared under{" "}
+          <a href={GAZETTEER.source.licenceUrl} target="_blank" rel="noopener license">
+            {GAZETTEER.source.licence}
+          </a>
+          . We changed it: we sorted the places into kinds, left out private addresses and worked out our own pins. {exact.toLocaleString("en-US")} pins are at the real building the game copied. The rest are
+          estimates from the places around them, and their popups say so. They&apos;re names, not secrets, so they don&apos;t count toward the finds.
         </p>
         <h2>The voice guide</h2>
         <p>

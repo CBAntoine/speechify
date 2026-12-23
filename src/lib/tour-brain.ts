@@ -1367,7 +1367,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
         const end = near(goal.p, (look(kindOf, places)?.pool ?? []).filter((p) => p !== goal.p))[0];
         if (end) return isStart(goal) ? way(end, goal.p, end.name, nameOf(goal)) : way(goal.p, end, nameOf(goal), end.name);
         // "How far is the airport from the pier?", when there's no airport on the map
-        if (/\bfrom\b/.test(asked) && !fromMe && contentWords(kindOf).some((w) => !ON_THE_WAY.has(w))) return { text: `I know ${nameOf(goal)}, but the other end of that isn't on this map, so I can't measure it.`, ids: [goal.p.id], chips: [`Tell me about ${goal.p.name}`, "What's nearby?"] };
+        if (/\bfrom\b/.test(asked) && !fromMe && contentWords(kindOf).some((w) => !ON_THE_WAY.has(w))) return { text: `I know ${goal.area ?? nameOf(goal)}, but the other end of that isn't on this map, so I can't measure it.`, ids: [goal.p.id], chips: [`Tell me about ${goal.p.name}`, "What's nearby?"] };
       }
       const to = there ?? (backHere ? here : goal.p);
       const onScreen = here && here !== to && !bill.get(to)?.includes(here) && !fromMe && (!me || /\bfrom (there|it|this|that|here)\b/.test(t)) ? here : null;

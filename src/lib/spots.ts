@@ -3,15 +3,19 @@
 /**
  * Turns what a player says ("the egg nest", "Crosstown", "the nearest Pay 'n' Spray",
  * "Ocean Drive", "here") into a spot on the map, and plans routes between spots.
- * Order: exact pin id → region name → in-game place → clear pin-name match → one item of
- * a set → real-world street or landmark (geocoder) → loose pin match.
+ * Order: exact pin id → region name → in-game place → the nearest one of a kind → clear pin-name
+ * match → one item of a set → a shop, building or street by its name in the game → real-world
+ * street or landmark (geocoder) → loose pin match.
  */
-import { LOCATIONS, REGIONS, isPlaced, locationById, placeByName, regionById, searchLocations } from "./data";
+import { LOCATIONS, PLACES, REGIONS, isPlaced, locationById, placeByName, regionById, searchLocations } from "./data";
 import { gameNames, normalize, realAddress } from "./find.ts";
+import type { GameStreet, NamedPlace } from "./gazetteer.ts";
 import { directRoute, formatDistance, formatDuration, haversineM, type GeocodeHit, type LngLat, type RouteResult, type TravelMode } from "./geo-utils";
 import { orderStops } from "./hunt.ts";
 import { mapStore, type MapState, type PlaceFocus, type RouteEnd } from "./map-store";
+import { namedFocus, namedSoon, showStreet } from "./named-places";
 import { pinsNear } from "./near";
+import { pickNamed } from "./place-talk.ts";
 import { progress } from "./progress";
 import { realByName, realFocus } from "./real-life";
 import { itemFinder, itemKey, itemTitle, itemsOf, spreadKm, type SetItem } from "./set-items.ts";
@@ -22,6 +26,7 @@ export type Spot =
   | { ok: true; kind: "item"; item: SetItem; end: RouteEnd }
   | { ok: true; kind: "region"; region: Region; end: RouteEnd }
   | { ok: true; kind: "place"; place: PlaceFocus; end: RouteEnd }
+  | { ok: true; kind: "street"; street: GameStreet; end: RouteEnd }
   | { ok: true; kind: "here"; end: RouteEnd }
   | { ok: false; reason: "unplaced"; loc: MapLocation }
   | { ok: false; reason: "not_found" | "unavailable"; query: string };
@@ -37,15 +42,26 @@ const norm = (s: string) =>
     .trim();
 const STOP = new Set(["the", "a", "an", "at", "on", "in", "of", "and", "to", "near", "by", "spot", "place", "pin", "location", "one", "that"]);
 const words = (s: string) => norm(s).split(" ").filter((w) => w.length > 2 && !STOP.has(w));
+const AREA = new Set(["neighborhood", "town", "city", "island", "region", "county"]);
 const HERE = /^(here|this( spot| place| pin)?|current( spot| location| view)?|where i am|my (spot|location|position)|the map|map cent(er|re))$/;
+
+/** The words that only say where: "ocean" and "beach" of "a hotel in Ocean Beach". */
+function whereWords(q: string): Set<string> {
+  const t = ` ${norm(q)} `;
+  return new Set(PLACES.filter((p) => AREA.has(p.type)).flatMap((p) => [p.name, ...(p.aliases ?? [])]).filter((n) => t.includes(` ${norm(n)} `)).flatMap(words));
+}
 
 function strongPinMatch(q: string): MapLocation | undefined {
   const qw = words(q);
   if (!qw.length) return undefined;
   let best: MapLocation | undefined;
   let bestScore = 0;
+  const where = whereWords(q);
+  const what = qw.filter((w) => !where.has(w));
   for (const l of LOCATIONS) {
     const hay = norm(`${l.name} ${l.id.replace(/-/g, " ")} ${(l.tags ?? []).join(" ")}`);
+    // Being in the right district isn't enough.
+    if (what.length && !what.some((w) => hay.includes(w))) continue;
     const score = qw.filter((w) => hay.includes(w)).length / qw.length;
     if (score > bestScore) {
       best = l;
@@ -196,9 +212,22 @@ const pinSpot = (loc: MapLocation & { lng: number; lat: number }): Spot => ({
   end: { name: loc.name, lng: loc.lng, lat: loc.lat, locationId: loc.id },
 });
 
-export async function resolveSpot(raw: string): Promise<Spot> {
+/** A shop, a building or a street of the game. */
+function namedSpot(x: NamedPlace | GameStreet): Spot {
+  const end: RouteEnd = { name: x.name, lng: x.lng, lat: x.lat };
+  return "count" in x ? { ok: true, kind: "street", street: x, end } : { ok: true, kind: "place", place: namedFocus(x), end };
+}
+
+export async function resolveSpot(raw: string, from?: LngLat): Promise<Spot> {
+  const near = () => from ?? whereNow();
   // "Miami" is Vice City on this map. A full address keeps its real names for the geocoder.
   const asked = raw.trim();
+  const shops = () => namedSoon(4000);
+  if (asked.startsWith("@")) {
+    const g = await shops();
+    const known = g && pickNamed(g, asked, { only: "key" });
+    return known ? namedSpot(known) : { ok: false, reason: "not_found", query: "that place" };
+  }
   const twin = gameNames(norm(asked));
   const q = twin !== norm(asked) && (exactRegion(twin) || placeByName(twin)) ? twin : asked;
   const v = mapStore.view();
@@ -219,18 +248,28 @@ export async function resolveSpot(raw: string): Promise<Spot> {
   if (game) return { ok: true, kind: "place", place: gamePlaceFocus(game), end: { name: game.name, lng: game.lng, lat: game.lat } };
 
   if (/\b(nearest|closest)\b/i.test(q)) {
-    const close = setItems.nearest(q.replace(/\b(the|nearest|closest)\b/gi, " "), whereNow() ?? v.center);
+    const g = await shops();
+    const shop = g && pickNamed(g, q, { here: near() ?? v.center, only: "nearest" });
+    if (shop) return namedSpot(shop);
+    const close = setItems.nearest(q.replace(/\b(the|nearest|closest)\b/gi, " "), near() ?? v.center);
     if (close) return itemSpot(close);
   }
 
   const strong = strongPinMatch(q);
   if (strong) return isPlaced(strong) ? pinSpot(strong) : { ok: false, reason: "unplaced", loc: strong };
 
-  const item = setItems.named(q, { near: whereNow() });
+  const item = setItems.named(q, { near: near() });
+  const g = await shops();
+  // The Fleeca in Ocean Beach, not the Lombank across the street from it.
+  const shop = item && !words(q).every((w) => norm(itemTitle(item)).includes(w)) && g ? pickNamed(g, q, { here: near(), sets: true }) : null;
+  if (shop) return namedSpot(shop);
   if (item) return itemSpot(item);
 
   const real = realByName(asked);
   if (real) return { ok: true, kind: "place", place: realFocus(real), end: { name: real.real, lng: real.lng, lat: real.lat } };
+
+  const named = g && pickNamed(g, q, { here: near(), sets: true, part: !/^\d+ /.test(asked) });
+  if (named) return namedSpot(named);
 
   const address = realAddress(asked);
   const hit = await geocode(stripRegionNames(address) || address);
@@ -266,6 +305,7 @@ export function showSpot(spot: Spot & { ok: true }, opts: { fly?: boolean } = {}
   else if (spot.kind === "item") showItem(spot.item, opts);
   else if (spot.kind === "region") mapStore.selectRegion(spot.region.id, opts);
   else if (spot.kind === "place") mapStore.focusPlace(spot.place, opts);
+  else if (spot.kind === "street") showStreet(spot.street);
 }
 
 // ---------- Routing ----------
@@ -347,7 +387,9 @@ export function describeRoute(route: RouteResult, from: RouteEnd, to: RouteEnd) 
 
 /** Plan a route from origin (or the best guess at where the player is) to destination. */
 export async function planRoute(destination: string, origin: string | undefined, mode: TravelMode) {
-  const dest = await resolveSpot(destination);
+  const start = origin?.trim() ? await resolveSpot(origin) : null;
+  // "From the Hoodwinks Bar to the nearest gas station": nearest to the bar.
+  const dest = await resolveSpot(destination, start?.ok ? [start.end.lng, start.end.lat] : undefined);
   if (!dest.ok) return { ok: false as const, problem: dest };
   if (dest.kind === "here") return { ok: false as const, problem: { ok: false as const, reason: "not_found" as const, query: destination } };
 
@@ -364,10 +406,9 @@ export async function planRoute(destination: string, origin: string | undefined,
 
   let from: RouteEnd | null = null;
   let originNote: string | undefined;
-  if (origin?.trim()) {
-    const o = await resolveSpot(origin);
-    if (!o.ok) return { ok: false as const, problem: o };
-    from = o.end;
+  if (start) {
+    if (!start.ok) return { ok: false as const, problem: start };
+    from = start.end;
   } else {
     // What's on screen now. If that's the destination ("route me there"), what they looked at before it.
     const candidates = [focusOf(mapStore.get()), current, previous].filter((c): c is RouteEnd => !!c);

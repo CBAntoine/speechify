@@ -7,7 +7,7 @@
  *   words → the most specific place they name → a step in the direction they
  *   give → the closest free spot on land (or in the water, for a wreck)
  */
-import { metresBetween, shift } from "./tiles.mjs";
+import { metresBetween, shift, streetKey } from "./tiles.mjs";
 
 export const norm = (s) =>
   (s ?? "")
@@ -52,6 +52,36 @@ export function placeIndex(places) {
     return out;
   };
   return { places, names, find, chain };
+}
+
+/** Everyday words that are also the name of a shop somewhere. */
+const PLAIN = /^(?:beach (?:people|style)|city hall|sand castle|repair & service center|currency exchange|coming soon|paper trail|total zen|third eye|fifty fifty|green bowl|day break)$/i;
+
+/** data/gazetteer.json as a book of buildings a guide may name: "behind Slator Towing". */
+export function buildingBook({ places, areas, streetNames }) {
+  const book = [];
+  for (const [, name, , , area, street, , lng, lat, , , own] of places) {
+    if (own || !/[ '&\d]/.test(name) || name.length < 6 || PLAIN.test(name)) continue;
+    const said = name.replace(/^The /, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]").replace(/ (?:and|&|&) /g, " (?:and|&) ");
+    // Names are written with capitals, so "the water tower" isn't the shop called "Water Tower".
+    book.push({ name, area: areas[area - 1], street: streetNames[street - 1], lng, lat, re: new RegExp(`(?<![\\w'’])${said}(?![\\w])`) });
+  }
+  return book;
+}
+
+/** The named buildings a text mentions near `base`, as small places. One of a chain only counts when it's the only one there, or on a street the text gives. */
+export function buildingsIn(text, base, book, index) {
+  const hits = book.filter((b) => b.re.test(text));
+  const out = [];
+  for (const [name, all] of Map.groupBy(hits, (b) => b.name)) {
+    const area = (b) => index.places.find((p) => p.id === b.area);
+    const here = all.filter((b) => b.area === base.id || (area(b) && index.chain(area(b)).includes(base)) || metresBetween([b.lng, b.lat], [base.lng, base.lat]) < base.radiusKm * 1000);
+    const near = here.length ? here : all.filter((b) => area(b) && index.chain(base).includes(area(b)) && area(b).type !== "county");
+    const street = near.filter((b) => b.street && norm(text).includes(norm(b.street)));
+    const one = near.length === 1 ? near[0] : street.length === 1 ? street[0] : null;
+    if (one) out.push({ id: `building:${norm(name)}`, name, type: "building", parent: area(one)?.name ?? base.name, region: area(one)?.region ?? base.region, lng: one.lng, lat: one.lat, radiusKm: 0.1 });
+  }
+  return out;
 }
 
 /** Is `p` inside `base` (by name), or right next to it? */
@@ -107,9 +137,47 @@ export function compassWithin(text, base) {
 }
 
 const STREET =
-  /\b((?:(?:N|S|E|W|NW|NE|SW|SE|North|South|East|West|Northwest|Northeast|Southwest|Southeast)\.? )?(?:\d+(?:st|nd|rd|th)|[A-Z][\w'’]+(?: [A-Z][\w'’]+){0,2})) (St|Street|Ave|Avenue|Dr|Drive|Rd|Road|Blvd|Boulevard|Way|Ct|Court|Cir|Circle|Ln|Lane|Ter|Terrace)\b\.?/g;
-/** Street names in the text. Highway numbers don't count: the game's differ from the real ones. */
-export const streetsIn = (text) => [...new Set([...(text ?? "").matchAll(STREET)].map((m) => `${m[1]} ${m[2]}`))];
+  /\b((?:(?:N|S|E|W|NW|NE|SW|SE|North|South|East|West|Northwest|Northeast|Southwest|Southeast)\.? )?(?:\d+(?:st|nd|rd|th)|[A-Z][\w'’]+(?: [A-Z][\w'’]+){0,2})) (St|Street|Ave|Avenue|Dr|Drive|Rd|Road|Blvd|Boulevard|Way|Ct|Court|Cir|Circle|Ln|Lane|Ter|Terrace|Highway|Hwy|Parkway|Pkwy|Causeway)\b\.?|\b(?:US|SR|CR|I)-\d+\b/g;
+/** Street names in the text. */
+export const streetsIn = (text) => [...new Set([...(text ?? "").matchAll(STREET)].map((m) => (m[1] ? `${m[1]} ${m[2]}` : m[0])))];
+
+/** The closest point to `p` on a line of [lng, lat] points. */
+function onLine(p, line) {
+  const k = Math.cos((p[1] * Math.PI) / 180);
+  let best = null;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    const [dx, dy] = [(b[0] - a[0]) * k, b[1] - a[1]];
+    const len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, ((p[0] - a[0]) * k * dx + (p[1] - a[1]) * dy) / len)) : 0;
+    const q = [a[0] + (b[0] - a[0]) * t, a[1] + dy * t];
+    const m = metresBetween(p, q);
+    if (!best || m < best.m) best = { q, m };
+  }
+  return best;
+}
+
+/**
+ * Where a street of the game runs on our map, as close to `at` as it gets: along the real road it
+ * follows, or past the places known to stand on it. The names in a guide are the game's own, so
+ * its NW 8th Street has nothing to do with Miami's.
+ */
+export function streetBook({ places, streets, streetNames, areas }) {
+  const book = new Map();
+  for (const [name, inAreas, lng, lat, , road, lines] of streets) {
+    const stops = places.filter((p) => streetNames[p[5] - 1]?.split(" & ").includes(name)).map((p) => [p[7], p[8]]);
+    book.set(streetKey(name), { name, areas: inAreas.map((a) => areas[a - 1]), road, lines: lines ?? [], stops: stops.length ? stops : [[lng, lat]] });
+  }
+  return {
+    find(name, at, metres) {
+      const s = book.get(streetKey(name));
+      if (!s) return null;
+      const hits = s.lines.length ? s.lines.map((l) => onLine(at, l)) : s.stops.map((q) => ({ q, m: metresBetween(at, q) }));
+      const best = hits.reduce((a, b) => (b.m < a.m ? b : a));
+      return best.m <= metres ? { at: best.q, metres: best.m, name: s.name } : null;
+    },
+  };
+}
 
 const WET =
   /\b(sea ?floor|seabed|sea bed|underwater|under water|sunken|sunk|shipwreck|wreck of|wrecked (?:ship|boat|plane|galleon|yacht)|reef|offshore|dive site|deep water|at sea|out in the (?:middle|water|lake|bay)|in the (?:sea|water|bay|lake|ocean|river|canal)|on the water|off the (?:[a-z]+ )?(?:coast|shore)|moored|docked)\b/i;
@@ -131,9 +199,10 @@ export function aim({ name, area, place, placeParent }, index) {
   if (pick && !(small && pick.place.radiusKm >= base.radiusKm)) {
     const p = pick.place;
     const r = p.radiusKm * 1000;
-    const step = !pick.dir ? 0 : pick.within ? r * 0.5 : r * (pick.close ? 0.7 : 1) + 250;
+    const step = !pick.dir ? 0 : p.type === "building" ? (pick.within ? 0 : pick.close ? 40 : 90) : pick.within ? r * 0.5 : r * (pick.close ? 0.7 : 1) + 250;
     const at = pick.dir ? shift([p.lng, p.lat], pick.dir[0] * step, pick.dir[1] * step) : [p.lng, p.lat];
-    return { base, anchor: p, at, leash: Math.max(500, r * 1.1 + step * 0.4), radiusKm: Math.max(0.5, p.radiusKm * (pick.dir ? 1.2 : 1)), how: `${pick.dir ? (pick.within ? "part of" : "beside") : "at"} ${p.name}` };
+    const door = p.type === "building";
+    return { base, anchor: p, at, leash: door ? 250 : Math.max(500, r * 1.1 + step * 0.4), radiusKm: door ? 0.3 : Math.max(0.5, p.radiusKm * (pick.dir ? 1.2 : 1)), how: `${pick.dir ? (pick.within ? "part of" : "beside") : "at"} ${p.name}` };
   }
   // For a single building, "north" is where in town it stands, and its own position already says that.
   const single = base.radiusKm <= 2 && ["landmark", "street"].includes(base.type);
@@ -157,20 +226,13 @@ export async function settle(key, target, ground, opts = {}) {
   return (
     (await spiral(key, target, ground, opts)) ??
     (opts.wet ? await spiral(key, target, ground, { ...opts, wet: false, wild: true }) : null) ??
-    (await spiral(key, { ...target, leash: target.leash * 2.5 }, ground, { ...opts, streets: [] })) ??
-    (await spiral(key, target, ground, { ...opts, wet: true, streets: [] }))
+    (await spiral(key, { ...target, leash: target.leash * 2.5 }, ground, opts)) ??
+    (await spiral(key, target, ground, { ...opts, wet: true }))
   );
 }
 
-async function spiral(key, target, ground, { gap = 120, wet = false, wild = false, streets = [], taken = [] } = {}) {
-  let start = target.at;
-  let road = null;
-  for (const s of streets) {
-    const hit = await ground.nearestNamed(s, start, Math.min(2500, target.leash * 1.3));
-    if (!hit) continue;
-    road ??= s;
-    start = hit.at;
-  }
+async function spiral(key, target, ground, { gap = 120, wet = false, wild = false, taken = [] } = {}) {
+  const start = target.at;
   const phase = (hash(key) % 360) * (Math.PI / 180);
   const free = (p) => taken.every((q) => metresBetween(p, q) >= gap);
   let fallback = null;
@@ -181,21 +243,21 @@ async function spiral(key, target, ground, { gap = 120, wet = false, wild = fals
     let p = shift(start, Math.cos(phase + k * GOLDEN) * r, Math.sin(phase + k * GOLDEN) * r);
     if (wet) {
       if (!free(p)) continue;
-      if (await ground.isOpenWater(p)) return { p, road, ground: "water" };
-      if (!fallback && (await ground.isWater(p))) fallback = { p, road, ground: "shallows" };
+      if (await ground.isOpenWater(p)) return { p, ground: "water" };
+      if (!fallback && (await ground.isWater(p))) fallback = { p, ground: "shallows" };
       continue;
     }
     if (!wild) {
-      const street = road ? await ground.nearestNamed(road, p, gap * 1.5) : await ground.nearestStreet(p, 140);
+      const street = await ground.nearestStreet(p, 140);
       if (street) {
         // Stand on the kerb, not on the centre line, on the side we came from.
         const [e, n] = street.along;
         const side = (p[0] - street.at[0]) * -n + (p[1] - street.at[1]) * e >= 0 ? 1 : -1;
         p = shift(street.at, -n * 16 * side, e * 16 * side);
-      } else if (road) continue;
+      }
     }
     if (!free(p) || (await ground.isWater(p))) continue;
-    return { p, road, ground: "land" };
+    return { p, ground: "land" };
   }
   return fallback;
 }

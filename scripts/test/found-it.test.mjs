@@ -2,13 +2,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createGazetteer } from "../../src/lib/gazetteer.ts";
 import { createBrain } from "../../src/lib/guide-brain.ts";
 import { itemKey, itemTitle, itemsOf } from "../../src/lib/set-items.ts";
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), "utf8"));
 const locations = read("locations");
 const categories = Object.fromEntries([...new Set(locations.map((l) => l.category))].map((c) => [c, { label: c, plural: `${c}s` }]));
-const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories });
+const named = createGazetteer(read("gazetteer"), read("places"));
+const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, named: () => named });
 const ctx = (more = {}) => ({ found: new Set(), center: [-80.2, 25.78], zoom: 10, maxStops: 20, ...more });
 const ticks = (p) => (p.act.type === "found" ? p.act.ids : null);
 

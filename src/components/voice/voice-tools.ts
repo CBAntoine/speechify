@@ -21,14 +21,17 @@ import {
   whereIs,
 } from "@/lib/data";
 import { REAL_CONFIDENCE, realById, realTwin } from "@/lib/real-life";
+import { gameAddress, kindWord, realLine, spotLine, type NamedPlace } from "@/lib/gazetteer.ts";
 import { mapStore } from "@/lib/map-store";
+import { namedPlaces } from "@/lib/named-places";
+import { pinsNear } from "@/lib/near";
 import { formatDistance, haversineM, type TravelMode } from "@/lib/geo-utils";
 import { progress } from "@/lib/progress";
 import { codesOf, itemKey, itemTitle, itemsOf, type SetItem } from "@/lib/set-items.ts";
 import { SITE } from "@/lib/site";
 import { gamePlaceFocus, planRoute, resolveFind, resolveSpot, setItems, showItem, showSpot, type Spot } from "@/lib/spots";
 import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
-import { answer, markFound } from "./instant-guide";
+import { answer, answerNamed, markFound } from "./instant-guide";
 
 export type ToolLog = (text: string) => void;
 
@@ -103,6 +106,26 @@ function oneItem(x: SetItem) {
   };
 }
 
+const secretsNear = (ids: readonly string[], lng: number, lat: number) =>
+  ids.slice(0, 5).map((id) => {
+    const l = locationById(id)!;
+    return { id, name: l.name, distance: isPlaced(l) ? formatDistance(haversineM([lng, lat], [l.lng, l.lat])) : null };
+  });
+
+const namedBrief = (p: NamedPlace) => ({ name: p.name, kind: kindWord(p.kind, 1), where: gameAddress(p), ...(p.inside ? { can_go_in: true } : {}) });
+
+/** A shop, bar, hotel or building that has a name in the game but no secret of its own. */
+const namedFull = (p: NamedPlace) => ({
+  found: true,
+  type: "named_place_in_the_game",
+  ...namedBrief(p),
+  sign_says: p.note,
+  can_go_in: p.inside ? true : "not known",
+  based_on: realLine(p) ?? "Nobody has matched it to a real building yet.",
+  about_the_pin: spotLine(p),
+  nearby_secrets: secretsNear(pinsNear([p.lng, p.lat], 1.2), p.lng, p.lat),
+});
+
 const json = (v: unknown) => JSON.stringify(v);
 
 function problem(p: Exclude<Spot, { ok: true }>) {
@@ -132,8 +155,20 @@ export function makeVoiceTools(log: ToolLog) {
       return json({ found: true, ...full(loc) });
     },
 
-    search_map: (params: { query?: string; category?: string; region?: string; confidence?: string; limit?: number }) => {
+    search_map: async (params: { query?: string; category?: string; region?: string; confidence?: string; limit?: number }) => {
       const category = asCategory(params.category);
+      // "Bars" in "Crosstown", "hospital": places, not secrets. The free guide knows which of the two says more.
+      const named = params.query && !category && !params.confidence ? await answerNamed([params.query, params.region && `in ${params.region}`].filter(Boolean).join(" ")) : null;
+      if (named) {
+        log(`🔎 Found ${named.places.length} ${named.places.length === 1 ? "place" : "places"}`);
+        return json({
+          total: named.places.length,
+          type: "named_places_in_the_game",
+          answer: named.text,
+          places: named.places.slice(0, 8).map(namedBrief),
+          secrets_that_mention_it: searchLocations({ query: params.query }).slice(0, 3).map((l) => ({ id: l.id, name: l.name, where: whereIs(l) })),
+        });
+      }
       // "Little Cuba" is a place, not a region: look around it instead of searching everywhere.
       const place = params.region ? placeByName(params.region) : undefined;
       const region = params.region && (!place || place.type === "region" || place.type === "county" || resolveRegion(params.region)?.name === place.name) ? resolveRegion(params.region) : undefined;
@@ -223,6 +258,7 @@ export function makeVoiceTools(log: ToolLog) {
       if (spot.kind === "place") {
         const p = spot.place;
         log(`📍 ${p.name}`);
+        if (p.named) return json(namedFull(p.named));
         const real = realById(p.realId);
         if (real) {
           return json({
@@ -245,13 +281,23 @@ export function makeVoiceTools(log: ToolLog) {
           about: p.about,
           in_real_life: (p.inGame && realTwin(p.name)?.text) || undefined,
           leonida_region: regionById(p.region)?.name ?? null,
-          nearby_pins: p.nearby.slice(0, 5).map((id) => {
-            const l = locationById(id)!;
-            return { id, name: l.name, distance: isPlaced(l) ? formatDistance(haversineM([p.lng, p.lat], [l.lng, l.lat])) : null };
-          }),
+          nearby_pins: secretsNear(p.nearby, p.lng, p.lat),
           note: p.inGame
             ? "A place in the game. Its spot on this map is worked out from written descriptions, so it's approximate."
             : "A real-world spot on the stand-in map; the in-game layout differs.",
+        });
+      }
+      if (spot.kind === "street") {
+        const s = spot.street;
+        log(`🗺️ ${s.name}`);
+        return json({
+          found: true,
+          type: "street_in_the_game",
+          name: s.name,
+          districts: s.areas.map((a) => a.name),
+          named_places_on_it: s.count,
+          some_of_them: (namedPlaces()?.on(s) ?? []).slice(0, 8).map(namedBrief),
+          real_road_it_follows: s.road ?? "not known",
         });
       }
       return json({ found: true, type: "current_view", name: spot.end.name });

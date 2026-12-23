@@ -36,6 +36,7 @@ import { CHECKLIST_PAGE, TROPHY_PAGE, countsToward } from "@/lib/goals";
 import { FEATURES, SITE } from "@/lib/site";
 import ShareButton from "@/components/ShareButton";
 import { shareTextFor } from "@/lib/share";
+import { NamedMatches, NamedResults } from "./NamedPlaces";
 
 const PAGE = 40;
 
@@ -84,13 +85,14 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
   const confidence = useMapStore((s) => s.confidence);
   const query = useMapStore((s) => s.query);
   const list = useMapStore((s) => s.list);
+  const named = useMapStore((s) => s.namedList);
   const hideFound = useMapStore((s) => s.hideFound);
   const highlightIds = useMapStore((s) => s.highlightIds);
   const found = useProgress((s) => s.found);
   const [limit, setLimit] = useState(PAGE);
   const H = headingLevel === 1 ? "h1" : "h2";
 
-  const filtered = !!list || categories.length > 0 || confidence !== "all" || query.trim() !== "";
+  const filtered = !!list || !!named || categories.length > 0 || confidence !== "all" || query.trim() !== "";
   const results = useMemo(() => {
     const all = list ? list.ids.map((id) => locationById(id)).filter((l): l is MapLocation => !!l) : filtered ? searchLocations({ query, categories, confidence }) : newest(8);
     return hideFound ? all.filter((l) => !found.has(l.id)) : all;
@@ -104,7 +106,7 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
     }
     return c;
   }, [found]);
-  const title = list?.title ?? (query.trim() ? `“${query.trim()}”` : categories.length === 1 ? CATEGORIES[categories[0]].plural : "Matching finds");
+  const title = named?.title ?? list?.title ?? (query.trim() ? `“${query.trim()}”` : categories.length === 1 ? CATEGORIES[categories[0]].plural : "Matching finds");
 
   return (
     <div className="map-panel__inner">
@@ -141,7 +143,7 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
         {filtered && (
           <div className="results-head">
             <h2 className="results-head__title">
-              {title} <span>{results.length}</span>
+              {title} <span>{named ? named.places.length : results.length}</span>
             </h2>
             <button type="button" className="text-btn" onClick={() => mapStore.resetFilters()}>
               Clear
@@ -149,7 +151,9 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
           </div>
         )}
 
-        {!list && (
+        {!list && !named && query.trim() && <NamedMatches key={query.trim()} query={query} />}
+
+        {!list && !named && (
           <>
             <div className="cat-grid" role="group" aria-label="Filter by type">
               {(Object.keys(CATEGORIES) as CategoryId[])
@@ -223,20 +227,24 @@ function ListView({ headingLevel }: { headingLevel: 1 | 2 }) {
 
         {list && list.ids.filter((id) => !found.has(id)).length > 1 && <HuntThese ids={results.filter(isPlaced).map((l) => l.id)} />}
 
-        <ul className="result-list">
-          {results.slice(0, limit).map((l) => (
-            <ResultRow key={l.id} loc={l} highlighted={highlightIds.includes(l.id)} found={found.has(l.id)} />
-          ))}
-        </ul>
-        {results.length > limit && (
+        {named ? (
+          <NamedResults key={named.title} />
+        ) : (
+          <ul className="result-list">
+            {results.slice(0, limit).map((l) => (
+              <ResultRow key={l.id} loc={l} highlighted={highlightIds.includes(l.id)} found={found.has(l.id)} />
+            ))}
+          </ul>
+        )}
+        {!named && results.length > limit && (
           <button type="button" className="btn btn--ghost btn--sm btn--block" onClick={() => setLimit(limit + PAGE)}>
             Show {Math.min(PAGE, results.length - limit)} more
           </button>
         )}
 
-        {results.length === 0 && (
+        {!named && results.length === 0 && (
           <p className="empty">
-            {hideFound && filtered ? "You've found everything here. " : "Nothing matches that. "}
+            {hideFound && filtered ? "You've found everything here. " : "No finds match that. "}
             <button
               type="button"
               className="text-btn"

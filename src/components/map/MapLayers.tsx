@@ -15,6 +15,7 @@ export default function MapLayers() {
   const [wantsExtra, setWantsExtra] = useState(false);
   const look = useMapStore((s) => s.look);
   const names = useMapStore((s) => s.names);
+  const named = useMapStore((s) => s.named);
   const real = useMapStore((s) => s.real);
   const hideFound = useMapStore((s) => s.hideFound);
   const anyFound = useProgress((s) => s.found.size > 0);
@@ -75,6 +76,11 @@ export default function MapLayers() {
             <input type="checkbox" checked={names} onChange={(e) => mapStore.setNames(e.target.checked)} />
             <span>In-game place names</span>
           </label>
+          <label className="switch">
+            <input type="checkbox" checked={named} onChange={(e) => mapStore.setNamed(e.target.checked)} />
+            <span>Shops, bars and buildings</span>
+          </label>
+          {named && <p className="layers__note">Zoom in to see them, with the game&apos;s street names. Rings are places, filled dots are finds.</p>}
           <label className="switch">
             <input type="checkbox" checked={real} onChange={(e) => mapStore.setReal(e.target.checked)} />
             <span>Real-life locations</span>

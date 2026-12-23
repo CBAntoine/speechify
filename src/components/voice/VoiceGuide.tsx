@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { mapStore, useMapStore } from "@/lib/map-store";
+import { loadNamedPlaces } from "@/lib/named-places";
 import { CREW_PASS, FEATURES, SITE } from "@/lib/site";
 import { canListen, canSpeak, hush, listen, say, speechPulse, unlockSpeech, warmVoices, type ListenError } from "@/lib/speech";
 import { answer, bestHearing, startChips, type Answer } from "./instant-guide";
@@ -110,6 +111,11 @@ export default function VoiceGuide() {
       hush();
     };
   }, []);
+
+  // Most questions can be about a shop, so have the list ready by the time one is asked.
+  useEffect(() => {
+    if (open) void loadNamedPlaces();
+  }, [open]);
 
   // Dev only: lets automated checks drive the same handlers the live agent calls.
   useEffect(() => {

@@ -9,6 +9,9 @@ import { createBrain, type GuideContext, type Plan, type Reply } from "@/lib/gui
 import { huntLimit } from "@/lib/crew-client";
 import { GOALS } from "@/lib/goals";
 import { mapStore, type RouteState } from "@/lib/map-store";
+import type { NamedPlace } from "@/lib/gazetteer.ts";
+import { namedFocus, namedPlaces, namedSoon, showStreet } from "@/lib/named-places";
+import { namedKey } from "@/lib/place-talk.ts";
 import { progress } from "@/lib/progress";
 import { REAL_PAGE, REAL_PLACES, realById, realFocus } from "@/lib/real-life";
 import { SITE } from "@/lib/site";
@@ -25,6 +28,7 @@ const brain = createBrain({
   categories: CATEGORIES,
   real: REAL_PLACES,
   goals: GOALS,
+  named: namedPlaces,
 });
 
 export interface Answer {
@@ -43,10 +47,14 @@ let memory: Omit<GuideContext, "found" | "center" | "zoom" | "maxStops"> = {};
 function context(): GuideContext {
   const s = mapStore.get();
   const view = mapStore.view();
+  const namedI = s.place?.named?.i ?? null;
+  // A shop that's open now is what "it" means, not the find they had open before.
+  const last = namedI == null ? memory : { ...memory, pinId: null, item: null };
   return {
-    ...memory,
-    pinId: s.selectedId ?? memory.pinId,
-    item: s.selectedId ? s.selectedItem : memory.item,
+    ...last,
+    namedI,
+    pinId: s.selectedId ?? last.pinId,
+    item: s.selectedId ? s.selectedItem : last.item,
     regionId: s.selectedRegion ?? memory.regionId,
     found: progress.get().found,
     center: view.center,
@@ -72,7 +80,20 @@ export function bestHearing(alternatives: string[]): string {
   return useful ?? alternatives[0] ?? "";
 }
 
-export const answer = (question: string): Promise<Answer> => run(brain.understand(question, context()));
+export async function answer(question: string): Promise<Answer> {
+  // The shops and buildings load with the panel. On a slow line the guide answers without them.
+  await namedSoon(2500);
+  return run(brain.understand(question, context()));
+}
+
+/** The answer, when it's shops, buildings or a street the question is after. Null, and nothing moves, when a find or a tip says more. */
+export async function answerNamed(question: string): Promise<{ text: string; places: NamedPlace[] } | null> {
+  const g = await namedSoon(4000);
+  const plan = g && brain.understand(question, context());
+  if (!plan || (plan.act.type !== "named" && plan.act.type !== "nameds")) return null;
+  const places = plan.act.type === "named" ? [g.places[plan.act.i]] : plan.act.ids.map((i) => g.places[i]);
+  return { text: (await run(plan)).text, places };
+}
 
 /** Tick off (or put back) a find by id, item key or name; no name means what's open. */
 export const markFound = (name: string, opts: { value: boolean; whole?: boolean }): Promise<Answer> => run(brain.foundPlan(name, context(), opts));
@@ -167,6 +188,25 @@ async function carryOut({ act, reply }: Plan): Promise<Done> {
       await drawHunt(act.ids);
       return { reply, did: `Hunt ready: ${act.ids.length} stops` };
 
+    case "named": {
+      const p = namedPlaces()?.places[act.i];
+      if (!p) return { reply };
+      if (mapStore.get().place?.named?.i !== p.i) mapStore.focusPlace(namedFocus(p));
+      return { reply, did: `Showing ${p.name}` };
+    }
+
+    case "nameds": {
+      const g = namedPlaces();
+      if (!g) return { reply };
+      const road = act.street ? g.streetByKey(act.street) : null;
+      if (road && !act.ids.length) {
+        showStreet(road);
+        return { reply, did: `Showing ${road.name}` };
+      }
+      mapStore.showNamed({ title: act.title, places: act.ids.map((i) => g.places[i]), street: road ?? undefined });
+      return { reply, did: `${act.ids.length} on the map` };
+    }
+
     case "real": {
       const p = realById(act.id);
       mapStore.showReal(p && realFocus(p));
@@ -199,9 +239,18 @@ async function goToPlace(query: string): Promise<Done> {
     memory = { ...memory, pinId: spot.item.loc.id, item: spot.item.i };
     return { reply: brain.itemPlan(spot.item, context()).reply, did: `Showing ${spot.end.name}` };
   }
+  if (spot.kind === "street") {
+    const plan = brain.understand(`what's on ${spot.street.name}`, context());
+    return { reply: plan.reply, did: `${spot.street.count} on the map` };
+  }
   if (spot.kind !== "place") return { reply: { text: `Here's ${spot.end.name}.` }, did: `Flying to ${spot.end.name}` };
 
   const p = spot.place;
+  const shop = p.named && brain.entryPlan(namedKey(p.named), context());
+  if (shop) {
+    memory = { ...memory, pinId: null, item: null };
+    return { reply: shop.reply, did: `Showing ${p.name}` };
+  }
   memory = { ...memory, pinId: null, item: null, regionId: p.region, list: p.nearby.slice(0, 8), listPos: -1 };
   const region = regionById(p.region);
   const near = p.nearby

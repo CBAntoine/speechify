@@ -4,6 +4,8 @@ import { REAL_CONFIDENCE, REAL_PAGE, googleUrl, realTwin, realTwinOf } from "@/l
 import { codesOf } from "@/lib/set-items.ts";
 import type { MapLocation, RealPlace, Region } from "@/lib/types";
 import type { PlaceFocus, RouteEnd } from "@/lib/map-store";
+import { kindWord, realLine as basedOn, realUrl, spotLine, type NamedPlace } from "@/lib/gazetteer.ts";
+import { kindColor, kindInfo } from "@/lib/place-kinds.ts";
 
 /** Popup markup is built from our data and geocoder answers: escape everything. */
 export const esc = (s: string | number | null | undefined) =>
@@ -124,6 +126,38 @@ export function placePopup(place: PlaceFocus, opts: { narrow: boolean; from?: Ro
   }
   ${place.inGame ? `${realLine(realTwin(place.name)) || '<p class="pop__note">Shown at its stand-in spot on the real Florida map.</p>'}` : ""}
   <div class="pop__actions">${all.length > nearby.length ? `<button type="button" class="pop__btn pop__btn--primary" data-act="all-near">Show all ${all.length}</button>` : ""}${routeButton(opts.from, place)}</div>
+</div>`;
+}
+
+/** A shop, bar, hotel or building with a name in the game: what it is, where it stands, and what it's modelled on. */
+export function namedPopup(place: PlaceFocus, p: NamedPlace, opts: { narrow: boolean; from?: RouteEnd | null }) {
+  const info = kindInfo(p.kind);
+  const twin = basedOn(p);
+  const url = realUrl(p);
+  const close = place.nearby
+    .map((id) => locationById(id))
+    .filter((l): l is MapLocation & { lng: number; lat: number } => !!l && !l.spoiler && l.lng != null && l.lat != null)
+    .slice(0, opts.narrow ? 1 : 3);
+  const where = [
+    p.within ? esc(p.within) : "",
+    p.street ? `<button type="button" class="pop__link" data-act="street">${esc(p.street)}</button>` : "",
+    p.area ? `<button type="button" class="pop__link" data-act="area" data-id="${esc(p.area.id)}">${esc(p.area.name)}</button>` : "",
+  ].filter(Boolean);
+  return `<div class="pop${opts.narrow ? " pop--narrow" : ""}" style="--c:${kindColor(p.kind)}">
+  <div class="pop__meta"><span class="pop__cat">${esc(p.kind === "place" ? "In the game" : info.one)}</span>${p.inside ? '<span class="pop__conf" style="--cc:#5cffb0">You can go in</span>' : ""}</div>
+  <h3 class="pop__title">${esc(p.name)}</h3>
+  ${p.note ? `<p class="pop__text">${esc(p.note)}</p>` : ""}
+  ${where.length ? `<p class="pop__where">${where.join(", ")}</p>` : ""}
+  ${twin ? `<p class="pop__set">${esc(twin)}</p>` : ""}
+  ${
+    close.length
+      ? `<p class="pop__sub">Secrets close by</p><ul class="pop__list">${close
+          .map((l) => `<li><button type="button" class="pop__link" data-act="pin" data-id="${esc(l.id)}">${esc(l.name)}</button><span>${formatDistance(haversineM([p.lng, p.lat], [l.lng, l.lat]))}</span></li>`)
+          .join("")}</ul>`
+      : ""
+  }
+  <p class="pop__note">${esc(spotLine(p))} <a href="/about#places">Place data: gtadb.org</a></p>
+  <div class="pop__actions">${p.kind === "place" || p.kind === "nature" ? "" : `<button type="button" class="pop__btn pop__btn--primary" data-act="kind">More ${esc(kindWord(p.kind, 2))}</button>`}${url ? `<a class="pop__btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">The real one</a>` : ""}${routeButton(opts.from, place)}</div>
 </div>`;
 }
 

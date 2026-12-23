@@ -435,6 +435,54 @@
   filter: saturate(0.3);
   opacity: 0.7;
 }
+/* Shops, bars and buildings: a ring, as on the map. Finds have an icon. */
+.named {
+  margin-bottom: 14px;
+}
+.named .result,
+.named__note + .result-list .result {
+  padding: 8px;
+}
+.named > .text-btn {
+  margin: 2px 8px 0;
+}
+.named__note {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.named__note a {
+  color: var(--text-2);
+}
+.ring {
+
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 11px;
+  border-radius: 50%;
+  border: 3px solid var(--cc);
+}
+.ring--all {
+  background: var(--cc);
+  border-color: #fff;
+}
+.ring--street {
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: #ffe2a8;
+}
+.result__in {
+  color: #5cffb0;
+  white-space: nowrap;
+}
+.pop__where {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
 .progress-card,
 .plan-hunt,
 .hunt-card {

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { CategoryId, Confidence, RegionId } from "./types";
+import type { GameStreet, NamedPlace } from "./gazetteer.ts";
 import type { LngLat, RouteResult } from "./geo-utils";
 
 export type FlyRequest =
@@ -11,6 +12,7 @@ export type FlyRequest =
   | { kind: "home"; nonce: number }
   | { kind: "place"; nonce: number }
   | { kind: "route"; nonce: number }
+  | { kind: "named"; nonce: number }
   | { kind: "point"; center: LngLat; zoom: number; popup?: boolean; nonce: number };
 
 /** A spot that isn't a pin: a real-world street, landmark or neighbourhood. */
@@ -29,12 +31,22 @@ export interface PlaceFocus {
   inGame?: boolean;
   /** Set for a real place the game borrows (see data/real-life.json). */
   realId?: string;
+  /** Set for a shop, bar, hotel or building with a name in the game. */
+  named?: NamedPlace;
 }
 
 /** An exact set of pins to show, in order: a voice answer or a saved search. */
 export interface PinList {
   title: string;
   ids: string[];
+}
+
+/** Shops, bars and buildings shown together: "Gas stations in Crosstown", or everything on one street. */
+export interface NamedList {
+  title: string;
+  places: readonly NamedPlace[];
+  /** Drawn along its road, when it follows one on this map. */
+  street?: GameStreet;
 }
 
 export interface RouteEnd {
@@ -73,6 +85,8 @@ export interface MapState {
   highlightIds: string[];
   /** When set, the map and the panel show exactly these pins. */
   list: PinList | null;
+  /** The same for shops, bars and buildings. The finds step aside while it's open. */
+  namedList: NamedList | null;
   /** Leave out what's already ticked off. */
   hideFound: boolean;
   fly: FlyRequest | null;
@@ -91,6 +105,8 @@ export interface MapState {
   look: LookId;
   /** In-game place names on the map. */
   names: boolean;
+  /** Every shop, bar, hotel and building with a name, once you're close enough to read them. */
+  named: boolean;
   /** The real places behind the game's, drawn where they really are. */
   real: boolean;
   /** One-off camera commands from the zoom buttons and compass. */
@@ -106,6 +122,7 @@ const initial: MapState = {
   query: "",
   highlightIds: [],
   list: null,
+  namedList: null,
   hideFound: false,
   fly: null,
   picking: false,
@@ -118,6 +135,7 @@ const initial: MapState = {
   popupNonce: 0,
   look: "night",
   names: true,
+  named: true,
   real: false,
   nudge: null,
 };
@@ -194,14 +212,20 @@ export const mapStore = {
   back() {
     set({ selectedId: null, selectedItem: null, selectedRegion: null, place: null });
   },
-  focusPlace(place: PlaceFocus, opts: { fly?: boolean } = {}) {
+  /** `zoom`: how close to look at it. Without one the map picks what suits the place. */
+  focusPlace(place: PlaceFocus, opts: { fly?: boolean; zoom?: number } = {}) {
     set({
       place,
       selectedId: null,
       selectedItem: null,
       selectedRegion: null,
       popupNonce: ++nonce,
-      fly: opts.fly !== false ? { kind: "place", nonce: ++nonce } : state.fly,
+      fly:
+        opts.zoom != null
+          ? { kind: "point", center: [place.lng, place.lat], zoom: opts.zoom, popup: true, nonce: ++nonce }
+          : opts.fly !== false
+            ? { kind: "place", nonce: ++nonce }
+            : state.fly,
     });
   },
   flyTo(center: LngLat, zoom: number) {
@@ -222,18 +246,19 @@ export const mapStore = {
   },
   toggleCategory(id: CategoryId) {
     const has = state.categories.includes(id);
-    set({ categories: has ? state.categories.filter((c) => c !== id) : [...state.categories, id], list: null });
+    set({ categories: has ? state.categories.filter((c) => c !== id) : [...state.categories, id], list: null, namedList: null });
   },
   setFilters(patch: Partial<Pick<MapState, "categories" | "confidence" | "query">>) {
-    set({ ...patch, list: null });
+    set({ ...patch, list: null, namedList: null });
   },
   resetFilters() {
-    set({ categories: [], confidence: "all", query: "", highlightIds: [], list: null });
+    set({ categories: [], confidence: "all", query: "", highlightIds: [], list: null, namedList: null });
   },
   /** Show exactly these pins, in this order, and frame them. */
   showList(list: PinList, opts: { fit?: boolean } = {}) {
     set({
       list,
+      namedList: null,
       categories: [],
       confidence: "all",
       query: "",
@@ -243,6 +268,22 @@ export const mapStore = {
       selectedRegion: null,
       place: null,
       fly: opts.fit !== false && list.ids.length ? { kind: "fit", ids: list.ids, nonce: ++nonce } : state.fly,
+    });
+  },
+  /** Show exactly these shops, bars or buildings, and frame them. */
+  showNamed(namedList: NamedList) {
+    set({
+      namedList,
+      list: null,
+      categories: [],
+      confidence: "all",
+      query: "",
+      highlightIds: [],
+      selectedId: null,
+      selectedItem: null,
+      selectedRegion: null,
+      place: null,
+      fly: { kind: "named", nonce: ++nonce },
     });
   },
   setHideFound(hideFound: boolean) {
@@ -279,6 +320,10 @@ export const mapStore = {
     set({ names });
     remember("g6_names", names ? "1" : "0");
   },
+  setNamed(named: boolean) {
+    set({ named });
+    remember("g6_named", named ? "1" : "0");
+  },
   setReal(real: boolean) {
     set({ real });
     remember("g6_real", real ? "1" : "0");
@@ -291,7 +336,7 @@ export const mapStore = {
   /** Bring back this browser's map settings. Called once the page is up. */
   restoreSettings() {
     const look = recall("g6_look") as LookId | null;
-    set({ look: LOOKS.some((l) => l.id === look) ? look! : "night", names: recall("g6_names") !== "0", real: state.real || recall("g6_real") === "1" });
+    set({ look: LOOKS.some((l) => l.id === look) ? look! : "night", names: recall("g6_names") !== "0", named: recall("g6_named") !== "0", real: state.real || recall("g6_real") === "1" });
   },
   startPicking() {
     set({ picking: true, picked: null, sheetOpen: false });

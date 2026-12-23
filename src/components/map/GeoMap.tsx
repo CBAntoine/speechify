@@ -23,10 +23,13 @@ import {
   buildStyle,
   removeStreetLayers,
 } from "./map-style";
+import { NAMED_LAYERS, NAMED_PICK_LAYERS, NAMED_ZOOM, addNamedPicks, addNamedPlaces, showNamedPicks } from "./named-layers";
 import { clusterElement, paintCluster, pinElement, pointElement, stopElement, paintRegion, regionElement } from "./pins";
-import { itemPopup, locationPopup, placePopup, realPopup, regionPopup } from "./popups";
+import { itemPopup, locationPopup, namedPopup, placePopup, realPopup, regionPopup } from "./popups";
 import { realById, realFocus } from "@/lib/real-life";
 import { bboxOf } from "@/lib/geo-utils";
+import { kindInfo } from "@/lib/place-kinds.ts";
+import { loadNamedPlaces, namedFocus, namedPlaces, showStreet } from "@/lib/named-places";
 import { drawRoute, gamePlaceFocus, previousFocus, trackFocus } from "@/lib/spots";
 import { sharePage, shareTextFor } from "@/lib/share";
 
@@ -112,6 +115,7 @@ type Placed = MapLocation & { lng: number; lat: number };
 
 /** What the filters, the current list and "hide what I've found" leave to show. */
 function visibleFinds(s: MapState, found: ReadonlySet<string>): MapLocation[] {
+  if (s.namedList) return []; // "gas stations in Crosstown" has the map to itself
   const all = s.list
     ? s.list.ids.map((id) => locationById(id)).filter((l): l is MapLocation => !!l)
     : searchLocations({ query: s.query, categories: s.categories, confidence: s.confidence });
@@ -364,6 +368,7 @@ export default function GeoMap({ editMode = false }: Props) {
         addItemDots(map);
         addGameNames(map);
         addRealPlaces(map);
+        addNamedPicks(map);
 
         // Route line (cyan → pink), drawn under street labels so names stay readable.
         map.addSource("route", { type: "geojson", data: EMPTY, lineMetrics: true });
@@ -474,6 +479,10 @@ export default function GeoMap({ editMode = false }: Props) {
         }
         paintItems();
 
+        const realAt = (point: { x: number; y: number }) => map.queryRenderedFeatures([point.x, point.y], { layers: REAL_LAYERS })[0];
+        /** A district's or a real place's name. */
+        const placeAt = (point: { x: number; y: number }) => map.queryRenderedFeatures([point.x, point.y], { layers: [...GAME_NAME_LAYERS, ...REAL_LAYERS].filter((l) => map.getLayer(l)) })[0];
+
         // Dots open that one item.
         const dotAt = (point: { x: number; y: number }) =>
           map.queryRenderedFeatures(
@@ -496,8 +505,38 @@ export default function GeoMap({ editMode = false }: Props) {
           if (!mapStore.get().picking && !editMode) map.getCanvas().style.cursor = hoverRegion ? "pointer" : "";
         });
 
+        // Shops, bars and buildings: the one closest to the tap, unless a find is there too.
+        const namedAt = (point: { x: number; y: number }) => {
+          const near = map.queryRenderedFeatures(
+            [
+              [point.x - 7, point.y - 7],
+              [point.x + 7, point.y + 7],
+            ],
+            { layers: [...NAMED_PICK_LAYERS, ...NAMED_LAYERS].filter((l) => map.getLayer(l)) },
+          );
+          const away = (f: (typeof near)[number]) => {
+            if (f.geometry.type !== "Point") return 99;
+            const at = map.project(f.geometry.coordinates as [number, number]);
+            return Math.hypot(at.x - point.x, at.y - point.y);
+          };
+          // A street's name counts when no shop is there.
+          return near.sort((a, b) => Number(a.source === "game-streets") - Number(b.source === "game-streets") || away(a) - away(b))[0];
+        };
+        map.on("click", (e) => {
+          if (mapStore.get().picking || editMode || dotAt(e.point) || placeAt(e.point)) return;
+          const hit = namedAt(e.point);
+          const g = namedPlaces();
+          if (!hit || !g) return;
+          const i = Number(hit.properties.i);
+          if (hit.source === "game-streets") showStreet(g.streets[i]);
+          else mapStore.focusPlace(namedFocus(g.places[i]), { zoom: Math.max(map.getZoom(), 13) });
+        });
+        map.on("mousemove", (e) => {
+          if (map.getZoom() <= REGION_CLICK_MAX_ZOOM || mapStore.get().picking || editMode) return;
+          map.getCanvas().style.cursor = dotAt(e.point) || placeAt(e.point) || namedAt(e.point) ? "pointer" : "";
+        });
+
         // Place names open that place: the game's, and the real ones behind them (drawn on top).
-        const realAt = (point: { x: number; y: number }) => map.queryRenderedFeatures([point.x, point.y], { layers: REAL_LAYERS })[0];
         for (const layer of [...GAME_NAME_LAYERS, ...REAL_LAYERS]) {
           const isReal = REAL_LAYERS.includes(layer);
           map.on("click", layer, (e) => {
@@ -549,7 +588,7 @@ export default function GeoMap({ editMode = false }: Props) {
           const id = e.features?.[0]?.id as (typeof REGIONS)[number]["id"] | undefined;
           const clickedAt = performance.now();
           if (!id || clickedAt - zoomedAt < 400 || clickedAt - doubleTapAt < 800) return;
-          if (dotAt(e.point) || map.queryRenderedFeatures(e.point, { layers: [...GAME_NAME_LAYERS, ...REAL_LAYERS].filter((l) => map.getLayer(l)) }).length) return; // a dot or a place name took it
+          if (dotAt(e.point) || placeAt(e.point) || namedAt(e.point)) return; // a dot or a place name took it
           window.clearTimeout(regionClick);
           regionClick = window.setTimeout(() => {
             if (zoomedAt < clickedAt && doubleTapAt < clickedAt) mapStore.selectRegion(id);
@@ -582,8 +621,23 @@ export default function GeoMap({ editMode = false }: Props) {
         if (narrow) container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
 
         apply(mapStore.get());
+        wantNamed();
         setReady(true);
       });
+
+      /** Shops, bars and buildings wait until somebody is close enough to read them: it's a big list. */
+      const wantNamed = () => {
+        if (!mapStore.get().named || map.getZoom() < NAMED_ZOOM - 1.2 || !map.getLayer("items-dot") || map.getSource("named")) return;
+        void loadNamedPlaces().then((g) => {
+          if (disposed || !g) return;
+          addNamedPlaces(map, g);
+          paintNamed(mapStore.get());
+        });
+      };
+      const paintNamed = (s: MapState) => {
+        // A list that was asked for has the map to itself.
+        for (const id of NAMED_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", s.named && !(s.namedList && !/street|corner/.test(id)) ? "visible" : "none");
+      };
 
       // absolutePadding: use this padding instead of adding it to what the last flyTo left on the map.
       // Added together they can exceed the screen, and then the map doesn't move at all.
@@ -648,6 +702,12 @@ export default function GeoMap({ editMode = false }: Props) {
           }
           return;
         }
+        if (req.kind === "named") {
+          const list = mapStore.get().namedList;
+          const pts = [...(list?.places ?? []), ...(list?.street?.lines ?? []).flat().map(([lng, lat]) => ({ lng, lat }))];
+          if (pts.length) map.fitBounds(boundsOf(pts, 0.0015), { ...fitOptions(), maxZoom: streetsOn ? 15.5 : 11 });
+          return;
+        }
         if (req.kind === "route") {
           const r = mapStore.get().route;
           if (!r) return;
@@ -704,6 +764,7 @@ export default function GeoMap({ editMode = false }: Props) {
           prev!.confidence !== s.confidence ||
           prev!.query !== s.query ||
           prev!.list !== s.list ||
+          prev!.namedList !== s.namedList ||
           prev!.hideFound !== s.hideFound ||
           prev!.highlightIds !== s.highlightIds
         ) {
@@ -722,6 +783,11 @@ export default function GeoMap({ editMode = false }: Props) {
         }
         if (!prev || prev.names !== s.names) {
           for (const id of GAME_NAME_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", s.names ? "visible" : "none");
+        }
+        if (!prev || prev.named !== s.named || prev.namedList !== s.namedList) {
+          if (!prev || prev.namedList !== s.namedList) showNamedPicks(map, s.namedList);
+          paintNamed(s);
+          wantNamed();
         }
         if (!prev || prev.real !== s.real) {
           for (const id of REAL_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", s.real ? "visible" : "none");
@@ -857,7 +923,7 @@ export default function GeoMap({ editMode = false }: Props) {
           at = [s.place.lng, s.place.lat];
           const real = realById(s.place.realId);
           const opts = { narrow: container.clientWidth < 700, from: previousFocus() };
-          html = real ? realPopup(real, opts) : placePopup(s.place, opts);
+          html = real ? realPopup(real, opts) : s.place.named ? namedPopup(s.place, s.place.named, opts) : placePopup(s.place, opts);
         } else if (s.selectedRegion) {
           const r = regionById(s.selectedRegion);
           if (r) {
@@ -900,6 +966,19 @@ export default function GeoMap({ editMode = false }: Props) {
           else if (act === "real") {
             const real = realById(btn.dataset.id);
             if (real) mapStore.showReal(realFocus(real));
+          }
+          else if (act === "kind" && s.place?.named) {
+            const p = s.place.named;
+            const more = namedPlaces()?.of([p.kind], { near: [p.lng, p.lat] }).slice(0, 12);
+            if (more) mapStore.showNamed({ title: `${kindInfo(p.kind).many} near ${p.name}`, places: more });
+          }
+          else if (act === "street" && s.place?.named?.street) {
+            const street = namedPlaces()?.street(s.place.named.street, s.place.named.area);
+            if (street) showStreet(street);
+          }
+          else if (act === "area") {
+            const area = placeById(btn.dataset.id);
+            if (area) mapStore.focusPlace(gamePlaceFocus(area));
           }
           else if (act === "found" && loc) progress.toggle(foundKey(mapStore.get()) ?? loc.id);
           else if (act === "reveal") btn.closest(".pop")?.classList.remove("is-hiding");
@@ -951,6 +1030,7 @@ export default function GeoMap({ editMode = false }: Props) {
       map.on("moveend", () => {
         const c = map.getCenter();
         mapStore.setView({ center: [c.lng, c.lat], zoom: map.getZoom() });
+        wantNamed();
       });
       // Compass needle follows rotation and tilt (once per frame at most).
       let cameraFrame = 0;

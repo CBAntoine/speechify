@@ -188,6 +188,19 @@ export class Ground {
     return this.#closest(p, metres, (t) => t.streets);
   }
 
+  /** Every piece of the streets that `wanted(key)` picks, as [lng, lat] lines, within `metres` of `p`. */
+  async linesNamed(wanted, p, metres) {
+    const out = [];
+    for (const [tx, ty] of this.#around(p, metres)) {
+      for (const { key, line } of (await this.tile(tx, ty)).named) {
+        if (!wanted(key)) continue;
+        const points = line.map(({ x, y }) => [lngOf(x + tx), latOf(y + ty)]);
+        if (points.some((q) => metresBetween(p, q) <= metres)) out.push(points);
+      }
+    }
+    return out;
+  }
+
   /** Nearest point of the street with this name, if there is one within `metres`. */
   nearestNamed(name, p, metres = 2500) {
     const key = streetKey(name);
