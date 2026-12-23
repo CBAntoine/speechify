@@ -590,6 +590,23 @@ test("keeps where, when and how much apart", () => {
   assert.equal(said("how much is the tour and is food included"), "It's $35, and $15 for children. No, but we stop for coffee.");
 });
 
+test("knows a part of town from the addresses that share it", () => {
+  const at = (id, name, address, lng, tags = []) => ({ id, name, address, kind: tags.includes("parking") ? "help" : "sight", line: `This is ${name}.`, tags, lng, lat: 45 });
+  const g = createTourGuide({
+    town: "Millbrook",
+    places: [at("mill", "Old Mill", "1 River Road, Northside", -75.01), at("p1", "Mill Garage", "9 Water Lane, Northside", -75.011, ["parking"]), at("fort", "Hill Fort", "2 Castle Hill, Old Town", -75.06), at("p2", "Castle Garage", "5 Gate Street, Old Town", -75.061, ["parking"])],
+    stops: ["mill", "fort"],
+  });
+  assert.deepEqual(g.answer("where can I park in Old Town").ids, ["p2"]);
+  assert.match(g.answer("what's in Northside?").text, /2 places in Northside: Old Mill and Mill Garage/);
+  const also = createTourGuide({ town: "Millbrook", places: [at("mill", "Old Mill", "1 River Road, Northside", -75.01), { ...at("fort", "Hill Fort", "Hill Fort at Castle Hill, Old Town", -75.06), says: ["Old Town"] }, at("inn", "Gate Inn", "5 Gate Street, Old Town", -75.061)] });
+  assert.match(also.answer("what's in the Old Town").text, /2 places in Old Town/, "all of it, though one place goes by that name");
+  assert.equal(also.answer("how do I get to Old Town from the mill").ids.at(-1), "fort");
+  const going = { at: "mill", walk: ["mill", "fort"], stop: 0 };
+  for (const q of ["where to now?", "what now", "where next"]) assert.match(g.answer(q, going).text, /^Stop 2 of 2/, q);
+  for (const q of ["what am I looking at?", "what's that?"]) assert.match(g.answer(q, going).text, /This is Old Mill/, q);
+});
+
 test("tells what to bring from what's banned, and a rule from a place", () => {
   const g = createTourGuide({ ...map, answers: [{ ask: ["What should I bring?"], say: "Water and a hat." }, { ask: ["What can't I bring?"], say: "No glass." }, { ask: ["Can I drink on the beach?"], say: "No alcohol on the beach." }] });
   for (const q of ["what should we wear", "do I need to bring anything", "what to pack"]) assert.equal(g.answer(q).text, "Water and a hat.", q);
@@ -599,9 +616,59 @@ test("tells what to bring from what's banned, and a rule from a place", () => {
   assert.match(g.answer("take me to the beach").text, /Lummus Park is about/);
 });
 
+test("knows where the tour goes, when it leaves and who can come", () => {
+  const g = createTourGuide({ ...map, answers: [{ ask: ["Where does the tour go?"], say: "Four parts of town." }, { ask: ["When does the tour start?"], say: "At 1 pm and 7 pm." }, { ask: ["Is it OK for children?"], say: "Adults only, sorry." }] });
+  for (const q of ["what do we see?", "what did we see on the tour", "what are the stops", "which stops are on the tour", "where are we going"]) assert.equal(g.answer(q).text, "Four parts of town.", q);
+  for (const q of ["what time does it leave", "when does the bus depart", "departure times"]) assert.equal(g.answer(q).text, "At 1 pm and 7 pm.", q);
+  for (const q of ["can my son come, he's 12", "are teenagers allowed"]) assert.equal(g.answer(q).text, "Adults only, sorry.", q);
+  assert.doesNotMatch(g.answer("where can I leave my bags").text, /1 pm/);
+  assert.match(g.answer("where can I take the kids").text, /places for kids/, "after places, not permission");
+  assert.doesNotMatch(g.answer("somewhere to eat before the tour").text, /Here's a walk/, "not asking for a plan");
+});
+
+test("understands pick-ups, breakdowns and the game a tour is about", () => {
+  const g = createTourGuide({
+    ...map,
+    answers: [
+      { ask: ["Do you pick us up?", "Our hotel has no driveway"], say: "At your hotel, if it has a driveway." },
+      { ask: ["What if I break down?"], say: "Call the office." },
+      { ask: ["Do I need to know the game?"], say: "No, not at all." },
+      { ask: ["When's the best time to go?"], say: "At dusk." },
+      { ask: ["Can my friend ride too?"], say: "Only as a passenger." },
+      { ask: ["How many miles are included?"], say: "200 a day." },
+      { ask: ["How many miles is the route?"], say: "62." },
+    ],
+  });
+  for (const q of ["do you pick us up at the airport", "is there a hotel pick-up", "we don't have a driveway at the hotel"]) assert.match(g.answer(q).text, /^At your hotel/, q);
+  for (const q of ["my bike broke down", "we've had a breakdown"]) assert.equal(g.answer(q).text, "Call the office.", q);
+  for (const q of ["I've never played GTA", "what if I don't play video games", "do we have to know the game"]) assert.equal(g.answer(q).text, "No, not at all.", q);
+  for (const q of ["when should we go", "what's the best time"]) assert.equal(g.answer(q).text, "At dusk.", q);
+  assert.equal(g.answer("can my wife ride the bike").text, "Only as a passenger.");
+  const either = g.answer("how many miles");
+  assert.equal(either.text, 'Do you mean "How many miles are included?" or "How many miles is the route?"');
+  assert.deepEqual(either.chips, ["How many miles are included?", "How many miles is the route?"], "one tap away");
+  assert.match(g.answer("is it air conditioned").text, /won't guess/, "not the open-air mall");
+});
+
+test("starts the owner's tour, even with a stop called the start", () => {
+  const g = createTourGuide({ ...map, stops: ["art-deco-center", "lummus-park", "south-pointe-pier"], places: map.places.map((p) => (p.id === "art-deco-center" ? { ...p, says: ["start"] } : p)) });
+  for (const q of ["Start the tour", "begin the tour please"]) assert.match(g.answer(q).text, /^The tour has 3 stops/, q);
+});
+
+test("says what's included", () => {
+  const g = createTourGuide({ ...map, answers: [{ ask: ["What's included?"], say: "A guide, the van and bottled water." }, { ask: ["How much is the tour?"], say: "It's $129." }, { ask: ["Is there a boat ride?"], say: "Yes, on Sundays." }] });
+  for (const q of ["what is included in the price", "what does the tour include?", "what do we get", "what do I get for my money", "what comes with the tour", "what's covered"]) assert.equal(g.answer(q).text, "A guide, the van and bottled water.", q);
+  assert.equal(g.answer("is a boat ride included").text, "Yes, on Sundays.");
+  assert.equal(g.answer("how much is it").text, "It's $129.");
+});
+
 test("shows the places an answer names, and only those", () => {
   assert.deepEqual(owned.answer("where do we start").ids, ["art-deco-center"]);
   assert.deepEqual(owned.answer("can I bring my dog").ids, [], "\"dogs are welcome\" isn't the Welcome Center");
+  const names = map.places.slice(0, 6).map((p) => p.name);
+  const all = createTourGuide({ ...map, answers: [{ ask: ["What did we see?"], say: `You saw ${names.join(", ")}.` }] }).answer("what did we see");
+  assert.equal(all.ids.length, 6, "all of them, however many it names");
+  assert.equal(all.overview, true);
 });
 
 test("leaves questions about places to the places", () => {
@@ -633,4 +700,88 @@ test("knows which row a booth is in", () => {
   assert.deepEqual(fair.answer("booth 130").ids, ["booth-130-honey-by-lou"], "a booth of its own comes before a row");
   assert.match(fair.answer("walk me from the main stage to booth 104").text, /^Booth 104 is about .* from Main Stage/);
   assert.match(fair.answer("booth 300").text, /don't have booth 300.*101 to 248/);
+});
+
+test("runs a street fair: opening days, gates, rows, artists and corners", () => {
+  const p = (id, name, kind, address, lng, lat, line, tags = [], says = []) => ({ id, name, kind, address, line, tags, says, lng, lat });
+  const fair = createTourGuide({
+    town: "Harbour Fair",
+    kinds: [
+      { id: "row", label: "rows of booths", one: "row of booths", color: "#cc3333", words: ["booths", "rows"] },
+      { id: "artist", label: "artists", one: "artist", color: "#7744cc", words: ["artist", "artists"] },
+    ],
+    places: [
+      p("r100", "Booths 101–140", "row", "Mill Street, on the river side", -2.003, 54.001, "Between Lock Lane and 5th Avenue."),
+      p("r400", "Booths 401–440", "row", "Mill Street, on the town side", -2.0032, 54.0012, "Between Lock Lane and 5th Avenue."),
+      p("b105", "Booth 105: Ann Example", "artist", "Mill Street", -2.0031, 54.0009, "Clay bowls."),
+      p("b106", "Booth 106: Bo Sample", "artist", "Mill Street", -2.0032, 54.0008, "Woodcuts."),
+      p("stage", "River Stage", "music", "Mill Park", -2.006, 54.0, "Bands all day.", ["live music"]),
+      p("crafts", "Craft Corner", "fun", "Mill Park", -2.0062, 54.0003, "Paint a tile.", ["kids"]),
+      p("info", "Information", "help", "Mill Street at 5th Avenue", -2.001, 54.0015, "Ask us anything.", ["information"]),
+      p("aid", "First Aid", "help", "Mill Street at 5th Avenue", -2.0011, 54.0016, "Next to Information.", ["first aid"]),
+      p("north", "Lock Lane gate", "help", "Lock Lane, near the top", -2.0055, 54.001, "Tickets.", ["tickets", "entrance"]),
+      p("east", "5th Avenue gate", "help", "5th Avenue", -2.0008, 54.0018, "Tickets.", ["tickets", "entrance"]),
+      p("wc", "Restrooms by the river", "help", "Mill Street, behind booth 120", -2.0025, 54.0006, "Six of them.", ["restroom"]),
+      p("cars", "Parking on Lock Lane", "help", "Lock Lane, by the bank", -2.0065, 54.0014, "All day.", ["parking"]),
+    ],
+    answers: [
+      { ask: ["What time does the fair open?", "When does the fair close?", "When is the fair?"], say: "Saturday and Sunday, 10 am to 6 pm." },
+      { ask: ["Where is the fair?"], say: "Along Mill Street." },
+      { ask: ["How do I get there?"], say: "Take the 14 bus." },
+      { ask: ["Who runs the fair?"], say: "The Harbour Trust. Call 555-010-0420." },
+      { ask: ["I have a problem with my ticket"], say: "Email the ticket office." },
+      { ask: ["Can I leave with my drink?"], say: "Drinks stay at the fair." },
+    ],
+  });
+  const ask = (q, ctx) => fair.answer(q, ctx);
+  for (const q of ["is it open on Sunday", "what time do you close on Saturday", "is the fair open on sunday", "when is it?", "is it open", "what's open on Sunday?"]) assert.match(ask(q).text, /^Saturday and Sunday/, q);
+  assert.equal(ask("where is it?").text, "Along Mill Street.");
+  for (const q of ["how do I get there", "how can we get to the fair", "what's the best way to get there"]) assert.equal(ask(q).text, "Take the 14 bus.", q);
+  assert.doesNotMatch(ask("how do I get there", { at: "stage" }).text, /bus/, "there is the stage they're looking at");
+  assert.deepEqual(ask("who runs this").ids, [], "a phone number isn't booth 420");
+  assert.match(ask("I bought the wrong ticket").text, /ticket office/);
+  assert.match(ask("can I leave with my beer").text, /stay at the fair/);
+
+  assert.match(ask("booth 500").text, /don't have booth 500.*101 to 440/);
+  assert.deepEqual(ask("where's Ann Example").ids, ["b105"]);
+  assert.match(ask("how many artists are there").text, /^I know 2 artists/);
+  assert.match(ask("where's the entrance").text, /^I know 2 entrances: Lock Lane gate, near the top/);
+  assert.match(ask("what's at the 5th avenue corner").text, /^I know 3 places at 5th Avenue/);
+  assert.match(ask("what should I see").text, /^Start with River Stage and Craft Corner/, "not the first rows of booths");
+  assert.doesNotMatch(ask("plan me a one-hour walk").text, /Ann Example/, "the row covers her booth");
+  assert.deepEqual(ask("who's playing").ids, ["stage"]);
+
+  assert.deepEqual(ask("walk me to booth 105").ids, ["north", "b105"], "from the way in, not from its own row");
+  assert.deepEqual(ask("how far is it from the parking to booth 105").ids, ["cars", "b105"]);
+  assert.match(ask("how far are the toilets from booth 105").text, /^Restrooms by the river are about/);
+});
+
+test("puts people first when somebody's lost or hurt", () => {
+  const p = (id, name, lng, tags) => ({ id, name, kind: "help", address: "Mill Street", line: name, tags, lng, lat: 54 });
+  const fair = createTourGuide({ town: "Harbour Fair", places: [p("info", "Information", -2, ["information"]), p("aid", "First Aid", -2.01, ["first aid"]), { ...p("play", "Play Tent", -2.02, ["kids"]), kind: "fun" }, { ...p("police", "Police Museum", -2.03, ["museum"]), kind: "museum" }] });
+  for (const q of ["my kid is lost", "I can't find my daughter", "our son has gone missing"]) assert.match(fair.answer(q).text, /^Tell the nearest member of staff.*Information/, q);
+  for (const q of ["my friend is hurt", "call an ambulance", "someone collapsed"]) assert.match(fair.answer(q).text, /emergency services first.*First Aid/, q);
+  assert.deepEqual(fair.answer("something for the kids").ids, ["play"]);
+  assert.deepEqual(fair.answer("I need the police museum").ids, ["police"]);
+  assert.doesNotMatch(fair.answer("where's the emergency exit").text, /ambulance|emergency services/);
+});
+
+test("finds one artist among hundreds, and doesn't mix up a rule with a place", () => {
+  const first = "Ana Ben Cleo Dina Eli Faye Gus Hana Ivo June Kit Lena Milo Nell Otis Pia Quin Rhea Seth Tess".split(" ");
+  const last = "Marsh Okafor Lindqvist Romero Haddad Novak Tanaka Fischer Costa Brandt Kaplan Moreau Petrov Walsh Duarte".split(" ");
+  const places = Array.from({ length: 300 }, (_, i) => {
+    const no = (Math.floor(i / 30) + 1) * 100 + (i % 30) + 1;
+    return { id: `b${no}`, name: `Booth ${no}: ${first[i % 20]} ${last[i % 15]}${i >= 60 ? ` ${i}` : ""}`, kind: "artist", address: `Row ${Math.floor(i / 30) + 1}`, line: "Come and look.", tags: [i % 3 ? "ceramics" : "glass"], lng: -2 + i / 1e4, lat: 54 };
+  });
+  const fair = createTourGuide({ town: "the fair", kinds: [{ id: "artist", label: "artists", one: "artist", color: "#7744cc", words: ["artist", "artists"] }], places });
+  assert.deepEqual(fair.answer("where is Cleo Lindqvist").ids, ["b103"]);
+  assert.match(fair.answer("who sells pottery").text, /^I know 200 places for pottery/);
+  assert.match(fair.answer("where can I find Duarte").text, /places called Duarte/);
+
+  const g = createTourGuide({ ...map, answers: [{ ask: ["How do I get around without a car?"], say: "Take the free trolley." }, { ask: ["Can I drink on the beach?", "alcohol"], say: "No alcohol on the beach." }] });
+  for (const q of ["is the car show still on", "how do I get to the car show"]) assert.doesNotMatch(g.answer(q).text, /trolley/, q);
+  for (const q of ["where can I get a beer", "any wine", "what about the beach"]) assert.doesNotMatch(g.answer(q).text, /No alcohol/, q);
+  assert.equal(g.answer("can I bring beer").text, "No alcohol on the beach.");
+  assert.match(g.answer("which streets are closed").text, /can't see which streets/);
+  assert.match(createTourGuide(map).answer("OK, start the route").text, /^Here's a walk/, "there's no tour to start");
 });
