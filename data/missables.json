@@ -152,6 +152,26 @@
       }
      ],
      "pin": "lucia-key-lento-favors"
+    },
+    {
+     "id": "house-reading",
+     "kind": "item",
+     "name": "Five magazines and books at home",
+     "how": "Body Copy, Off the Hook, Orca, Ashes of Glory and Lethal By Design all count toward 100%. Each has a second spot elsewhere, so it's no disaster if you're late.",
+     "until": "Before \"Tourist Trap\"",
+     "short": "read the five titles lying around Jason's house",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "Magic Game World: The five books from Chapter 1",
+       "url": "https://www.magicgameworld.com/gta-6-missed-chapter-one-books-after-leaving-jasons-house/"
+      },
+      {
+       "label": "PowerPyx: All magazines, books and comics",
+       "url": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/"
+      }
+     ],
+     "see": "magazines-books-comics"
     }
    ]
   },
@@ -195,7 +215,7 @@
      "id": "motel-pickups",
      "kind": "item",
      "name": "Three cards and two magazines in the motel",
-     "how": "On the fridge, on a washing machine, beside the toilet, at reception and in the cafeteria. The cards also turn up elsewhere, so it's no disaster if you're late.",
+     "how": "On the fridge, on a washing machine, beside the toilet, at reception and in the cafeteria. All five also turn up elsewhere, so it's no disaster if you're late.",
      "until": "Before \"Checking Out\"",
      "short": "pick up the three cards and two magazines in the motel",
      "confidence": "confirmed",
@@ -419,16 +439,17 @@
      "id": "apartment-magazines",
      "kind": "item",
      "name": "Two magazines in the apartment",
-     "how": "One is by the bathtub, the other on the table in front of the TV.",
+     "how": "One is by the bathtub, the other on the table in front of the TV. Read them where they lie. Each has a second spot elsewhere, so it's no disaster if you're late.",
      "until": "Before \"The Cartel Heist\"",
-     "short": "take the two magazines from the apartment",
+     "short": "read the two magazines in the apartment",
      "confidence": "confirmed",
      "sources": [
       {
        "label": "KeenGamer: Before The Cartel Heist",
        "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
       }
-     ]
+     ],
+     "see": "magazines-books-comics"
     }
    ]
   },

@@ -65,6 +65,8 @@ const LIVING: [RegExp, number][] = [
   [/\bhotel\b/, 4],
   [/\bhouse\b|\bkey lento\b/, 1],
 ];
+/** Nothing but the home itself: "is Jason's house missable", "do I lose the motel room". */
+const JUST_HOME = /^(?:(?:is|are|can|could|will|do|does|did|i|we|you|the|my|our|jasons?|lucia|key lento|starlet|bayside|y|house|home|motel|hotel|apartment|room|missable|miss|missed|lose|lost|keep|kept|gone|permanently|for good|forever) ?)+$/;
 const UNSURE = /\b(?:dont|do not|didnt|cant|cannot) (?:really |even )?(?:know|remember|tell)\b|\bnot (?:so |really |quite )?sure\b|\bno (?:idea|clue)\b|\bidk\b|\bwho knows\b/;
 /** What people say around it. */
 const AROUND = /^(?:(?:ok|okay|well|so|um|uh|hey|hi|sol|yeah|yes|right|now|currently|maybe|i think|i guess|it is|that is) )+|(?: (?:now|right now|currently|at the moment|i think|i guess|still|please|already))+$/g;
@@ -112,7 +114,7 @@ const BROAD = /^(?:put|get|family|drink|favor|house|ready|lucia|card|magazine|mo
 /** "a, b and c", or "a; b; c" when one of them has an "and" or a comma of its own. */
 const join = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : xs.some((x) => /,| and /.test(x)) ? xs.join("; ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 /** A name in the middle of a sentence: "The Capri police shotgun" loses its capital, "Vanessa's Growler" keeps it. */
-const inside = (name: string) => name.replace(/^(?:The|A|An|Two|Three|Get|Put)\b/, (w) => w.toLowerCase());
+const inside = (name: string) => name.replace(/^(?:The|A|An|Two|Three|Four|Five|Six|Get|Put)\b/, (w) => w.toLowerCase());
 const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 const lower = (s: string) => s[0].toLowerCase() + s.slice(1);
 const count = (n: number) => ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] ?? String(n);
@@ -136,7 +138,7 @@ export function missTalk(file: MissablesFile): MissTalk {
   const { chapters } = file;
   const last = Math.max(...chapters.map((c) => c.n)) + 1;
   const page = (c?: MissableChapter) => ({ href: `${MISSABLES_PAGE}${c ? `#chapter-${c.n}` : ""}`, label: c ? `Chapter ${c.n}, one by one` : "Everything you can miss" });
-  const pins = (xs: Missable[]) => [...new Set(xs.flatMap((x) => (x.pin ? [x.pin] : [])))];
+  const pins = (xs: Missable[]) => [...new Set(xs.flatMap((x) => x.pin ?? x.see ?? []))];
 
   /** The finds in question on the map, with the page underneath. */
   function shown(xs: Missable[], c?: MissableChapter): Pick<Plan, "act" | "remember" | "link"> {
@@ -250,7 +252,7 @@ export function missTalk(file: MissablesFile): MissTalk {
 
   /** "Is it missable?" for one line of the list. */
   function one(c: MissableChapter, x: Missable): Plan {
-    const [pin, n] = (x.pin ?? "").split("/");
+    const [pin, n] = (x.pin ?? x.see ?? "").split("/");
     const item = n === undefined ? null : Number(n);
     return {
       ...(pin
@@ -320,7 +322,7 @@ export function missTalk(file: MissablesFile): MissTalk {
         if (NO_RETURN.test(t) || (said.mission && GO_AHEAD.test(t)) || (said.mission && /^(?:the )?(?:tourist trap|checking out|cartel heist)(?: mission)?$/.test(t))) return loses(c, t);
         return null;
       }
-      const home = /^(?:can|could|is it possible|am i able|will i be able)\b.*\bback\b/.test(t) ? HOMES.find(([re]) => re.test(t))?.[1] : undefined;
+      const home = /^(?:can|could|is it possible|am i able|will i be able)\b.*\bback\b/.test(t) || ((MISS.test(t) || LOSS.test(t)) && JUST_HOME.test(t)) ? HOMES.find(([re]) => re.test(t))?.[1] : undefined;
       if (home) return loses(chapters.find((x) => x.n === home)!, t);
       if (pinned) return MISS.test(t) ? this.about(ctx.pinId!, ctx.item ?? null) : null;
       if (/^(?:is|are) (?:it|this|that|these|those|they)(?: \w+)? missable$/.test(t)) return general();

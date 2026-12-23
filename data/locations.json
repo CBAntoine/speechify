@@ -2591,7 +2591,8 @@
   "summary": "A black cat keeps showing up and vanishing in a quiet town. Follow it at night and it leads you somewhere strange.",
   "details": [
    "You only have to chase the cat at two of its three spots, at any time of day. Benson Real Estate is locked by day and opens from 9 PM.",
-   "Inside the office, scan the thing under the desk when your controller shakes. It unlocks a tattoo design. You can bring your partner along."
+   "Inside the office, scan the thing under the desk when your controller shakes. It unlocks a tattoo design. You can bring your partner along.",
+   "If the cat won't show up a second time, sleep at home first and then come back."
   ],
   "steps": [
    "Find the black cat at two of its three spots and run after it until it disappears.",
@@ -2668,12 +2669,21 @@
     "label": "GameSpot: Easter eggs list",
     "url": "https://www.gamespot.com/articles/gta-6-easter-eggs-list-and-locations/",
     "date": "2026-11-18"
+   },
+   {
+    "label": "Polygon: The ghost cat",
+    "url": "https://www.polygon.com/gta-6-ghost-cat-pet-sematery-cemetary-easter-egg/"
+   },
+   {
+    "label": "TheGamer: Pet Cemetery cat guide",
+    "url": "https://www.thegamer.com/grand-theft-auto-6-pet-cemetery-sematary-cat-easter-egg-location-guide/"
    }
   ],
   "addedAt": "2026-12-22",
   "lng": -86.48171,
   "lat": 30.52582,
-  "radiusKm": 1
+  "radiusKm": 1,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "white-lady",
@@ -7558,7 +7568,9 @@
    "stilt house",
    "airstrip",
    "plane",
-   "collectible card"
+   "collectible card",
+   "where jason lives",
+   "home"
   ],
   "sources": [
    {
@@ -7606,7 +7618,8 @@
   "details": [
    "Polygon found a very close copy of Arthur's hat among the things for sale. Its name in the game is Genuine Cowboy Hat.",
    "No sale when you get there? Leave and come back later, because it isn't always on. It also packs up as soon as you buy something.",
-   "You can get a hat that looks just like it for free. Climb a building at Frontier Adventure Golf, the mini golf course with the Old West theme."
+   "You can get a hat that looks just like it for free. Climb a building at Frontier Adventure Golf, the mini golf course with the Old West theme.",
+   "The same golf course has a tiny Arthur Morgan too, riding a chihuahua near the first hole."
   ],
   "steps": [
    "Start at Moses' garage in Port Gellhorn.",
@@ -7729,7 +7742,8 @@
   "details": [
    "It's down to luck and takes a long time. One man may spot you and draw a finger across his throat. Then he sprints over, climbs the tower through every bullet and ends it with one punch. Polygon calls it a nod to The Terminator.",
    "He can be beaten, though, and there's $2,000 on his body. Sources don't agree on how. In the clip GamesRadar describes, only fists worked. Rare Thief shot him several times up close with a shotgun once he was on the tower. Afterward they had three wanted stars, and it counts against your criminal profile.",
-   "While you're up there, take the Thelma card from the control room. It's worth $20."
+   "While you're up there, take the Thelma card from the control room. It's worth $20.",
+   "There's a second Terminator joke in the last mission of Chapter 1, \"Discharge Time\". Somebody pulls a shotgun out of a box of roses."
   ],
   "steps": [
    "Go in at the foot of the tower, through the door with the Notice and Warning signs.",
@@ -7776,6 +7790,10 @@
     "label": "GamesRadar: The fist fight that pays $2,000",
     "url": "https://www.gamesradar.com/games/grand-theft-auto/the-latest-gta-6-money-farm-involves-winning-a-fist-fight-against-a-viral-npc-that-fans-once-thought-was-invincible/",
     "date": "2026-11-25"
+   },
+   {
+    "label": "KeenGamer: All Easter eggs",
+    "url": "https://www.keengamer.com/articles/guides/gta-6-all-easter-eggs-secrets-and-locations/"
    }
   ],
   "addedAt": "2026-12-22",
@@ -8176,7 +8194,8 @@
   "details": [
    "When the San Andreas remaster came out in 2021, players noticed a house that didn't belong there. It was in a UFO photo on the wall of the Lil' Probe Inn. This is that house.",
    "The garage is full of notes by an owner who thinks the world is a simulation. The proof: the owner can't die or leave, and there are no children in Leonida.",
-   "Look for the notes in the top right corner. They ask who L and J are and say those two are the only free ones. Others mention people who look the same, cars that vanish around corners and the number 6."
+   "Look for the notes in the top right corner. They ask who L and J are and say those two are the only free ones. Others mention people who look the same, cars that vanish around corners and the number 6.",
+   "Have a look at the bed as well. KeenGamer found a meteorite under it, and a copy of the magazine Foiled."
   ],
   "steps": [
    "Go to the housing subdivision in Belville.",
@@ -8217,6 +8236,10 @@
     "label": "GTABase: Easter egg map",
     "url": "https://www.gtabase.com/gta-6/map/?feature=easter-eggs",
     "date": "2026-12-21"
+   },
+   {
+    "label": "KeenGamer: The self-aware owner",
+    "url": "https://www.keengamer.com/articles/guides/gta-vi-where-to-find-the-self-aware-npc-and-his-simulation-conspiracy-board/"
    }
   ],
   "addedAt": "2026-12-22",
@@ -14359,7 +14382,8 @@
   "area": "Shed under Jason's house in Key Lento",
   "summary": "Read this magazine and fishing spots appear on your map. The handiest copy is in the shed under Jason's house.",
   "details": [
-   "It's worth grabbing early if you plan to chase all 35 fish. If you've already left Key Lento, there's another copy in Port Gellhorn."
+   "It's worth grabbing early if you plan to chase all 35 fish. If you've already left Key Lento, there's another copy in Port Gellhorn.",
+   "It's also one of the 27 titles that count toward 100%."
   ],
   "steps": [
    "Go to Jason's house in Key Lento and check the shed underneath.",
@@ -14407,7 +14431,8 @@
   ],
   "addedAt": "2026-12-22",
   "lng": -80.4085,
-  "lat": 25.13303
+  "lat": 25.13303,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "frampton-islands-container",
@@ -21481,7 +21506,7 @@
   "details": [
    "Knowing the code isn't enough. Open the garage too soon and there's nothing in it. You have to visit the cell tower office, come back a few days later and check the computer there. Then the car appears.",
    "Try the locked door on your first visit all the same. A voice on the speaker tells you to leave. Keep forcing the door and your phone rings: somebody has been watching, and knows a lot about Jason. Every new try gets you a bit more. It works as Lucia too.",
-   "The computer has a second code on it, 7522. Nobody has found out what it opens yet."
+   "The caller is Nancy. The computer shows she was tapping phones and selling what she heard, and the house by the garage is hers. Players found a second number in there, 7522. Nobody knows yet what it opens."
   ],
   "steps": [
    "Climb Manifest Canyon and find the office by the cell tower.",
@@ -21541,6 +21566,10 @@
    {
     "label": "Middle East Gamer: The woman at the radio tower",
     "url": "https://www.middleeastgamer.com/gta-6-radio-tower-woman/"
+   },
+   {
+    "label": "GameRant: Nancy and the code",
+    "url": "https://gamerant.com/gta-6-nancy-chinese-spy-mystery-code/"
    }
   ],
   "addedAt": "2026-12-22",
@@ -31940,6 +31969,1796 @@
   "addedAt": "2026-12-23",
   "lng": -80.20252,
   "lat": 25.80253,
+  "radiusKm": 0.3
+ },
+ {
+  "id": "magazines-books-comics",
+  "name": "All 27 magazines, books and comics",
+  "category": "collectible",
+  "region": "vice-city",
+  "place": "Hamlet",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "27 spots across the state. Four of them are in Hamlet, so that's a good place to start",
+  "summary": "27 titles to find and read all over Leonida. Together with the seven book swaps they count toward 100%.",
+  "details": [
+   "For 100% you read 30 of the 34 things there are, and the seven book swaps are part of that 34. So you can leave out any four.",
+   "You don't have to buy anything. Open a title once and it counts. A second copy of the same one doesn't add anything.",
+   "The game shows how many you've read, but not which ones. Tick them off here as you go.",
+   "A lot of titles lie in more than one place. The list has one spot for each, and a second one where guides agree on it. Five were already in Jason's house in Chapter 1: Body Copy, Off the Hook, Orca, Ashes of Glory and Lethal By Design. If you moved out without reading them, the spots below still have them."
+  ],
+  "steps": [
+   "Start at the 24/7 in Hamlet. Three titles are on the same rack.",
+   "Stand by the rack or table until the prompt comes up, then open the title.",
+   "Check that the number went up, under Progress > Collections > Exploration.",
+   "Do the book swaps as well. They count toward the same total."
+  ],
+  "rewards": [
+   "Part of 100%: 30 of 34, together with the book swaps"
+  ],
+  "points": [
+   {
+    "name": "¡Bombazo!",
+    "place": "Hamlet",
+    "area": "Magazine. Rack in the 24/7. Another copy is at RON Stop'N'Snack in Washington Beach",
+    "lng": -80.47323,
+    "lat": 25.46556
+   },
+   {
+    "name": "Special Friends Force",
+    "place": "Hamlet",
+    "area": "Comic. Same rack in the 24/7. Another copy is in the Xero Food Mart in La Perle",
+    "lng": -80.47323,
+    "lat": 25.46579
+   },
+   {
+    "name": "Body Copy",
+    "place": "Hamlet",
+    "area": "Magazine. Same rack in the 24/7. In Chapter 1 it's also on Jason's back deck, on the table by the weights",
+    "lng": -80.47291,
+    "lat": 25.46567
+   },
+   {
+    "name": "Law and Litigation in Leonida",
+    "place": "Hamlet",
+    "area": "Book. Apartments west of Mariana's Cafeteria. In the middle block, go up one floor and break into the left apartment. It's on the table just inside",
+    "lng": -80.47783,
+    "lat": 25.47395
+   },
+   {
+    "name": "RX Men",
+    "place": "Key Lento",
+    "area": "Comic. Rack in the 247 store east of the Rusty Anchor",
+    "lng": -80.4055,
+    "lat": 25.13089
+   },
+   {
+    "name": "Off the Hook",
+    "place": "Key Lento",
+    "area": "Magazine. Same rack in the 247 store. In Chapter 1 it's also in Jason's shed. Reading it puts fishing spots on your map",
+    "see": "off-the-hook-magazine",
+    "lng": -80.40543,
+    "lat": 25.1306
+   },
+   {
+    "name": "The Deep Space romance novel",
+    "place": "Key Lento",
+    "area": "Book. In the yard of the house east of Coastal Auto Care, on a table beside a ladder that leads to a yellow crate",
+    "lng": -80.42176,
+    "lat": 25.11471
+   },
+   {
+    "name": "Orca: A Whole Different Animal",
+    "place": "Southwind",
+    "area": "Book. On a table in Chicky's Tiki Bar. In Chapter 1 it's also in Jason's house",
+    "lng": -81.65622,
+    "lat": 24.59732
+   },
+   {
+    "name": "Remote Strike",
+    "place": "Southwind",
+    "area": "Book. Dock building northeast of Chicky's Tiki Bar, on a table on the lower deck. Another copy is at Ajax Gym in Washington Beach",
+    "lng": -81.65595,
+    "lat": 24.59748
+   },
+   {
+    "name": "Two Pricks in the Bush",
+    "place": "Capri",
+    "area": "Book. House on the road in the northwest, in the right bedroom upstairs, on the bed. In Chapter 3 it's also in front of the TV in the Bayside apartment",
+    "lng": -81.79582,
+    "lat": 26.14302
+   },
+   {
+    "name": "Driveshaft",
+    "place": "Southside",
+    "area": "Magazine. Rack in the Xero Food Mart",
+    "lng": -80.35486,
+    "lat": 25.59821
+   },
+   {
+    "name": "Pêche",
+    "place": "Southside",
+    "area": "Magazine. Same rack in the Xero Food Mart. Some guides found it in the party house on Dolphin Drive in Key Lento",
+    "lng": -80.35489,
+    "lat": 25.59855
+   },
+   {
+    "name": "High Rollerz",
+    "place": "Tequesta Retreat",
+    "area": "Magazine. On a table under the gazebo at the north tip, next to a collectible card. Another copy is upstairs in the Jack of Hearts",
+    "lng": -80.18549,
+    "lat": 25.773
+   },
+   {
+    "name": "Passion B.C.",
+    "place": "Little Cuba",
+    "area": "Book. Motel just east of Fast Cash, on a bedroom table on the second floor. In Chapter 3 it's also by the bathtub in the Bayside apartment",
+    "lng": -80.22007,
+    "lat": 25.76595
+   },
+   {
+    "name": "Ratface",
+    "place": "Little Cuba",
+    "area": "Comic. Rack in the RON Stop'N'Snack. Another copy is in the Xero Food Mart in La Perle",
+    "lng": -80.21677,
+    "lat": 25.76681
+   },
+   {
+    "name": "Ashes of Glory",
+    "place": "La Perle",
+    "area": "Book. On the kitchen table in the house north of Tyrone's apartment. In Chapter 1 it's also in Jason's house",
+    "lng": -80.19817,
+    "lat": 25.82591
+   },
+   {
+    "name": "Lights, Camera, Affirmative Action",
+    "place": "Stockyard",
+    "area": "Book. Office building between the Lot6 bar and Stockyard Speedshop, in the middle office",
+    "lng": -80.20393,
+    "lat": 25.8024
+   },
+   {
+    "name": "Children of Wizard Wang",
+    "place": "Stockyard",
+    "area": "Book. At the far back of the Dr Froogal Thrift Store. In Chapter 2 it's also in the Starlet Motel",
+    "lng": -80.20138,
+    "lat": 25.80224
+   },
+   {
+    "name": "Lethal By Design",
+    "place": "Ocean Beach",
+    "area": "Book. Square apartment building on the north side of the park. Third floor, northeast apartment, in the bedroom. In Chapter 1 it's also in Jason's house",
+    "lng": -80.13254,
+    "lat": 25.77851
+   },
+   {
+    "name": "Endowed",
+    "place": "Leaf Links",
+    "area": "Magazine. On the couch by the pool behind the northernmost house. Watch out for a guard",
+    "lng": -80.14097,
+    "lat": 25.88175
+   },
+   {
+    "name": "Help Me Help You Help Me",
+    "place": "Belville",
+    "area": "Book. In the living room of the house to the right of Andy's, north of Peewees. In Chapter 2 it's also in the Starlet Motel",
+    "lng": -80.66934,
+    "lat": 26.6856
+   },
+   {
+    "name": "The Johnsons",
+    "place": "Gellhorn",
+    "area": "Comic. Rack in the Alpha Convenience Store",
+    "lng": -85.59824,
+    "lat": 30.15356
+   },
+   {
+    "name": "11:59",
+    "place": "Port Gellhorn",
+    "area": "Magazine. Rack in the Eager Beaver Express",
+    "lng": -85.66282,
+    "lat": 30.15844
+   },
+   {
+    "name": "Foiled",
+    "place": "Port Gellhorn",
+    "area": "Magazine. Same rack in the Eager Beaver Express. One guide also saw it in the simulation garage in Belville",
+    "lng": -85.66296,
+    "lat": 30.15871
+   },
+   {
+    "name": "Manly Gaze",
+    "place": "Manifest Canyon",
+    "area": "Magazine. At Farmer Scrumpy's orchard, climb the tractor behind the main building and go in through the open door. It's on a barrel",
+    "lng": -85.56,
+    "lat": 30.372
+   },
+   {
+    "name": "The Cowboy's Prayer Is to Die Young",
+    "place": "Millport",
+    "area": "Book. On a table in Jacob's Tavern",
+    "see": "western-novels",
+    "lng": -81.46294,
+    "lat": 30.67042
+   },
+   {
+    "name": "Trigger Happy",
+    "place": "Millport",
+    "area": "Magazine. Logging camp north of town, on the counter in the small construction office. Another copy is in the 247 in Emerald Springs",
+    "lng": -81.45512,
+    "lat": 30.68396
+   }
+  ],
+  "tags": [
+   "magazines",
+   "magazine",
+   "books",
+   "book",
+   "comics",
+   "comic",
+   "novels",
+   "reading",
+   "things to read",
+   "100%",
+   "collection",
+   "jason's house"
+  ],
+  "sources": [
+   {
+    "label": "PowerPyx: All magazines, books and comics",
+    "url": "https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/"
+   },
+   {
+    "label": "GameSpot: Magazines, books and comics",
+    "url": "https://www.gamespot.com/articles/gta-6-magazines-books-comics-locations-guide/"
+   },
+   {
+    "label": "GTA Culture: All 27 with their locations",
+    "url": "https://gtaculture.com/collectibles/gta-6-magazines-books-comics"
+   },
+   {
+    "label": "space4games: 27 titles plus seven book swaps",
+    "url": "https://space4games.com/en/games-en/gta-6-books-magazines-comics-locations/"
+   },
+   {
+    "label": "MetaForge: Magazine, book and comic locations",
+    "url": "https://metaforge.app/gta-6/gta-6-magazines-books-comics-locations"
+   },
+   {
+    "label": "GameRant: The RX Men comic",
+    "url": "https://gamerant.com/gta-6-where-find-x-men-easter-egg-secret-comic-magazine/"
+   },
+   {
+    "label": "Magic Game World: The five books from Chapter 1",
+    "url": "https://www.magicgameworld.com/gta-6-missed-chapter-one-books-after-leaving-jasons-house/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.47544,
+  "lat": 25.46403
+ },
+ {
+  "id": "book-swaps",
+  "name": "All seven book swaps",
+  "category": "collectible",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Seven roadside spots, from Key Lento up to Ambrosia and Waning Sands",
+  "summary": "Seven little free libraries by the road, each built into something odd. Read the book inside and it counts toward 100%.",
+  "details": [
+   "They share one total with the 27 magazines, books and comics. You need 30 of those 34 for 100%.",
+   "None of them looks like a normal box. One is a turtle, one is a coffin and one is a giant mushroom."
+  ],
+  "steps": [
+   "Drive to the spot and look for the odd-looking box by the road.",
+   "Open it and read the book.",
+   "Put the book back. It counts as soon as you've read it."
+  ],
+  "rewards": [
+   "Part of 100%: 30 of 34, together with the magazines, books and comics"
+  ],
+  "points": [
+   {
+    "name": "Killer Prom",
+    "place": "Key Lento",
+    "area": "In a box shaped like a turtle, outside a blue house on Dolphin Drive",
+    "lng": -80.40581,
+    "lat": 25.13109
+   },
+   {
+    "name": "The Wizard's Ruin: Loud Clap of the Night",
+    "place": "Watson Bay",
+    "area": "In a box in front of the white house with a flag, at the corner of Beaumont Avenue and Longship Drive. It's east of Jim's Mini Mart",
+    "lng": -81.38644,
+    "lat": 25.85835
+   },
+   {
+    "name": "Badlands Revenge: Ride Like Hell",
+    "place": "Capri",
+    "area": "In a coffin outside the Halloween House, at Fortuna and Viola Streets",
+    "lng": -81.79787,
+    "lat": 26.13834
+   },
+   {
+    "name": "Thighlander: A Tale of True Scotsmen",
+    "place": "Southside",
+    "area": "By the red house near SW 3rd and SW 12th Avenues, south of Reggie's Family Soul Food",
+    "lng": -80.35704,
+    "lat": 25.607
+   },
+   {
+    "name": "Goodnight, Dollface, Goodnight",
+    "place": "Vespucci Island",
+    "area": "In a miniature lighthouse by the road, where Neptune Circle meets the Rialto Causeway",
+    "lng": -80.16244,
+    "lat": 25.79208
+   },
+   {
+    "name": "Humanity vs Space",
+    "place": "Ambrosia",
+    "area": "In a canoe turned into a bookcase, by the trees on Reservoir Street",
+    "lng": -80.93365,
+    "lat": 26.76106
+   },
+   {
+    "name": "Outback Gas Junkie",
+    "place": "Waning Sands",
+    "area": "In a giant mushroom outside a cream-colored house near Mamey Circle, in the south",
+    "lng": -80.17931,
+    "lat": 26.00503
+   }
+  ],
+  "tags": [
+   "book swap",
+   "book swaps",
+   "book exchange",
+   "little library",
+   "little libraries",
+   "free library",
+   "books",
+   "reading",
+   "100%",
+   "collection"
+  ],
+  "sources": [
+   {
+    "label": "PowerPyx: All book swap locations",
+    "url": "https://www.powerpyx.com/gta-6-all-book-swap-locations/"
+   },
+   {
+    "label": "GameSpot: All book swap locations",
+    "url": "https://www.gamespot.com/articles/all-gta-6-book-swap-locations/"
+   },
+   {
+    "label": "Games.gg: All seven little libraries",
+    "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-book-swap-locations-all-7-little-libraries/"
+   },
+   {
+    "label": "Magic Game World: Book swap locations",
+    "url": "https://www.magicgameworld.com/gta-6-book-swap-locations-all-seven-little-libraries/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.44599,
+  "lat": 25.0845
+ },
+ {
+  "id": "messages-in-bottles",
+  "name": "Six messages in bottles",
+  "category": "collectible",
+  "region": "leonida-keys",
+  "place": "Shoeless Keys",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Six small islands west and northwest of Key Lento",
+  "summary": "Six letters in bottles lie on the little islands off Key Lento. Read together, they tell of someone trapped in a sunken boat.",
+  "details": [
+   "The letters are signed by Yordanis Castillo Perez, who writes from a boat that went down somewhere between Vice City and Cuba. Nobody has found the boat yet.",
+   "All six lie on land, one to an island, so you don't have to dive. You can read them in any order.",
+   "Guides number the bottles differently and don't describe every island the same way. Look at these pins as the area to search. Landmarks other guides mention are a wrecked blue boat on a pair of islets, a wedge-shaped sandbar and a hook-shaped mangrove island.",
+   "Finishing the set gives you no money or items. One guide says it helps with 100%, but it isn't on the checklists other guides have published."
+  ],
+  "steps": [
+   "Take a jet ski. It's the easiest way to land on islands this small.",
+   "Start at the island by the highway bridge and work your way south and west.",
+   "Search the island on foot and choose Examine at the bottle.",
+   "Read the letter. The game keeps count for you."
+  ],
+  "points": [
+   {
+    "name": "Bottle by the highway bridge",
+    "place": "Key Lento",
+    "area": "Small island northeast of the others, just past the highway bridge north of Key Lento",
+    "lng": -80.4145,
+    "lat": 25.2255
+   },
+   {
+    "name": "Bottle near the marina",
+    "place": "Key Lento",
+    "area": "Small island off the western waterfront, near the marina",
+    "lng": -80.4595,
+    "lat": 25.1337
+   },
+   {
+    "name": "Bottle in the channel",
+    "place": "Shoeless Keys",
+    "area": "Tiny islet in the channel west of Key Lento",
+    "lng": -80.4847,
+    "lat": 25.1292
+   },
+   {
+    "name": "Bottle south of the channel",
+    "place": "Shoeless Keys",
+    "area": "Small island just south of the islet in the channel",
+    "lng": -80.4793,
+    "lat": 25.1139
+   },
+   {
+    "name": "Bottle on the sandy island",
+    "place": "Shoeless Keys",
+    "area": "Sandy island southwest of Key Lento",
+    "lng": -80.5576,
+    "lat": 25.0032
+   },
+   {
+    "name": "Bottle on the long island",
+    "place": "Shoeless Keys",
+    "area": "Long, thin island, the furthest one west",
+    "lng": -80.6449,
+    "lat": 25.0959
+   }
+  ],
+  "tags": [
+   "message in a bottle",
+   "messages in bottles",
+   "bottle",
+   "bottles",
+   "bottled note",
+   "letters",
+   "notes",
+   "yordanis",
+   "sunken boat",
+   "castaway",
+   "islands",
+   "jet ski",
+   "cuba",
+   "trapped"
+  ],
+  "sources": [
+   {
+    "label": "MetaForge: Message in a bottle locations",
+    "url": "https://metaforge.app/gta-6/gta-6-messages-in-a-bottle-locations"
+   },
+   {
+    "label": "ItemLevel: All six messages and the sunken boat",
+    "url": "https://itemlevel.net/gta-6-all-6-messages-in-bottles-locations-in-the-shoeless-keys-sunken-boat-mystery/"
+   },
+   {
+    "label": "TechWiser: All bottled notes",
+    "url": "https://techwiser.com/all-bottled-note-collectible-locations-gta-6/"
+   },
+   {
+    "label": "GTA Hub: The story in the bottles",
+    "url": "https://gta-hub.eu/en/gta6/news/gta-6-messages-in-bottles-shoeless-keys-story"
+   },
+   {
+    "label": "Kingy: Messages in bottles",
+    "url": "https://kingy.wiki/games/gta6/messages-in-bottles"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.5576,
+  "lat": 25.0032
+ },
+ {
+  "id": "movie-cars",
+  "name": "Movie cars you can drive",
+  "category": "vehicle",
+  "region": "grassrivers",
+  "place": "Capri",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Eleven cars parked around the state. Two of them are in Capri",
+  "summary": "Cars from famous films and shows are parked all over Leonida, from the Ghostbusters wagon to Christine. Here's where each one is.",
+  "details": [
+   "The game never names a film. Players worked it out from the paint, the plates and where the cars are parked.",
+   "A spot can be empty when you get there. Leave the area and come back later.",
+   "Want to keep one? Register it with Moses from Chapter 2, or at a Pay 'n' Spray from Chapter 3.",
+   "There's no DeLorean. The clip where someone types 1985 at the Port Gellhorn drive-in is a hoax. The nearest thing is a silver '85 Blista in Waning Sands with the plate FLX PWRD, as in flux powered. Registering it changes the plate."
+  ],
+  "steps": [
+   "Pick a car from the list and go there.",
+   "Scan it with the WAiNK app before you touch it.",
+   "If it's locked, use a Slim Jim or a key cloner.",
+   "Register it if you want to keep it."
+  ],
+  "points": [
+   {
+    "name": "Ghostbusters car",
+    "place": "Capri",
+    "area": "Ghosts Exposed Parkland, by the house with a giant skeleton on the roof, at Fortuna and Viola Streets. It isn't locked",
+    "lng": -81.79787,
+    "lat": 26.13834
+   },
+   {
+    "name": "Christine",
+    "place": "North Leonard County",
+    "area": "Red DriveShaft Devanity in a farm garage",
+    "see": "christine-car",
+    "lng": -80.82514,
+    "lat": 27.24535
+   },
+   {
+    "name": "Jurassic Park tour car",
+    "place": "Millport",
+    "area": "Green and yellow with a red roof, on the grass outside a house. The plate says RAWWRR",
+    "see": "jurassic-park-van",
+    "lng": -81.4626,
+    "lat": 30.66972
+   },
+   {
+    "name": "Jurassic Park jeep",
+    "place": "MacAlister Gold Mine",
+    "area": "Canis Crawler in Nancy's garage. You have to respray it to match the film",
+    "see": "nancys-crawler-garage",
+    "lng": -86.22,
+    "lat": 30.885
+   },
+   {
+    "name": "Brian's green Penumbra from Fast & Furious",
+    "place": "Vespucci Island",
+    "area": "In the garage of the largest mansion",
+    "see": "fast-furious-penumbra",
+    "lng": -80.1588,
+    "lat": 25.79168
+   },
+   {
+    "name": "Dom's car from Fast & Furious",
+    "place": "Grayson",
+    "area": "Faded blue DriveShaft Gauntlet with an engine blower, under a metal awning behind Sid Thompson's house. It's in the north, by the railroad",
+    "lng": -86.4789,
+    "lat": 30.52928
+   },
+   {
+    "name": "Back to the Future plate",
+    "place": "Waning Sands",
+    "area": "Silver Dinka Blista with the plate FLX PWRD, outside a beachfront mansion off Flamingo Parkway. It isn't always there",
+    "lng": -80.13548,
+    "lat": 26.02381
+   },
+   {
+    "name": "Scarface's red car",
+    "place": "Waxman Island",
+    "area": "Red Manana at the docks",
+    "see": "scarface-hotel-room",
+    "lng": -80.17651,
+    "lat": 25.78549
+   },
+   {
+    "name": "Breaking Bad pest control van",
+    "place": "Capri",
+    "area": "Bugstars Burrito on Cassia Street, near the tented house",
+    "see": "breaking-bad-houses",
+    "lng": -81.79433,
+    "lat": 26.14229
+   },
+   {
+    "name": "Smokey and the Bandit's Phoenix",
+    "place": "Watson Bay",
+    "area": "Soaring Phoenix with a gold bird on the hood, in a garage off Beaumont Avenue. Go in the side door and move the pallets with the forklift",
+    "lng": -81.38474,
+    "lat": 25.858
+   },
+   {
+    "name": "John Wick's car",
+    "place": "Thrillbilly Mud Club",
+    "area": "Revenant Gauntlet in a red barn in Frogswater, across the road from the Pilot Wanted sign. Use the side door by the blue container. Guides call it the closest match, not a copy",
+    "lng": -85.23021,
+    "lat": 30.25435
+   }
+  ],
+  "tags": [
+   "movie cars",
+   "movie car",
+   "film cars",
+   "tv cars",
+   "famous cars",
+   "ghostbusters",
+   "ecto",
+   "ecto-1",
+   "christine",
+   "jurassic park",
+   "fast and furious",
+   "fast & furious",
+   "dom",
+   "charger",
+   "back to the future",
+   "delorean",
+   "scarface",
+   "breaking bad",
+   "smokey and the bandit",
+   "john wick",
+   "special car"
+  ],
+  "sources": [
+   {
+    "label": "The Tab: Seven cars from iconic movies",
+    "url": "https://thetab.com/2026/12/10/seven-cars-you-can-get-in-gta-6-that-are-from-iconic-movies-and-where-to-find-them",
+    "date": "2026-12-10"
+   },
+   {
+    "label": "Yahoo Tech: Famous movie cars",
+    "url": "https://tech.yahoo.com/gaming/articles/famous-movie-cars-gta-6-152035048.html"
+   },
+   {
+    "label": "Duuro: Movie cars",
+    "url": "https://duuro.net/blog/gta-6-movie-cars"
+   },
+   {
+    "label": "GameRant: The Ghosts Exposed Parkland",
+    "url": "https://gamerant.com/gta-6-how-get-ghostbusters-car-easter-egg-declasse-ghost-exposed-parkland/"
+   },
+   {
+    "label": "AlcastHQ: Dom's Charger",
+    "url": "https://alcasthq.com/gta-6-doms-charger/"
+   },
+   {
+    "label": "AlcastHQ: The John Wick car",
+    "url": "https://alcasthq.com/gta-6-john-wick-car/"
+   },
+   {
+    "label": "Games.gg: The FLX PWRD car",
+    "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-delorean-flx-pwrd-car-location/"
+   },
+   {
+    "label": "GAMINGbible: The DeLorean hoax",
+    "url": "https://www.gamingbible.com/news/gta-6-delorean-back-to-the-future-easter-egg-location-248267-20261215",
+    "date": "2026-12-15"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -81.78995,
+  "lat": 26.14408
+ },
+ {
+  "id": "bluegrass-weapons-warehouse",
+  "name": "Hidden weapons warehouse in Bluegrass",
+  "category": "secret",
+  "region": "vice-city",
+  "place": "Bluegrass",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Construction site under a railroad bridge, on a side road by the tracks. It's southwest of the airport and north of the Hamlet prison",
+  "summary": "A locked warehouse holds about 11 guns, plus knives, grenades and body armor. It's all free, and it fills up again every in-game day.",
+  "details": [
+   "Look for big blue sliding doors, next to a building with a For Sale sign. If you get to the Hamlet prison, you've gone too far south.",
+   "There are two ways in. Stand right by the doors and keep switching between Jason and Lucia until they open. Or use the excavator parked nearby and hit the wall with its arm. The switching trick may not work in Chapter 4, while the two are apart.",
+   "Guides list the KZ-59, Duke 556, VF-G1, M306 TMR, VF5, PD-90, Schlamm DW-9, Girardi Super 400, Schlamm DRX and Duke 1922. One adds a Kalinga .50.",
+   "No mission takes you here, and both ways in look like loopholes. An update could close them."
+  ],
+  "steps": [
+   "Drive southwest from the airport and follow the railroad through Bluegrass.",
+   "Turn onto the side road by the tracks and find the building site under the railroad bridge.",
+   "Stand by the blue doors and keep switching characters, or break in with the excavator.",
+   "Take what you need. Come back another in-game day for more."
+  ],
+  "rewards": [
+   "About 11 guns",
+   "Knives and grenades",
+   "Black body armor"
+  ],
+  "tags": [
+   "free weapons",
+   "free guns",
+   "weapons warehouse",
+   "secret warehouse",
+   "hidden warehouse",
+   "guns",
+   "body armor",
+   "grenades",
+   "excavator",
+   "construction site",
+   "railroad",
+   "restocks",
+   "loot"
+  ],
+  "sources": [
+   {
+    "label": "Screen Rant: The hidden warehouse",
+    "url": "https://screenrant.com/gta-6-hidden-warehouse-secret-weapons/"
+   },
+   {
+    "label": "GameRant: Where the warehouse is",
+    "url": "https://gamerant.com/gta-6-hidden-warehouse-weapons-vice-dale-location/"
+   },
+   {
+    "label": "GamingHQ: Hidden weapons warehouse",
+    "url": "https://gaminghq.eu/2026/12/15/gta-6-hidden-weapons-warehouse/",
+    "date": "2026-12-15"
+   },
+   {
+    "label": "Duuro: Secret weapons warehouse",
+    "url": "https://duuro.net/blog/gta-6-secret-weapons-warehouse"
+   },
+   {
+    "label": "Games.gg: Free weapons in Bluegrass",
+    "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-secret-warehouse-location-free-weapons-bluegrass/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.45445,
+  "lat": 25.578,
+  "radiusKm": 5
+ },
+ {
+  "id": "platypus-ship",
+  "name": "The Platypus cargo ship",
+  "category": "easter-egg",
+  "region": "mount-kalaga",
+  "place": "Millport Harbor",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "East side of the north pier. One guide says berths 11 and 12",
+  "summary": "A blue cargo ship in Millport shares its name with the one that opens GTA IV, and there's a number on the back that keeps fans guessing.",
+  "details": [
+   "In GTA IV the Platypus brings Niko Bellic to Liberty City. The back of this ship says Liberty City too, along with the number 290428.",
+   "Fans read the number as 29 April 2028, twenty years to the day after GTA IV came out. Rockstar hasn't said anything about it, so that's only a guess.",
+   "You can climb aboard. Some guides got a wanted level for staying on deck. There's nothing to pick up.",
+   "Two more hellos from Liberty City: a postcard in the Starlet Motel's reception, and a piece of the city's map inside the Street Trash III minigame."
+  ],
+  "steps": [
+   "Go to Millport Harbor and drive onto the north pier.",
+   "Find the big blue ship on the east side.",
+   "Walk to the back of it to read the name, the home port and the number."
+  ],
+  "tags": [
+   "platypus",
+   "ship",
+   "cargo ship",
+   "liberty city",
+   "gta iv",
+   "gta 4",
+   "290428",
+   "harbor",
+   "rockstar reference",
+   "remaster"
+  ],
+  "sources": [
+   {
+    "label": "PlayStation LifeStyle: The Liberty City clue",
+    "url": "https://www.playstationlifestyle.net/2026/12/10/gta-6-liberty-city-clue-gta-4-comeback",
+    "date": "2026-12-10"
+   },
+   {
+    "label": "TheGamer: The Platypus Easter egg",
+    "url": "https://www.thegamer.com/grand-theft-auto-6-gta-4-easter-egg-platypus-ship-niko-bellic/"
+   },
+   {
+    "label": "Screen Rant: The Platypus and Street Trash",
+    "url": "https://screenrant.com/gta-6-liberty-city-platypus-ship-street-trash-gta-4-remake/"
+   },
+   {
+    "label": "RetroBroker: Where the ship is",
+    "url": "https://retrobroker.com/en-US/us/blog/gta-6-platypus-iv-ship-location"
+   },
+   {
+    "label": "VGTimes: The mysterious ship",
+    "url": "https://vgtimes.com/gaming-news/177428-a-gta-4-and-2028-hint-mysterious-ship-discovered-in-gta-6.html"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -81.45758,
+  "lat": 30.67761,
+  "radiusKm": 0.3
+ },
+ {
+  "id": "python-influencer",
+  "name": "The influencer and the python",
+  "category": "easter-egg",
+  "region": "grassrivers",
+  "place": "Gullet Marsh",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "In the swamp. VICE has it in Gullet Marsh, west of Hamlet. Others say south of the Pelican River",
+  "summary": "A giant snake in the swamp has a pair of legs sticking out of its mouth. The phone lying nearby shows what happened.",
+  "details": [
+   "The phone is in the grass a few steps away. Its last recording is a vlog that ends with a bite.",
+   "Leave the snake alone. Shooting it counts against you.",
+   "Guides disagree on the exact spot, so expect to search a wide area."
+  ],
+  "steps": [
+   "Head into the swamp west of Hamlet.",
+   "Look for a very big snake lying in the grass.",
+   "Pick up the phone near it and watch the last video."
+  ],
+  "tags": [
+   "python",
+   "snake",
+   "influencer",
+   "vlogger",
+   "vlog",
+   "phone",
+   "swamp",
+   "creepy",
+   "legs",
+   "eaten",
+   "eaten by a snake"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: The influencer and the python",
+    "url": "https://gamerant.com/gta-6-where-find-influencer-eaten-by-python-location/"
+   },
+   {
+    "label": "VICE: Creepiest Easter eggs",
+    "url": "https://www.vice.com/en/article/creepiest-gta-6-easter-eggs/"
+   },
+   {
+    "label": "Sportskeeda: Bizarre encounters",
+    "url": "https://www.sportskeeda.com/esports/all-bizarre-encounters-gta-6-find-kraken-ghosts-talking-cow-more"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.79866,
+  "lat": 25.34828,
+  "radiusKm": 10
+ },
+ {
+  "id": "farmhouse-cats",
+  "name": "The farmhouse with the hungry cats",
+  "category": "easter-egg",
+  "region": "ambrosia",
+  "place": "South Kelly County",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "A farmhouse somewhere in the south of the county. No guide gives the exact spot",
+  "summary": "A farmer drives her tractor round and round and asks you to go talk to her husband. He's inside, she says, feeding the cats.",
+  "details": [
+   "It doesn't end well. The husband has been dead for days, and the cats are still in there with him.",
+   "A phone lies beside him with a video of a young couple who love cats. The game never explains it."
+  ],
+  "steps": [
+   "Drive the farm roads in the south of Kelly County and watch for a tractor going in circles.",
+   "Talk to the farmer, then go into the house.",
+   "Look at the phone next to her husband."
+  ],
+  "tags": [
+   "cats",
+   "farmhouse",
+   "tractor",
+   "farmer",
+   "husband",
+   "creepy",
+   "phone",
+   "kelly county",
+   "woman on a tractor",
+   "wife"
+  ],
+  "sources": [
+   {
+    "label": "VICE: Creepiest Easter eggs",
+    "url": "https://www.vice.com/en/article/creepiest-gta-6-easter-eggs/"
+   },
+   {
+    "label": "YouTube: The tractor and the farmhouse",
+    "url": "https://www.youtube.com/watch?v=VmqybREMkcU"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -81.36,
+  "lat": 26.42383,
+  "radiusKm": 8
+ },
+ {
+  "id": "sea-floor-arcade",
+  "name": "The arcade machine on the sea floor",
+  "category": "easter-egg",
+  "region": "vice-city",
+  "place": "Gloriana Key",
+  "confidence": "reported",
+  "placement": "approximate",
+  "area": "Deep water southeast of Gloriana Key, a little southwest of the Kraken Sculpture",
+  "summary": "A Wizard's Ruin arcade machine stands on the bottom of the sea, far below a green buoy.",
+  "details": [
+   "It's about 112 meters down, or 370 feet, so you need scuba gear.",
+   "You can't play it. Wizard's Ruin was an arcade game in GTA Online, and its posters hang in other places too."
+  ],
+  "steps": [
+   "Take a boat to the green buoy southeast of Gloriana Key.",
+   "Put on scuba gear and dive.",
+   "Follow the slope of the sea floor down to the machine."
+  ],
+  "requirements": [
+   "Scuba gear"
+  ],
+  "tags": [
+   "arcade",
+   "arcade machine",
+   "arcade cabinet",
+   "wizard's ruin",
+   "underwater",
+   "diving",
+   "scuba",
+   "sea floor",
+   "ocean floor",
+   "buoy"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: The Wizard's Ruin arcade",
+    "url": "https://gamerant.com/gta-6-wizards-ruin-arcade-location-where-find-gta-online-easter-egg/"
+   },
+   {
+    "label": "GameByte: What's on the ocean floor",
+    "url": "https://www.gamebyte.com/gta-6-ocean-floor/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.1478,
+  "lat": 25.7382,
+  "radiusKm": 1
+ },
+ {
+  "id": "breaking-bad-houses",
+  "name": "The Breaking Bad houses",
+  "category": "easter-egg",
+  "region": "ambrosia",
+  "place": "Ambrosia",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "The pizza is on a roof at the western edge of Ambrosia. The tented house is in the east of Capri",
+  "summary": "One house has a pizza on its roof, another is wrapped up for pest control. Both are straight out of Breaking Bad.",
+  "details": [
+   "You can see the pizza from the road. It's on a green one-story house, on the opposite side of the roof from the tire. The neighbors may complain that you're trespassing.",
+   "The tented house in Capri has a Leonida Pest Control sign. Most guides found nothing to do inside.",
+   "Guides don't agree on the street in Capri. Some say Azalea Street, others Cassia Street, where the Bugstars van from the same show is parked."
+  ],
+  "steps": [
+   "In Ambrosia, go to the curved road just west of Biff's Gun Supply. A red, white and blue water tower is close by.",
+   "Look up at the roof of the green house.",
+   "In Capri, drive the streets south of Tortoise Lake until you see a house under a big tent."
+  ],
+  "points": [
+   {
+    "name": "Pizza on the roof",
+    "place": "Ambrosia",
+    "area": "Green one-story house on the curved road just west of Biff's Gun Supply",
+    "lng": -80.94381,
+    "lat": 26.7512
+   },
+   {
+    "name": "The tented house",
+    "place": "Capri",
+    "area": "East side of town, south of Tortoise Lake, on Azalea or Cassia Street",
+    "lng": -81.79433,
+    "lat": 26.14229
+   }
+  ],
+  "tags": [
+   "breaking bad",
+   "pizza",
+   "pizza on the roof",
+   "walter white",
+   "tent",
+   "tented house",
+   "fumigation",
+   "pest control",
+   "bugstars",
+   "tv show"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: Breaking Bad Easter eggs",
+    "url": "https://gamerant.com/gta-6-where-find-breaking-bad-easter-eggs-location/"
+   },
+   {
+    "label": "Sportskeeda: Breaking Bad locations",
+    "url": "https://www.sportskeeda.com/esports/all-breaking-bad-easter-egg-locations-gta-6"
+   },
+   {
+    "label": "GTA Scoop: Breaking Bad Easter eggs",
+    "url": "https://gtascoop.com/guides/gta-6-breaking-bad-easter-eggs/"
+   },
+   {
+    "label": "RetroBroker: The tent house",
+    "url": "https://retrobroker.com/en-US/us/blog/gta-6-breaking-bad-fumigation-tent-house"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.94236,
+  "lat": 26.7517
+ },
+ {
+  "id": "game-horde-joke-games",
+  "name": "Joke games on the shelf at Game Horde",
+  "category": "easter-egg",
+  "region": "port-gellhorn",
+  "place": "Port Gellhorn",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Game Horde in the Crossroads Park Minimall. Turn right inside and look at the second lowest shelf",
+  "summary": "The game store in Port Gellhorn has made-up versions of Dark Souls and The Last of Us on its shelf.",
+  "details": [
+   "Zoom in on the cases to read them. Glory Souls 2 is a joke about Dark Souls II, and We Came Together is The Last of Us. Its spine makes fun of remastering a game that was already a remake.",
+   "They're only for show. You can't play them."
+  ],
+  "steps": [
+   "Go to Game Horde in the Crossroads Park Minimall.",
+   "Turn right inside and find the second lowest shelf.",
+   "Zoom in on the game cases."
+  ],
+  "tags": [
+   "dark souls",
+   "the last of us",
+   "video game store",
+   "game store",
+   "glory souls",
+   "we came together",
+   "parody",
+   "shelf"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: Dark Souls and The Last of Us",
+    "url": "https://gamerant.com/gta-6-dark-souls-2-last-of-us-easter-eggs-locations-where-find/"
+   },
+   {
+    "label": "Insider Gaming: The Last of Us Easter egg",
+    "url": "https://insider-gaming.com/gta-6-last-of-us-easter-egg/"
+   },
+   {
+    "label": "XboxPlay: Where to find both",
+    "url": "https://xboxplay.games/gta-6/gta-6-dark-souls-2-amp-the-last-of-us-easter-eggs-location-78082"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -85.59137,
+  "lat": 30.15085,
+  "radiusKm": 0.3
+ },
+ {
+  "id": "wilson-payne-graves",
+  "name": "Graves for Wilson and Payne",
+  "category": "easter-egg",
+  "region": "vice-city",
+  "place": "South Vice-Dale County",
+  "confidence": "reported",
+  "placement": "approximate",
+  "area": "A graveyard in the south of Vice-Dale County, near where the game begins",
+  "summary": "One headstone says Wilson and has a volleyball next to it. Another one may be for Max Payne.",
+  "details": [
+   "Wilson is the volleyball from the film Cast Away.",
+   "Further along the row, a stone says Payne, with the words Genesis and Until we meet again. Fans think of Max Payne, another Rockstar game. Rockstar hasn't confirmed it.",
+   "There's nothing to pick up at either one."
+  ],
+  "steps": [
+   "Go to the graveyard near the place where the story starts.",
+   "Look for the volleyball next to a headstone.",
+   "Follow the same row to the Payne stone."
+  ],
+  "tags": [
+   "grave",
+   "graves",
+   "graveyard",
+   "cemetery",
+   "headstone",
+   "wilson",
+   "volleyball",
+   "cast away",
+   "max payne",
+   "film"
+  ],
+  "sources": [
+   {
+    "label": "Games.gg: The Max Payne Easter egg",
+    "url": "https://games.gg/grand-theft-auto-vi/guides/where-to-find-max-payne-easter-egg-in-gta-6/"
+   },
+   {
+    "label": "EGW: Max Payne's grave",
+    "url": "https://egw.news/gaming/news/38769/fans-have-found-max-paynes-grave-in-gta-6-XAGhTYsAJ"
+   },
+   {
+    "label": "Leonida Bay: Easter eggs",
+    "url": "https://leonidabay.com/en/blog/gta-6-easter-egg-unlock"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.345,
+  "lat": 25.555,
+  "radiusKm": 5
+ },
+ {
+  "id": "spider-mystery-clues",
+  "name": "The spider mystery goes on",
+  "category": "easter-egg",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "theory",
+  "placement": "approximate",
+  "area": "A mansion in Capri and the back room of Brian's Lockup in Key Lento",
+  "summary": "Red Dead Redemption 2 has a spider puzzle that nobody ever solved. Fans think Leonida has more clues to it.",
+  "details": [
+   "At a mansion in Capri there's a hedge cut like a question mark. A guitar there points at a telephone pole, and that leads on to a party with a UFO theme.",
+   "In the back room of Brian's Lockup, a sign says the spider problem is mostly resolved. Someone wrote a rude reply below it. An empty guitar mount hangs above.",
+   "Players spotted this on December 6. A week later nobody had found a reward, so for now it's a theory."
+  ],
+  "steps": [
+   "Find the question mark hedge at the mansion in Capri.",
+   "Look where the guitar points and follow it.",
+   "Read the sign in the back room of Brian's Lockup."
+  ],
+  "points": [
+   {
+    "name": "Question mark hedge",
+    "place": "Capri",
+    "area": "At a mansion, with a guitar that points at a telephone pole",
+    "lng": -81.79491,
+    "lat": 26.14201
+   },
+   {
+    "name": "Spider sign",
+    "place": "Key Lento",
+    "area": "Back room of Brian's Lockup, under an empty guitar mount",
+    "lng": -80.42509,
+    "lat": 25.11539
+   }
+  ],
+  "tags": [
+   "spider",
+   "spiders",
+   "spider web",
+   "red dead redemption 2",
+   "rdr2",
+   "mystery",
+   "unsolved",
+   "guitar",
+   "question mark",
+   "hedge"
+  ],
+  "sources": [
+   {
+    "label": "Sportskeeda: The spider web mystery",
+    "url": "https://www.sportskeeda.com/gta/what-rdr-2-spider-web-mystery-gta-6-location-secret-explored"
+   },
+   {
+    "label": "VGTimes: Clues to the spider mystery",
+    "url": "https://vgtimes.com/gaming-news/177139-gta-6-clues-may-continue-red-dead-redemption-2s-spider-mystery.html"
+   },
+   {
+    "label": "Games.gg: Spider mystery clues",
+    "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-spider-mystery-red-dead-redemption-2-clues/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.42523,
+  "lat": 25.1151
+ },
+ {
+  "id": "mount-kalaga-fireworks",
+  "name": "Secret fireworks on Mount Kalaga",
+  "category": "secret",
+  "region": "mount-kalaga",
+  "place": "Mount Kalaga",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "The summit, by the eagle's nest. The flag comes from the Mount Kalaga Cycling Trail",
+  "summary": "Carry an American flag to the top of Leonida's highest mountain, plant it, and fireworks go off.",
+  "details": [
+   "A hiker or jogger on the cycling trail carries the flag. It can take a long time until one turns up.",
+   "The show lasts 10 to 15 seconds. There's no other reward."
+  ],
+  "steps": [
+   "Follow the Mount Kalaga Cycling Trail until you meet someone with an American flag.",
+   "Knock them out with your fists. Don't kill them.",
+   "Pick up the flag and carry it to the summit without dropping it.",
+   "Plant it by the eagle's nest and look up."
+  ],
+  "tags": [
+   "fireworks",
+   "flag",
+   "american flag",
+   "summit",
+   "mountain",
+   "mountain top",
+   "hiker",
+   "jogger",
+   "cycling trail",
+   "eagle's nest"
+  ],
+  "sources": [
+   {
+    "label": "Into Indie Games: The secret fireworks",
+    "url": "https://intoindiegames.com/walkthroughs/tips-tricks/grand-theft-auto-6-gta6-secret-fireworks-easter-egg-mount-kalaga/"
+   },
+   {
+    "label": "Gamer Pillar: How to get the fireworks",
+    "url": "https://gamerpillar.com/gta-6-how-to-get-secret-fireworks-easter-egg/"
+   },
+   {
+    "label": "Heist Notes: The Mount Kalaga flag",
+    "url": "https://heistnotes.net/locations/mount-kalaga-flag-fireworks/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -83.35053,
+  "lat": 30.55743,
+  "radiusKm": 3
+ },
+ {
+  "id": "michael-franklin-nods",
+  "name": "Nods to Michael, Franklin and Mount Chiliad",
+  "category": "easter-egg",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Three spots in Key Lento",
+  "summary": "A bike like Franklin's, a boat like Michael's and some talk about Mount Chiliad. Key Lento has three hellos from Los Santos.",
+  "details": [
+   "The bike is a Western Sovereign that looks just like Franklin's Bagger. It has an alarm but no tracker.",
+   "The boat outside Jason's house is a Marquis, the kind Michael had. Its dashboard screen shows a map of Los Santos, and there's a framed photo of the boat in the house.",
+   "The talk is in the early mission where Donnie calls Jason over to meet Brian. Two people at the bar next door go on about a hidden bunker under Mount Chiliad, with jetpacks, eggs and aliens. It doesn't play every time, so walk away and come back if they're quiet."
+  ],
+  "steps": [
+   "For the bike, jump the gate of the yellow building at Key Lento Canoes & Kayaks, break the shutter and hotwire it.",
+   "For the boat, go down to the water at Jason's house and look at the screen on the dashboard.",
+   "For Mount Chiliad, stop by the bar in Chapter 1 and listen."
+  ],
+  "points": [
+   {
+    "name": "Franklin's bike",
+    "place": "Key Lento",
+    "area": "Garage at Key Lento Canoes & Kayaks, a yellow building behind a cage fence, by the Kahuna gift shop",
+    "lng": -80.40796,
+    "lat": 25.1299
+   },
+   {
+    "name": "Michael's boat",
+    "place": "Key Lento",
+    "area": "At the dock outside Jason's house",
+    "lng": -80.40838,
+    "lat": 25.13252
+   },
+   {
+    "name": "The Mount Chiliad talk",
+    "place": "Key Lento",
+    "area": "At the bar next door, in the early mission where Donnie calls Jason over to meet Brian",
+    "lng": -80.41359,
+    "lat": 25.12718
+   }
+  ],
+  "tags": [
+   "michael",
+   "franklin",
+   "los santos",
+   "gta v",
+   "mount chiliad",
+   "chiliad",
+   "bagger",
+   "motorcycle",
+   "marquis",
+   "sailboat",
+   "jetpack",
+   "rockstar reference",
+   "chiliad mystery"
+  ],
+  "sources": [
+   {
+    "label": "KeenGamer: Franklin's bike",
+    "url": "https://www.keengamer.com/articles/guides/gta-6-how-to-get-franklins-bike/"
+   },
+   {
+    "label": "Sportskeeda: Franklin's motorcycle",
+    "url": "https://www.sportskeeda.com/gta/how-get-franklin-s-motorcycle-gta-6"
+   },
+   {
+    "label": "KeenGamer: Biggest series Easter eggs",
+    "url": "https://www.keengamer.com/articles/guides/11-biggest-gta-series-easter-eggs-in-gta-6-from-michaels-boat-to-vice-city/"
+   },
+   {
+    "label": "Sportskeeda: Every Easter egg so far",
+    "url": "https://www.sportskeeda.com/gta/all-easter-eggs-gta-6-revealed-far"
+   },
+   {
+    "label": "GAMINGbible: The Mount Chiliad talk",
+    "url": "https://www.gamingbible.com/news/gta-6-gta-5-mount-chiliad-mystery-easter-egg-802897-20261120",
+    "date": "2026-11-20"
+   },
+   {
+    "label": "Vice City Times: The Mount Chiliad Easter egg",
+    "url": "https://vicecitytimes.com/news/gta-6-mount-chiliad-easter-egg/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.44083,
+  "lat": 25.09447
+ },
+ {
+  "id": "secret-romance-scenes",
+  "name": "Secret romance scenes",
+  "category": "secret",
+  "region": "vice-city",
+  "place": "Vice City",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "The Ferris wheel in Vice City, Lovers Lookout on Mount Kalaga and three more places",
+  "summary": "In some places Jason and Lucia share a short scene when they go there together. Most of them need a strong relationship first.",
+  "details": [
+   "Most scenes start at Crazy In Love, which is level 3 of 4. Lovers Lookout already works at level 2. Some guides say you need the top level, Hot Together, for the Ferris wheel and the tattoos.",
+   "There's one at home too. Spend 20 to 30 minutes out together. When one of them suggests going home, the house icon turns pink with hearts.",
+   "The scene in the Bayside apartment only works in Chapter 3. Once the story moves you out, it's gone.",
+   "Guides don't agree on the tattoo shop. GameSpot names Inkomplete Tattoo Co. in Vice City. Others got theirs at Blood Sugar Tattoo in Ambrosia."
+  ],
+  "steps": [
+   "Get the relationship up first. Mini golf, the gym and dancing all help.",
+   "Dock Ring: get into a cabin together and don't press anything. They start talking about a date they missed.",
+   "Lovers Lookout: go through the white gate, follow the trail past the wishing well and stop under the arch of branches.",
+   "Old Goliath: bring a knife and carve their initials.",
+   "Tattoo shop: go in together and say yes when Lucia offers matching tattoos.",
+   "Bayside: play as Jason alone and come home between 6 and 9 PM, while Lucia is still up."
+  ],
+  "requirements": [
+   "Jason and Lucia together",
+   "Relationship level 2 for Lovers Lookout, 3 or 4 for the rest"
+  ],
+  "points": [
+   {
+    "name": "Dock Ring Ferris wheel",
+    "place": "Vice City",
+    "area": "By the water Downtown. Ride together and don't press anything",
+    "lng": -80.18448,
+    "lat": 25.77701
+   },
+   {
+    "name": "Lovers Lookout",
+    "place": "Mount Kalaga National Park",
+    "area": "White gate and a trail, on the southwest side of the mountain. Relationship level 2 is enough",
+    "lng": -83.35,
+    "lat": 30.55993
+   },
+   {
+    "name": "Old Goliath",
+    "place": "Ambrosia",
+    "area": "Carve J+L into the giant tree",
+    "see": "old-goliath-tree",
+    "lng": -80.94245,
+    "lat": 26.75141
+   },
+   {
+    "name": "Matching tattoos",
+    "place": "Rockridge",
+    "area": "Inkomplete Tattoo Co., according to GameSpot",
+    "lng": -80.21618,
+    "lat": 25.77332
+   },
+   {
+    "name": "The Bayside apartment",
+    "place": "Bayside",
+    "area": "Chapter 3 only. Come home as Jason between 6 and 9 PM",
+    "lng": -80.18763,
+    "lat": 25.79511
+   }
+  ],
+  "tags": [
+   "romance",
+   "romantic",
+   "secret scenes",
+   "date",
+   "date night",
+   "relationship",
+   "jason and lucia",
+   "ferris wheel",
+   "dock ring",
+   "lovers lookout",
+   "matching tattoos",
+   "tattoo",
+   "wishing well",
+   "crazy in love",
+   "hot together"
+  ],
+  "sources": [
+   {
+    "label": "GameSpot: All secret romance scenes",
+    "url": "https://www.gamespot.com/articles/how-to-get-all-secret-romance-scenes-in-gta-6/"
+   },
+   {
+    "label": "GameSpot: Romance and relationships",
+    "url": "https://www.gamespot.com/articles/gta-6-romance-relationships/"
+   },
+   {
+    "label": "Gamers Heroes: Most romantic dating spots",
+    "url": "https://www.gamersheroes.com/game-guides/most-romantic-dating-spots-for-jason-lucia-in-gta-6/"
+   },
+   {
+    "label": "XboxPlay: Secret scenes and Lovers Lookout",
+    "url": "https://xboxplay.games/gta-6/gta-6-all-7-secret-romance-scenes-amp-lovers-lookout-guide-77909"
+   },
+   {
+    "label": "TheGamer: Matching tattoos",
+    "url": "https://www.thegamer.com/gta-6-jason-lucia-matching-tattoos-guide/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.20371,
+  "lat": 25.77988
+ },
+ {
+  "id": "painted-tunnel",
+  "name": "The painted tunnel",
+  "category": "easter-egg",
+  "region": "vice-city",
+  "place": "Vice Decor District",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Three-way junction under a raised highway, a short drive southeast of the Fufu store",
+  "summary": "It looks like the road goes on through the wall. It's only paint, and players keep hitting it at full speed.",
+  "details": [
+   "Somebody painted a road and a tunnel on a solid wall. Most people think of the Road Runner cartoons.",
+   "One guide puts it closer to Stockyard, the neighborhood next door."
+  ],
+  "steps": [
+   "From the Fufu store, drive southeast toward the gas station.",
+   "Look for the junction under the raised highway.",
+   "Brake before the wall."
+  ],
+  "tags": [
+   "painted tunnel",
+   "fake tunnel",
+   "tunnel",
+   "fake road",
+   "wall",
+   "mural",
+   "road runner",
+   "cartoon",
+   "prank",
+   "crash"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: The best way to troll players",
+    "url": "https://gamerant.com/gta-6-trolling-players-best-way/"
+   },
+   {
+    "label": "GamingHQ: The fake tunnel",
+    "url": "https://gaminghq.eu/2026/11/24/gta-6-fake-tunnel-trolls-players/",
+    "date": "2026-11-24"
+   },
+   {
+    "label": "CDKeyPrices: The painted tunnel prank",
+    "url": "https://cdkeyprices.com/news/gta-6-s-painted-tunnel-prank-is-catching-players-off-guard"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.19113,
+  "lat": 25.81103,
+  "radiusKm": 0.4
+ },
+ {
+  "id": "hamlet-police-impound-guns",
+  "name": "Guns at the Hamlet police impound",
+  "category": "secret",
+  "region": "vice-city",
+  "place": "Hamlet",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "The lot on Penny Bun Street with Police Impound on the wall",
+  "summary": "Empty patrol cars on this lot have guns and body armor in the trunk. You can get at them from Chapter 1.",
+  "details": [
+   "Players found a Duke 556, a Moreland 850 shotgun, a Klose K17, ammo and body armor.",
+   "Forcing the trunk can set off the alarm. A Slim Jim on the driver's door can switch it off.",
+   "Take things out one by one. Some items can get lost if you use Clear Trunk. Players say the trunks fill up again after a while.",
+   "This is also where Jason picks up the Phoenix with the flames early in Chapter 1. Look at its plate: it's the one from a famous Seinfeld episode."
+  ],
+  "steps": [
+   "Go to the police impound on Penny Bun Street in Hamlet.",
+   "Find a patrol car with nobody in it and force the trunk.",
+   "Take the guns and the armor one at a time.",
+   "Get out before the police come."
+  ],
+  "rewards": [
+   "Duke 556",
+   "Moreland 850 shotgun",
+   "Klose K17",
+   "Ammo and body armor"
+  ],
+  "tags": [
+   "free weapons",
+   "free guns",
+   "guns",
+   "body armor",
+   "police impound",
+   "impound",
+   "patrol car",
+   "police car trunk",
+   "trunk",
+   "early game",
+   "seinfeld"
+  ],
+  "sources": [
+   {
+    "label": "GameRiv: Free weapons at the impound",
+    "url": "https://gameriv.com/gta-6-how-to-get-free-weapons-and-body-armor-early-in-the-game-at-hamlet-police-impound/"
+   },
+   {
+    "label": "GTA Companion: Best cars to steal",
+    "url": "https://www.gta-companion.com/guides/best-cars-to-steal"
+   },
+   {
+    "label": "Vice City DB: Easter eggs",
+    "url": "https://vicecitydb.org/easter-eggs"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.47893,
+  "lat": 25.46857,
+  "radiusKm": 0.3
+ },
+ {
+  "id": "bathtub-gas-man",
+  "name": "The man filling a bathtub with gas",
+  "category": "easter-egg",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "A gas station in the Keys. Videos show it in Key Lento, one guide says the Shoeless Keys",
+  "summary": "There's a bathtub on the back of a pickup, and a man is filling it with gas. It copies a clip that went viral in 2021.",
+  "details": [
+   "He rants while he works and sprays you if you come close. When he drives off, he may crash.",
+   "It's a random meeting, so he won't be there every time."
+  ],
+  "steps": [
+   "Pass by the gas stations in the Keys now and then.",
+   "If you see a pickup with a bathtub on it, stop and watch from a distance."
+  ],
+  "tags": [
+   "bathtub",
+   "gas station",
+   "gasoline",
+   "fuel",
+   "pickup",
+   "random encounter",
+   "random event",
+   "viral video",
+   "meme",
+   "strangers"
+  ],
+  "sources": [
+   {
+    "label": "DualShockers: Best hidden encounters",
+    "url": "https://www.dualshockers.com/best-hidden-npc-encounters-in-gta-6/"
+   },
+   {
+    "label": "Power Up Gaming: Best random events",
+    "url": "https://powerupgaming.co.uk/2026/12/06/gta-6-best-random-npc-events-living-world-secrets/",
+    "date": "2026-12-06"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.40767,
+  "lat": 25.13306,
+  "radiusKm": 4
+ },
+ {
+  "id": "christine-car",
+  "name": "Christine, the killer car",
+  "category": "easter-egg",
+  "region": "ambrosia",
+  "place": "North Leonard County",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Small garage across the yard from the farmhouse of Butter Collins",
+  "summary": "The car from Stephen King's Christine is hidden in a farm garage, with red headlights and a plate that gives it away.",
+  "details": [
+   "It's an Albany DriveShaft Devanity. The plate says P05 ESD. Say it out loud and you get possessed.",
+   "In the book the car repairs itself. VICE says this one can't. One player claims it does, but nobody has backed that up.",
+   "To keep it, register it with Moses from Chapter 2, or at a Pay 'n' Spray from Chapter 3."
+  ],
+  "steps": [
+   "Go to the farm in the north of Leonard County.",
+   "Cross the yard from the farmhouse to the small garage.",
+   "Open the car with a Slim Jim or a key cloner and hotwire it.",
+   "Drive it off the farm and register it if you want to keep it."
+  ],
+  "requirements": [
+   "Slim Jim or key cloner"
+  ],
+  "tags": [
+   "christine",
+   "stephen king",
+   "killer car",
+   "haunted car",
+   "possessed",
+   "possessed car",
+   "film",
+   "horror",
+   "red headlights",
+   "special car",
+   "devanity"
+  ],
+  "sources": [
+   {
+    "label": "VICE: The Christine Easter egg",
+    "url": "https://www.vice.com/en/article/gta-6-christine-easter-egg-where-to-find-stephen-kings-iconic-horror-car/"
+   },
+   {
+    "label": "Dread Central: The Christine car",
+    "url": "https://www.dreadcentral.com/gaming/599646/gta-vi-christine-car-easter-egg/"
+   },
+   {
+    "label": "Heist Atlas: The Christine car",
+    "url": "https://heistatlas.com/en/database/secrets/christine-car/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.82514,
+  "lat": 27.24535,
+  "radiusKm": 2
+ },
+ {
+  "id": "theme-tune-keyboard",
+  "name": "The keyboard that plays old GTA tunes",
+  "category": "easter-egg",
+  "region": "vice-city",
+  "place": "Vespucci Island",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Home studio at a gated white house in the north of the island",
+  "summary": "Press Demo on this keyboard and it plays music from the older games.",
+  "details": [
+   "Press it again for the next one. Players heard the theme from GTA IV, the opening music of the Vice City game from 2002 and the Mr. Whoopee ice cream van.",
+   "One guide found the same keyboard at Simply Sound, a music store Downtown.",
+   "There's no reward. It's just good to hear them again."
+  ],
+  "steps": [
+   "Find the gated white house with a red brick driveway in the north of Vespucci Island.",
+   "Go to the gray side door under a square light. It's locked, so force it.",
+   "Stand at the black keyboard in front of the blue drums.",
+   "Choose Demo, and choose it again for the next tune."
+  ],
+  "points": [
+   {
+    "name": "The home studio",
+    "place": "Vespucci Island",
+    "area": "Gray side door of a gated white house with a red brick driveway, in the north",
+    "lng": -80.1558,
+    "lat": 25.79352
+   },
+   {
+    "name": "Simply Sound",
+    "place": "Downtown",
+    "area": "Music store. One guide found the same keyboard here",
+    "lng": -80.19624,
+    "lat": 25.77631
+   }
+  ],
+  "tags": [
+   "keyboard",
+   "piano",
+   "synthesizer",
+   "music",
+   "theme song",
+   "theme tune",
+   "old themes",
+   "home studio",
+   "recording studio",
+   "rockstar reference"
+  ],
+  "sources": [
+   {
+    "label": "Sportskeeda: The hidden keyboard",
+    "url": "https://www.sportskeeda.com/gta/gta-6-hidden-keyboard-easter-egg-how-find-songs-plays"
+   },
+   {
+    "label": "GamerHour: Old GTA music on the piano",
+    "url": "https://gamerhour.net/guides/jason-plays-old-gta-music-on-the-piano-in-gta-6-easter-egg/"
+   },
+   {
+    "label": "T-Pose Gaming: The piano Easter egg",
+    "url": "https://tposegaming.com/gta-6-piano-easter-egg/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.1558,
+  "lat": 25.79352
+ },
+ {
+  "id": "cal-dirt-on-brian",
+  "name": "Cal's secret folder",
+  "category": "easter-egg",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Cal's laptop, in Chapter 1",
+  "summary": "Zoom in on Cal's laptop and you'll see a folder called Dirt on Brian (Just in case).",
+  "details": [
+   "It's next to folders about the Skunk Ape and the Hollow Earth. You can't open any of them, so what Cal knows stays a mystery."
+  ],
+  "steps": [
+   "In Chapter 1, stand behind Cal at the laptop.",
+   "Take out your binoculars and zoom in on the screen.",
+   "Read the names of the folders."
+  ],
+  "requirements": [
+   "Binoculars"
+  ],
+  "chapter": 1,
+  "tags": [
+   "cal",
+   "brian",
+   "laptop",
+   "folder",
+   "binoculars",
+   "conspiracy",
+   "skunk ape",
+   "hollow earth"
+  ],
+  "sources": [
+   {
+    "label": "TheGamer: Cal's hidden folder",
+    "url": "https://www.thegamer.com/gta-6-easter-egg-cal-hidden-folder-dirt-on-brian/",
+    "date": "2026-12-19"
+   },
+   {
+    "label": "OpenCritic: The folder about Brian",
+    "url": "https://opencritic.com/news/41763/cal-has-a-folder-with-dirt-on-brian-in-gta-6-just-in-case-"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.42011,
+  "lat": 25.11424,
+  "radiusKm": 0.3
+ },
+ {
+  "id": "tiny-arthur-morgan",
+  "name": "Tiny Arthur Morgan on a chihuahua",
+  "category": "easter-egg",
+  "region": "leonard-county",
+  "place": "Waning Sands",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Frontier Adventure Golf, between the entrance and the first hole",
+  "summary": "A chihuahua at the Western mini golf course has a very small Arthur Morgan riding on its back.",
+  "details": [
+   "The dog is called Ride 'Em Chihuahua. It walks around, so check both sides of the path.",
+   "You can pet it, praise it or scold it. Study it and it joins your list of animals."
+  ],
+  "steps": [
+   "Go to Frontier Adventure Golf in the south of Waning Sands.",
+   "Walk in past the ticket booth. You don't have to pay for a round.",
+   "Look for the little dog before the first hole."
+  ],
+  "tags": [
+   "arthur morgan",
+   "red dead redemption",
+   "red dead redemption 2",
+   "rdr2",
+   "chihuahua",
+   "dog",
+   "mini golf",
+   "tiny",
+   "rockstar reference"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: Where to find tiny Arthur Morgan",
+    "url": "https://gamerant.com/gta-6-where-find-tiny-arthur-morgan-riding-dog-chihuahua-easter-egg/"
+   },
+   {
+    "label": "Beebom: The tiny Arthur Morgan Easter egg",
+    "url": "https://beebom.com/gta-6-tiny-arthur-morgan-easter-egg/"
+   },
+   {
+    "label": "GameRant: All Red Dead Redemption Easter eggs",
+    "url": "https://gamerant.com/gta-6-all-red-dead-redemption-easter-eggs-locations-rdr/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.18362,
+  "lat": 26.00714,
   "radiusKm": 0.3
  }
 ]

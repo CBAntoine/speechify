@@ -130,6 +130,8 @@ export interface Missable {
   pin?: string;
   /** Other finds that go with it. */
   also?: string[];
+  /** Instead of a pin: the find that says more. It's a bigger set, so a tick here isn't a tick there. */
+  see?: string;
   /** The same thing as an order, for the guide: "open Vanessa's garage with the laptop". */
   short: string;
   confidence: Confidence;

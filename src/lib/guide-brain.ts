@@ -1340,6 +1340,21 @@ export function createBrain(data: GuideData) {
         reply: { text: vary(t, ["Anytime. What else are we hunting?", "Happy to help. Where to next?", "That's what I'm here for."]), chips: ["Next one", "Surprise me", "What's nearby?"] },
       };
     }
+    // "Take me home", "where can I sleep?" The full list of beds gives the story away, so this one is Chapter 1's.
+    const toBed = /^(?:where|how) (?:can|do|does|should|could|to) (?:(?:i|we|you|they|jason|lucia) )?(?:go to )?sleep(?: (?:in|at|for|until|till|now|tonight|here) ?.*)?$|\bsleep\b.*\b(?:motel|hotel)\b|^(?:where is )?(?:my |our |the )?bed$/.test(t);
+    const toHome = /^(?:(?:take|bring|drive|guide|get|route) me |(?:lets )?go |head |show me |where is |how (?:do|can) i (?:get|go) )?(?:back )?(?:to )?(?:my |our )?home$/.test(t);
+    const firstHome = byId.get("jasons-house");
+    if (firstHome && (toBed || toHome)) {
+      const then = "In Chapter 1 that's Jason's house in Key Lento. After that the story moves you on.";
+      return {
+        act: { type: "pin", id: firstHome.id },
+        remember: { pinId: firstHome.id, item: null, spoilerFor: null },
+        reply: {
+          text: `${toBed ? "At your safehouse. You can wake up in the morning, at noon, in the evening or at midnight." : "Home is wherever your safehouse is."} ${then}`,
+          chips: ["Route me there", "Every safehouse in the story", "How do I save?"],
+        },
+      };
+    }
     // ── "How long is the game?", "is it on PC?" ──
     const basic = misses?.answer(t, ctx) ?? basics?.answer(t, ctx) ?? sitePlan(t, ctx) ?? goals?.count(t, ctx) ?? areasPlan(t);
     if (basic) return basic;
@@ -1427,7 +1442,8 @@ export function createBrain(data: GuideData) {
       /\b(mark|tick|check|cross)\b.*\b(found|done|off|complete|completed)\b|^(i |we )?(have |just |already |finally )*(found|got|did|done|finished|completed|collected|beat|opened|cracked)\b/.test(t);
     if ((unfind || markIt) && !asking) {
       const rest = t.replace(/\b(un ?mark|un ?tick|un ?check|havent|did ?nt|not|mark|tick|check|cross|off|as|found|find|got|did|done|finished|completed?|collected|beat|opened|cracked|just|already|finally|it|this|that|one|i|we|have|the)\b/g, " ");
-      const everyItem = /\b(all|every|everything|whole|both)\b/.test(t);
+      // "The whole set" means every item. "Orca: A Whole Different Animal" is one of them.
+      const everyItem = /\b(all|every|everything|both|whole (set|lot|thing|list|bunch|collection|series))\b/.test(t);
       const what = rest.replace(/\b(all|every|everything|whole|set|both|item|spot|of|them|those|these)\b/g, " ").replace(everyItem ? /\b\d+\b/g : /$^/, " ");
       const plan = foundPlan(what, ctx, { value: !unfind, whole: everyItem });
       // "Got a minute" and "finished the story" aren't about a pin; "I found the …" and "mark …" are.

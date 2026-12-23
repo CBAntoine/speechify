@@ -282,6 +282,10 @@
    "pins": [
     "starlet-motel-pickups",
     "off-the-hook-magazine"
+   ],
+   "counts": [
+    "magazines-books-comics",
+    "book-swaps"
    ]
   },
   {

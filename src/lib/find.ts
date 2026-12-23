@@ -34,6 +34,10 @@ export function normalize(s: string): string {
     .replace(/[^a-z0-9]+/g, " ")
     // One word, or somebody after a jet gets a dog on a jet ski.
     .replace(/\bjet ski/g, "jetski")
+    // Same here, or the 4 in "GTA 4" finds Station 4.
+    .replace(/\b(?:gta|grand theft auto) (?:5|v|five)\b/g, "gta5")
+    .replace(/\b(?:gta|grand theft auto) (?:4|iv|four)\b/g, "gta4")
+    .replace(/\b(?:gta|grand theft auto) (?:3|iii|three)\b/g, "gta3")
     .trim();
 }
 

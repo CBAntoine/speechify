@@ -30,7 +30,8 @@ test("the list is complete, and every pin on it exists", () => {
     assert.match(x.until, /^(Before|During|By|At|As soon as)\b/, x.id);
     assert.match(x.short, /^[a-z]/, `${x.id}: the guide says this in the middle of a sentence`);
     for (const s of x.sources) assert.match(s.url, /^https:\/\//, x.id);
-    for (const pin of [x.pin, ...(x.also ?? [])].filter(Boolean)) {
+    assert.ok(!(x.pin && x.see), `${x.id}: a pin or a find to see, not both`);
+    for (const pin of [x.pin, x.see, ...(x.also ?? [])].filter(Boolean)) {
       const [id, n] = pin.split("/");
       assert.ok(byId.has(id), pin);
       if (n !== undefined) assert.ok(byId.get(id).points?.[Number(n)], pin);
@@ -78,7 +79,7 @@ test("one chapter at a time, by number or by mission", () => {
       const p = ask(q);
       assert.ok(p.reply.text.startsWith(`Before "${c.mission}", which ends Chapter ${n}:`), `${q}: ${p.reply.text.slice(0, 80)}`);
       assert.equal(p.link?.href, `${MISSABLES_PAGE}#chapter-${n}`, q);
-      assert.ok(p.remember.list.every((key) => c.items.some((x) => x.pin === key)), q);
+      assert.ok(p.remember.list.every((key) => c.items.some((x) => (x.pin ?? x.see) === key)), q);
     }
   assert.match(ask("what can i miss in chapter 5").reply.text, /Chapter 5/);
 });

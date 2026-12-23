@@ -190,10 +190,10 @@ const Sources = ({ of }: { of: Source[] }) =>
 
 function Line({ item: x }: { item: Missable }) {
   const kind = KINDS[x.kind];
-  const [id, n] = (x.pin ?? "").split("/");
+  const [id, n] = (x.pin ?? x.see ?? "").split("/");
   const loc = id ? locationById(id) : undefined;
   return (
-    <GoalRow id={x.id} k={missKey(x)} name={x.name} items={loc?.points?.length}>
+    <GoalRow id={x.id} k={missKey(x)} name={x.name} items={x.pin ? loc?.points?.length : undefined}>
       <Cup name={kind.name} color={kind.color} icon={kind.icon} />
       <div className="hub-row__text">
         <h3 className="goal__name">{x.name}</h3>

@@ -173,7 +173,7 @@ const TOPICS: Topic[] = [
   {
     id: "day-length",
     ask: /\bhow (?:long|many (?:real )?(?:minutes|hours))\b.*\b(?:is|are|does|do|in|for) (?:an?|one|1|the|each|every|1 full|a full) (?:in ?game |gta ?6? |full |single |whole )*(?:day|night|hour|24 hours)\b|\bday length\b|\blength of a day\b/,
-    with: words("long length many minute hour day night real life time ingame full single whole last take cycle 24 one 1 each 5 v compared"),
+    with: words("long length many minute hour day night real life time ingame full single whole last take cycle 24 one 1 each 5 v gta5 compared"),
   },
   {
     id: "day-length",
@@ -231,7 +231,7 @@ const TOPICS: Topic[] = [
       `\\bhow (?:big|large|huge|wide|long)\\b.*\\b(?:map|world|leonida)\\b|\\b(?:map|world) size\\b|\\bsize of (?:the )?(?:\\w+ )?(?:map|world)\\b|\\b(?:map|world|gta|game)\\b.*\\b(?:bigger|larger|smaller|twice)\\b|\\bhow (?:big|large|huge) (?:is|was) ${GAME}$|\\bacross the (?:whole |entire )?(?:map|state)\\b`,
     ),
     with: words(
-      "big large huge wide long size map world open area square mile kilometer kilometre km km2 sq bigger larger smaller twice times compare compared 5 v five 4 red dead redemption 2 rdr2 san andreas los santos whole entire full playable land real life cross drive driving walk walking fly flying run running across state",
+      "big large huge wide long size map world open area square mile kilometer kilometre km km2 sq bigger larger smaller twice times compare compared 5 v five 4 gta5 gta4 red dead redemption 2 rdr2 san andreas los santos whole entire full playable land real life cross drive driving walk walking fly flying run running across state",
     ),
   },
   {
@@ -305,7 +305,7 @@ const TOPICS: Topic[] = [
   {
     id: "gta-5-first",
     ask: /\b(need|have|should|must|supposed)\b.*\b(play|played|finish|finished|know)\b.*\b(gta ?(5|v|4|iv|3)|gta (five|four)|(other|older|old|previous|earlier|last) (games?|gtas?|ones?))\b/,
-    with: words("need have should must supposed play played playing finish finished know 5 v 4 iv 3 five four other older old previous earlier last one ones gtas first before understand story"),
+    with: words("need have should must supposed play played playing finish finished know 5 v 4 iv 3 five four gta5 gta4 gta3 other older old previous earlier last one ones gtas first before understand story"),
   },
   {
     id: "surrender",
@@ -376,6 +376,8 @@ const TOPICS: Topic[] = [
   {
     id: "endings",
     ask: /\b(does|do|did|will|can|is|are) (jason|lucia|they|he|she|anyone|somebody|either|both)\b.*\b(die|dead|live|survive|killed)\b|\bwho dies\b/,
+    // "Where does Jason live" wants the house.
+    not: /^where\b/,
     with: words("jason lucia they he she anyone somebody either both die dies dead live survive killed end ending story of them"),
     say: "No spoilers from me. There are at least six endings, and your choices decide which one you get.",
   },
@@ -400,7 +402,7 @@ const TOPICS: Topic[] = [
   {
     id: "returning",
     ask: re(`^(?:is|are|does|do|will|can|did|was)\\b.*\\b(?:trevor|michael|franklin)\\b|^(?:trevor|michael|franklin)(?: philips| de santa| clinton)?$`),
-    with: words("trevor michael franklin philips santa clinton de appear return returning back cameo show up there still alive dead 5 v mention mentioned in"),
+    with: words("trevor michael franklin philips santa clinton de appear return returning back cameo show up there still alive dead 5 v gta5 mention mentioned in"),
     say: "Only in passing. Trevor, Michael and Franklin get a mention, but they don't show up. Michael's son Jimmy does.",
   },
   {
@@ -412,7 +414,7 @@ const TOPICS: Topic[] = [
   {
     id: "returning",
     ask: /\b(?:jimmy|kent paul)\b.*\b(?:gta6|game|appear|return|back|cameo|there)\b|\b(?:gta ?(?:5|v|4|iv)|old|older|previous|returning|past|other)\b.*\bcharacters?\b|\bcharacters? from\b|\bcameos?\b/,
-    with: words("jimmy kent paul de santa gta 5 v 4 iv old older previous returning past other character from cameo there appear return back show up in san andreas vice city any"),
+    with: words("jimmy kent paul de santa gta 5 v 4 iv gta5 gta4 gta3 old older previous returning past other character from cameo there appear return back show up in san andreas vice city any"),
   },
   {
     id: "prison",
