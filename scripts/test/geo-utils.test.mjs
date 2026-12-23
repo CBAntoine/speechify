@@ -127,6 +127,10 @@ test("a house without a name goes by its number and street", () => {
   ]);
   assert.equal(house.name, "1000 Ocean Drive");
   assert.equal(house.label, "1000 Ocean Drive, Española Way, Miami Beach");
+  // Asked for by its number, it's that address, not the shop that's in it.
+  const shop = { name: "Corner Burgers", display_name: "Corner Burgers, 1100, 5th Street, Miami Beach, Florida", lat: "25.774", lon: "-80.1397", category: "building", type: "retail", address: { house_number: "1100", road: "5th Street", city: "Miami Beach" } };
+  assert.equal(fromNominatim([shop], "1100 5th St, Miami Beach")[0].label, "1100 5th Street, Miami Beach");
+  assert.equal(fromNominatim([shop], "Corner Burgers")[0].name, "Corner Burgers");
 });
 
 test("reads a real place-search answer (Nominatim jsonv2)", () => {

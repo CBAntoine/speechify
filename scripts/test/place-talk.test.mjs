@@ -5,7 +5,7 @@ import test from "node:test";
 import { createGazetteer } from "../../src/lib/gazetteer.ts";
 import { createBrain } from "../../src/lib/guide-brain.ts";
 import { KIND_IDS } from "../../src/lib/place-kinds.ts";
-import { SETS, SORTS, pickNamed } from "../../src/lib/place-talk.ts";
+import { ALSO, SETS, SORTS, pickNamed, pickNearest } from "../../src/lib/place-talk.ts";
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), "utf8"));
 const locations = read("locations");
@@ -28,7 +28,7 @@ const many = (q, ctx) => {
 
 test("the finds that answer for a kind of place exist", () => {
   const ids = new Set(locations.map((l) => l.id));
-  assert.deepEqual([...Object.values(SETS), ...Object.values(SORTS)].filter((id) => !ids.has(id)), []);
+  assert.deepEqual([...Object.values(SETS), ...Object.values(SORTS), ...Object.values(ALSO)].filter((id) => !ids.has(id)), []);
   assert.deepEqual(Object.keys(SETS).filter((k) => !KIND_IDS.includes(k)), []);
 });
 
@@ -107,13 +107,90 @@ test("the one that's open can be asked about and driven to", () => {
 });
 
 test("the route planner and the voice agent get one spot for what was said", () => {
-  const pick = (q, o) => pickNamed(G, q, { here: downtown, sets: true, part: true, ...o });
+  const pick = (q, o) => pickNamed(G, q, { here: downtown, part: true, ...o });
   assert.equal(pick("@352"), G.places[352]);
   assert.equal(pick("the nearest gas station").kind, "gas");
   assert.equal(pick("a hotel in Ocean Beach").area.name, "Ocean Beach");
-  assert.equal(pick("nearest bank", { sets: false, only: "nearest" }), null); // the vaults say more
   assert.equal(pick("nearest bank").kind, "bank");
   assert.equal(pick("Huevo St").name, "Huevo Street");
   assert.equal(pick("hoodwinks").name, "Hoodwinks Bar");
   for (const q of ["Collins Avenue", "Lincoln Road", "Key West", "Orlando", "the beach", "@99999"]) assert.equal(pick(q), null, q);
+});
+
+// ── Kinds of place that a find covers ──
+const find = (id) => locations.find((l) => l.id === id);
+const opens = (q, ctx) => {
+  const { act } = ask(q, ctx);
+  return act.type === "list" ? act.ids.join(" ") : act.item != null ? `${act.id}/#` : act.id;
+};
+
+test("hotel isn't the Y Hotel with a letter missing", () => {
+  assert.equal(one("nearest hotel").kind, "hotel");
+  for (const q of ["hotel", "where can i find a hotel", "hotels"]) assert.ok(many(q).every((p) => p.kind === "hotel"), q);
+  assert.equal(ask("where is the Y Hotel").act.id, "y-hotel");
+  // Nor is a saloon Salton, or a hotel's bar in Ocean Beach the power station.
+  assert.equal(one("nearest saloon").kind, "bar");
+  assert.equal(ask("nearest power station").act.id, "t-h-power-station");
+  assert.match(ask("power station in Ocean Beach").reply.text, /^I don't have a power station in Ocean Beach/);
+});
+
+test("everyday words for a kind of place open the find about it", () => {
+  for (const [q, id] of [
+    ["ammu nation", "gun-stores-unique-weapons"],
+    ["where can I find a tuning shop", "mod-shops"],
+    ["body shop", "pay-n-spray-locations"],
+    ["where can i get a haircut", "salons-and-tattoo-shops hairstyle-magazines"],
+    ["barber", "salons-and-tattoo-shops"],
+    ["tattoo studio", "salons-and-tattoo-shops"],
+    ["jeweler", "pawn-and-jewelry-stores"],
+    ["fitness center", "gyms-and-fitness"],
+    ["airfield", "airports-and-airstrips"],
+    ["garage", "garages-for-sale"],
+    ["station", "vice-city-metro"],
+    ["credit union", "banks-and-payday-loans"],
+    ["bank", "banks-and-payday-loans bank-vaults"],
+    ["shooting range", "griffin-shooting-range rodgers-ranch-shooting-range"],
+    ["graveyard", "grayson-pet-cemetery deep-roots-memorial"],
+    ["taxi company", "skip-the-drive-by-taxi"],
+  ])
+    assert.equal(opens(q), id, q);
+  assert.match(ask("bank").reply.text, /^There are two: .+ and .+\. Which one\?$/);
+  // A list of doors says more here.
+  assert.ok(many("thrift stores").every((p) => p.kind === "thrift"));
+  assert.match(ask("tennis courts").reply.text, /no match to play/);
+  assert.match(ask("bowling alley").reply.text, /can't bowl/);
+  // The name of one of them is still that one.
+  for (const [q, id] of [["Capri station", "vice-city-metro/#"], ["Persistence Road Garage", "garages-for-sale/#"], ["Monument of Leonida", "waink-landmarks-sculptures/#"], ["Key Lento airstrip", "airports-and-airstrips/#"]]) assert.equal(opens(q), id, q);
+});
+
+test("the nearest one of a kind a find covers", () => {
+  // The find's own spot when it has one there, as it says what it costs or that the door is locked.
+  for (const [q, id] of [["nearest gym", "gyms-and-fitness/#"], ["nearest garage", "garages-for-sale/#"], ["closest gun store to Tequesta", "gun-stores-unique-weapons/#"], ["closest mod shop to the Stockyard", "mod-shops/#"], ["nearest airport", "airports-and-airstrips/#"], ["nearest race track", "race-tracks/#"], ["nearest shooting range", "griffin-shooting-range"], ["nearest casino", "locked-casinos-and-go-karts/#"], ["nearest cemetery", "deep-roots-memorial"], ["nearest taxi", "skip-the-drive-by-taxi"]])
+    assert.equal(opens(q), id, q);
+  // Else the building, with the find one tap away.
+  for (const [q, kind, chip] of [["nearest bank", "bank", "banks"], ["nearest barber", "hair", "salons"], ["nearest thrift store", "thrift", "Clothes"], ["nearest pawnbroker", "pawn", "Pawn shops"]]) {
+    assert.equal(one(q).kind, kind, q);
+    assert.ok(ask(q).reply.chips.some((c) => c.startsWith("Show ") && c.includes(chip)), `${q}: ${ask(q).reply.chips}`);
+  }
+  assert.match(ask("nearest garage").reply.text, /^The closest garage you can buy is [\d.]+ mi away: /);
+  assert.match(ask("nearest gym", { zoom: 6 }).reply.text, /Zoom in/);
+  assert.match(ask("closest gym to Port Gellhorn").reply.text, /^The closest gym to Port Gellhorn is /);
+  // Asked again, they want another. "Next" walks on.
+  const first = ask("nearest gym").act.item;
+  assert.notEqual(ask("nearest gym", { pinId: "gyms-and-fitness", item: first }).act.item, first);
+  const hotel = one("nearest hotel");
+  assert.notEqual(one("nearest hotel", { namedI: hotel.i, center: [hotel.lng, hotel.lat] }), hotel);
+  assert.ok(ask("nearest barber").remember.list.length > 10);
+});
+
+test("a route goes to the same one the guide would show", () => {
+  for (const q of ["gym", "hotel", "bank", "gun store", "garage", "station", "shooting range"]) {
+    const { act } = ask(`nearest ${q}`);
+    const key = act.type === "named" ? `@${act.i}` : act.item != null ? `${act.id}/${act.item}` : act.id;
+    assert.equal(ask(`route me to the nearest ${q}`).act.to, key, q);
+    const x = pickNearest(G, `the nearest ${q}`, downtown, find);
+    assert.equal("named" in x ? `@${x.named.i}` : "item" in x ? `${x.item.loc.id}/${x.item.i}` : x.find.id, key, q);
+  }
+  assert.equal(pickNearest(G, "gyms in Crosstown", downtown, find), null);
+  assert.equal(pickNearest(G, "the nearest mural", downtown, find), null);
 });

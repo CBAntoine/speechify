@@ -74,9 +74,14 @@ export const LABELLED = {
   L3813: "Tucker's Citrus Farms",
   L6556: "Friends of Freedom Memorial",
 };
+/** Modelled on a real building, but standing in another part of town: the casino from Little Havana is up by Waning Sands. */
+export const ELSEWHERE = new Set(["L2030"]);
+/** Listed as open, but only a closet is: PC Gamer tried every door of the casino. */
+export const CLOSED = new Set(["L2030"]);
 /** The address only gives a county, or a district too wide to help, but the guides say where: next to a label, or a spot on our map. */
 export const NEAR = {
   L282: "Gellhorn Raceway",
+  L2030: [-80.1805, 25.9755], // where the city ends and Waning Sands begins
   L4780: "Tallaloko Amphitheater",
   L5778: [-80.8912, 26.754], // on the lake shore, east of Ambrosia
   L7007: "Tallaloko Amphitheater",

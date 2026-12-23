@@ -18,7 +18,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LABELLED, NEAR, read, readAnchor } from "./lib/gazetteer.mjs";
+import { CLOSED, ELSEWHERE, LABELLED, NEAR, read, readAnchor } from "./lib/gazetteer.mjs";
 import { norm, placeIndex, round5, settle } from "./lib/place.mjs";
 import { Ground, metresBetween, streetKey } from "./lib/tiles.mjs";
 import { PLACE_KINDS } from "../src/lib/place-kinds.ts";
@@ -139,7 +139,7 @@ for (const p of places.filter((p) => p.type !== "county")) {
 
 /** Where the real building it copies stands, when that's in the same part of the state. */
 function twinSpot({ id, real, area }) {
-  if (!real || real.home || !area || real.state !== "FL") return null;
+  if (!real || real.home || !area || real.state !== "FL" || ELSEWHERE.has(id)) return null;
   const to = flat(real.at);
   const near = km(to, spot(area)) <= (local(area) ? area.radiusKm * 1.6 + 0.3 : area.radiusKm);
   return near && !(anchorOf.get(id)?.off > 1.2) ? to : null;
@@ -363,7 +363,7 @@ const lines = out
     const at = round5(o.own ? [o.own.lng, o.own.lat] : o.at);
     const r = o.real;
     const twin = r && [text(r.name), text(r.street), cities.of(cityOf(r)), GONE[r.gone] ?? 0, ...(o.exact || r.home ? [] : Object.values(round5(r.at)))];
-    return [Number(o.id.slice(1)), text(o.name), text(o.note), kinds.indexOf(o.kind), areas.of(o.area?.id), roads.of(o.street), text(o.within), at.lng, at.lat, (o.enter ? 1 : 0) | (o.exact && !o.own ? 2 : 0) | (r?.home ? 4 : 0), twin || 0, ...(o.own ? [o.own.id] : [])];
+    return [Number(o.id.slice(1)), text(o.name), text(o.note), kinds.indexOf(o.kind), areas.of(o.area?.id), roads.of(o.street), text(o.within), at.lng, at.lat, (o.enter && !CLOSED.has(o.id) ? 1 : 0) | (o.exact && !o.own ? 2 : 0) | (r?.home ? 4 : 0), twin || 0, ...(o.own ? [o.own.id] : [])];
   });
 const doc = {
   source: { name: "gtadb.org", url: "https://map.gtadb.org/", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/" },

@@ -2650,7 +2650,8 @@
    "stephen king",
    "ritual",
    "tattoo",
-   "night"
+   "night",
+   "graveyard"
   ],
   "sources": [
    {
@@ -7287,6 +7288,7 @@
   ],
   "tags": [
    "easter egg",
+   "egg nest",
    "tower",
    "climb",
    "base jump",
@@ -20263,7 +20265,8 @@
    "shooting range",
    "practice",
    "medals",
-   "100 percent"
+   "100 percent",
+   "gun range"
   ],
   "sources": [
    {
@@ -24597,7 +24600,8 @@
    "focus",
    "lucia",
    "trophy",
-   "100%"
+   "100%",
+   "gun range"
   ],
   "sources": [
    {
@@ -25865,7 +25869,8 @@
    "memorial",
    "cemetery",
    "developers",
-   "tribute"
+   "tribute",
+   "graveyard"
   ],
   "sources": [
    {
@@ -27219,15 +27224,15 @@
     "name": "Vice City Casino",
     "place": "Waning Sands",
     "area": "Huge purple building with its name on the roof. Doors locked",
-    "lng": -80.1801,
-    "lat": 25.98739
+    "lng": -80.18062,
+    "lat": 25.97548
    },
    {
     "name": "Hot Skidz go-kart track",
     "place": "Waning Sands",
     "area": "Has a \"Coming Soon\" sign. Closed",
-    "lng": -80.18028,
-    "lat": 25.98794
+    "lng": -80.18206,
+    "lat": 26.00679
    }
   ],
   "tags": [

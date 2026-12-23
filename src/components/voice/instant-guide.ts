@@ -48,11 +48,14 @@ function context(): GuideContext {
   const s = mapStore.get();
   const view = mapStore.view();
   const namedI = s.place?.named?.i ?? null;
+  // "Take me there" ends at the district, street or address on screen. "Here" is where the map has its popup.
+  const placeOpen = s.selectedId || namedI != null ? null : s.place ? "here" : (s.namedList?.street?.name ?? (s.selectedRegion ? regionById(s.selectedRegion)?.name : null) ?? null);
   // A shop that's open now is what "it" means, not the find they had open before.
   const last = namedI == null ? memory : { ...memory, pinId: null, item: null };
   return {
     ...last,
     namedI,
+    placeOpen,
     pinId: s.selectedId ?? last.pinId,
     item: s.selectedId ? s.selectedItem : last.item,
     regionId: s.selectedRegion ?? memory.regionId,

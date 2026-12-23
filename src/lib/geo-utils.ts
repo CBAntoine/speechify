@@ -231,24 +231,26 @@ export interface NominatimHit {
   address?: Record<string, string>;
 }
 
-/** Its own name, or "1000 Ocean Drive" for a house without one. */
-function nominatimName(h: NominatimHit): string {
+/** Its own name, or "1000 Ocean Drive" for a house without one, or for one they asked for by its number. */
+function nominatimName(h: NominatimHit, asked = ""): string {
   const a = h.address ?? {};
-  return h.name || (a.house_number && a.road ? `${a.house_number} ${a.road}` : h.display_name.split(",")[0]);
+  const byNumber = !!a.house_number && asked.trim().toLowerCase().startsWith(`${a.house_number.toLowerCase()} `);
+  return (!byNumber && h.name) || (a.house_number && a.road ? `${a.house_number} ${a.road}` : h.name || h.display_name.split(",")[0]);
 }
 
 /** "Ocean Drive, South Beach, Miami Beach" from a Nominatim jsonv2 hit. */
-function nominatimLabel(h: NominatimHit): string {
+function nominatimLabel(h: NominatimHit, asked?: string): string {
   const a = h.address ?? {};
   const place = a.city || a.town || a.village || a.hamlet || a.suburb || a.county;
-  const parts = [nominatimName(h), a.neighbourhood || a.suburb, place].filter(Boolean);
+  const parts = [nominatimName(h, asked), a.neighbourhood || a.suburb, place].filter(Boolean);
   return [...new Set(parts)].slice(0, 3).join(", ");
 }
 
-export function fromNominatim(raw: NominatimHit[]): GeocodeHit[] {
+/** `asked`: what they searched for. "1100 5th St" is that address, not the shop that's in it. */
+export function fromNominatim(raw: NominatimHit[], asked?: string): GeocodeHit[] {
   return raw.map((h) => ({
-    name: nominatimName(h),
-    label: nominatimLabel(h),
+    name: nominatimName(h, asked),
+    label: nominatimLabel(h, asked),
     lng: Number(h.lon),
     lat: Number(h.lat),
     kind: h.type || h.category || h.class || "place",

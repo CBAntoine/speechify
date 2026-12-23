@@ -78,7 +78,7 @@ export async function GET(req: Request) {
     if (res.status >= 500) res = await politeFetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = (await res.json()) as NominatimHit[];
-    let results: GeocodeHit[] = fromNominatim(raw);
+    let results: GeocodeHit[] = fromNominatim(raw, q);
     if (anywhere) results = await Promise.all(results.map((hit, i) => atTheDoor(hit, roadOf(raw[i]))));
     if (cache.size > 1000) cache.delete(cache.keys().next().value!);
     cache.set(key, results);

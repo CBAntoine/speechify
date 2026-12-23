@@ -216,8 +216,12 @@ const slack = (len: number) => (len >= 8 ? 2 : len >= 5 ? 1 : 0);
  * up: "port gel horn" contains "Port Gellhorn". Returns the words that matched.
  */
 export function nameInText(text: string, name: string): { said: string; slips: number } | null {
-  const target = normalize(name).replace(/ /g, "");
+  const parts = normalize(name).split(" ");
+  const target = parts.join("");
   if (target.length < 5) return null;
+  // The Y is what makes "Y Hotel" a name. "Hotel" and "a hotel" are any hotel, not that name heard wrong.
+  const long = (ws: string[]) => ws.filter((w) => w.length > 1).join("");
+  const without = parts.some((w) => w.length === 1) ? long(parts) : null;
   const max = target.length >= 9 ? 2 : 1;
   const words = normalize(text).split(" ").filter(Boolean);
   let best: { said: string; slips: number } | null = null;
@@ -227,6 +231,7 @@ export function nameInText(text: string, name: string): { said: string; slips: n
       joined += words[j];
       if (joined.length > target.length + max) break;
       if (joined.length < target.length - max) continue;
+      if (without && joined !== target && long(words.slice(i, j + 1)) === without) continue;
       const slips = editDistance(joined, target, max);
       if (slips <= max && (!best || slips < best.slips)) best = { said: words.slice(i, j + 1).join(" "), slips };
     }

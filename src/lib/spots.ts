@@ -15,7 +15,7 @@ import { orderStops } from "./hunt.ts";
 import { mapStore, type MapState, type PlaceFocus, type RouteEnd } from "./map-store";
 import { namedFocus, namedSoon, showStreet } from "./named-places";
 import { pinsNear } from "./near";
-import { pickNamed } from "./place-talk.ts";
+import { pickNamed, pickNearest } from "./place-talk.ts";
 import { progress } from "./progress";
 import { realByName, realFocus } from "./real-life";
 import { itemFinder, itemKey, itemTitle, itemsOf, spreadKm, type SetItem } from "./set-items.ts";
@@ -249,8 +249,8 @@ export async function resolveSpot(raw: string, from?: LngLat): Promise<Spot> {
 
   if (/\b(nearest|closest)\b/i.test(q)) {
     const g = await shops();
-    const shop = g && pickNamed(g, q, { here: near() ?? v.center, only: "nearest" });
-    if (shop) return namedSpot(shop);
+    const best = g && pickNearest(g, q, near() ?? v.center, locationById, progress.get().found);
+    if (best) return "item" in best ? itemSpot(best.item) : "find" in best ? pinSpot({ ...best.find, lng: best.lng, lat: best.lat }) : namedSpot(best.named);
     const close = setItems.nearest(q.replace(/\b(the|nearest|closest)\b/gi, " "), near() ?? v.center);
     if (close) return itemSpot(close);
   }
@@ -261,14 +261,14 @@ export async function resolveSpot(raw: string, from?: LngLat): Promise<Spot> {
   const item = setItems.named(q, { near: near() });
   const g = await shops();
   // The Fleeca in Ocean Beach, not the Lombank across the street from it.
-  const shop = item && !words(q).every((w) => norm(itemTitle(item)).includes(w)) && g ? pickNamed(g, q, { here: near(), sets: true }) : null;
+  const shop = item && !words(q).every((w) => norm(itemTitle(item)).includes(w)) && g ? pickNamed(g, q, { here: near() }) : null;
   if (shop) return namedSpot(shop);
   if (item) return itemSpot(item);
 
   const real = realByName(asked);
   if (real) return { ok: true, kind: "place", place: realFocus(real), end: { name: real.real, lng: real.lng, lat: real.lat } };
 
-  const named = g && pickNamed(g, q, { here: near(), sets: true, part: !/^\d+ /.test(asked) });
+  const named = g && pickNamed(g, q, { here: near(), part: !/^\d+ /.test(asked) });
   if (named) return namedSpot(named);
 
   const address = realAddress(asked);
@@ -391,7 +391,8 @@ export async function planRoute(destination: string, origin: string | undefined,
   // "From the Hoodwinks Bar to the nearest gas station": nearest to the bar.
   const dest = await resolveSpot(destination, start?.ok ? [start.end.lng, start.end.lat] : undefined);
   if (!dest.ok) return { ok: false as const, problem: dest };
-  if (dest.kind === "here") return { ok: false as const, problem: { ok: false as const, reason: "not_found" as const, query: destination } };
+  // "Route me here" is to the open popup. Without one there's nowhere to go.
+  if (dest.kind === "here" && !focusOf(mapStore.get())) return { ok: false as const, problem: { ok: false as const, reason: "not_found" as const, query: destination } };
 
   // "Route me to the paint shops" means the closest one, not the middle of the state.
   const choices = dest.kind === "pin" && spreadKm(dest.loc) > 12 ? itemsOf(dest.loc) : [];

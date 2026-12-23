@@ -127,6 +127,16 @@ test("routes keep both ends and the travel mode", () => {
   assert.deepEqual(ask("walk me to the marbelle hotel").act, { type: "route", to: "the marbelle hotel", from: undefined, mode: "walking" });
   assert.deepEqual(ask("plot a route to the bowling alley from ocean drive on foot").act, { type: "route", to: "the bowling alley", from: "ocean drive", mode: "walking" });
   assert.equal(ask("clear the route").act.cmd, "clear-route");
+  // Where they start, before or after where they're going, or with "there" for what's open.
+  const ctx = { pinId: "marbelle-hotel" };
+  for (const q of ["route me there from Vice City", "take me there from Vice City", "directions from Vice City", "how do I get there from Vice City", "how far is it from Vice City"])
+    assert.deepEqual(ask(q, ctx).act, { type: "route", to: "marbelle-hotel", from: "vice city", mode: "driving" }, q);
+  assert.deepEqual(ask("take me there", { placeOpen: "here" }).act, { type: "route", to: "here", from: undefined, mode: "driving" });
+  assert.deepEqual(ask("how far is the Marbelle Hotel from the egg nest").act, { type: "route", to: "the marbelle hotel", from: "the egg nest", mode: "driving" });
+  assert.match(ask("directions from Vice City").reply.text, /^Where to\?/);
+  assert.match(ask("take me there").reply.text, /^Where do you want to go\?/);
+  // Worded the same, but not about a trip.
+  for (const q of ["how do I get to the safe from the back door", "how do I get from chapter 1 to chapter 2"]) assert.notEqual(ask(q).act.type, "route", q);
 });
 
 test("lists filter by category, region and place", () => {

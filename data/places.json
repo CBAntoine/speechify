@@ -179,7 +179,9 @@
    "Turtle Head Power Station",
    "Tortoise Head Power Station",
    "Tortoise Head",
-   "Tortoise Head Power Plant"
+   "Tortoise Head Power Plant",
+   "Power Station",
+   "Power Plant"
   ],
   "type": "landmark",
   "parent": "Vice-Dale County",
@@ -241,7 +243,8 @@
   "name": "Vice City International Airport",
   "aliases": [
    "VCIA",
-   "VCI Airport"
+   "VCI Airport",
+   "The Airport"
   ],
   "type": "landmark",
   "parent": "Vice-Dale County",

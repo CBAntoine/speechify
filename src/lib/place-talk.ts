@@ -10,7 +10,8 @@ import { aKind, askTitle, gameAddress, kindWord, realAddressOf, realLine, spotLi
 import { formatDistance, haversineM, type LngLat } from "./geo-utils.ts";
 import type { GuideContext, Plan } from "./guide-brain";
 import type { PlaceKind } from "./place-kinds.ts";
-import type { GamePlace } from "./types";
+import { itemKey, itemsOf, type SetItem } from "./set-items.ts";
+import type { GamePlace, MapLocation } from "./types";
 
 /**
  * Finds that say more about a kind of place than a list of names does: what each chain sells, which
@@ -55,6 +56,26 @@ export const SORTS: Record<string, string> = {
   monument: "waink-landmarks-sculptures",
   memorial: "deep-roots-memorial",
 };
+/** A second find with spots of that kind. Asked for just "banks", the guide offers both. */
+export const ALSO: Record<string, string> = {
+  bank: "bank-vaults",
+  golf: "mini-golf-courses",
+  range: "rodgers-ranch-shooting-range",
+  hair: "hairstyle-magazines",
+  tattoo: "tattoo-magazines",
+  cemetery: "deep-roots-memorial",
+  graveyard: "deep-roots-memorial",
+};
+/** A find has a word on these too, but someone after shoes or a tennis court is better off with the doors. */
+const DOORS_FIRST = new Set(["shoes", "suits", "sportswear", "thrift", "tennis", "bowling alley"]);
+/** These finds have every one you can use. What else goes by such a name is scenery, or something different: a hangar, mini golf, a car dealer. */
+const WHOLE = new Set(["pay-n-spray-locations", "gyms-and-fitness", "full-size-golf-courses", "garages-for-sale", "airports-and-airstrips", "waink-landmarks-sculptures", "race-tracks"]);
+/** These hold several kinds of place. A spot of theirs is only surely a barber when it stands at one. */
+const MIXED = new Set(["clothing-chains", "salons-and-tattoo-shops", "hairstyle-magazines", "tattoo-magazines", "banks-and-payday-loans", "bank-vaults", "pawn-and-jewelry-stores", "locked-casinos-and-go-karts"]);
+/** One of them, where the word for the kind takes in more: "a garage or car shop". */
+const ONE_OF: Record<string, string> = { "garages-for-sale": "garage you can buy" };
+/** Nothing here opens yet, and that's worth knowing before the drive. */
+const SHUT = "locked-casinos-and-go-karts";
 /** A bridge is a place to cross and a stunt to fly: offer the other one too. */
 export const BESIDES: Partial<Record<PlaceKind, string>> = { bridge: "bridge-and-knife-flights", convenience: "store-stick-ups", liquor: "store-stick-ups", hotel: "safehouses", motel: "safehouses" };
 /** Asked for on their own these mean something else: Jason's house, a hiding place, anything at all. */
@@ -67,8 +88,10 @@ export const namedKey = (p: NamedPlace) => `@${p.i}`;
 export interface PlaceTalk {
   /** "Gas stations in Crosstown", "the nearest hospital". Null when that's not all it asks, or a find says it better. */
   kind(t: string, ctx: GuideContext, known: Known): Plan | null;
-  /** The closest one of a kind, for "route me to the nearest gas station". */
-  nearest(t: string, from: LngLat | undefined, known: Known): NamedPlace | null;
+  /** The finds that say it better, best first: just "barbers", or "where can I find a body shop". */
+  covered(t: string, known: Known): MapLocation[];
+  /** The closest one of a kind, as something the route planner can look up. */
+  nearest(t: string, from: LngLat | undefined, known: Known, found?: ReadonlySet<string>): string | null;
   /** One by its exact name, or the closest of a chain. */
   called(words: string, ctx: GuideContext, here?: LngLat): Plan | null;
   /** The same when only part of the name was said. */
@@ -95,9 +118,13 @@ export interface Known {
   here?: LngLat;
   /** A find, or an item of a set, goes by these words ("Grayson church"), or has them in its name. */
   mine?: "exact" | "part" | null;
-  /** Answer from the list even where a find says more (SETS): there's only one spot to give. */
-  sets?: boolean;
 }
+
+/** The finds, for the kinds of place they cover. */
+export type FindById = (id: string) => MapLocation | undefined;
+
+/** One spot on the map: a place with a name, a spot of a find, or a find. */
+export type Closest = { lng: number; lat: number } & ({ named: NamedPlace } | { item: SetItem } | { find: MapLocation });
 
 const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? ""));
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -113,31 +140,76 @@ const setOf = (ask: PlaceAsk): string | undefined => {
   return k === "garage" && !ask.said.startsWith("garag") ? undefined : SETS[k];
 };
 
+const alsoOf = (ask: PlaceAsk): string | undefined => ALSO[ask.only ? ask.one : ask.kinds[0]];
+
+/** Nothing said about where: "gyms", not "gyms in Crosstown" or "gyms near me". */
+const anywhere = (ask: PlaceAsk) => !ask.area && !ask.street && !ask.here;
+
 /** What a question is after, when a kind of place is all there is to it. */
 function wants(g: Gazetteer, t: string, known: Known): PlaceAsk | null {
-  if (NOT_A_PLACE.test(t) || known.mine === "exact") return null;
+  if (NOT_A_PLACE.test(t)) return null;
   // Shore Drive has an entry of its own among the places, but shops are on it, not in it.
   const road = known.area && g.street(known.area.name);
   const ask = g.ask(t, road ? {} : { area: known.area, cut: known.cut });
   if (!ask || ask.rest.length) return null;
   const [k] = ask.kinds;
-  const alone = !ask.area && !ask.street && !ask.here;
+  // A find that goes by just these words is what they mean: "Capri station". But "Nearest Pay 'n' Spray" is one of a set, and a question.
+  if (known.mine === "exact" && !(ask.nearest && anywhere(ask) && setOf(ask))) return null;
   // "Crosstown Condo" is a find. "Condos in Crosstown" is a question.
   if (known.mine === "part" && (ask.area || ask.street) && !/\b(in|on|at|near|around|to|of)\b/.test(t)) return null;
   // A hotel or a museum is somewhere to be near, not a district with bars in it.
   if (ask.area?.type === "landmark" && !ask.nearest && !ask.here && !/\bnear\b|\baround\b|\bclose to\b/.test(t)) return null;
-  // "Shops", "banks" and "the nearest gym": a find has more to say about those.
-  if (setOf(ask) && (alone || ask.nearest) && !known.sets) return null;
-  if (alone && !ask.only && !ask.nearest && (NOT_ALONE.has(k) || ask.many === "shops")) return null;
+  if (anywhere(ask) && !ask.only && !ask.nearest && !setOf(ask) && (NOT_ALONE.has(k) || ask.many === "shops")) return null;
   return ask;
 }
 
-/** The closest one of a kind: to the place they named, else to where they're looking. */
-function nearestOf(g: Gazetteer, t: string, from: LngLat | undefined, known: Known): NamedPlace | null {
-  const ask = wants(g, t, known);
-  if (!ask) return null;
-  const near = ask.area && ask.nearest ? ([ask.area.lng, ask.area.lat] as LngLat) : from;
-  return g.answer(ask.nearest ? { ...ask, area: undefined, street: undefined } : ask, near)[0] ?? null;
+/** Whether a find is the answer, and not the list of names: "shops for guns", "barbers", "a casino". */
+const isCovered = (ask: PlaceAsk): boolean => !!setOf(ask) && anywhere(ask) && !ask.nearest && !DOORS_FIRST.has(ask.only ? ask.one : ask.kinds[0]);
+
+/** All of a kind by distance. "The nearest bar to the Marbelle Hotel" may be outside it, and isn't the hotel's own. */
+const listOf = (g: Gazetteer, ask: PlaceAsk, from?: LngLat) => g.answer({ ...ask, area: undefined, street: undefined }, from).filter((p) => !ask.area || p.placeId !== ask.area.id);
+
+const nameOf = (x: Closest) => ("item" in x ? x.item.point.name : "find" in x ? x.find.name : x.named.name);
+/** One shop can be on the map twice: as a spot of a find, and as a place with a name. */
+const sameDoor = (a: Closest, b: Closest) =>
+  "named" in a && "named" in b
+    ? a.named === b.named
+    : "item" in a && "item" in b
+      ? itemKey(a.item) === itemKey(b.item)
+      : haversineM([a.lng, a.lat], [b.lng, b.lat]) < 150 && contentWords(nameOf(a)).some((w) => contentWords(nameOf(b)).includes(w));
+const asNamed = (p: NamedPlace): Closest => ({ named: p, lng: p.lng, lat: p.lat });
+
+/**
+ * The closest one of a kind. Where a find covers that kind and has a spot of its own there, that's the
+ * one to give, as it says more: what a workout costs, what a shop sells, that the door is locked.
+ * `open`: the one they're looking at. Asked again, they want another.
+ */
+function closestOf(g: Gazetteer, ask: PlaceAsk, from: LngLat | undefined, find: FindById, found?: ReadonlySet<string>, open?: Closest): Closest | null {
+  const id = setOf(ask);
+  const other = (x: Closest) => !open || !sameDoor(x, open);
+  const names = () => listOf(g, ask, from).map(asNamed).find(other) ?? null;
+  if (!id || !from) return names();
+  const far = (x: { lng: number; lat: number }) => haversineM(from, [x.lng, x.lat]);
+  const spots = [id, alsoOf(ask)].flatMap((x): Closest[] => {
+    const l = x ? find(x) : undefined;
+    if (!l || l.spoiler) return [];
+    const items = itemsOf(l).map((item) => ({ item, lng: item.point.lng, lat: item.point.lat }));
+    return items.length || l.lng == null || l.lat == null ? items : [{ find: l, lng: l.lng, lat: l.lat }];
+  });
+  // "Sculptures" are some of the landmarks.
+  const fits = spots.filter((x) => other(x) && (!("item" in x) || !ask.only || ask.only.test(`${nameOf(x)}|${x.item.point.area ?? ""}`)));
+  const n = WHOLE.has(id) && fits.length ? null : names();
+  /** A shop is worth going back to. A sculpture that's been ticked off isn't. */
+  const seen = (x: Closest) => Number("item" in x && !["service", "money", "activity"].includes(x.item.loc.category) && !!found?.has(itemKey(x.item)));
+  const [own] = fits.filter((x) => !MIXED.has("item" in x ? x.item.loc.id : id)).sort((a, b) => seen(a) - seen(b) || far(a) - far(b));
+  if (own && (!n || far(own) < far(n) + 150)) return own;
+  return n && (fits.find((x) => sameDoor(x, n)) ?? n);
+}
+
+/** "The nearest gym", "closest barber to Crosstown": to the place they named, else to where they're looking. Null when that isn't the question. */
+export function pickNearest(g: Gazetteer, said: string, from: LngLat | undefined, find: FindById, found?: ReadonlySet<string>, known: Known = {}): Closest | null {
+  const ask = wants(g, normalize(said), known);
+  return ask?.nearest ? closestOf(g, ask, ask.area ? [ask.area.lng, ask.area.lat] : from, find, found) : null;
 }
 
 /** The words around a name: "where's the …", "take me to the nearest …". */
@@ -155,21 +227,33 @@ function exactly(g: Gazetteer, words: string): NamedPlace[] {
 
 /**
  * The one place or street these words mean, for the route planner and the voice agent: "@352" as the guide
- * passes it on, "the nearest gas station", "Hoodwinks Bar", "Huevo Street". `sets`: also when a find covers
- * that kind of place. `part`: some of the name will do.
+ * passes it on, "a hotel in Ocean Beach", "Hoodwinks Bar", "Huevo Street". `part`: some of the name will do.
  */
-export function pickNamed(g: Gazetteer, said: string, opts: { here?: LngLat; only?: "key" | "nearest"; sets?: boolean; part?: boolean } = {}): NamedPlace | GameStreet | null {
-  const { here, only, sets, part } = opts;
+export function pickNamed(g: Gazetteer, said: string, opts: { here?: LngLat; only?: "key"; part?: boolean } = {}): NamedPlace | GameStreet | null {
+  const { here, only, part } = opts;
   if (/^@\d+$/.test(said)) return g.places[Number(said.slice(1))] ?? null;
   if (only === "key") return null;
   const t = normalize(said);
   const closest = (xs: readonly NamedPlace[]) => (here ? [...xs].sort((a, b) => haversineM(here, [a.lng, a.lat]) - haversineM(here, [b.lng, b.lat])) : xs)[0] ?? null;
-  const kind = nearestOf(g, t, here, { sets });
-  if (kind || only === "nearest") return kind;
-  return closest(exactly(g, t)) ?? g.street(bareQuestion(t)) ?? (part ? (g.partly(bareQuestion(t), here)[0] ?? null) : null);
+  const ask = wants(g, t, {});
+  const kind = ask && (ask.nearest ? listOf(g, ask, ask.area ? [ask.area.lng, ask.area.lat] : here) : g.answer(ask, here))[0];
+  return kind ?? closest(exactly(g, t)) ?? g.street(bareQuestion(t)) ?? (part ? (g.partly(bareQuestion(t), here)[0] ?? null) : null);
 }
 
-export function placeTalk(g: Gazetteer, own: { place: (id: string) => Plan | null; setChip: (id: string) => string | null }): PlaceTalk {
+/** What the guide can say about the finds and places of its own. */
+export interface Own {
+  place: (id: string) => Plan | null;
+  find: FindById;
+  setChip: (id: string) => string | null;
+  /** One spot of a find, or a find, after "The closest gym is 0.8 mi away: ". */
+  spot: (x: SetItem | MapLocation, lead: string) => Plan;
+  /** What a find says about these words, in one sentence. */
+  says: (id: string, words: string) => string | null;
+  /** A whole find, when there's nowhere to measure from. `said`: the words for one of them. */
+  whole: (id: string, said: string) => Plan;
+}
+
+export function placeTalk(g: Gazetteer, own: Own): PlaceTalk {
   const at = (p: NamedPlace): LngLat => [p.lng, p.lat];
   const far = (p: NamedPlace, from: LngLat) => haversineM(from, at(p));
   const byDistance = (xs: readonly NamedPlace[], from?: LngLat) => (from ? [...xs].sort((a, b) => far(a, from) - far(b, from)) : [...xs]);
@@ -177,12 +261,12 @@ export function placeTalk(g: Gazetteer, own: { place: (id: string) => Plan | nul
   const where = (p: NamedPlace) =>
     p.within ? `in ${[p.within, p.area?.name].filter(Boolean).join(", ")}` : [p.street && `on ${p.street}`, p.area && `in ${p.area.name}`].filter(Boolean).join(" ") || "in Leonida";
 
-  function onePlan(p: NamedPlace, opts: { lead?: string; list?: readonly NamedPlace[]; pos?: number; many?: string } = {}): Plan {
+  function onePlan(p: NamedPlace, opts: { lead?: string; list?: readonly NamedPlace[]; pos?: number; many?: string; set?: string | null; note?: string | null } = {}): Plan {
     const ownPlan = p.placeId && !opts.lead ? own.place(p.placeId) : null;
     if (ownPlan) return ownPlan;
     const what = p.kind === "place" ? "" : `, ${aKind(p.kind)}`;
     const first = opts.lead ? `${opts.lead}${p.name} ${where(p)}.` : `${p.name}${what} ${where(p)}.`;
-    const inside = p.inside ? " You can go in." : "";
+    const inside = opts.note ? ` ${opts.note}` : p.inside ? " You can go in." : "";
     const twin = realLine(p);
     const more = opts.many ? `${cap(opts.many)} near here` : p.kind === "place" || p.kind === "house" ? null : `${cap(kindWord(p.kind, 2))} near here`;
     return {
@@ -191,7 +275,7 @@ export function placeTalk(g: Gazetteer, own: { place: (id: string) => Plan | nul
       reply: {
         text: `${first}${inside}${twin ? ` ${twin}` : ""} ${spotLine(p)}`,
         speak: `${first}${inside}${p.real?.name && !p.home ? ` It's based on ${p.real.name}.` : ""}`,
-        chips: [opts.list && opts.list.length > 1 ? "Next one" : null, "Route me there", more, p.street ? `What's on ${p.street}?` : null, "What's nearby?"].filter((c): c is string => !!c).slice(0, 4),
+        chips: [opts.list && opts.list.length > 1 ? "Next one" : null, "Route me there", opts.set, more, p.street ? `What's on ${p.street}?` : null, "What's nearby?"].filter((c): c is string => !!c).slice(0, 4),
       },
     };
   }
@@ -225,9 +309,26 @@ export function placeTalk(g: Gazetteer, own: { place: (id: string) => Plan | nul
     };
   }
 
+  /** A taxi comes to you, wherever the company is. The find about it has no spot on the map for that reason. */
+  const comes = (ask: PlaceAsk): boolean => {
+    const l = ask.nearest && anywhere(ask) && setOf(ask) ? own.find(setOf(ask)!) : undefined;
+    return !!l && l.lng == null && !itemsOf(l).length;
+  };
+
+  /** What they have open now. */
+  function openIn(ctx: GuideContext): Closest | undefined {
+    if (ctx.namedI != null) return g.places[ctx.namedI] && asNamed(g.places[ctx.namedI]);
+    const l = ctx.pinId ? own.find(ctx.pinId) : undefined;
+    const item = l && ctx.item != null ? itemsOf(l).find((x) => x.i === ctx.item) : undefined;
+    return item && { item, lng: item.point.lng, lat: item.point.lat };
+  }
+
+  /** What there is to know before driving to a casino or a bowling alley: "You can't bowl, even though …" */
+  const shutNote = (ask: PlaceAsk) => (setOf(ask) === SHUT ? (own.says(SHUT, ask.one) ?? own.says(SHUT, ask.one.split(" ")[0])) : null);
+
   function kind(t: string, ctx: GuideContext, known: Known): Plan | null {
     const ask = wants(g, t, known);
-    if (!ask) return null;
+    if (!ask || isCovered(ask) || comes(ask)) return null;
     const { area, street, nearest } = ask;
     const middle: LngLat | undefined = area && [area.lng, area.lat];
     const spot = street ? ` on ${street.name}` : area ? ` in ${area.name}` : "";
@@ -237,21 +338,36 @@ export function placeTalk(g: Gazetteer, own: { place: (id: string) => Plan | nul
     if (nearest || ask.here || area?.type === "landmark") {
       // "The nearest gas station to Ocean Beach" is measured from there, and may be just outside it.
       const from = middle ?? known.here;
-      const xs = g.answer({ ...ask, area: undefined, street: undefined }, from).filter((p) => !area || p.placeId !== area.id);
+      const covers = setOf(ask);
+      if (nearest && !from && covers && WHOLE.has(covers)) return own.whole(covers, ask.said);
+      const open = nearest ? openIn(ctx) : undefined;
+      const xs = listOf(g, ask, from).filter((p) => !open || !sameDoor(open, asNamed(p)));
+      const best = nearest && from ? closestOf(g, ask, from, own.find, ctx.found, open) : null;
+      if (from && best) {
+        const lead = `The closest ${(covers && ONE_OF[covers]) ?? ask.one}${area ? ` to ${area.name}` : ""} is ${formatDistance(haversineM(from, [best.lng, best.lat]))} away: `;
+        if ("named" in best) return onePlan(best.named, { lead, list: xs, many: ask.many, set, note: shutNote(ask) });
+        if ("find" in best) return own.spot(best.find, lead);
+        const p = own.spot(best.item, lead);
+        // The rest of that find can be tattoo shops. "Next" goes to the next barber.
+        return MIXED.has(best.item.loc.id) ? { ...p, remember: { ...p.remember, list: [itemKey(best.item), ...xs.slice(1, WALK).map(namedKey)], listPos: 0 } } : p;
+      }
       if (!xs.length) return null;
-      if (from && nearest) return onePlan(xs[0], { lead: `The closest ${ask.one}${area ? ` to ${area.name}` : ""} is ${formatDistance(far(xs[0], from))} away: `, list: xs, many: ask.many });
       if (from) {
         const near = xs.filter((p) => far(p, from) < 3000);
         const some = near.length > 1 ? near : xs.slice(0, 5);
         return listPlan(`${cap(ask.many)} close by`, some, { here: from, many: `${ask.many} close by`, one: ask.one, set });
       }
       const p = listPlan(askTitle({ ...ask, area: undefined, street: undefined }), xs, { many: ask.many, set });
-      return { ...p, reply: { ...p.reply, text: `${p.reply.text} Zoom in to where you are, or name a place, and I'll pick the closest.`, chips: ["Vice City", "Key Lento", "Port Gellhorn"].map((c) => `Nearest ${ask.one} to ${c}`) } };
+      return { ...p, reply: { ...p.reply, text: `${[p.reply.text, shutNote(ask)].filter(Boolean).join(" ")} Zoom in to where you are, or name a place, and I'll pick the closest.`, chips: ["Vice City", "Key Lento", "Port Gellhorn"].map((c) => `Nearest ${ask.one} to ${c}`) } };
     }
 
     const xs = g.answer(ask);
-    if (xs.length > 1) return listPlan(askTitle(ask), xs, { here: area || street ? undefined : known.here, many: xs.length === 1 ? ask.one : ask.many, at: spot, one: ask.one, set });
-    if (xs.length === 1) return onePlan(xs[0], { lead: `I have one ${ask.one}${spot}: `, many: ask.many });
+    const note = shutNote(ask);
+    if (xs.length > 1) {
+      const p = listPlan(askTitle(ask), xs, { here: area || street ? undefined : known.here, many: ask.many, at: spot, one: ask.one, set });
+      return note ? { ...p, reply: { ...p.reply, text: `${p.reply.text} ${note}`, speak: `${p.reply.speak ?? p.reply.text} ${note}` } } : p;
+    }
+    if (xs.length === 1) return onePlan(xs[0], { lead: `I have one ${ask.one}${spot}: `, many: ask.many, set, note });
     if (!spot) return null;
     const [close] = g.answer({ ...ask, area: undefined, street: undefined }, middle ?? (street && [street.lng, street.lat]));
     if (!close) return null;
@@ -280,10 +396,24 @@ export function placeTalk(g: Gazetteer, own: { place: (id: string) => Plan | nul
   return {
     kind,
 
-    nearest: (t, from, known) => nearestOf(g, t, from, known),
+    covered(t, known) {
+      const ask = wants(g, t, known);
+      if (!ask || !(isCovered(ask) || comes(ask))) return [];
+      const [main, also] = [setOf(ask), alsoOf(ask)].map((id) => (id ? own.find(id) : undefined));
+      // "Bank" and "tattoo" could be either. A credit union isn't a vault, and nobody goes to a tattoo parlor for the magazines.
+      const words = contentWords(`${also?.name} ${also?.tags?.join(" ")}`);
+      return [main, contentWords(ask.said).every((w) => words.includes(w)) ? also : undefined].filter((l): l is MapLocation => !!l);
+    },
 
-    called(words, _ctx, here) {
-      const xs = exactly(g, words);
+    nearest(t, from, known, found) {
+      const x = pickNearest(g, t, from, own.find, found, known);
+      return !x ? null : "named" in x ? namedKey(x.named) : "item" in x ? itemKey(x.item) : x.find.id;
+    },
+
+    called(words, ctx, here) {
+      const all = exactly(g, words);
+      const others = says(words) ? all.filter((p) => p.i !== ctx.namedI) : all;
+      const xs = others.length ? others : all;
       return xs.length ? severalPlan(xs, here, says(words)) : null;
     },
 
