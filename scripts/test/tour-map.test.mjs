@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { checkMap, contrast, guessKind, hasHouseNumber, isAnswer, packMap, readRows, readable, spotIn, toAnswers, toPlaces, toStops, unpackMap } from "../../src/lib/tour-map.ts";
+import { MOST_PLACES, checkMap, contrast, guessKind, hasHouseNumber, isAnswer, kindsOf, marketKinds, packMap, readRows, readable, spotIn, spreadBooths, toAnswers, toPlaces, toStops, unpackMap } from "../../src/lib/tour-map.ts";
 
 const MAPS = new URL("../../data/maps/", import.meta.url);
 const load = (slug) => JSON.parse(readFileSync(new URL(`${slug}.json`, MAPS), "utf8"));
@@ -93,7 +93,42 @@ test("names what's wrong before a map goes live", () => {
   broken.places[4].name = broken.places[5].name;
   broken.colors = { main: "red" };
   assert.equal(checkMap(broken).length, 6);
-  assert.match(checkMap({ ...map, places: Array(61).fill(map.places[0]) }).join(), /61 places, but the limit is 60/);
+  assert.match(checkMap({ ...map, places: Array(61).fill(map.places[0]) }, 60).join(), /61 places, but the limit is 60/);
+  assert.match(checkMap({ ...map, places: Array(MOST_PLACES + 1).fill(map.places[0]) }).join(), /401 places, but the limit is 400/);
+});
+
+test("reads a market's own list: a booth number, whoever has it and what they sell", () => {
+  const rows = readRows("Booth Number,Artist,Business Name,Medium\n12,Ana Marsh,Marsh Studio,Glass\n\"14, 15\",Ben Okafor,,Fiber\n16E,,Tide & Co,Jewelry\n,Cleo Haddad,,Wood");
+  assert.deepEqual(rows[0], { name: "Booth 12: Ana Marsh", address: "", line: "Marsh Studio. Glass.", kind: "artist", says: ["Marsh Studio"], tags: ["glass"] });
+  assert.deepEqual([rows[1].name, rows[1].says], ["Booth 14: Ben Okafor", ["Booth 15"]], "two booths, one artist");
+  assert.equal(rows[2].name, "Booth 16E: Tide & Co", "the business when there's no artist");
+  assert.deepEqual([rows[3].name, rows[3].kind], ["Cleo Haddad", undefined], "no booth yet");
+  assert.equal(readRows("Vendor\tStall #\nTide & Co\tStall 7")[0].name, "Stall 7: Tide & Co");
+  assert.equal(readRows("Name,Table\nAna Marsh,T4")[0].name, "Table T4: Ana Marsh");
+  assert.deepEqual(marketKinds(rows).map((k) => k.id), ["artist"]);
+  assert.equal(marketKinds(readRows("Name\nMill\nPier")), undefined);
+});
+
+test("lines booths up along their row", () => {
+  const row = { name: "Booths 11-15", address: "Mill Street", line: "By the river.", lng: -2, lat: 54, lng2: -2.004, lat2: 54 };
+  const booth = (no, more) => ({ name: `Booth ${no}: Ana Marsh`, address: "", line: "Glass.", ...more });
+  const out = spreadBooths([row, booth(11), booth("14E"), booth(15), booth(14, { address: "Corner of Mill Street", lng: 1, lat: 2 }), booth(99), { name: "Gate 12", address: "", line: "" }]);
+  const at = (i) => [out[i].lng && Number(out[i].lng.toFixed(5)), out[i].lat];
+  assert.deepEqual(at(0), [-2.002, 54], "the row's own pin is in the middle");
+  assert.equal(out[0].lng2, undefined);
+  assert.equal(out[0].kind, "row");
+  assert.deepEqual([at(1), at(2), at(3)], [[-2, 54], [-2.0035, 54], [-2.004, 54]]);
+  assert.equal(out[1].address, "Mill Street");
+  assert.deepEqual([at(4), out[4].address], [[1, 2], "Corner of Mill Street"], "one with its own spot keeps it");
+  assert.deepEqual([out[5].lng, out[6].lng], [undefined, undefined], "no row for it");
+  // Numbered from the other end
+  assert.equal(spreadBooths([{ ...row, name: "Booths 15 to 11" }, booth(12)])[1].lng.toFixed(3), "-2.003");
+  // From two spreadsheets to a map that checks out
+  const rows = spreadBooths([...readRows("Name,Address,Lat,Lng,End lat,End lng\nBooths 1-40,Mill Street,54,-2,54,-2.004"), ...readRows("Booth,Artist,Medium\n3,Ana Marsh,Glass\n40,Ben Okafor,Wood")]);
+  const kinds = marketKinds(rows);
+  const places = toPlaces(rows, kindsOf({ kinds }));
+  assert.deepEqual(places.map((p) => p.kind), ["row", "artist", "artist"]);
+  assert.deepEqual(checkMap({ slug: "fair", name: "Fair", town: "the fair", travel: "walking", kinds, places: places.map((p) => ({ ...p, line: p.line || "Forty booths." })) }), []);
 });
 
 test("a brand colour always ends up readable behind white text", () => {

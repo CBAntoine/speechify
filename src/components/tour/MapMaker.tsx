@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { haversineM } from "@/lib/geo-utils";
 import { FEATURES, TALKING_MAPS } from "@/lib/site";
 import { askWords } from "@/lib/own-answers";
-import { KINDS, PREVIEW_PLACES, hasHouseNumber, isAnswer, packMap, readRows, spotIn, toAnswers, toPlaces, toStops, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
+import { PREVIEW_PLACES, hasHouseNumber, isAnswer, kindsOf, marketKinds, packMap, readRows, spotIn, spreadBooths, toAnswers, toPlaces, toStops, unpackMap, type Row, type TalkingMap as TalkingMapData } from "@/lib/tour-map";
 import { Icon } from "../icons";
 import CopyBox from "./CopyBox";
 import EnquiryForm from "./EnquiryForm";
@@ -121,7 +121,7 @@ export default function MapMaker() {
 
   const add = (raw: string) => {
     try {
-      const all = readRows(raw);
+      const all = spreadBooths(readRows(raw));
       const rows = all.filter((r) => !isAnswer(r));
       const room = PREVIEW_PLACES - draft.entries.length;
       const numbered = rows.some((r) => r.stop !== undefined);
@@ -180,7 +180,8 @@ export default function MapMaker() {
       }
       const placed = entries.filter((e) => e.state === "found").map((e, i): Entry & Row => ({ ...e, ...(draft.tour && !e.extra ? { stop: i } : {}) }));
       if (!placed.length) throw new Error("None of those addresses could be found. Try fuller addresses, or paste a Google Maps link into the address box.");
-      const places = toPlaces(placed.map((e) => ({ ...e, line: e.line.trim() || (e.address && !spotIn(e.address) ? `It's at ${e.address}.` : "It's on the map.") })));
+      const kinds = marketKinds(placed);
+      const places = toPlaces(placed.map((e) => ({ ...e, line: e.line.trim() || (e.address && !spotIn(e.address) ? `It's at ${e.address}.` : "It's on the map.") })), kindsOf({ kinds }));
       const map: TalkingMapData = {
         slug: "preview",
         name: draft.name.trim() || `${draft.town.split(",")[0].trim()} guide`,
@@ -191,6 +192,7 @@ export default function MapMaker() {
         start: draft.start,
         stops: toStops(placed, places),
         ...(answers.length ? { answers } : {}),
+        ...(kinds ? { kinds } : {}),
         places,
       };
       const link = `${window.location.origin}/talking-maps/preview#${await packMap(map)}`;
@@ -204,6 +206,8 @@ export default function MapMaker() {
       setBusy("");
     }
   };
+
+  const kinds = kindsOf({ kinds: marketKinds(draft.entries) });
 
   return (
     <div className="make">
@@ -292,7 +296,7 @@ export default function MapMaker() {
                     <input aria-label="Name" value={e.name} maxLength={80} placeholder="Name" onChange={(ev) => edit(e.key, { name: ev.target.value })} />
                     <select aria-label="Kind of place" value={e.kind ?? ""} onChange={(ev) => edit(e.key, { kind: ev.target.value || undefined })}>
                       <option value="">Guess the kind</option>
-                      {KINDS.map((k) => (
+                      {kinds.map((k) => (
                         <option key={k.id} value={k.id}>
                           {k.one[0].toUpperCase() + k.one.slice(1)}
                         </option>

@@ -99,3 +99,16 @@ export function clusterPoints<T extends ClusterPoint>(points: readonly T[], zoom
   }
   return { singles, clusters };
 }
+
+/**
+ * How far in to go to see these points one by one: the first of the zooms (nearest last) where going further wouldn't
+ * tell any more of them apart. Nothing if they never come apart, like two events on one stage.
+ */
+export function zoomApart(points: readonly ClusterPoint[], zooms: readonly number[], gap?: number): number | undefined {
+  const marks = zooms.map((z) => {
+    const { singles, clusters } = clusterPoints(points, z, gap);
+    return singles.length + clusters.length;
+  });
+  const most = marks.at(-1)!;
+  return most > 1 ? zooms[marks.indexOf(most)] : undefined;
+}

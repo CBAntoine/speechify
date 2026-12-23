@@ -5,7 +5,7 @@ import type { GeoJSONSource, Map as MLMap, Marker as MLMarker } from "maplibre-g
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./tour.css";
 import { STREET_TILES_URL } from "@/components/map/tiles";
-import { clusterPoints } from "@/lib/cluster";
+import { clusterPoints, zoomApart } from "@/lib/cluster";
 import { bboxOf, formatDistance, formatDuration, haversineM, type LngLat, type RouteResult } from "@/lib/geo-utils";
 import { keepFramed } from "@/lib/keep-framed";
 import { canListen, canSpeak, hush, listen, say, unlockSpeech } from "@/lib/speech";
@@ -53,6 +53,8 @@ function ranges(numbers: number[]): string {
   return out.map((r) => (r.length > 1 ? `${r[0]}–${r.at(-1)}` : r[0])).join(", ");
 }
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
+/** Close enough to tell one market stall from the next. */
+const CLOSEST = 20;
 /** Google Maps takes this many stops in one link. */
 const LINK_STOPS = 10;
 
@@ -93,6 +95,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
   const drawn = useRef<{ key: string; coords: LngLat[] }>({ key: "", coords: [] });
   const ctx = useRef<TourContext>({ at: null, walk: guide.tour, stop: -1, me: null });
   const askRef = useRef<(q: string) => void>(() => {});
+  const hereRef = useRef<(ids: string[]) => void>(() => {});
   const stopListening = useRef<(() => void) | null>(null);
   const asked = useRef(0);
   /** Hands-free: what to do as they move, where they were last seen, whether anybody is talking, and whether the map may follow them. */
@@ -107,7 +110,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       who: "guide",
       text: guide.tour.length
         ? `Hi! This tour has ${guide.tour.length} stops around ${data.town}. Start it when you're ready, or ask me about any place on the map.`
-        : `Hi! I know ${data.places.length} places around ${data.town}. Tap the microphone and ask me something, or pick one of these.`,
+        : `Hi! ${guide.intro}. Tap the microphone and ask me something, or pick one of these.`,
     },
   ]);
   const [chips, setChips] = useState<string[]>(guide.start);
@@ -165,18 +168,26 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       const straight = path.map(spotOf);
       const whole = !!a?.route && path.length > 1;
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const frame = (coords: LngLat[]) => {
+      const frame = (coords: LngLat[], maxZoom = 16.4) => {
         const [w, s, e, n] = bboxOf(coords);
         framed.current?.frame(
-          (duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current, path.length > 1, !!a && !a.plan && !a.overview), maxZoom: 16.4, pitch: data.travel === "driving" ? 0 : 30, bearing: 0, duration }),
+          (duration) => map.fitBounds([w, s, e, n], { padding: pad(box.current, path.length > 1, !!a && !a.plan && !a.overview), maxZoom, pitch: data.travel === "driving" ? 0 : 30, bearing: 0, duration }),
           still ? 0 : 1400,
         );
       };
       if (whole) frame(straight);
-      else if (spots.length === 1) {
+      else if (spots.length && spots.every((p) => haversineM(spotOf(p), spotOf(spots[0])) < (a?.overview ? 30 : 1))) {
         framed.current?.release(); // a resize already keeps the middle of the map where it is
-        map.flyTo({ center: spotOf(spots[0]), zoom: 16.6, pitch: 50, bearing: -18, duration: still ? 0 : 1800, essential: true });
-      } else if (spots.length) frame(spots.map(spotOf));
+        const center = spotOf(spots[0]);
+        // One stall among many needs a closer look, and somebody who's already closer stays about there.
+        const crowd = data.places.filter((p) => haversineM(spotOf(p), center) > 1 && haversineM(spotOf(p), center) < 25).length;
+        const zoom = Math.max(crowd > 5 && !a?.overview ? 18 : 16.6, map.getBounds().contains(center) ? Math.min(18, map.getZoom()) : 0);
+        map.flyTo({ center, zoom, pitch: 50, bearing: -18, duration: still ? 0 : 1800, essential: true });
+      } else if (spots.length) {
+        // Neighbouring stalls need a closer look than neighbouring streets.
+        const doors = spots.filter((p, i) => spots.findIndex((x) => haversineM(spotOf(p), spotOf(x)) < 1) === i);
+        frame(spots.map(spotOf), a?.overview ? undefined : ([16.4, 17, 17.5].find((z) => !clusterPoints(doors, z, 26).clusters.length) ?? 18));
+      }
 
       const key = straight.join(" ");
       if (key === drawn.current.key) {
@@ -266,6 +277,11 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
   );
   useEffect(() => {
     askRef.current = (q) => void ask(q);
+    hereRef.current = (ids) => {
+      asked.current++;
+      setLines((l) => [...l.slice(-7), { who: "you", text: "What's here?" }]);
+      give(guide.here(ids));
+    };
     moved.current = (me, accuracyM) => {
       ctx.current = { ...ctx.current, me };
       putMe.current(me);
@@ -359,7 +375,7 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
           style: dayStyle(),
           bounds: [ow, os, oe, on],
           fitBoundsOptions: opening,
-          maxZoom: 18.5,
+          maxZoom: CLOSEST,
           maxBounds: [
             [Math.max(-180, w - room), Math.max(-85, s - room)],
             [Math.min(180, e + room), Math.min(85, n + room)],
@@ -408,9 +424,14 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
         pin.className = "tour-pin";
         pin.style.setProperty("--pc", kinds.get(p.kind)?.color ?? "#d9365a");
         pin.setAttribute("aria-label", p.name);
+        pin.dataset.stop = "";
+        const { name, booth } = guide.tag(p.id);
+        if (booth) pin.dataset.booth = booth;
         const label = document.createElement("span");
         label.textContent = p.name;
-        pin.append(label);
+        const under = document.createElement("i");
+        under.textContent = name;
+        pin.append(label, under);
         pin.addEventListener("click", (ev) => {
           ev.stopPropagation();
           unlockSpeech();
@@ -422,26 +443,51 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
       // Pins that would sit on top of each other become one until you zoom in: "3" for three places,
       // "4–6" for those stops of a route.
       const badges = new Map<string, MLMarker>();
-      /** Name tags that would cover each other, like three classes on one stage: the best answer keeps its name. */
-      const uncrowd = () => {
+      const nameDots = () => {
         const kept: DOMRect[] = [];
+        const covers = (r: DOMRect) => kept.some((k) => r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom);
+        // Name tags that would cover each other, like three classes on one stage: the best answer keeps its name.
+        const view = el.getBoundingClientRect();
         for (const id of shown.current?.ids ?? []) {
           const pin = pins.get(id)?.el;
           if (!pin?.classList.contains("is-named")) continue;
+          pin.style.removeProperty("--nudge");
           const r = pin.firstElementChild!.getBoundingClientRect();
-          const covers = kept.some((k) => r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom);
-          pin.classList.toggle("is-crowded", covers);
-          if (!covers) kept.push(r);
+          const hidden = covers(r);
+          pin.classList.toggle("is-crowded", hidden);
+          if (hidden) continue;
+          kept.push(r);
+          // One by the side of the map moves in, so the whole name shows.
+          const nudge = Math.max(0, view.left + 6 - r.left) - Math.max(0, r.right + 6 - view.right);
+          if (nudge && r.right > view.left + 20 && r.left < view.right - 20) pin.style.setProperty("--nudge", `${Math.round(nudge)}px`);
         }
+        if (m.isZooming()) return; // the names below are out of sight until it stops
+        // The rest get their name under the dot, like any place on a map, as long as there's room.
+        const inView = (r: DOMRect) => r.left > view.left + 4 && r.right < view.right - 4 && r.top > view.top + 4 && r.bottom < view.bottom - 4;
+        for (const x of el.parentElement!.querySelectorAll(".maplibregl-ctrl, .tour__locate, .tour__walk, .tour__free")) kept.push(x.getBoundingClientRect());
+        const marks = [...[...pins.values()].map((x) => x.el).filter((pin) => !pin.classList.contains("is-grouped")), ...[...badges.values()].map((x) => x.getElement())];
+        for (const r of marks.map((mark) => mark.getBoundingClientRect())) kept.push(new DOMRect(r.x + 6, r.y + 6, r.width - 12, r.height - 12));
+        const named = new Set(marks.filter((mark) => mark.matches(".is-named:not(.is-crowded)")).map((mark) => mark.querySelector("span")!.textContent));
+        const names = marks.map((mark) => {
+          const name = mark.querySelector("i");
+          return name && !named.has(name.textContent) && !mark.matches(".is-named, .is-dim") ? name.getBoundingClientRect() : undefined;
+        });
+        marks.forEach((mark, i) => {
+          const r = names[i];
+          const room = !!r && inView(r) && !covers(r);
+          mark.classList.toggle("has-room", room);
+          if (room) kept.push(r);
+        });
       };
       regroup.current = () => {
         const a = shown.current;
         const { walk = [] } = ctx.current;
         const alone = new Set(a && !a.overview && !a.plan ? a.ids : []);
         const loose = data.places.filter((p) => !alone.has(p.id));
-        const clusters = [loose.filter((p) => !walk.includes(p.id)), loose.filter((p) => walk.includes(p.id))].flatMap((group, i) =>
-          clusterPoints(group, m.getZoom(), i ? 30 : 26).clusters.map((c) => ({ ...c, stops: i ? ranges(c.members.map((x) => walk.indexOf(x.id) + 1)) : "" })),
-        );
+        const clusters = [loose.filter((p) => !walk.includes(p.id)), loose.filter((p) => walk.includes(p.id))].flatMap((group, i) => {
+          const gap = i ? 30 : group.some((p) => guide.tag(p.id).booth) ? 34 : 26; // booth numbers take more room than dots
+          return clusterPoints(group, m.getZoom(), gap).clusters.map((c) => ({ ...c, gap, stops: i ? ranges(c.members.map((x) => walk.indexOf(x.id) + 1)) : "" }));
+        });
         const grouped = new Set(clusters.flatMap((c) => c.members.map((x) => x.id)));
         pins.forEach(({ el: pin }, id) => pin.classList.toggle("is-grouped", grouped.has(id)));
         const live = new Set(clusters.map((c) => c.stops + c.key));
@@ -456,15 +502,26 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
           badge.type = "button";
           badge.className = `tour-group ${c.stops && "is-stops"}`;
           badge.textContent = c.stops || String(c.members.length);
-          badge.setAttribute("aria-label", c.stops ? `Stops ${c.stops}. Zoom in.` : `${c.members.length} places here. Zoom in.`);
+          const ids = c.members.map((x) => x.id);
+          const venue = guide.venue(ids);
+          const under = venue ?? guide.span(ids);
+          if (under) badge.append(Object.assign(document.createElement("i"), { textContent: under }));
+          badge.setAttribute("aria-label", c.stops ? `Stops ${c.stops}. Show them.` : `${c.members.length} places here. Show them.`);
           badge.addEventListener("click", (ev) => {
             ev.stopPropagation();
+            // In as far as it takes to see each one. What shares one spot, like the classes on a stage, gets listed instead.
+            const apart = venue ? undefined : zoomApart(c.members, [17, 18, 19, CLOSEST], c.gap);
+            if (!apart) {
+              unlockSpeech();
+              hereRef.current(ids);
+              return;
+            }
             const [bw, bs, be, bn] = bboxOf(c.members.map((x) => [x.lng, x.lat]));
-            m.fitBounds([bw, bs, be, bn], { padding: pad(el), maxZoom: 17 });
+            m.fitBounds([bw, bs, be, bn], { padding: pad(el), maxZoom: apart });
           });
           badges.set(c.stops + c.key, new ml.Marker({ element: badge, anchor: "center" }).setLngLat([c.lng, c.lat]).addTo(m));
         }
-        uncrowd();
+        nameDots();
       };
       regroup.current();
       let last = m.getZoom();
@@ -473,8 +530,12 @@ export default function TalkingMap({ map: data, variant = "card", credit }: Prop
         last = m.getZoom();
         regroup.current();
       });
-      m.on("zoomend", () => regroup.current());
-      m.on("moveend", uncrowd);
+      m.on("zoomstart", () => el.classList.add("is-zooming"));
+      m.on("zoomend", () => {
+        el.classList.remove("is-zooming");
+        regroup.current();
+      });
+      m.on("moveend", nameDots);
     })();
     return () => {
       gone = true;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clusterPoints } from "../../src/lib/cluster.ts";
+import { clusterPoints, zoomApart } from "../../src/lib/cluster.ts";
 import { orderStops, pathKm } from "../../src/lib/hunt.ts";
 import { decodeFound, encodeFound, shortHash } from "../../src/lib/progress-code.ts";
 import { readFileSync } from "node:fs";
@@ -42,6 +42,16 @@ test("a group sits between its members and keeps its key when nothing changed", 
   const c = one.clusters[0];
   assert.ok(c.lng > -80.2 && c.lng < -80.19 && c.lat > 25.77 && c.lat < 25.78);
   assert.equal(clusterPoints([...pins].reverse(), 6).clusters[0].key, c.key);
+});
+
+test("knows how far in to go before a group comes apart, and when it never will", () => {
+  const metres = (n) => n / 100_000; // roughly, near the equator
+  const row = (gap) => [0, 1, 2].map((i) => pin(`p${i}`, 0, metres(i * gap)));
+  const zooms = [17, 18, 19, 20];
+  assert.equal(zoomApart(row(40), zooms, 26), 17);
+  assert.equal(zoomApart(row(3), zooms, 26), 20, "market stalls: near enough to see each one");
+  assert.equal(zoomApart(row(0), zooms, 26), undefined, "three classes on one stage");
+  assert.equal(zoomApart([...row(0), pin("bar", 0, metres(30))], zooms, 26), 17, "the bar next to the stage, and the stage");
 });
 
 test("a hunt visits every stop once and doesn't zigzag", () => {

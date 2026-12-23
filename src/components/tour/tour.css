@@ -165,11 +165,28 @@
   width: 28px;
   height: 28px;
 }
+/* A stall shows its booth number, the way it does on a festival's own map. */
+.tour-pin[data-booth][data-stop=""]::before {
+  content: none;
+}
+.tour-pin[data-booth][data-stop=""]::after {
+  content: attr(data-booth);
+  padding: 3px 6px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: var(--pc);
+  box-shadow: 0 1px 5px rgba(11, 59, 67, 0.45);
+  font-size: 11px;
+}
+.tour-pin[data-booth][data-stop=""].is-on::after {
+  padding: 5px 8px;
+  font-size: 13px;
+}
 .tour-pin span {
   position: absolute;
   bottom: calc(100% - 1px);
   left: 50%;
-  translate: -50% 0;
+  translate: calc(-50% + var(--nudge, 0px)) 0;
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--ink, #0b3b43);
@@ -180,6 +197,34 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s;
+}
+/* The name under a dot, on every pin that has room for one. */
+.tour-pin i,
+.tour-group i {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 116px;
+  color: var(--ink, #0b3b43);
+  font: 600 12px/1.2 "Inter Variable", sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.tour-group i {
+  top: calc(100% + 1px);
+}
+.has-room i {
+  opacity: 1;
+}
+.is-zooming i {
+  opacity: 0;
+  transition: none;
 }
 .tour-pin.is-on {
   z-index: 1;
@@ -502,7 +547,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tour-pin,
   .tour-pin::before,
-  .tour-pin span {
+  .tour-pin span,
+  .tour-pin i,
+  .tour-group i {
     transition: none;
   }
 }

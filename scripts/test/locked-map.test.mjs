@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lock, lockedFile, readShort, unlock } from "../../src/lib/locked-map.ts";
-import { packMap, unpackMap } from "../../src/lib/tour-map.ts";
+import { PREVIEW_PLACES, packMap, unpackMap } from "../../src/lib/tour-map.ts";
 
 const place = (i) => ({ id: `stop-${i}`, name: `Stop ${i}`, kind: "sight", address: `${i} Harbour Road`, line: `The story of stop ${i}.`, tags: ["photo"], lng: -80 - i / 1000, lat: 25 + i / 1000 });
 const map = (n) => ({ slug: "sample", name: "Harbour tour", town: "the harbour", travel: "driving", start: ["Where can we eat?"], stops: Array.from({ length: n }, (_, i) => `stop-${i}`), places: Array.from({ length: n }, (_, i) => place(i)) });
@@ -17,6 +17,13 @@ test("a short link opens the whole map, even one bigger than people can make the
   assert.equal(back.places.length, 37);
   assert.equal(back.stops.length, 37);
   assert.deepEqual(back.start, ["Where can we eat?"]);
+});
+
+test("a short link holds a whole festival; a link people make themselves doesn't", async () => {
+  const { key, file } = await lock(await packMap(map(400), 400));
+  assert.equal((await unpackMap(await unlock(file, key), 400)).places.length, 400);
+  assert.equal((await unpackMap(await packMap(map(400)))).places.length, PREVIEW_PLACES);
+  assert.equal((await unpackMap(await packMap(map(400), 400))).places.length, PREVIEW_PLACES, "whatever somebody puts in the link");
 });
 
 test("the published file gives nothing away and opens with its own key only", async () => {

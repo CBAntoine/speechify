@@ -4,7 +4,7 @@
  *
  * Pure on purpose (no aliases, no DOM) so Node's test runner can load it.
  */
-import { normalize } from "./find.ts";
+import { normalize, stem } from "./find.ts";
 import { parseHours } from "./hours.ts";
 import { askWords, type OwnAnswer } from "./own-answers.ts";
 
@@ -77,6 +77,17 @@ export const KINDS: readonly TourKind[] = [
   { id: "sight", label: "sights", one: "sight", color: "#d9365a", words: ["sight", "sights", "sightseeing", "landmark", "landmarks", "monument", "monuments", "statue", "attraction", "attractions", "historic"] },
 ];
 
+/** What a market or an art fair adds: whoever has the stalls, and the rows they stand in. */
+const MARKET: readonly TourKind[] = [
+  ...["artist", "vendor", "exhibitor", "maker", "stall"].map((w) => ({ id: w, label: `${w}s`, one: w, color: "#7a4cc9", words: [w, `${w}s`] })),
+  { id: "row", label: "rows of booths", one: "row of booths", color: "#d8433d", words: ["row", "rows", "booths", "stalls"] },
+];
+/** The market kinds a list needs, for the map's own `kinds`. */
+export function marketKinds(rows: readonly Row[]): TourKind[] | undefined {
+  const used = MARKET.filter((k) => rows.some((r) => r.kind === k.id));
+  return used.length ? used : undefined;
+}
+
 /** The usual kinds, with a map's own added or swapped in. */
 export function kindsOf(map: Pick<TalkingMap, "kinds">): TourKind[] {
   const own = map.kinds ?? [];
@@ -110,25 +121,36 @@ export interface Row {
   button?: string;
   /** Its number on the tour. Places without one are extras. */
   stop?: number;
+  /** Its booth or stall: "214", "214E" or "214, 215". */
+  booth?: string;
   lng?: number;
   lat?: number;
+  /** For a row of booths, the other end of it. */
+  lng2?: number;
+  lat2?: number;
 }
 
+/** "maker" is whoever has the stall: the artist, the business, or a column of each. */
+type Column = keyof Row | "maker";
 /** Column headings people actually use, matched after lower-casing and trimming. */
-const COLUMNS: [keyof Row, RegExp][] = [
+const COLUMNS: [Column, RegExp][] = [
   ["name", /^(name|place|title|stop|location name|venue)$/],
+  ["maker", /^(artist|vendor|exhibitor|maker|business|company|studio)( name)?$/],
   ["address", /^(address|where|location|street|street address)$/],
   ["line", /^(what to say|description|details|text|about|notes?|say|blurb|story)$/],
   ["kind", /^(kind|type|category)$/],
   ["says", /^(also called|other names?|aliases|nicknames?|aka)$/],
-  ["tags", /^(tags?|keywords?)$/],
+  ["tags", /^(tags?|keywords?|medium|sells|products?)$/],
   ["area", /^(area|zone|neighbou?rhood|town|city|region|layer)$/],
   ["hours", /^(hours|opening hours|open|opening times)$/],
   ["url", /^(website|link|url|web|booking link)$/],
   ["button", /^(button|link text|link label)$/],
   ["stop", /^(order|stop (number|no\.?|#)|number|no\.?|#)$/],
+  ["booth", /^(booth|stall|stand|pitch|table|berth)s?( ?(number|no\.?|#))?$/],
   ["lng", /^(lng|lon|long|longitude|x)$/],
   ["lat", /^(lat|latitude|y)$/],
+  ["lng2", /^end (lng|lon|long|longitude|x)$/],
+  ["lat2", /^end (lat|latitude|y)$/],
 ];
 
 /** Rows and cells of comma- or tab-separated text, with quotes, line breaks inside quotes and "" handled. */
@@ -166,7 +188,7 @@ const list = (s: string) => s.split(/[;,]/).map((x) => x.trim()).filter(Boolean)
 const number = (s: string) => (/^-?\d+(\.\d+)?$/.test(s.trim()) ? Number(s) : undefined);
 
 /** What each column holds, going by its heading. "Stop" is the place's name, unless another column has that: then it's the number. */
-function headings(cells: readonly string[]): (keyof Row | undefined)[] {
+function headings(cells: readonly string[]): (Column | undefined)[] {
   const head = cells.map((h) => COLUMNS.find(([, re]) => re.test(h.toLowerCase().trim()))?.[0]);
   const twoNames = head.filter((h) => h === "name").length > 1;
   return head.map((h, i) => (twoNames && /^stop$/i.test(cells[i].trim()) ? "stop" : h));
@@ -174,28 +196,36 @@ function headings(cells: readonly string[]): (keyof Row | undefined)[] {
 
 function fromTable(cells: string[][]): Row[] {
   const head = headings(cells[0]);
-  const hasHead = head.includes("name");
-  const columns: (keyof Row | undefined)[] = hasHead ? head : ["name", "address", "line"];
+  const hasHead = head.includes("name") || head.includes("maker");
+  const columns: (Column | undefined)[] = hasHead ? head : ["name", "address", "line"];
+  const heading = (k: Column) => cells[0][columns.indexOf(k)]?.trim().toLowerCase() ?? "";
+  const word = heading("booth").match(/^[a-z]+?(?=s?\b)/)?.[0] ?? "";
+  const maker = heading("maker").match(/artist|vendor|exhibitor|maker/)?.[0] ?? "stall";
   return cells
     .slice(hasHead ? 1 : 0)
     .map((r) => {
-      const get = (k: keyof Row) => {
+      const get = (k: Column) => {
         const i = columns.indexOf(k);
         return i < 0 ? "" : (r[i] ?? "");
       };
+      // A list of stalls often has two names: the maker and the business. The first is the name, the other is what else it's called.
+      const [name = "", ...alsoKnown] = [...new Set([get("name"), ...columns.flatMap((c, i) => (c === "maker" ? [r[i] ?? ""] : []))])].filter(Boolean);
+      const [first, ...more] = word && name ? get("booth").split(/[,;&/]|\band\b/).flatMap((b) => b.match(/\b[a-z]?\d+[a-z]?\b/i)?.[0] ?? []).map((n) => `${word[0].toUpperCase()}${word.slice(1)} ${n}`) : [];
+      const says = [...more, ...alsoKnown, ...list(get("says"))];
       return {
-        name: get("name"),
+        name: first ? `${first}: ${name}` : name,
         address: get("address"),
-        line: get("line"),
-        ...(get("kind") ? { kind: get("kind") } : {}),
-        ...(get("says") ? { says: list(get("says")) } : {}),
-        ...(get("tags") ? { tags: list(get("tags")) } : {}),
+        line: get("line") || (first ? [...alsoKnown, ...(get("tags") ? [get("tags")] : [])].map((x) => `${x.replace(/[.\s]+$/, "")}.`).join(" ") : ""),
+        ...(get("kind") ? { kind: get("kind") } : first ? { kind: maker } : {}),
+        ...(says.length ? { says } : {}),
+        ...(get("tags") ? { tags: list(first ? get("tags").toLowerCase() : get("tags")) } : {}),
         ...(get("area") ? { area: get("area") } : {}),
         ...(get("hours") ? { hours: get("hours") } : {}),
         ...(get("url") ? { url: get("url") } : {}),
         ...(get("button") ? { button: get("button") } : {}),
         ...(/\d/.test(get("stop")) ? { stop: Number(get("stop").match(/\d+(\.\d+)?/)![0]) } : {}), // "3", "3." or "Stop 3"
         ...(number(get("lng")) !== undefined && number(get("lat")) !== undefined ? { lng: number(get("lng")), lat: number(get("lat")) } : {}),
+        ...(number(get("lng2")) !== undefined && number(get("lat2")) !== undefined ? { lng2: number(get("lng2")), lat2: number(get("lat2")) } : {}),
       };
     })
     .filter((r) => r.name);
@@ -257,6 +287,37 @@ export function spotIn(text: string): { lng: number; lat: number } | null {
   return Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lng, lat } : null;
 }
 
+/** "Booths 301–340" goes for every number in between. */
+export const RANGE = /(\d{1,4})\s*(?:[-–—]|to)\s*(\d{1,4})(?!\d)/i;
+
+/**
+ * Finds a spot for every booth that has a number but no coordinates, by spreading them along their row. A row
+ * is a place like "Booths 301–340" with both ends on the map, 301 at the first one. Its own pin goes in the middle.
+ */
+export function spreadBooths(rows: readonly Row[]): Row[] {
+  const lines = rows.flatMap((r) => {
+    const m = r.name.match(RANGE);
+    if (!m || r.lng === undefined || r.lat === undefined || r.lng2 === undefined || r.lat2 === undefined) return [];
+    return [{ r, word: stem(normalize(r.name.slice(0, m.index)).split(" ").at(-1) ?? ""), from: Number(m[1]), to: Number(m[2]), a: [r.lng, r.lat], b: [r.lng2, r.lat2] }];
+  });
+  if (!lines.length) return [...rows];
+  const along = ({ a, b }: (typeof lines)[number], k: number) => ({ lng: a[0] + (b[0] - a[0]) * k, lat: a[1] + (b[1] - a[1]) * k });
+  return rows.map((r) => {
+    const own = lines.find((l) => l.r === r);
+    if (own) {
+      const { lng2, lat2, ...rest } = r;
+      return lng2 === undefined || lat2 === undefined ? r : { ...rest, kind: "row", ...along(own, 0.5) };
+    }
+    const m = r.lng === undefined ? r.name.match(/^([a-z]+) (\d{1,4})([a-z]?)\b/i) : null;
+    const n = m ? Number(m[2]) : 0;
+    const row = m && lines.find((l) => l.word === stem(m[1].toLowerCase()) && n >= Math.min(l.from, l.to) && n <= Math.max(l.from, l.to));
+    if (!row) return r;
+    // "117E" squeezes in next to 117.
+    const k = row.from === row.to ? 0.5 : (n - row.from + (m[3] ? 0.5 * Math.sign(row.to - row.from) : 0)) / (row.to - row.from);
+    return { ...r, ...along(row, Math.min(1, k)), address: r.address || row.r.address, line: r.line || `One of ${row.r.name.replace(/^[A-Z]/, (c) => c.toLowerCase())}.` };
+  });
+}
+
 /** "14 Pier Road" or "Hauptstraße 12" points at one door. "Grape Lane" is a whole street, so the place's own name finds it better. */
 export const hasHouseNumber = (address: string) => /^\d{1,5}[a-z]?(-\d+)?\s+\S/i.test(address.trim()) || /\s\d{1,4}[a-z]?\s*(,|$)/i.test(address);
 
@@ -276,7 +337,7 @@ export function readRows(text: string): Row[] {
     const first = t.split("\n")[0];
     const clear = ["\t", "|"].find((s) => first.includes(s));
     // Commas and semicolons belong in addresses too, so those only split a real table, one with headings.
-    const table = clear ? readCells(t, clear) : [",", ";"].map((s) => readCells(t, s)).find((cells) => headings(cells[0]).includes("name"));
+    const table = clear ? readCells(t, clear) : [",", ";"].map((s) => readCells(t, s)).find((cells) => headings(cells[0]).some((h) => h === "name" || h === "maker"));
     rows = table ? fromTable(table) : t.split("\n").map((name) => ({ name: name.trim(), address: "", line: "" })).filter((r) => r.name);
   }
   if (!rows.length) throw new Error("I couldn't find any places in that. Each one needs at least a name.");
@@ -349,8 +410,8 @@ export function readable(hex: string): string {
 
 // ---------- Checks ----------
 
-/** Places on a finished map. */
-export const MOST_PLACES = 60;
+/** Places on a finished map: enough for every stall at a big festival. */
+export const MOST_PLACES = 400;
 /** Longer than this and nobody listens to the end. */
 const MOST_SAID = 400;
 export const MOST_ANSWERS = 40;
@@ -404,8 +465,8 @@ export function checkMap(map: TalkingMap, limit = MOST_PLACES): string[] {
 
 /** Places in a map people make themselves. */
 export const PREVIEW_PLACES = 20;
-const MAX_PACKED = 24_000;
-const MAX_UNPACKED = 120_000;
+/** How big a map in a link may be. One we prepared ourselves holds a whole festival. */
+const roomFor = (limit: number) => (limit > PREVIEW_PLACES ? { packed: 120_000, unpacked: 600_000 } : { packed: 24_000, unpacked: 120_000 });
 
 type PackedKind = [id: string, label: string, one: string, color: string, words: string[]];
 type PackedPlace = [name: string, address: string, line: string, kind: string, lng: number, lat: number, says?: string[], area?: string, hours?: string, tags?: string[]];
@@ -469,8 +530,8 @@ export async function packMap(map: TalkingMap, limit = PREVIEW_PLACES): Promise<
     p: places.map((p) => [p.name, p.address, p.line, p.kind, p.lng, p.lat, p.says ?? [], p.area ?? "", p.hours ?? "", p.tags]),
   };
   const bytes = new TextEncoder().encode(JSON.stringify(small));
-  const packed = await squeeze(bytes, new CompressionStream("deflate-raw") as never, MAX_PACKED);
-  return btoa(String.fromCharCode(...packed)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const packed = await squeeze(bytes, new CompressionStream("deflate-raw") as never, roomFor(limit).packed);
+  return btoa(packed.reduce((s, b) => s + String.fromCharCode(b), "")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
@@ -490,9 +551,10 @@ const kindList = (v: unknown): TourKind[] =>
  */
 export async function unpackMap(text: string, limit = PREVIEW_PLACES): Promise<TalkingMap | null> {
   try {
-    if (!text || text.length > MAX_PACKED * 1.4 || !/^[\w-]+$/.test(text)) return null;
+    const room = roomFor(limit);
+    if (!text || text.length > room.packed * 1.4 || !/^[\w-]+$/.test(text)) return null;
     const raw = Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-    const json = await squeeze(raw, new DecompressionStream("deflate-raw") as never, MAX_UNPACKED);
+    const json = await squeeze(raw, new DecompressionStream("deflate-raw") as never, room.unpacked);
     const m = JSON.parse(new TextDecoder().decode(json)) as Partial<Packed>;
     if (!Array.isArray(m.p)) return null;
     const order = Array.isArray(m.s) ? m.s : [];

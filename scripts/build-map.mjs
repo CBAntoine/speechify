@@ -10,6 +10,9 @@
  * printed so a person can see it's the right spot. Nothing is written while a place is missing or a check fails.
  * Hours look like "Mo-Fr 10:00-18:00; Sa 10:00-16:00". A concert or a market has dates instead:
  * "2027 Jun 12 20:00-22:00", "2027 Jun 12-13 10:00-18:00", or "2027 Jun 12 11:00+" with no known end.
+ * A market or an art fair: give it several files, say places.csv rows.csv artists.csv, and --limit 400. The list of
+ * artists needs "booth" and "name" (and maybe "business" and "medium"). Each row of booths is a place named
+ * "Booths 301-340" with both ends on the map, 301 first: lat, lng, end lat, end lng. The booths line up in between.
  * What people ask that isn't about a place goes in the same file: the question as the name, the answer as
  * what to say, "question" as the kind, and other ways to ask it under "also called".
  *
@@ -30,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { frontDoor, roadOf } from "../src/lib/geo-utils.ts";
 import { parseHours } from "../src/lib/hours.ts";
-import { checkMap, hasHouseNumber, isAnswer, kindsOf, readRows, toAnswers, toPlaces, toStops } from "../src/lib/tour-map.ts";
+import { checkMap, hasHouseNumber, isAnswer, kindsOf, marketKinds, readRows, spreadBooths, toAnswers, toPlaces, toStops } from "../src/lib/tour-map.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MAPS = join(root, "data/maps");
@@ -75,8 +78,7 @@ if (o.check) {
   process.exit(bad ? 1 : 0);
 }
 
-const [file] = positionals;
-if (!file || !o.slug || !o.name || !o.town) stop('Usage: node --no-warnings scripts/build-map.mjs places.csv --slug old-town --name "Old Town guide" --town "Old Town"');
+if (!positionals.length || !o.slug || !o.name || !o.town) stop('Usage: node --no-warnings scripts/build-map.mjs places.csv --slug old-town --name "Old Town guide" --town "Old Town"');
 const target = join(MAPS, `${o.slug}.json`);
 const before = readJson(target, null);
 
@@ -111,7 +113,7 @@ async function atTheDoor(hit) {
   return { ...hit, lng, lat };
 }
 
-const everything = readRows(readFileSync(file, "utf8"));
+const everything = spreadBooths(positionals.flatMap((file) => readRows(readFileSync(file, "utf8"))));
 const rows = everything.filter((r) => !isAnswer(r));
 const answers = toAnswers(everything);
 let area = {};
@@ -153,7 +155,8 @@ for (const r of rows) {
 if (missing.length && !o["skip-missing"]) stop(`\n${missing.length} not found: ${missing.join("; ")}.\nGive them a fuller address, or lat and lng columns, and run this again. Nothing was written.`);
 
 if (o.tour) rows.forEach((r, i) => (r.stop = i));
-const places = toPlaces(rows, kindsOf(before ?? {}), before?.places);
+const kinds = before?.kinds ?? marketKinds(rows);
+const places = toPlaces(rows, kindsOf({ kinds }), before?.places);
 // Without numbers in the file, a tour that was already there keeps the stops that are still on the map.
 const stops = toStops(rows, places) ?? before?.stops?.filter((id) => places.some((p) => p.id === id));
 const map = {
@@ -166,7 +169,7 @@ const map = {
   owner: o.owner ? { name: o.owner, ...(o["owner-url"] ? { url: o["owner-url"] } : {}) } : before?.owner,
   logo: o.logo ?? before?.logo,
   colors: o.main || o.accent ? { main: o.main, accent: o.accent } : before?.colors,
-  kinds: before?.kinds,
+  kinds,
   start: before?.start,
   credit: o.credit ?? before?.credit,
   listed: before?.listed,

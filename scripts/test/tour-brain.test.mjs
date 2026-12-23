@@ -775,8 +775,8 @@ test("finds one artist among hundreds, and doesn't mix up a rule with a place", 
   });
   const fair = createTourGuide({ town: "the fair", kinds: [{ id: "artist", label: "artists", one: "artist", color: "#7744cc", words: ["artist", "artists"] }], places });
   assert.deepEqual(fair.answer("where is Cleo Lindqvist").ids, ["b103"]);
-  assert.match(fair.answer("who sells pottery").text, /^I know 200 places for pottery/);
-  assert.match(fair.answer("where can I find Duarte").text, /places called Duarte/);
+  assert.match(fair.answer("who sells pottery").text, /^I know 200 artists for ceramics/, "in the words the fair uses");
+  assert.match(fair.answer("where can I find Duarte").text, /artists called Duarte/);
 
   const g = createTourGuide({ ...map, answers: [{ ask: ["How do I get around without a car?"], say: "Take the free trolley." }, { ask: ["Can I drink on the beach?", "alcohol"], say: "No alcohol on the beach." }] });
   for (const q of ["is the car show still on", "how do I get to the car show"]) assert.doesNotMatch(g.answer(q).text, /trolley/, q);
@@ -784,4 +784,54 @@ test("finds one artist among hundreds, and doesn't mix up a rule with a place", 
   assert.equal(g.answer("can I bring beer").text, "No alcohol on the beach.");
   assert.match(g.answer("which streets are closed").text, /can't see which streets/);
   assert.match(createTourGuide(map).answer("OK, start the route").text, /^Here's a walk/, "there's no tour to start");
+});
+
+test("talks about a fair by who's there, not by booth numbers alone", () => {
+  const names = ["Ana Marsh", "Ben Okafor", "Cleo Haddad", "Dina Novak", "Eli Costa", "Faye Walsh", "Gus Petrov", "Hana Brandt"];
+  const crafts = ["glass", "claywork", "fiber", "glass"];
+  const stall = (n, i) => ({ id: `b${11 + i}`, name: `Booth ${11 + i}: ${n}`, kind: "artist", address: "Mill Street", line: "Come and look.", tags: [crafts[i % 4]], says: i === 1 ? ["Tide & Co"] : [], lng: -2 - i / 20_000, lat: 54 });
+  const more = (id, name, kind, tags, lng, address = "Mill Street") => ({ id, name, kind, address, line: "By the river.", tags, lng, lat: 54.0001 });
+  const map = {
+    town: "the fair",
+    kinds: [
+      { id: "artist", label: "artists", one: "artist", color: "#7744cc", words: ["artist", "artists"] },
+      { id: "row", label: "rows of booths", one: "row of booths", color: "#cc3333", words: ["row", "rows", "booths"] },
+    ],
+    places: [more("row", "Booths 11–18", "row", [], -2.0002), more("loo", "Restrooms", "help", ["restroom"], -2.0004, "Mill Street, by the bridge"), more("gate", "Main gate", "help", ["entrance"], -2.001), ...names.map(stall)],
+  };
+  const g = createTourGuide(map);
+  const say = (q, ctx) => g.answer(q, ctx).text;
+  assert.deepEqual(g.start, ["Where's booth 11?", "Show me the glass", "Where are the restrooms?"]);
+  for (const q of g.start) assert.ok(g.answer(q).ids.length, q);
+  assert.match(say("hi"), /^Hi! There are 8 artists here\. Ask for one by name or number, or tell me what you like: glass, claywork and fiber\.$/);
+  assert.deepEqual(g.answer("what should we see").chips, ["Show me the glass", "Show me the claywork", "Show me the fiber"]);
+  assert.match(say("who sells pottery"), /^I know 2 artists for claywork: Ben Okafor \(booth 12\), on Mill Street\. Then there's Faye Walsh \(booth 16\)\.$/);
+  for (const [q, craft] of [["any glassblowers?", "glass"], ["where are the weavers", "fiber"], ["show me some textiles", "fiber"]]) assert.match(say(q), new RegExp(`artists? for ${craft}`), q);
+  assert.deepEqual(g.answer("where's Tide & Co").ids, ["b12"]);
+  assert.equal(say("what's next to booth 14"), "Closest to booth 14: Cleo Haddad (booth 13), Eli Costa (booth 15) and Faye Walsh (booth 16).", "not the row it's in");
+  assert.match(say("plan me a half hour walk past the glass"), /^Here's a walk for about 30 minutes, \d stops: Booth 11: Ana Marsh/);
+
+  // What the map writes by its pins
+  assert.equal(g.intro, "There are 8 artists here");
+  assert.deepEqual([g.tag("b12"), g.tag("loo")], [{ name: "Ben Okafor", booth: "12" }, { name: "Restrooms" }]);
+  assert.equal(g.span(["b12", "b13", "row", "b14"]), "12–14");
+  for (const ids of [["b11", "b18"], ["b12", "loo", "gate"], ["loo", "gate"]]) assert.equal(g.span(ids), undefined, ids.join());
+
+  // On other maps nothing changes: a place is a place.
+  assert.match(createTourGuide(harbourDays).answer("hi").text, /^Hi! I know 12 places around the harbour/);
+});
+
+test("lists what shares one spot, what's on first", () => {
+  const at = (when) => createTourGuide(harbourDays, () => new Date(`${when}-04:00`)).here(["sisters", "brass", "fiddle", "stage"]);
+  const now = at(SATURDAY);
+  assert.equal(now.text, "Pier Stage. 3 things are on here: Fiddle workshop (on now, until 2 pm), Brass on the Beach (4 pm) and The Salt Sisters (8 pm).");
+  assert.deepEqual(now.chips, ["Pier Stage", "Fiddle workshop", "Brass on the Beach", "The Salt Sisters"]);
+  assert.deepEqual([now.overview, now.ids.length], [true, 4], "the number on the map stays");
+  assert.match(at("2027-06-20T10:00:00").text, /3 things are on here: .*over now/, "after the festival");
+  const g = createTourGuide(harbourDays);
+  assert.equal(g.venue(["sisters", "stage", "brass"]), "Pier Stage");
+  assert.equal(g.venue(["sisters", "brass"]), "Pier Stage", "the stage has its own dot");
+  for (const ids of [["stage", "cafe"], ["cafe", "museum"], ["knots", "market"], ["stage"]]) assert.equal(g.venue(ids), undefined, ids.join());
+  assert.equal(g.here(["cafe", "museum"]).text, "There are 2 places at this spot: Anchor Café and The Boathouse Museum. Which one?");
+  for (const chip of [...now.chips, ...g.here(["cafe", "museum"]).chips]) assert.equal(g.answer(chip).ids.length, 1, chip);
 });

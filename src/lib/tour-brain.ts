@@ -9,7 +9,7 @@ import { TextIndex, contentWords, nameInText, normalize, stem } from "./find.ts"
 import { clockIn, dayAsked, dropIn, endOn, holidayNote, isEvent, nextStart, openFor, parseHours, sayDates, sayDay, sayNow, sayStart, sayTime, sayWeek, startOn, timeAsked, timesOn, type Asked, type Clock, type Start, type Week } from "./hours.ts";
 import { orderStops } from "./hunt.ts";
 import { EACH, THING, WHOLE, askWords, ownAnswers } from "./own-answers.ts";
-import { KINDS, kindsOf, type TalkingMap, type TourPlace } from "./tour-map.ts";
+import { KINDS, kindsOf, RANGE, type TalkingMap, type TourPlace } from "./tour-map.ts";
 
 export type { TourPlace } from "./tour-map.ts";
 export interface Spot {
@@ -183,7 +183,20 @@ const STOP_NO = new RegExp(`\\b(?:the )?(?:stop (?:number |no )?(\\d{1,2}|${COUN
 /** All that's left of "we're at the pier now" once the name is out. */
 const HERE_NOW = /^((im|i|am|were|we|are|weve|ive|have|just|now|right|got|get|to|at|the|in|by|outside|reached|arrived|here|there|ok) ?)+$/;
 /** The same subject in other words, so "historic places" finds what's tagged "history". */
-const SAME: Record<string, string> = { historic: "history", historical: "history", swimming: "swim", theatre: "theater", movie: "cinema", movies: "cinema", film: "cinema", painting: "art", graffiti: "street art", cafe: "coffee", entrance: "gate", pottery: "ceramic", jewellery: "jewelry", photograph: "photography" };
+const SAME: Record<string, string> = { historic: "history", historical: "history", swimming: "swim", theatre: "theater", movie: "cinema", movies: "cinema", film: "cinema", painting: "art", graffiti: "street art", cafe: "coffee", entrance: "gate", ...Object.fromEntries(
+  Object.entries({
+    ceramic: "pottery potter clay claywork",
+    jewelry: "jewellery jeweler jeweller earring necklace bracelet",
+    photography: "photograph photographer",
+    art: "painter",
+    sculpture: "sculptor",
+    glass: "glasswork glassblower glassblowing",
+    fiber: "fibre textile fabric weaver weaving quilt",
+    printmaking: "print printmaker",
+    wood: "wooden woodwork woodworker woodworking",
+    leather: "leatherwork",
+  }).flatMap(([same, others]) => others.split(" ").map((w) => [w, same])),
+) };
 /** Words before a kind of place that don't narrow it down: "a nice restaurant". Others do: "an Italian restaurant". */
 const LOOSE = new Set(
   (
@@ -209,8 +222,6 @@ const HURT = /\b(ambulance|paramedics?|heart attack|unconscious|collapsed|fainte
 const plural = (w: string) => (/s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : /(x|ch|sh)$/.test(w) ? `${w}es` : `${w}s`);
 /** Everything a place answers to. "Booth 12: Glass by Ana" is also just "Booth 12". */
 const namesOf = (p: TourPlace) => [...new Set([p.name, ...(p.says ?? []), ...p.name.split(/\s*[:|()–—]\s*|\s+-\s+/).filter((x) => x.length > 3)])];
-/** "Booths 301–340" goes for every number in between. */
-const RANGE = /(\d{1,4})\s*(?:[-–—]|to)\s*(\d{1,4})(?!\d)/i;
 /** "Restrooms by the pier are", but "Wynwood Walls is". */
 const PLURAL = /^(rest ?rooms|bathrooms|toilets|washrooms|booths|stalls|tables|lockers|showers|stairs|lifts|elevators|(food|picnic) \w+s)\b/i;
 /** What people call a place once they know it: "Whitby Abbey" is "the abbey", "Museum of Glass" is "the museum". */
@@ -279,6 +290,30 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   /** "Booth 12: Glass by Ana" when there's a row for booths 1 to 40. */
   const inRow = (p: TourPlace) => !isRow(p) && namesOf(p).some((n) => rows.some((r) => [...normalize(n).matchAll(/([a-z]+) (\d{1,4})/g)].some((m) => stem(m[1]) === r.word && Number(m[2]) >= r.from && Number(m[2]) <= r.to)));
 
+  /** "Booth 12: Glass by Ana" as two things: the booth and who's in it. */
+  const stallOf = (p: TourPlace) => p.name.match(/^((?:booth|stall|stand|pitch|table|berth) [a-z]?\d{1,4}[a-z]?): (.+)$/i);
+  const market = places.filter(stallOf).length > 5;
+  const stalls = places.filter((p) => inRow(p) || (market && stallOf(p)));
+  const isStall = (p: TourPlace) => stalls.includes(p);
+  const lower = (x: string) => x[0].toLowerCase() + x.slice(1);
+  /** In a sentence: "Glass by Ana (booth 12)". */
+  const spoken = (p: TourPlace) => ((m) => (m ? `${m[2]} (${lower(m[1])})` : p.name))(stallOf(p));
+  /** What stalls sell most, by the owner's tags. */
+  const wares = [...stalls.flatMap((p) => p.tags).reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).map(([x]) => x);
+
+  /** The map in a sentence: "There are 300 artists here", or "I know 24 places around Miami". */
+  const intro =
+    stalls.length > places.length / 2 ? `There are ${stalls.length} ${kinds.find((k) => k.id === stalls[0].kind && !KINDS.some((x) => x.id === k.id))?.label ?? "stalls"} here` : `I know ${places.length} places around ${town}`;
+  /** What to say about a fair as a whole: who's there and how to find them. */
+  const fair = (): TourAnswer => {
+    return {
+      text: `${intro}. Ask for one by name or number${wares.length ? `, or tell me what you like: ${join(wares.slice(0, 5))}` : ""}.`,
+      ids: stalls.map((p) => p.id),
+      overview: true,
+      chips: wares.slice(0, 3).map((x) => `Show me the ${x}`),
+    };
+  };
+
   /** What has a number here: "booth", "gate". Asking for one that isn't on the map shouldn't find its neighbour. */
   const numbered = new Set([...rows.map((r) => r.word), ...places.flatMap((p) => [...` ${normalize(p.name)}`.matchAll(/ ([a-z]{3,}) \d{1,4}\b/g)].map((m) => stem(m[1])))]);
   /** Short names that can only mean one place here: "the pier", if there's a single pier. */
@@ -323,7 +358,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     districts.add(bare(name));
   }
   const inside = (zone: string | undefined) => (zone ? zones.get(zone)! : places);
-  const inZone = (zone: string) => `${corners.has(zone) ? "at" : STREET.test(zone) ? "on" : "in"} ${zone}`;
+  const inZone = (zone: string) => (NOT_A_STREET.test(zone) ? lower(zone) : `${corners.has(zone) ? "at" : STREET.test(zone) ? "on" : "in"} ${zone}`);
   /** Where "take me to Little Havana" goes: the place that also goes by that name, or the first one there. */
   const zoneSpot = (zone: string) => inside(zone).find((p) => namesOf(p).some((n) => bare(n) === bare(zone))) ?? inside(zone)[0];
 
@@ -519,14 +554,17 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     };
     const say = (list: Ask[], many: boolean) => {
       const word = subject(list);
+      // "30 artists for glass", when it's artists who have the stalls.
+      const own = left.every((p) => isStall(p) && p.kind === left[0].kind) ? kinds.find((k) => k.id === left[0]?.kind && !KINDS.some((x) => x.id === k.id)) : undefined;
+      const noun = own ? (many ? own.label : own.one) : many ? "places" : "place";
       const isA = list.some((a) => a.is === "kind") ? (many ? kind!.label : kind!.one) : "";
       const which = list.some((a) => a.is === "need") ? ` ${many ? need!.label : oneNeed(need!)}` : "";
       if (word && !isA && !which && left.every((p) => called(word).includes(p))) {
         // "2 stages", but "2 places called Marsh" when they're two artists' booths
         const someone = left.every((p) => /\d[a-z]?: /i.test(p.name) && !` ${root(p.name.split(":")[0])} `.includes(` ${root(word)} `));
-        return someone ? `${many ? "places" : "place"} called ${upper(word)}` : many ? plural(word) : word;
+        return someone ? `${noun} called ${upper(word)}` : many ? plural(word) : word;
       }
-      return `${isA || (many ? "places" : "place")}${which}${!word ? "" : isA || which ? ` marked "${word}"` : ` ${phrase(word)}`}`;
+      return `${isA || noun}${which}${!word ? "" : isA || which ? ` marked "${word}"` : own ? ` for ${left[0].tags.find((x) => root(x) === root(word)) ?? word}` : ` ${phrase(word)}`}`;
     };
     if (!used.length) return { pool: [], many: kind?.id === "help" && said ? `about ${said === "atm" ? "an ATM" : said}` : kind && !need ? kind.label : say(asks, true), one: "", lead: "", subject: false, need };
     const lost = subject(missed);
@@ -546,7 +584,9 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
   const PLAN = tour.length ? "Start the tour" : driving ? "Plan me a day out" : "Plan me a one-hour walk";
   const start: string[] = map.start?.length
     ? (tour.length && !map.start.includes(PLAN) ? [PLAN, ...map.start] : map.start).slice(0, 3)
-    : [
+    : stalls.length > 5 && stallOf(stalls[0])
+      ? [`Where's ${lower(stallOf(stalls[0])![1])}?`, ...(wares.length ? [`Show me the ${wares[0]}`] : []), ...(places.some((p) => fits(p, /\b(restrooms?|toilets?|bathrooms?|washrooms?)\b/)) ? ["Where are the restrooms?"] : [])]
+      : [
         PLAN,
         ...(places.some((p) => p.kind === "food") ? ["Where can I eat?"] : []),
         ...(places.filter((p) => p.tags.includes("kids")).length > 1 ? ["Somewhere for the kids"] : []),
@@ -628,10 +668,10 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
         chips,
       };
     }
-    const [head, ...rest] = at ? inOrder(found, at) : found.map((p) => p.name);
-    const nearest = isOne ? `. ${anchor.name} is one, and the next closest is ` : whereabouts && pool.length > 1 ? `. Nearest to ${whereabouts}: ` : ": ";
+    const [head, ...rest] = at ? inOrder(found, at) : found.map(spoken);
+    const nearest = isOne ? `. ${spoken(anchor)} is one, and the next closest is ` : whereabouts && pool.length > 1 ? `. Nearest to ${whereabouts}: ` : ": ";
     return {
-      text: `${lead}${pool.length === 1 ? `I know one ${one}` : `I know ${pool.length} ${many}`}${nearest}${events.includes(first) ? head : first.name}${whereIs(first)}.${rest.length ? ` Then there's ${join(rest)}.` : ""}`,
+      text: `${lead}${pool.length === 1 ? `I know one ${one}` : `I know ${pool.length} ${many}`}${nearest}${events.includes(first) ? head : spoken(first)}${whereIs(first)}.${rest.length ? ` Then there's ${join(rest)}.` : ""}`,
       ids: found.map((p) => p.id),
       chips,
     };
@@ -640,7 +680,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
 
   /** The time somebody has, in minutes: "two and a half hours", "half a day". */
   function minutesIn(t: string): number {
-    if (/\bhalf an hour\b/.test(t)) return 30;
+    if (/\bhalf (an )?hour\b/.test(t)) return 30;
     const n = t.match(/\b(\d+|an?|one|two|three|four|five|six|seven|eight|couple|few) (?:of )?(and a half )?(minutes?|mins?|hours?|hrs?)( and a half)?\b/) ?? t.match(/\b(\d+)()(minutes?|mins?|hours?|hrs?)\b/);
     if (n) {
       const amount = (NUMBERS[n[1]] ?? (Number(n[1]) || 1)) + (n[2] || n[4] ? 0.5 : 0);
@@ -659,10 +699,11 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     const shut = (p: TourPlace) => !!at && week.has(p.id) && !timesOn(week.get(p.id)!, at, day.evening ? day : { days: day.days, label: "" });
     const around = parts.length ? places.filter((p) => parts.some((z) => inside(z).includes(p))) : places;
     // A car park isn't a stop on a walk, and nor is a concert that starts in four hours.
-    const worth = around.filter((p) => p.kind !== "help" && !inRow(p) && (!events.includes(p) || dropIn(week.get(p.id)!, at!, day.days)));
+    const worth = around.filter((p) => p.kind !== "help" && !isStall(p) && (!events.includes(p) || dropIn(week.get(p.id)!, at!, day.days)));
     const inArea = worth.length > 1 ? worth : around;
-    const theme = look(asked, inArea);
-    const pool = theme && theme.pool.length > 1 ? theme.pool : inArea;
+    // "Past the glass" goes from stall to stall.
+    const theme = [inArea, around.filter(isStall)].map((from) => look(asked, from)).find((x) => x && x.pool.length > 1);
+    const pool = theme?.pool ?? inArea;
     // Add the closest stop to the last one until travel plus time at each stop fills the time.
     const route = (from: readonly TourPlace[]) => {
       const first = spots[0] ?? (here && from.includes(here) ? here : undefined) ?? (me ? near(me, from)[0] : from[0]);
@@ -1180,7 +1221,9 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
 
     const hello = tour.length
       ? `This tour has ${tour.length} stops around ${town}. Say "start the tour", or ask me about any place on the map.`
-      : `I know ${places.length} places around ${town}. Ask me ${events.length ? "what's on, where to eat, or how to get somewhere" : `where to eat, what's near somewhere, or for a ${driving ? "day out" : "walk that fits the time you have"}`}.`;
+      : stalls.length > places.length / 2
+        ? fair().text
+        : `${intro}. Ask me ${events.length ? "what's on, where to eat, or how to get somewhere" : `where to eat, what's near somewhere, or for a ${driving ? "day out" : "walk that fits the time you have"}`}.`;
     if (!said || /^(hi|hey|hello|help|help me|good (morning|afternoon|evening))( there| guide)?$/.test(said) || /\bwhat can (you|i (ask|say))\b/.test(t)) return { text: `Hi! ${hello}`, ids: [], chips: start };
     if (/^(thanks?|thank you|cheers|great|perfect|cool|nice|awesome|lovely|brilliant)( (thanks?|thank you|you|that|so|very|much|a|lot|is|it|sounds|good|great|cool|perfect))*$/.test(said)) return { text: "You're welcome. Ask me anything else.", ids: [], chips: start };
     const own = fromOwner(t, asked, spots, pointing || /\bget there\b/.test(t) ? here : undefined);
@@ -1294,7 +1337,7 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     const within = nearArea ? undefined : area;
     const anchor = spots[0] ?? (nearMe || nearArea ? undefined : here);
     const base: Spot | null = anchor ?? nearArea?.p ?? me;
-    const whereabouts = anchor?.name ?? nearArea?.area ?? (nearMe && me ? "you" : undefined);
+    const whereabouts = (anchor && (stallOf(anchor) ? lower(stallOf(anchor)![1]) : anchor.name)) ?? nearArea?.area ?? (nearMe && me ? "you" : undefined);
     const say = (a: TourAnswer): TourAnswer => (nearMe && farNote ? { ...a, text: `${farNote}middle of the map. ${a.text}` } : a);
 
     // "Who's playing?", on a map that has a stage but no programme
@@ -1347,10 +1390,12 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     if (wantsNear && (anchor || nearArea || nearMe)) {
       const middle = anchor ?? nearArea?.p;
       const from = base ?? centre;
-      const around = suggest(from, places.filter((p) => p !== middle && !(nearArea && inside(nearArea.area).includes(p)))).slice(0, 3);
+      // A stall's own row isn't next to it, it's all around it.
+      const around = suggest(from, places.filter((p) => p !== middle && !(nearArea && inside(nearArea.area).includes(p)) && !(middle && inRow(middle) && isRow(p)))).slice(0, 3);
+      const far = (p: TourPlace) => (stallOf(p) && flatM(from, p) < 40 ? spoken(p) : `${p.name} (${trip(from, p).short})`);
       if (!around.length) return about(middle ?? places[0]);
       return say({
-        text: `Closest to ${whereabouts ?? `the middle of ${town}`}: ${join(around.map((p) => `${p.name} (${trip(from, p).short})`))}.`,
+        text: `Closest to ${whereabouts ?? `the middle of ${town}`}: ${join(around.map(far))}.`,
         ids: [...(middle ? [middle.id] : []), ...around.map((p) => p.id)],
         chips: [`${Go} me to ${around[0].name}`, `Tell me about ${around[0].name}`],
       });
@@ -1371,7 +1416,8 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     // "What should we see?" Maps list their best places first.
     if (/\b(what|where|anything|something|things|much|places)\b.*\b(do|see|visit|go)\b|\b(recommend|recommendations?|suggest|suggestions?|highlights?|must see|best)\b/.test(asked)) {
       const at = events.length ? clock() : null;
-      const sights = places.filter((p) => !PRACTICAL.has(p.kind) && !isRow(p) && !inRow(p) && (!at || isOn(p, at) || soon([p], at).length));
+      const sights = places.filter((p) => !PRACTICAL.has(p.kind) && !isRow(p) && !isStall(p) && (!at || isOn(p, at) || soon([p], at).length));
+      if (!sights.length && stalls.length > 5) return fair();
       const picks = (sights.length > 1 ? sights : places).slice(0, 3);
       return {
         text: `Start with ${join(at ? inOrder(picks, at) : picks.map((p) => p.name))}. Or tell me how long you have, and I'll plan a ${driving ? "drive" : "walk"}.`,
@@ -1394,5 +1440,48 @@ export function createTourGuide(map: GuideMap, now: () => Date = () => new Date(
     return Object.fromEntries(events.map((p) => [p.id, say(week.get(p.id)!, isOn(p, at!))]));
   }
 
-  return { answer, arrive, resume, start, times, tour, place: (id: string) => byId.get(id) };
+  /** Somebody taps a number on the map, and what's under it shares one spot: the classes on a stage, two doors of one building. */
+  function here(ids: readonly string[]): TourAnswer {
+    const all = ids.flatMap((id) => byId.get(id) ?? []);
+    const on = all.filter((p) => events.includes(p));
+    const rest = all.filter((p) => !events.includes(p));
+    const at = on.length ? clock() : null;
+    const now = at ? on.filter((p) => isOn(p, at)) : [];
+    const coming = at ? soon(on.filter((p) => !now.includes(p)), at).map((x) => x.p) : [];
+    const inTurn = [...now, ...coming, ...on.filter((p) => !now.includes(p) && !coming.includes(p))];
+    const some = (list: readonly TourPlace[], most: number) => {
+      const shown = list.length > most + 1 ? list.slice(0, most) : list;
+      const names = at ? inOrder(shown, at) : shown.map((p) => p.name);
+      return join([...names, ...(list.length > shown.length ? [`${list.length - shown.length} more`] : [])]);
+    };
+    const text = !on.length
+      ? `There are ${rest.length} places at this spot: ${some(rest, 6)}. Which one?`
+      : `${rest.length ? `${join(rest.map((p) => p.name))}. ` : ""}${on.length === 1 ? "One thing is" : `${on.length} things are`} on here: ${some(inTurn, 4)}.`;
+    return { text, ids: all.map((p) => p.id), overview: true, chips: [...rest, ...inTurn].slice(0, 12).map((p) => p.name) };
+  }
+
+  /** The stage's name, if these are a stage and what's on it, or things on at one address: better as a list than as a pile of dots. */
+  function venue(ids: readonly string[]): string | undefined {
+    const all = ids.flatMap((id) => byId.get(id) ?? []);
+    const stage = all.find((p) => bill.has(p));
+    const its = (p: TourPlace) => p === stage || (events.includes(p) && (stage ? bill.get(stage)!.includes(p) : bare(p.address) === bare(all[0].address)));
+    return all.length > 1 && all.every((p) => its(p) && flatM(p, all[0]) < 60) ? (stage?.name ?? all[0].address) : undefined;
+  }
+
+  /** What to write by a pin: a booth's number goes on it, whoever is in the booth goes under it. */
+  function tag(id: string): { name: string; booth?: string } {
+    const p = byId.get(id)!;
+    const stall = isStall(p) && stallOf(p);
+    return stall ? { name: stall[2], booth: stall[1].split(" ")[1] } : { name: p.name };
+  }
+
+  /** "117–120", if these are booths next to each other: what a number on the map stands for. */
+  function span(ids: readonly string[]): string | undefined {
+    const n = ids.flatMap((id) => tag(id).booth?.match(/\d+/)?.map(Number) ?? []);
+    const [from, to] = [Math.min(...n), Math.max(...n)];
+    // The row's own pin can be one of them.
+    return n.length > 1 && n.length > ids.length - 2 && to > from && to - from < n.length * 1.5 ? `${from}–${to}` : undefined;
+  }
+
+  return { answer, here, venue, span, arrive, resume, intro, tag, start, times, tour, place: (id: string) => byId.get(id) };
 }

@@ -8,6 +8,7 @@ import { mapBySlug } from "@/lib/server/maps";
 import arriving from "./arriving.webp";
 import asking from "./asking.webp";
 import { FEATURES, SITE, TALKING_MAPS } from "@/lib/site";
+import { MOST_PLACES } from "@/lib/tour-map";
 
 const TITLE = "A map your visitors can talk to";
 const DESCRIPTION = `Visitors ask out loud, the map answers, flies to the spot and draws the walk. Built around your own places for ${TALKING_MAPS.build}, then ${TALKING_MAPS.monthly} a month. Try the live South Beach demo.`;
@@ -35,6 +36,10 @@ const QA: [string, string][] = [
   [
     "We run an event. Does it know the schedule?",
     "Yes. Give it the times and people can ask “what's on now?”, “any classes on Saturday?” or “when does the market close?”. The answer is right for the minute they ask, and it can walk them to the stage.",
+  ],
+  [
+    "We have hundreds of stalls.",
+    `Send the list: booth number, name and what they sell, plus where each row starts and ends. People can then ask for “booth 214”, for an artist by name or for “anyone selling glass”, and the booth numbers show on the map as they zoom in. One map holds up to ${MOST_PLACES} places. Above ${TALKING_MAPS.places}, you get a price from us before we start.`,
   ],
   [
     "Can it take the questions we get by email?",
