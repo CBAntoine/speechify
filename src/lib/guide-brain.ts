@@ -11,6 +11,7 @@ import { gameNames, TextIndex, asStems, contentWords, nameInText, normalize, phr
 import { formatDistance } from "./geo-utils.ts";
 import { goalTalk } from "./goal-answers.ts";
 import { orderStops } from "./hunt.ts";
+import { missTalk } from "./missables.ts";
 import { shortName, subtitle } from "./names.ts";
 import { STREETS_PAGE } from "./place-paths.ts";
 import { placeTalk, type PlaceTalk } from "./place-talk.ts";
@@ -19,7 +20,7 @@ import { bareTrip, modeOf, tripIn, type TripAsk } from "./trip-ask.ts";
 import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, namedAfterPlace, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { Gazetteer } from "./gazetteer.ts";
 import type { TravelMode } from "./geo-utils";
-import type { BasicsFile, CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
+import type { BasicsFile, CategoryId, Confidence, GamePlace, GoalsFile, MapLocation, MissablesFile, NewsFile, RealPlace, Region, RegionId, SecretCode, Tip, TipTopic } from "./types";
 
 export interface GuideData {
   name: string;
@@ -35,6 +36,8 @@ export interface GuideData {
   goals?: GoalsFile;
   /** What everyone asks about the game itself. */
   basics?: BasicsFile;
+  /** What each chapter closes for good. */
+  missables?: MissablesFile;
   /** The shops, bars, buildings and streets with a name in the game, once they're loaded. */
   named?: () => Gazetteer | null;
 }
@@ -54,6 +57,8 @@ export interface GuideContext {
   spoilerFor?: string | null;
   /** Sol asked where a route should start; this is where it ends. */
   routeTo?: string | null;
+  /** Sol asked which chapter somebody is in, so "two" or "still at the motel" is the answer. */
+  asks?: "chapter" | null;
   /** A district, a street, an address or a region that's open on the map, in words a route can end at. */
   placeOpen?: string | null;
   found: ReadonlySet<string>;
@@ -213,6 +218,7 @@ export function createBrain(data: GuideData) {
   const items = itemFinder(locations);
   const goals = data.goals && goalTalk(data.goals, locations);
   const basics = data.basics && basicTalk(data.basics);
+  const misses = data.missables && missTalk(data.missables);
   let now: GuideContext = { found: new Set() };
   let talkOf: Gazetteer | null = null;
   let talked: PlaceTalk | null = null;
@@ -1335,7 +1341,7 @@ export function createBrain(data: GuideData) {
       };
     }
     // ── "How long is the game?", "is it on PC?" ──
-    const basic = basics?.answer(t, ctx) ?? sitePlan(t, ctx) ?? goals?.count(t, ctx) ?? areasPlan(t);
+    const basic = misses?.answer(t, ctx) ?? basics?.answer(t, ctx) ?? sitePlan(t, ctx) ?? goals?.count(t, ctx) ?? areasPlan(t);
     if (basic) return basic;
 
     // "How far is it?" about whatever is drawn on the map.
@@ -1779,10 +1785,14 @@ export function createBrain(data: GuideData) {
     // "How do I steal a tank?" is a trophy, unless a find or a tip explains it as well.
     const cupHit = goals?.guess(query);
     // "Can you play basketball?" is about the hoops, though a trophy wants you to play as well.
-    if (cupHit && !one && (topPin?.nameCoverage ?? 0) < (canI ? 0.3 : 0.5) && cupHit.coverage > Math.max(topPin?.coverage ?? 0, topTip?.coverage ?? 0) + 0.05) return cupHit.plan(ctx);
+    if (cupHit && !one && !MISS_Q.test(t) && (topPin?.nameCoverage ?? 0) < (canI ? 0.3 : 0.5) && cupHit.coverage > Math.max(topPin?.coverage ?? 0, topTip?.coverage ?? 0) + 0.05) return cupHit.plan(ctx);
 
+    // "Is Monty's pistol missable?" names one item of a set.
+    const lost = MISS_Q.test(t) && one ? misses?.about(one.loc.id, one.i) : null;
+    if (lost) return lost;
     // "Is Yago missable?" is about the find that can be missed, not a car with Yago's name on it.
-    if (goals && MISS_Q.test(t) && topPin && topPin.nameCoverage > 0 && !topPin.ref.spoiler && (topPin.ref.missable || !one)) return goals.missable(topPin.ref);
+    if (goals && MISS_Q.test(t) && topPin && topPin.nameCoverage > 0 && !topPin.ref.spoiler && (topPin.ref.missable || !one)) return misses?.about(topPin.ref.id, one?.loc === topPin.ref ? one.i : null) ?? goals.missable(topPin.ref);
+    if (misses && /^(?:is|are|can|could|do|does|did|will)\b.*\bmiss(?:able|ed)?\b/.test(t) && !one && !topPin?.nameCoverage) return misses.general();
 
     // A car on Randy's list can have an entry of its own, or even several ("thrax"): that says more than its line in the list.
     const full = one?.point.see ? byId.get(one.point.see) : undefined;
@@ -1897,7 +1907,7 @@ export function createBrain(data: GuideData) {
       return eitherPlan(twins.map((h) => h.ref), ctx, /^how many\b/.test(t));
     }
     const l = top.ref;
-    if (goals && aspect === "needs" && MISS_Q.test(t) && !l.spoiler) return goals.missable(l);
+    if (goals && aspect === "needs" && MISS_Q.test(t) && !l.spoiler) return misses?.about(l.id, null) ?? goals.missable(l);
     if (aspect === "steps" && !l.steps?.length) return pinPlan(l, ctx, "summary");
     if (aspect && aspect !== "more") {
       if (aspect === "needs" && !l.requirements?.length && !l.chapter) {

@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { CATEGORIES, CONFIDENCE } from "@/lib/data";
-import type { CategoryId, Confidence } from "@/lib/types";
+import { MISSABLES_PAGE, missableIn } from "@/lib/missables-data";
+import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
 import { Icon } from "./icons";
 
 export function ConfidenceBadge({ value, withHelp = false }: { value: Confidence; withHelp?: boolean }) {
@@ -10,6 +12,18 @@ export function ConfidenceBadge({ value, withHelp = false }: { value: Confidence
       {meta.short}
       {withHelp && <span className="sr-only">: {meta.help}</span>}
     </span>
+  );
+}
+
+/** On finds you can lose for good. Leads to what else that chapter closes. */
+export function MissableBadge({ loc }: { loc: Pick<MapLocation, "id" | "missable"> }) {
+  if (!loc.missable) return null;
+  const chapter = missableIn(loc.id)?.n;
+  if (!chapter) return <span className="badge badge--missable">Missable</span>;
+  return (
+    <Link className="badge badge--missable" href={`${MISSABLES_PAGE}#chapter-${chapter}`}>
+      Missable in Chapter {chapter}
+    </Link>
   );
 }
 

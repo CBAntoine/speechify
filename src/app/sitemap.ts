@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { BASICS_PAGE } from "@/lib/basics.ts";
 import { LOCATIONS, NEWS, REGIONS } from "@/lib/data";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
+import { MISSABLES_PAGE } from "@/lib/missables.ts";
 import { liveHubs } from "@/lib/hubs";
 import { AREA_PAGES, CITY_PAGES, ELSEWHERE, KIND_PAGES, PLACES_PAGE, STREETS_PAGE, cityPath } from "@/lib/place-pages";
 import { REAL_PAGE } from "@/lib/real-life";
@@ -26,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page(BASICS_PAGE, 0.9, "weekly"),
     page(CHECKLIST_PAGE, 0.9, "weekly"),
     page(TROPHY_PAGE, 0.9, "weekly"),
+    page(MISSABLES_PAGE, 0.9, "weekly"),
     page(REAL_PAGE, 0.9, "weekly"),
     ...[...CITY_PAGES, ELSEWHERE].map((c) => page(cityPath(c), 0.6, "monthly")),
     page(PLACES_PAGE, 0.8, "weekly"),

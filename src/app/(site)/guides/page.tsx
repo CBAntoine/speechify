@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { LOCATIONS, REGIONS, STATS } from "@/lib/data";
 import { BASICS, BASICS_PAGE } from "@/lib/basics-data";
 import { CHECKLIST_PAGE, GOALS, TROPHY_PAGE } from "@/lib/goals";
+import { MISSABLES, MISSABLES_PAGE } from "@/lib/missables-data";
 import { hubColor, hubFinds, hubLede, liveHubs } from "@/lib/hubs";
 import { AREA_PAGES, GAME_STREETS, KIND_PAGES, NAMED_COUNT, PLACES_PAGE, STREETS_PAGE } from "@/lib/place-pages";
 import { REAL_PAGE, REAL_PLACES } from "@/lib/real-life";
@@ -49,6 +50,12 @@ export default function GuidesPage() {
           <strong>Trophies and achievements</strong>
           <span>How to get every one, sorted by what comes on its own and what needs a special trip.</span>
           <b>{GOALS.trophies.length}</b>
+        </Link>
+        <Link href={MISSABLES_PAGE} className="guide-card" style={{ "--cc": "#ff8f8f" } as React.CSSProperties}>
+          <Icon name="clock" size={24} />
+          <strong>What you can miss</strong>
+          <span>The four story missions that close things for good, and what to do before each one.</span>
+          <b>{MISSABLES.chapters.reduce((n, c) => n + c.items.length, 0)}</b>
         </Link>
         <Link href={REAL_PAGE} className="guide-card" style={{ "--cc": "#ffffff" } as React.CSSProperties}>
           <Icon name="camera" size={24} />

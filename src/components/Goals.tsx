@@ -7,8 +7,8 @@
  */
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { completionOf, doneByItself, goalKey, isDone, ticked, trophyKey, type Rules } from "@/lib/goal-logic";
-import { progress, useProgress } from "@/lib/progress";
-import { Icon } from "./icons";
+import { knowSet, progress, useProgress } from "@/lib/progress";
+import { Icon, type IconName } from "./icons";
 import { useMoveProgress } from "./MoveProgress";
 
 const Board = createContext<{ rules: Rules; left: boolean; setLeft: (left: boolean) => void }>({ rules: {}, left: false, setLeft: () => {} });
@@ -19,9 +19,10 @@ export function GoalBoard({ rules, children }: { rules: Rules; children: ReactNo
   return <Board.Provider value={{ rules, left, setLeft }}>{children}</Board.Provider>;
 }
 
-/** One line of a list, with its tick. `id` is its address on the page, `k` its key in the progress. */
-export function GoalRow({ id, k, name, children }: { id: string; k: string; name: string; children: ReactNode }) {
+/** One line of a list, with its tick. `id` is its address on the page, `k` its key in the progress. `items`: when that key is a find (or one of a set) on the map, how many the set has. */
+export function GoalRow({ id, k, name, items = 0, children }: { id: string; k: string; name: string; items?: number; children: ReactNode }) {
   const { rules, left } = useContext(Board);
+  if (items) knowSet(k.split("/")[0], items);
   const found = useProgress((s) => s.found);
   const itself = doneByItself(rules, k, found);
   const on = itself || found.has(k);
@@ -134,11 +135,28 @@ export function TrophyTotal({ tiers }: { tiers: { name: string; color: string; t
   );
 }
 
-/** The dot that says which cup it is. */
-export function Cup({ name, color }: { name: string; color: string }) {
+/** Any other list: how many are ticked, a color for each of its groups. */
+export function ListTotal({ unit, start, groups }: { unit: string; start: string; groups: { name: string; color: string; keys: string[] }[] }) {
+  const { rules } = useContext(Board);
+  const found = useProgress((s) => s.found);
+  const have = (keys: string[]) => keys.filter((k) => isDone(rules, k, found)).length;
+  const all = groups.flatMap((g) => g.keys);
+  const n = have(all);
+  return (
+    <TotalBar
+      total={String(n)}
+      unit={`of ${all.length} ${unit}`}
+      note={!n ? start : n < all.length ? `${all.length - n} left` : "That's all of it. Nice."}
+      parts={groups.map((g) => ({ name: g.name, color: g.color, share: (have(g.keys) / all.length) * 100 }))}
+    />
+  );
+}
+
+/** The dot that says which cup it is, or what kind of thing. */
+export function Cup({ name, color, icon = "trophy" }: { name: string; color: string; icon?: IconName }) {
   return (
     <span className="cup" style={{ "--cc": color } as CSSProperties} title={name}>
-      <Icon name="trophy" size={18} />
+      <Icon name={icon} size={18} />
     </span>
   );
 }

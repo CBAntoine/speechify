@@ -10,6 +10,7 @@ import { createBrain, type GuideContext, type Plan, type Reply } from "@/lib/gui
 import { huntLimit } from "@/lib/crew-client";
 import { GOALS } from "@/lib/goals";
 import { mapStore, type RouteState } from "@/lib/map-store";
+import { MISSABLES } from "@/lib/missables-data";
 import type { NamedPlace } from "@/lib/gazetteer.ts";
 import { namedFocus, namedPlaces, namedSoon, showStreet } from "@/lib/named-places";
 import { namedKey } from "@/lib/place-talk.ts";
@@ -30,6 +31,7 @@ const brain = createBrain({
   real: REAL_PLACES,
   goals: GOALS,
   basics: BASICS,
+  missables: MISSABLES,
   named: namedPlaces,
 });
 
@@ -104,8 +106,8 @@ export async function answerNamed(question: string): Promise<{ text: string; pla
 export const markFound = (name: string, opts: { value: boolean; whole?: boolean }): Promise<Answer> => run(brain.foundPlan(name, context(), opts));
 
 async function run(plan: Plan): Promise<Answer> {
-  // One-turn questions ("want it spoiled?", "from where?") only wait for the very next answer.
-  memory = { ...memory, spoilerFor: null, routeTo: null, ...plan.remember };
+  // One-turn questions ("want it spoiled?", "from where?", "which chapter?") only wait for the very next answer.
+  memory = { ...memory, spoilerFor: null, routeTo: null, asks: null, ...plan.remember };
   const { reply, did, link } = await carryOut(plan);
   return {
     text: reply.text,
@@ -150,7 +152,10 @@ async function carryOut({ act, reply }: Plan): Promise<Done> {
           ? `Everything in ${regionById(act.region)?.name}`
           : "What Sol found";
       mapStore.showList({ title, ids: act.ids });
-      const shown = act.ids.filter((id) => isPlaced(locationById(id)!)).length;
+      const shown = act.ids.filter((id) => {
+        const loc = locationById(id);
+        return loc && isPlaced(loc);
+      }).length;
       return { reply, did: `${shown} on the map` };
     }
 

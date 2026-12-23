@@ -252,6 +252,35 @@
    ]
   },
   {
+   "id": "beginner",
+   "group": "play",
+   "q": "What should I know before I start?",
+   "short": "I'm new. What should I know?",
+   "a": "Take your time: nothing for 100% or a trophy can be missed. Save by hand before big missions, because you can't replay them. And put $5,000 in Family Savings before Chapter 1 ends, or you'll lose it.",
+   "more": "Scan cars and look at animals through binoculars from day one, because both count toward 100%. If a special gun is lying around on a mission, take it right away.",
+   "followUps": [
+    "What can I miss in Chapter 1?",
+    "How do I make money fast?",
+    "Where should I start?"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "PowerPyx: Trophy guide",
+     "url": "https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/"
+    },
+    {
+     "label": "KeenGamer: What carries over into Chapter 2",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-lost-money-what-carries-over-and-how-to-get-it-back/"
+    },
+    {
+     "label": "GameSpot: Why you can't replay missions",
+     "url": "https://www.gamespot.com/articles/why-gta-6-doesnt-let-you-replay-missions-it-felt-alien-and-disconnected/",
+     "date": "2026-11-25"
+    }
+   ]
+  },
+  {
    "id": "keyboard",
    "group": "play",
    "q": "Can you use a keyboard and mouse?",
@@ -598,6 +627,28 @@
      "label": "GameSpot: Secret controls and features",
      "url": "https://www.gamespot.com/articles/gta-6-all-the-secret-controls-and-gameplay-features-you-might-have-missed/",
      "date": "2026-11-23"
+    }
+   ]
+  },
+  {
+   "id": "which-chapter",
+   "group": "how",
+   "q": "How do you know which chapter you're in?",
+   "short": "Which chapter am I in?",
+   "a": "Pause, open Progress and then Story Recap. It has a tab for each chapter, and the last one with missions in it is yours.",
+   "more": "During a story mission the pause menu also shows the chapter, above the mission's name.",
+   "followUps": [
+    "Is anything missable?"
+   ],
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "label": "Leonida Take: What chapter you're in",
+     "url": "https://leonidatake.com/guides/how-to-tell-what-chapter-you-are-in/"
+    },
+    {
+     "label": "GTA 6 Roadmap: Track your progress",
+     "url": "https://gta6roadmap.com/gta-6-guides/gta-6-beginner-guide/how-to-track-gta-6-progress/"
     }
    ]
   },

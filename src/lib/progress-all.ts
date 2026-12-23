@@ -4,6 +4,7 @@
 import { LOCATIONS } from "./data";
 import { goalKeys } from "./goal-logic.ts";
 import { GOALS } from "./goals";
+import { MISSABLES, missKeys } from "./missables-data";
 import { pointKey } from "./point-key.ts";
 import { decodeFound, unpackSets } from "./progress-code.ts";
 import { knowSet, progress } from "./progress";
@@ -12,8 +13,8 @@ import type { MapLocation } from "./types";
 const SIZES = new Map(LOCATIONS.map((l) => [l.id, l.points?.length ?? 0]));
 for (const [id, items] of SIZES) knowSet(id, items);
 
-/** Everything that can be ticked off: finds, items of sets, and the lines of the 100% and trophy lists. */
-const allKeys = () => [...LOCATIONS.flatMap((l) => [l.id, ...(l.points ?? []).map((_, i) => pointKey(l.id, i))]), ...goalKeys(GOALS)];
+/** Everything that can be ticked off: finds, items of sets, and the lines of the 100%, trophy and missable lists. */
+const allKeys = () => [...LOCATIONS.flatMap((l) => [l.id, ...(l.points ?? []).map((_, i) => pointKey(l.id, i))]), ...goalKeys(GOALS), ...missKeys(MISSABLES)];
 
 /** Reads a progress code. Returns how many ticks it holds that aren't here yet, or null if it's not valid. */
 export function peekProgress(code: string): { ids: string[]; fresh: number } | null {

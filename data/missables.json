@@ -1,0 +1,608 @@
+{
+ "updatedAt": "2026-12-23",
+ "chapters": [
+  {
+   "n": 1,
+   "mission": "Tourist Trap",
+   "lives": "Jason's house in Key Lento",
+   "opens": "It's the last main mission of Chapter 1. Once it begins, the story runs straight on into Chapter 2.",
+   "goes": [
+    "The cash you carry and Jason's BuckMe balance",
+    "Jason's house in Key Lento, with the money under the floor",
+    "Jason's car, its upgrades and the Ultimate Edition vehicles you had with him"
+   ],
+   "stays": [
+    "Up to $5,000 in Family Savings",
+    "Every gun you own or picked up"
+   ],
+   "note": "Two things are open. Some guides say your clothes go with the house, and one says Lucia can still get $5,000 from under the floor in Chapter 2. Don't count on either.",
+   "said": "The cash you carry and Jason's BuckMe balance are gone once \"Tourist Trap\" starts. Up to $5,000 in Family Savings carries over, and so do your guns. Jason's house and car don't.",
+   "asks": {
+    "money": "The cash you carry and Jason's BuckMe balance go. Up to $5,000 in Family Savings carries over into Chapter 2.",
+    "guns": "Your guns stay with you, the ones you bought and the ones you picked up.",
+    "cars": "Jason's car goes, along with its upgrades and the Ultimate Edition vehicles he had.",
+    "clothes": "Guides don't agree on clothes. Some say they go with the house, so don't count on keeping them.",
+    "home": "Jason's house in Key Lento is gone for good once \"Tourist Trap\" starts, with the money under the floor."
+   },
+   "sources": [
+    {
+     "label": "KeenGamer: What carries over into Chapter 2",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-lost-money-what-carries-over-and-how-to-get-it-back/"
+    },
+    {
+     "label": "OutputLag: What you lose after Chapter 1",
+     "url": "https://outputlag.com/guides/gta-6-missables/"
+    },
+    {
+     "label": "The Games Wiki: Points of no return",
+     "url": "https://thegameswiki.com/gta6/wiki/missable-content-and-points-of-no-return"
+    }
+   ],
+   "items": [
+    {
+     "id": "family-savings",
+     "kind": "money",
+     "name": "Put $5,000 into Family Savings",
+     "how": "In the BuckMe app. It's the only money that comes along, and $5,000 is the most it takes. Spend the rest on guns.",
+     "until": "Before \"Tourist Trap\"",
+     "short": "put $5,000 in Family Savings",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: What carries over into Chapter 2",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-lost-money-what-carries-over-and-how-to-get-it-back/"
+      },
+      {
+       "label": "OutputLag: What you lose after Chapter 1",
+       "url": "https://outputlag.com/guides/gta-6-missables/"
+      }
+     ]
+    },
+    {
+     "id": "donnies-gun",
+     "kind": "gun",
+     "name": "Donnie's H&L .38 revolver",
+     "how": "In the trunk of the red Dinka Blista at Donnie's trailer. Open the trunk first, because you destroy the car later in the mission.",
+     "until": "During \"Don Gone\"",
+     "short": "get the revolver from Donnie's trunk",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "Beebom: Don Gone, the gun and the sunglasses",
+       "url": "https://beebom.com/gta-6-don-gone-mission/"
+      },
+      {
+       "label": "GameSpot: Missable and unique weapons",
+       "url": "https://www.gamespot.com/articles/gta-6-standout-weapons-legendary-missable-unique/"
+      }
+     ],
+     "pin": "story-guns/0"
+    },
+    {
+     "id": "donnies-aviators",
+     "kind": "item",
+     "name": "Donnie's Aviators",
+     "how": "In the bathroom of the same trailer, on the same mission.",
+     "until": "During \"Don Gone\"",
+     "short": "take the sunglasses from Donnie's bathroom",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "Beebom: Don Gone, the gun and the sunglasses",
+       "url": "https://beebom.com/gta-6-don-gone-mission/"
+      }
+     ],
+     "pin": "one-off-wearables/7"
+    },
+    {
+     "id": "ring-the-bell",
+     "kind": "job",
+     "name": "A drink with Cal",
+     "how": "\"Ring the Bell!\" opens after \"Day Release\" and closes once you meet Brian for the next job. It puts the Rusty Anchor shirt and cap on sale.",
+     "until": "Before \"Swamped\"",
+     "short": "have that drink with Cal",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: All side missions",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-all-side-missions-and-questlines-walkthrough/",
+       "date": "2026-11-23"
+      }
+     ],
+     "pin": "cal-ring-the-bell"
+    },
+    {
+     "id": "shirley",
+     "kind": "job",
+     "name": "Two favors for Shirley",
+     "how": "Jason's neighbor wants a bottle of rum, and a day later a scooter. The rum raises Jason's Focus.",
+     "until": "Before \"Tourist Trap\"",
+     "short": "do Shirley's two favors",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "GameSpot: All missable missions",
+       "url": "https://www.gamespot.com/articles/all-missable-missions-in-gta-6-and-how-to-start-them/"
+      },
+      {
+       "label": "KeenGamer: All side missions",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-all-side-missions-and-questlines-walkthrough/",
+       "date": "2026-11-23"
+      }
+     ],
+     "pin": "shirley-errands"
+    },
+    {
+     "id": "lucia-home",
+     "kind": "job",
+     "name": "Get the house ready for Lucia",
+     "how": "Groceries, flowers, repairs, a necklace for $475 and a morning on the balcony. Buy the necklace: it comes back in Chapter 2.",
+     "until": "Before \"Tourist Trap\"",
+     "short": "fix up the house for Lucia",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: All side missions",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-all-side-missions-and-questlines-walkthrough/",
+       "date": "2026-11-23"
+      },
+      {
+       "label": "The Games Wiki: Points of no return",
+       "url": "https://thegameswiki.com/gta6/wiki/missable-content-and-points-of-no-return"
+      }
+     ],
+     "pin": "lucia-key-lento-favors"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "mission": "Checking Out",
+   "lives": "the Starlet Motel",
+   "opens": "The map calls it Move to Vice City. It opens when the other main missions are done and you have $15,000, and it starts at the bathroom door in the motel room.",
+   "goes": [
+    "Your room at the Starlet Motel, with the bed and the wardrobe",
+    "Everything still lying around inside the motel",
+    "The small jobs people there have for you"
+   ],
+   "stays": [
+    "All your money, guns and registered cars",
+    "Port Gellhorn itself: you can come back any time"
+   ],
+   "said": "You move out of the Starlet Motel for good when \"Checking Out\" starts. The map calls it Move to Vice City. Your money, guns and registered cars come along, and you can still visit Port Gellhorn.",
+   "asks": {
+    "money": "All your money comes along to Vice City.",
+    "guns": "All your guns come along to Vice City.",
+    "cars": "The cars you registered come along to Vice City.",
+    "home": "You can visit Port Gellhorn any time, but the rooms at the Starlet Motel close for good once \"Checking Out\" starts."
+   },
+   "sources": [
+    {
+     "label": "VGC: Checking Out explained",
+     "url": "https://www.videogameschronicle.com/guide/gta-6-checking-out-walkthrough/"
+    },
+    {
+     "label": "KeenGamer: Before Checking Out",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-guide-all-missables-and-things-to-do-before-checking-out/"
+    },
+    {
+     "label": "Mobalytics: Points of no return, no spoilers",
+     "url": "https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-points-of-no-return-no-spoilers"
+    }
+   ],
+   "items": [
+    {
+     "id": "motel-pickups",
+     "kind": "item",
+     "name": "Three cards and two magazines in the motel",
+     "how": "On the fridge, on a washing machine, beside the toilet, at reception and in the cafeteria. The cards also turn up elsewhere, so it's no disaster if you're late.",
+     "until": "Before \"Checking Out\"",
+     "short": "pick up the three cards and two magazines in the motel",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before Checking Out",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-guide-all-missables-and-things-to-do-before-checking-out/"
+      },
+      {
+       "label": "VGC: Checking Out explained",
+       "url": "https://www.videogameschronicle.com/guide/gta-6-checking-out-walkthrough/"
+      }
+     ],
+     "pin": "starlet-motel-pickups"
+    },
+    {
+     "id": "motel-favors",
+     "kind": "job",
+     "name": "Linda's rent and Wyman's engine",
+     "how": "Pay Linda $900 to get Lucia's necklace back, and help Wyman with his car for more Focus.",
+     "until": "Before \"Checking Out\"",
+     "short": "pay Linda and help Wyman",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "MetaForge: Side tasks at the Starlet Motel",
+       "url": "https://metaforge.app/gta-6/gta-6-chapter-2-optional-tasks"
+      },
+      {
+       "label": "KeenGamer: Before Checking Out",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-guide-all-missables-and-things-to-do-before-checking-out/"
+      }
+     ],
+     "pin": "starlet-motel-favors"
+    },
+    {
+     "id": "motel-shotgun",
+     "kind": "gun",
+     "name": "The Gutterball Moreland 850 shotgun",
+     "how": "It's on the motel bed. Take it while the shooting is on.",
+     "until": "During \"Checking Out\"",
+     "short": "grab the shotgun from the motel bed",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "VGC: Checking Out explained",
+       "url": "https://www.videogameschronicle.com/guide/gta-6-checking-out-walkthrough/"
+      }
+     ]
+    },
+    {
+     "id": "capri-shotgun",
+     "kind": "gun",
+     "name": "The Capri police shotgun",
+     "how": "Let the police in Capri arrest you when you're alone. On your way out it's in the open trunk of a police car. The mission itself also works later on.",
+     "until": "During \"By Invitation Only\"",
+     "short": "take the police shotgun when you get arrested in Capri",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "GTABase: By Invitation Only",
+       "url": "https://www.gtabase.com/gta-6/strangers/by-invitation-only"
+      },
+      {
+       "label": "GameSpot: Missable and unique weapons",
+       "url": "https://www.gamespot.com/articles/gta-6-standout-weapons-legendary-missable-unique/"
+      }
+     ],
+     "pin": "story-guns/1"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "mission": "The Cartel Heist",
+   "lives": "the Bayside apartment",
+   "opens": "It's the last main mission of Chapter 3. Raul calls the whole crew into the planning room.",
+   "goes": [
+    "The Bayside apartment, with the laptop and what's lying around in it",
+    "The side jobs that belong to this chapter"
+   ],
+   "stays": [
+    "All your money, guns and cars",
+    "The Del Rio Boulevard garage, if you opened it"
+   ],
+   "note": "GTABase doesn't count this one as a point of no return. The apartment does close, though, so save first.",
+   "said": "You move out of the Bayside apartment when \"The Cartel Heist\" starts, and a few side jobs end. Your money, guns and cars all come along.",
+   "asks": {
+    "money": "All your money comes along to Chapter 4.",
+    "guns": "All your guns come along to Chapter 4.",
+    "cars": "All your cars come along to Chapter 4. Vanessa's garage stays yours too, if you opened it.",
+    "home": "The Bayside apartment closes for good once \"The Cartel Heist\" starts."
+   },
+   "sources": [
+    {
+     "label": "KeenGamer: Before The Cartel Heist",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+    },
+    {
+     "label": "GTA Top: Missables by chapter",
+     "url": "https://gta-top.com/en/gta-6/missables"
+    },
+    {
+     "label": "Mobalytics: Points of no return, no spoilers",
+     "url": "https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-points-of-no-return-no-spoilers"
+    }
+   ],
+   "items": [
+    {
+     "id": "murals",
+     "kind": "car",
+     "name": "1010's five murals and the Cheetah",
+     "how": "Photograph all five for a one-of-a-kind Cheetah and a garage. Start early: they're gone by about the middle of the chapter.",
+     "until": "By about the middle of Chapter 3",
+     "short": "photograph 1010's five murals early on",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "VGC: The 1010 murals",
+       "url": "https://www.videogameschronicle.com/guide/gta-6-all-1010-mural-locations-secret-mission-walkthrough/"
+      }
+     ],
+     "pin": "murals-1010",
+     "also": [
+      "southside-storage-1010"
+     ]
+    },
+    {
+     "id": "vanessa-garage",
+     "kind": "car",
+     "name": "Vanessa's Growler and a free garage",
+     "how": "Answer three questions on the laptop in the apartment, and it gives you the garage code. The garage stays yours.",
+     "until": "Before \"The Cartel Heist\"",
+     "short": "open Vanessa's garage with the laptop",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before The Cartel Heist",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+      }
+     ],
+     "pin": "vanessa-laptop-garage"
+    },
+    {
+     "id": "montys-pistol",
+     "kind": "gun",
+     "name": "Monty's 1992 pistol",
+     "how": "On the floor of the photo room. Go back in for it once the first enemy is down.",
+     "until": "During \"The Missing Link\"",
+     "short": "pick up Monty's pistol",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "VGC: The Missing Link",
+       "url": "https://www.videogameschronicle.com/guide/gta-6-the-missing-link-walkthrough/"
+      },
+      {
+       "label": "KeenGamer: Before The Cartel Heist",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+      }
+     ],
+     "pin": "story-guns/2"
+    },
+    {
+     "id": "gils-kalinga",
+     "kind": "gun",
+     "name": "Gil's Kalinga .50 pistol",
+     "how": "Crack the practice safe at Raul's, all three stages. $1,500 comes with it.",
+     "until": "During \"Safe Word\"",
+     "short": "crack the practice safe for Gil's Kalinga",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "GTABase: Safe Word",
+       "url": "https://www.gtabase.com/gta-6/missions/safe-word"
+      },
+      {
+       "label": "KeenGamer: Before The Cartel Heist",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+      }
+     ],
+     "pin": "story-guns/3"
+    },
+    {
+     "id": "yago",
+     "kind": "job",
+     "name": "Race Against Yago",
+     "how": "It's only open for a short time, so go when it shows up.",
+     "until": "As soon as it appears",
+     "short": "race Yago as soon as you can",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before The Cartel Heist",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+      }
+     ],
+     "pin": "yago-street-racer"
+    },
+    {
+     "id": "halifax",
+     "kind": "job",
+     "name": "Halifax and the stolen statue",
+     "how": "Three parts, with a classic '32 Hustler at the end. Turned Halifax down? You can still call until the chapter ends.",
+     "until": "Before \"The Cartel Heist\"",
+     "short": "finish the statue job with Halifax",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "Games.gg: Dubious Provenance choices",
+       "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-dubious-provenance-guide-walkthrough-and-choices/"
+      },
+      {
+       "label": "KeenGamer: Before The Cartel Heist",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+      }
+     ],
+     "pin": "dubious-provenance"
+    },
+    {
+     "id": "apartment-magazines",
+     "kind": "item",
+     "name": "Two magazines in the apartment",
+     "how": "One is by the bathtub, the other on the table in front of the TV.",
+     "until": "Before \"The Cartel Heist\"",
+     "short": "take the two magazines from the apartment",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before The Cartel Heist",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-3-guide-all-missables-and-things-to-do-before-the-cartel-heist/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "mission": "Sunset",
+   "lives": "the Y Hotel",
+   "opens": "It starts when you pick up the note at the front desk of the Y Hotel. Until you do, you're free to roam.",
+   "goes": [
+    "The timed side jobs of this chapter",
+    "The hotel room, some guides say. Others say you can keep using it"
+   ],
+   "stays": [
+    "All your money, guns and cars. For a few missions you can't get at some of it, then it's back"
+   ],
+   "said": "\"Sunset\" starts when you pick up the note at the front desk of the Y Hotel. It ends a few side jobs. Your money and cars stay yours, though you can't use them for a while.",
+   "asks": {
+    "money": "Your money stays yours. You can't get at some of it for a few missions, then it's back.",
+    "guns": "Your guns stay yours.",
+    "cars": "Your cars stay yours. You can't use them for a few missions, then they're back.",
+    "home": "Guides don't agree on the hotel. Some say the room closes when \"Sunset\" starts, others say it stays open."
+   },
+   "sources": [
+    {
+     "label": "RetroBroker: Chapter 4 checklist",
+     "url": "https://retrobroker.com/en-US/us/blog/gta-6-chapter-4-point-no-return"
+    },
+    {
+     "label": "KeenGamer: Before Sunset",
+     "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+    },
+    {
+     "label": "GameRant: Points of no return and missables",
+     "url": "https://gamerant.com/gta-6-missables-points-of-no-return-grand-theft-auto-6/"
+    }
+   ],
+   "items": [
+    {
+     "id": "bad-driver",
+     "kind": "car",
+     "name": "Felipe: $20,000 or the '80 Impaler",
+     "how": "\"Bad Driver!\" opens after \"Party Hard\". Let Felipe go if you want the car.",
+     "until": "Before \"Power Play\"",
+     "short": "settle things with Felipe",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before Sunset",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+      },
+      {
+       "label": "GameRant: Points of no return and missables",
+       "url": "https://gamerant.com/gta-6-missables-points-of-no-return-grand-theft-auto-6/"
+      }
+     ],
+     "pin": "bad-driver-felipe"
+    },
+    {
+     "id": "shayna",
+     "kind": "job",
+     "name": "Shayna's call from prison",
+     "how": "The text comes near Hamlet when you play as Lucia. Answer it right away.",
+     "until": "As soon as it appears",
+     "short": "answer Shayna's call as Lucia",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before Sunset",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+      },
+      {
+       "label": "KeenGamer: All side missions",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-all-side-missions-and-questlines-walkthrough/",
+       "date": "2026-11-23"
+      }
+     ],
+     "pin": "shayna-free-call"
+    },
+    {
+     "id": "pete-rifle",
+     "kind": "gun",
+     "name": "Pilot Pete's KZ-59",
+     "how": "On the table in the back room of the hangar, next to a safe. Guides disagree on whether Pete's jobs stay open later.",
+     "until": "Before \"Sunset\", to be safe",
+     "short": "take the rifle from Pilot Pete's hangar",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Before Sunset",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+      },
+      {
+       "label": "Beebom: Chapter 4 missables",
+       "url": "https://beebom.com/gta-6-chapter-4-missables-items/"
+      }
+     ],
+     "pin": "pilot-petes-hangar-safe"
+    },
+    {
+     "id": "dwnply-k17",
+     "kind": "gun",
+     "name": "DWNPLY's K17 pistol",
+     "how": "At Club VYB, say yes when Dre'Quan asks you to stay. It's on the floor of the storage room behind the DJ booth.",
+     "until": "During \"Headliners\"",
+     "short": "get the K17 from behind the DJ booth",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "KeenGamer: Headliners and the K17",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-headliners-walkthrough-best-vip-choices-and-k17-pistol/"
+      },
+      {
+       "label": "KeenGamer: Before Sunset",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+      }
+     ],
+     "pin": "story-guns/4"
+    },
+    {
+     "id": "francisco-lmg",
+     "kind": "gun",
+     "name": "Francisco's LMG 6 machine gun",
+     "how": "On the ground by the crashed truck. You have it or lose it before you get in the van.",
+     "until": "At the end of \"VCIA Takedown\"",
+     "short": "pick up Francisco's machine gun",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "label": "VGC: VCIA Takedown and its missable gun",
+       "url": "https://www.videogameschronicle.com/guide/gta-6-vcia-takedown-walkthrough-all-rewards-and-missable-weapons/"
+      },
+      {
+       "label": "KeenGamer: Before Sunset",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+      }
+     ],
+     "pin": "story-guns/5"
+    },
+    {
+     "id": "eddie-party",
+     "kind": "job",
+     "name": "Eddie Acosta's rooftop pitch",
+     "how": "Guides disagree on whether the invitation runs out, so go while it's open.",
+     "until": "Before \"Sunset\", to be safe",
+     "short": "see Eddie's rooftop pitch",
+     "confidence": "reported",
+     "sources": [
+      {
+       "label": "KeenGamer: Before Sunset",
+       "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-4-guide-all-missables-and-things-to-do-before-sunset/"
+      }
+     ],
+     "pin": "eddie-acosta-party"
+    },
+    {
+     "id": "raul-rifles",
+     "kind": "gun",
+     "name": "Raul's two rifles",
+     "how": "A CQB 556 and a Heist 556 from the gun locker. GTABase says you're handed both, another guide says you can miss them. Look in your weapon wheel before you move on.",
+     "until": "During \"Sunset\"",
+     "short": "check the gun locker during Sunset",
+     "confidence": "reported",
+     "sources": [
+      {
+       "label": "GTABase: Raul's Heist 556",
+       "url": "https://www.gtabase.com/gta-6/weapons/rauls-heist-556"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "after": {
+  "said": "I don't know of anything that closes in Chapter 5. After the story you roam freely again, and nearly every side mission is still there.",
+  "text": "None of the guides we check has a mission in Chapter 5 that takes something away. Your choices still matter for the ending, so keep a manual save. After the story you roam freely again, and nearly every side mission is still there."
+ }
+}

@@ -234,7 +234,7 @@ const dataSrc = readFileSync(new URL("../../src/lib/data.ts", import.meta.url), 
 const categories = Object.fromEntries([...dataSrc.matchAll(/^\s+"?([a-z-]+)"?: \{ label: "([^"]+)", plural: "([^"]+)"/gm)].map((m) => [m[1], { label: m[2], plural: m[3] }]));
 const locations = read("locations");
 const named = createGazetteer(read("gazetteer"), read("places"));
-const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals: read("goals"), basics, named: () => named });
+const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals: read("goals"), basics, missables: read("missables"), named: () => named });
 const ask = (q, o) => brain.understand(q, ctx(o));
 
 test("questions about this map itself", () => {

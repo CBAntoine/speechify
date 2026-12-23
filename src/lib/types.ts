@@ -118,6 +118,50 @@ export interface GamePlace {
   radiusKm: number;
 }
 
+/** Something you can lose for good, and what to do about it (data/missables.json). */
+export interface Missable {
+  id: string;
+  kind: "gun" | "money" | "item" | "job" | "car";
+  name: string;
+  how: string;
+  /** The last moment: "Before \"Tourist Trap\"", "During \"Safe Word\"". */
+  until: string;
+  /** The find it is on the map, as "<find id>" or "<find id>/<n>". */
+  pin?: string;
+  /** Other finds that go with it. */
+  also?: string[];
+  /** The same thing as an order, for the guide: "open Vanessa's garage with the laptop". */
+  short: string;
+  confidence: Confidence;
+  sources: Source[];
+}
+
+/** A chapter, and the mission that closes it for good. */
+export interface MissableChapter {
+  n: number;
+  mission: string;
+  /** The home you have in it, in the middle of a sentence. The easiest way to tell which chapter you're in. */
+  lives: string;
+  /** When that mission starts, and how you recognize it. */
+  opens: string;
+  goes: string[];
+  stays: string[];
+  note?: string;
+  /** What goes and what stays, the way the guide says it. */
+  said: string;
+  /** The same for one thing at a time: "do I keep my car?" */
+  asks: { money: string; guns: string; cars: string; home: string; clothes?: string };
+  sources: Source[];
+  items: Missable[];
+}
+
+export interface MissablesFile {
+  updatedAt: string;
+  chapters: MissableChapter[];
+  /** The last chapter, which closes nothing. */
+  after: { said: string; text: string };
+}
+
 /** One thing the game counts toward 100% completion (data/goals.json). */
 export interface Goal {
   id: string;

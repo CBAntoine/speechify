@@ -12,7 +12,7 @@ const locations = read("locations");
 const dataSrc = readFileSync(new URL("../../src/lib/data.ts", import.meta.url), "utf8");
 const categories = Object.fromEntries([...dataSrc.matchAll(/^\s+"?([a-z-]+)"?: \{ label: "([^"]+)", plural: "([^"]+)"/gm)].map((m) => [m[1], { label: m[2], plural: m[3] }]));
 const G = createGazetteer(read("gazetteer"), read("places"));
-const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals: read("goals"), named: () => G });
+const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals: read("goals"), missables: read("missables"), named: () => G });
 const downtown = [-80.19, 25.775];
 const ask = (q, ctx = {}) => brain.understand(q, { found: new Set(), center: downtown, zoom: 12, ...ctx });
 const one = (q, ctx) => {

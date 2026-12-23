@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { longDate } from "@/lib/format";
 import { amount, goalKey } from "@/lib/goal-logic";
 import { CHECKLIST_PAGE, GOALS, GOAL_GROUPS, RULES, TROPHY_PAGE } from "@/lib/goals";
+import { MISSABLES_PAGE } from "@/lib/missables.ts";
 import { SITE } from "@/lib/site";
 import type { Goal } from "@/lib/types";
 import "../goals.css";
@@ -118,7 +119,7 @@ export default function ChecklistPage() {
               <h2 className="card__title">Good to know</h2>
               <ul className="mini-tips">
                 <li>
-                  <strong>Nothing here can be missed.</strong> It can all be done after the story.
+                  <strong>Nothing here can be missed.</strong> It can all be done after the story. <Link href={MISSABLES_PAGE}>What can be missed</Link> are some guns, cars and side jobs.
                 </li>
                 <li>
                   <strong>Cheats switch off saving.</strong> Trophies stop too, so keep them for a game you don&apos;t mind losing.

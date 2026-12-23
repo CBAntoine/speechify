@@ -6412,7 +6412,7 @@
    "Take the car and use the garage from now on."
   ],
   "requirements": [
-   "Chapter 3"
+   "Chapter 3, before \"The Cartel Heist\""
   ],
   "rewards": [
    "Vanessa's Growler",
@@ -6452,7 +6452,9 @@
   "addedAt": "2026-12-22",
   "lng": -80.19791,
   "lat": 25.83228,
-  "radiusKm": 0.3
+  "radiusKm": 0.3,
+  "missable": true,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "key-lento-party-house-garage",
@@ -14243,7 +14245,7 @@
  },
  {
   "id": "starlet-motel-pickups",
-  "name": "Starlet Motel pickups before Chapter 2 ends",
+  "name": "Starlet Motel pickups",
   "category": "collectible",
   "region": "port-gellhorn",
   "place": "Starlet Motel",
@@ -16065,38 +16067,65 @@
   "place": "Capri",
   "confidence": "confirmed",
   "placement": "approximate",
-  "area": "Central Capri, on your own, with a one or two-star wanted level",
+  "area": "Central Capri, around Beacon Circle, on your own and with a one or two-star wanted level",
   "summary": "Let the police in central Capri take you in, and you won't be spending a normal night in jail.",
   "details": [
-   "This hidden mission is called \"By Invitation Only\". It works with Jason or Lucia, but you must be alone. Annoy the police enough to get one or two stars, then give up instead of running.",
+   "This hidden mission is called \"By Invitation Only\". It works with Jason or Lucia, but you must be alone. Go on foot, annoy the police enough to get one or two stars, then give up instead of running.",
+   "Before you leave, look for a police car with its trunk open in the garage. Your own things are in there, and so is a one-off shotgun. Nobody hands it to you, and you can't come back for it.",
+   "Guides disagree on when it starts. Some got it in Chapter 2, right after \"Coffee Break\", others only in Chapter 3. If nothing happens, come back later.",
    "It's one of the darker side stories in the game. GamesRadar keeps the rest to itself, and so do we."
   ],
   "steps": [
    "Go to central Capri alone, as Jason or Lucia.",
    "Cause just enough trouble for one or two stars.",
-   "Let the police arrest you."
+   "Let the police arrest you.",
+   "Get out, then take your things and the shotgun from the open trunk in the garage."
   ],
   "requirements": [
    "No partner with you",
-   "One or two-star wanted level"
+   "One or two-star wanted level",
+   "Chapter 2, after \"Coffee Break\", or later"
   ],
   "tags": [
    "strangers and freaks",
    "police",
    "hidden mission",
-   "arrest"
+   "arrest",
+   "capri cops",
+   "corrupt cops",
+   "cpd moreland 850",
+   "unique weapon",
+   "beacon circle",
+   "secret mission",
+   "by invitation only"
   ],
   "sources": [
    {
     "label": "GamesRadar: All Strangers and Freaks",
     "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-strangers-and-freaks/",
     "date": "2026-12-16"
+   },
+   {
+    "label": "DualShockers: The corrupt cop mission in Capri",
+    "url": "https://www.dualshockers.com/gta-6-how-to-start-the-secret-corrupt-cop-mission-in-capri/"
+   },
+   {
+    "label": "GameRant: The secret Capri cops mission",
+    "url": "https://gamerant.com/gta-6-capri-cops-secret-mission-cell-keys/"
+   },
+   {
+    "label": "GTABase: By Invitation Only",
+    "url": "https://www.gtabase.com/gta-6/strangers/by-invitation-only"
    }
   ],
   "addedAt": "2026-12-22",
   "lng": -81.79928,
   "lat": 26.14296,
-  "radiusKm": 5
+  "radiusKm": 5,
+  "rewards": [
+   "CPD Moreland 850, a one-off shotgun"
+  ],
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "yago-street-racer",
@@ -28044,8 +28073,9 @@
     "name": "Electric Fang secret T-shirt",
     "place": "Stockyard",
     "area": "Use the arcade machine in the tattoo shop. You get a new tattoo too. Ultimate Edition only",
-    "lng": -80.19899,
-    "lat": 25.80388
+    "see": "electric-fang-arcade",
+    "lng": -80.20097,
+    "lat": 25.8017
    },
    {
     "name": "Verdant Shades",
@@ -28071,9 +28101,9 @@
    {
     "name": "Donnie's Aviators",
     "place": "Key Lento",
-    "area": "Inside Donnie's trailer",
-    "lng": -80.4449,
-    "lat": 25.09009
+    "area": "In the bathroom of Donnie's trailer, during \"Don Gone\" in Chapter 1",
+    "lng": -80.41675,
+    "lat": 25.1225
    },
    {
     "name": "Rusty Anchor shirt and cap",
@@ -28141,7 +28171,8 @@
   ],
   "addedAt": "2026-12-23",
   "lng": -80.12443,
-  "lat": 25.80995
+  "lat": 25.80995,
+  "updatedAt": "2026-12-23"
  },
  {
   "id": "stunt-jumps",
@@ -31415,5 +31446,500 @@
   "lng": -80.41784,
   "lat": 25.12134,
   "radiusKm": 0.4
+ },
+ {
+  "id": "story-guns",
+  "name": "Six one-off guns inside missions",
+  "category": "collectible",
+  "region": "leonida-keys",
+  "place": "Key Lento",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Inside missions, from Key Lento in Chapter 1 to the airport job in Chapter 4",
+  "summary": "Each of these guns turns up once, in the middle of a mission. Leave without it and it's gone for good.",
+  "details": [
+   "Once you pick one up, you keep it. There's no mission replay, so make a manual save before each of these missions and load it if you walk out without the gun.",
+   "Five are in the main story. The Capri shotgun is in a side mission that only starts when you let the police there arrest you.",
+   "Pilot Pete's special KZ-59 belongs on the same list. It has a pin of its own, because there's a safe in the same room."
+  ],
+  "steps": [
+   "Make a manual save before the mission.",
+   "When the shooting stops, get the gun first. The game doesn't point it out.",
+   "Check your weapon wheel before you leave."
+  ],
+  "requirements": [
+   "Each one is there only during its own mission"
+  ],
+  "rewards": [
+   "Six one-off guns that stay with you"
+  ],
+  "points": [
+   {
+    "name": "Donnie's H&L .38 revolver",
+    "place": "Key Lento",
+    "area": "\"Don Gone\", Chapter 1. The gun is in the trunk of the red Dinka Blista by Donnie's trailer. Open the trunk before you destroy the car",
+    "lng": -80.41675,
+    "lat": 25.1225
+   },
+   {
+    "name": "CPD Moreland 850",
+    "place": "Capri",
+    "area": "\"By Invitation Only\", from Chapter 2. This shotgun is in the open trunk of a police car in the garage, next to your own gear",
+    "see": "capri-cops-by-invitation-only",
+    "lng": -81.79842,
+    "lat": 26.14079
+   },
+   {
+    "name": "Monty's 1992 pistol",
+    "place": "Watson Bay",
+    "area": "\"The Missing Link\", Chapter 3. The gun is on the floor of the photo room, in the warehouse across from Sloppy Molly's. Go back in once the first enemy is down",
+    "lng": -81.39012,
+    "lat": 25.86234
+   },
+   {
+    "name": "Gil's Kalinga .50",
+    "place": "Stockyard",
+    "area": "\"Safe Word\", Chapter 3. The pistol is in the practice safe at Raul's. Do all three stages, and $1,500 comes with it",
+    "lng": -80.19842,
+    "lat": 25.79887
+   },
+   {
+    "name": "DWNPLY's K17",
+    "place": "Washington Beach",
+    "area": "\"Headliners\", Chapter 4. Club VYB, inside the Doigt d'Or hotel. Stay when Dre'Quan asks, then look for the pistol on the storage room floor behind the DJ booth",
+    "lng": -80.13034,
+    "lat": 25.78949
+   },
+   {
+    "name": "Francisco's LMG 6",
+    "place": "Vice City International Airport",
+    "area": "\"VCIA Takedown\", Chapter 4. The machine gun is on the ground by the crashed truck, at the very end of the chase. Take it before you get in the van. No guide names the exact spot",
+    "lng": -80.26169,
+    "lat": 25.79701
+   }
+  ],
+  "chapter": 1,
+  "missable": true,
+  "tags": [
+   "unique weapon",
+   "unique weapons",
+   "one-off gun",
+   "missable",
+   "missable weapons",
+   "missable guns",
+   "story guns",
+   "special weapon",
+   "club vyb"
+  ],
+  "sources": [
+   {
+    "label": "GameSpot: Missable and unique weapons",
+    "url": "https://www.gamespot.com/articles/gta-6-standout-weapons-legendary-missable-unique/"
+   },
+   {
+    "label": "Beebom: Don Gone and Donnie's gun",
+    "url": "https://beebom.com/gta-6-don-gone-mission/"
+   },
+   {
+    "label": "VGC: The Missing Link",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-the-missing-link-walkthrough/"
+   },
+   {
+    "label": "GTABase: Safe Word",
+    "url": "https://www.gtabase.com/gta-6/missions/safe-word"
+   },
+   {
+    "label": "KeenGamer: Headliners and the K17",
+    "url": "https://www.keengamer.com/articles/guides/gta-6-headliners-walkthrough-best-vip-choices-and-k17-pistol/"
+   },
+   {
+    "label": "VGC: VCIA Takedown and its missable gun",
+    "url": "https://www.videogameschronicle.com/guide/gta-6-vcia-takedown-walkthrough-all-rewards-and-missable-weapons/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.41675,
+  "lat": 25.1225
+ },
+ {
+  "id": "dubious-provenance",
+  "name": "Halifax and the stolen statue",
+  "category": "mission",
+  "region": "vice-city",
+  "place": "Bayside",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Starts in the closet of the Bayside apartment, then moves to Capri",
+  "summary": "An odd statue in the apartment closet leads to an antiques shop in Capri. See it through and there's a classic car at the end.",
+  "details": [
+   "The job is called \"Dubious Provenance\" and has three parts. Open the bag in the closet after \"Dealer's Choice\". One guide says it's in the laundry room.",
+   "Halifax offers to value the statue for you. Hand it over and you get a watch in return. Say no and you can still call Halifax until the end of Chapter 3. After that, parts two and three are gone.",
+   "Trust Halifax in part two, because that's what opens part three. It's a chase by boat, on foot and by motorcycle, and it ends at a storage unit with about $2,500 in cash and jewelry. The '32 Hustler parked there costs $21,900 to keep and brings $5,825 if you sell it."
+  ],
+  "steps": [
+   "Open the bag in the apartment closet.",
+   "Take the statue to Evelyn Andrews Antiques in Capri.",
+   "Break in through the back window and search the desk in the north corner.",
+   "Follow it to the motel next door and trust Halifax.",
+   "Win the chase, then take what you want from the storage unit."
+  ],
+  "requirements": [
+   "Chapter 3, after \"Dealer's Choice\"",
+   "Before \"The Cartel Heist\""
+  ],
+  "rewards": [
+   "A watch, if you hand over the statue",
+   "About $2,500 in cash and jewelry",
+   "Vapid '32 Hustler, to keep or to sell"
+  ],
+  "points": [
+   {
+    "name": "The bag in the closet",
+    "place": "Bayside",
+    "area": "Boobie Ike's apartment, where you live in Chapter 3",
+    "lng": -80.18763,
+    "lat": 25.79511
+   },
+   {
+    "name": "Evelyn Andrews Antiques",
+    "place": "Capri",
+    "area": "The store itself, with the motel right next door",
+    "lng": -81.79931,
+    "lat": 26.14006
+   }
+  ],
+  "chapter": 3,
+  "missable": true,
+  "tags": [
+   "dubious provenance",
+   "halifax",
+   "evelyn andrews",
+   "antiques",
+   "statue",
+   "32 hustler",
+   "classic car",
+   "missable",
+   "side mission",
+   "crowex watch"
+  ],
+  "sources": [
+   {
+    "label": "Games.gg: Dubious Provenance choices",
+    "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-dubious-provenance-guide-walkthrough-and-choices/"
+   },
+   {
+    "label": "GTA Culture: Dubious Provenance, all three parts",
+    "url": "https://gtaculture.com/missions/gta-6-dubious-provenance-mission"
+   },
+   {
+    "label": "GTA Scoop: Dubious Provenance",
+    "url": "https://gtascoop.com/walkthrough/dubious-provenance/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.18661,
+  "lat": 25.795
+ },
+ {
+  "id": "starlet-motel-favors",
+  "name": "Linda's rent and Wyman's engine",
+  "category": "mission",
+  "region": "port-gellhorn",
+  "place": "Starlet Motel",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "The office and the parking lot of your Chapter 2 motel",
+  "summary": "The motel manager wants her rent, and a guest can't get his engine right. Help them before you move out.",
+  "details": [
+   "Linda wants $900 and holds on to Lucia's necklace until you pay. Pay early: if you go grocery shopping first, the bill goes up. The job is called \"Behind on Payments\".",
+   "Wyman is working on a Dominator in the parking lot. Help him as Lucia and keep the needle in the zone. It raises her Focus, and later he sends $50 on BuckMe.",
+   "Three stray cats live around the motel. Pet and feed them for a little more Focus. The weights by the pool build up Lucia's strength."
+  ],
+  "steps": [
+   "Pay Linda in the motel office.",
+   "As Lucia, talk to Wyman in the parking lot and tune the engine.",
+   "Look for the three cats around the building.",
+   "Only then start the mission marked Move to Vice City."
+  ],
+  "requirements": [
+   "Chapter 2, before \"Checking Out\"",
+   "Lucia, for Wyman's engine"
+  ],
+  "rewards": [
+   "Lucia's necklace back",
+   "More Focus for Lucia",
+   "$50 from Wyman"
+  ],
+  "chapter": 2,
+  "missable": true,
+  "tags": [
+   "linda",
+   "wyman",
+   "rent",
+   "behind on payments",
+   "necklace",
+   "car trouble",
+   "cats",
+   "stray cats",
+   "motel",
+   "missable",
+   "focus boost"
+  ],
+  "sources": [
+   {
+    "label": "MetaForge: Side tasks at the Starlet Motel",
+    "url": "https://metaforge.app/gta-6/gta-6-chapter-2-optional-tasks"
+   },
+   {
+    "label": "RetroBroker: Chapter 2 checklist",
+    "url": "https://retrobroker.com/en-US/us/blog/gta-6-chapter-2-checklist"
+   },
+   {
+    "label": "KeenGamer: Before Checking Out",
+    "url": "https://www.keengamer.com/articles/guides/gta-6-chapter-2-guide-all-missables-and-things-to-do-before-checking-out/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -85.60128,
+  "lat": 30.15289,
+  "radiusKm": 1.5
+ },
+ {
+  "id": "raul-pistol-sunglasses",
+  "name": "Raul's warehouse",
+  "category": "collectible",
+  "region": "vice-city",
+  "place": "Stockyard",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "A warehouse in Stockyard by the Vice Vinyl mod shop. The car is in Ocean Beach",
+  "summary": "From Chapter 5 you can go inside. A one-off pistol and his sunglasses are on a table upstairs.",
+  "details": [
+   "The door is locked, but you can just kick it open. Go to the empty office on the top floor.",
+   "Guides don't describe the building the same way. Most put it across from Vice Vinyl. Others call it the crew's compound, in the same part of Stockyard, and one got in as soon as \"Sunset\" was done.",
+   "The pistol stays yours. The sunglasses only stay if you put them in a wardrobe."
+  ],
+  "steps": [
+   "Play until Chapter 5.",
+   "Go to the warehouse across from Vice Vinyl and kick in the door.",
+   "Take the pistol and the sunglasses from the table on the top floor.",
+   "For the car, go to the parking lot left of Lucciano's in Ocean Beach. A Key Cloner opens it."
+  ],
+  "requirements": [
+   "Chapter 5",
+   "Key Cloner, for the car"
+  ],
+  "rewards": [
+   "Raul's 1922 pistol",
+   "Raul's sunglasses",
+   "Raul's Coquette Classic"
+  ],
+  "points": [
+   {
+    "name": "Raul's 1922 pistol and sunglasses",
+    "place": "Stockyard",
+    "area": "On a table in the empty office on the top floor",
+    "lng": -80.19842,
+    "lat": 25.79887
+   },
+   {
+    "name": "Raul's Coquette Classic",
+    "place": "Ocean Beach",
+    "area": "Parking lot in the south, left of Lucciano's bar",
+    "lng": -80.13729,
+    "lat": 25.76849
+   }
+  ],
+  "chapter": 5,
+  "tags": [
+   "raul",
+   "unique weapon",
+   "1922 pistol",
+   "sunglasses",
+   "coquette classic",
+   "vice vinyl",
+   "warehouse",
+   "free gun"
+  ],
+  "sources": [
+   {
+    "label": "Yahoo Tech: Raul's pistol, sunglasses and car",
+    "url": "https://tech.yahoo.com/gaming/articles/rauls-pistol-sunglasses-car-locations-220743490.html"
+   },
+   {
+    "label": "XboxPlay: Raul's car, gun and glasses",
+    "url": "https://xboxplay.games/gta-6/gta-6-how-to-get-raul-aposs-car-1922-pistol-sunglasses-78081"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.19842,
+  "lat": 25.79887
+ },
+ {
+  "id": "undead-nightmare-painting",
+  "name": "The Undead Nightmare painting",
+  "category": "easter-egg",
+  "region": "vice-city",
+  "place": "Rialto Islands",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Garage of the northernmost building on the Rialto Islands",
+  "summary": "Someone on the Rialto Islands paints in the garage, and one canvas comes from Red Dead Redemption's zombie story.",
+  "details": [
+   "It shows Ayauhtéotl holding the green jade mask from Undead Nightmare. The same picture has been in GTA Online before.",
+   "A player shared it on November 29. There's nothing to take and nothing to unlock, so just have a look. An older report puts it on Vespucci Island, next door."
+  ],
+  "steps": [
+   "Go to the Rialto Islands, off Vice City.",
+   "Find the building farthest north.",
+   "Look for the easel in its garage."
+  ],
+  "tags": [
+   "undead nightmare",
+   "red dead redemption",
+   "red dead",
+   "zombie",
+   "painting",
+   "easel",
+   "jade mask",
+   "rockstar reference"
+  ],
+  "sources": [
+   {
+    "label": "KeenGamer: The Undead Nightmare Easter egg",
+    "url": "https://www.keengamer.com/articles/news/gta-6-players-discover-hidden-undead-nightmare-easter-egg/"
+   },
+   {
+    "label": "OnPoint4Gamers: The painting in the garage",
+    "url": "https://onpoint4gamers.com/gta-6-undead-nightmare-easter-egg-garage/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.16354,
+  "lat": 25.79286,
+  "radiusKm": 0.7
+ },
+ {
+  "id": "tall-grass-cane-field",
+  "name": "The voice in the cane field",
+  "category": "easter-egg",
+  "region": "ambrosia",
+  "place": "Belville",
+  "confidence": "reported",
+  "placement": "approximate",
+  "area": "Tall sugar cane just north of Belville, on the way to Lake Leonida",
+  "summary": "Walk into the sugar cane north of Belville late at night and a child starts calling for help.",
+  "details": [
+   "Every time you turn around, the voice seems to come from another side. It doesn't stay friendly for long. Players see a nod to In the Tall Grass, the story by Stephen King and Joe Hill.",
+   "Reports differ on the time. One player heard it between 3:30 and 4:30 AM, others anywhere from 11 PM to 4 AM. Nobody has found a reward."
+  ],
+  "steps": [
+   "After dark, drive north out of Belville toward the lake.",
+   "Stop at a dirt farm track along the edge of a tall cane field.",
+   "Walk in with a flashlight and listen."
+  ],
+  "requirements": [
+   "Late at night, on foot"
+  ],
+  "tags": [
+   "in the tall grass",
+   "stephen king",
+   "horror",
+   "creepy",
+   "scary",
+   "cane field",
+   "sugar cane",
+   "corn field",
+   "child",
+   "voice",
+   "ghost"
+  ],
+  "sources": [
+   {
+    "label": "Middle East Gamer: In the Tall Grass",
+    "url": "https://www.middleeastgamer.com/gta-6-in-the-tall-grass-easter-egg/"
+   },
+   {
+    "label": "GTA Scoop: The cane field",
+    "url": "https://gtascoop.com/guides/gta-6-in-the-tall-grass-easter-egg/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.66756,
+  "lat": 26.69961,
+  "radiusKm": 2.4
+ },
+ {
+  "id": "electric-fang-arcade",
+  "name": "The arcade machine at Electric Fang",
+  "category": "secret",
+  "region": "vice-city",
+  "place": "Stockyard",
+  "confidence": "confirmed",
+  "placement": "approximate",
+  "area": "Back room of the Electric Fang tattoo shop. The shirt is around the corner at Stock 305",
+  "summary": "An arcade machine in a tattoo shop fills the whole room with color and opens up a tattoo that isn't on the list.",
+  "details": [
+   "Electric Fang only comes with the Ultimate Edition. Go at night: one player found the machine switched off by day and working around 9 PM.",
+   "The tattoo is called Butterfly Lady and covers your back. One guide gives the price as $6,620.",
+   "With the tattoo on, come back later and use the machine again. A lobster dances across the screen and a FAILE shirt goes free at Stock 305. Jason's is a gray T-shirt and Lucia's a white crop top. Nobody has shown Lucia's on video yet."
+  ],
+  "steps": [
+   "Go to Electric Fang at night and use the arcade machine in the back room.",
+   "Buy the Butterfly Lady tattoo.",
+   "Leave, then come back later that night or the next one.",
+   "Use the machine again with the tattoo on.",
+   "Pick up the free shirt at Stock 305."
+  ],
+  "requirements": [
+   "Ultimate Edition",
+   "At night"
+  ],
+  "rewards": [
+   "Butterfly Lady back tattoo, to buy",
+   "A free FAILE shirt at Stock 305"
+  ],
+  "points": [
+   {
+    "name": "Electric Fang Tattoo",
+    "place": "Stockyard",
+    "area": "The arcade machine in the back room",
+    "lng": -80.20252,
+    "lat": 25.80253
+   },
+   {
+    "name": "Stock 305",
+    "place": "Stockyard",
+    "area": "The clothes store with the free shirt",
+    "lng": -80.20097,
+    "lat": 25.8017
+   }
+  ],
+  "tags": [
+   "secret tattoo",
+   "hidden tattoo",
+   "butterfly lady",
+   "deluxx",
+   "arcade",
+   "faile",
+   "free shirt",
+   "t-shirt",
+   "ultimate edition",
+   "neon"
+  ],
+  "sources": [
+   {
+    "label": "GameRant: The Electric Fang arcade mystery",
+    "url": "https://gamerant.com/gta-6-electric-fang-tattoo-arcade-machine-mystery-hidden-tattoo-unlock/"
+   },
+   {
+    "label": "TPose Gaming: The secret tattoo",
+    "url": "https://tposegaming.com/gta-6-secret-tattoo/"
+   }
+  ],
+  "addedAt": "2026-12-23",
+  "lng": -80.20252,
+  "lat": 25.80253,
+  "radiusKm": 0.3
  }
 ]

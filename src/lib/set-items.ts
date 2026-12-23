@@ -91,9 +91,12 @@ export function setNoun(l: MapLocation): string {
 /** The pool table in the Rusty Anchor is just called "The Rusty Anchor". */
 export const namedAfterPlace = ({ point }: { point: SetPoint }): boolean => !!point.place && normalize(point.place) === normalize(point.name);
 
+/** "Station 3" and "Belpoint 12" are numbers on a list. "Stock 305", "Kalinga .50" and "Francisco's LMG 6" are names. */
+const NUMBERED = /^[^'’.\d]{0,24} \d{1,2}$/;
+
 /** A name that makes sense away from its set: "Downtown" alone says nothing, "Pay 'n' Spray shops: Downtown" does. */
 export function itemTitle({ loc, point }: Pick<SetItem, "loc"> & { point: SetPoint }): string {
-  return namedAfterPlace({ point }) || /^.{0,24}\b\d+$/.test(point.name) ? `${setNoun(loc)}: ${point.name}` : point.name;
+  return namedAfterPlace({ point }) || NUMBERED.test(point.name) ? `${setNoun(loc)}: ${point.name}` : point.name;
 }
 
 /** Little words people drop or add around a name, so "found She's All That Blista" still finds it. */
@@ -102,6 +105,10 @@ const bareName = (s: string) =>
     .replace(/\b(un ?mark|un ?tick|un ?check|mark|tick|check|cross|off|as|found|find|got|have|just|the|an?|it|this|that|one|all|every|both|of|them|set|item|spot)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+/** "Donnie's gun" isn't Donnie's Knife, though they're on a list of weapons together. */
+const GUN = /\b(?:guns?|pistols?|revolvers?|rifles?|shotguns?)\b/;
+const BLADE = /\b(?:knife|bat|machete|sword|hammer)$/;
 
 const finders = new WeakMap<readonly MapLocation[], ItemFinder>();
 
@@ -151,7 +158,8 @@ export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
       // Most of what was said has to fit, or an item's whole name ("the zombie deer tattoo design").
       const all = items
         .search(query, { limit: 200, minCoverage: 0.5 })
-        .filter((h) => h.coverage >= 0.72 || (h.nameCoverage >= 0.99 && contentWords(h.ref.point.name).length > 1));
+        .filter((h) => h.coverage >= 0.72 || (h.nameCoverage >= 0.99 && contentWords(h.ref.point.name).length > 1))
+        .filter((h) => !(GUN.test(normalize(query)) && BLADE.test(normalize(h.ref.point.name))));
       if (!all.length) return null;
       // Its whole name was said ("Station 3", "Randy"): that's the one, whatever else has those words in it.
       const said = phraseOf(query);

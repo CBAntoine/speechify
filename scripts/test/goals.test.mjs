@@ -82,7 +82,7 @@ test("the story brings its trophies, and everything brings the platinum", () => 
 const dataSrc = readFileSync(new URL("../../src/lib/data.ts", import.meta.url), "utf8");
 const categories = Object.fromEntries([...dataSrc.matchAll(/^\s+"?([a-z-]+)"?: \{ label: "([^"]+)", plural: "([^"]+)"/gm)].map((m) => [m[1], { label: m[2], plural: m[3] }]));
 const named = createGazetteer(read("gazetteer"), read("places"));
-const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals, named: () => named });
+const brain = createBrain({ name: "Sol", locations, tips: read("tips"), news: read("news"), regions: read("regions"), places: read("places"), categories, real: read("real-life"), goals, named: () => named, missables: read("missables") });
 const ask = (q, ctx = {}) => brain.understand(q, { found: new Set(), center: [-80.19, 25.77], zoom: 11, ...ctx });
 
 test("the guide answers questions about 100%", () => {
@@ -113,7 +113,8 @@ test("the guide answers questions about trophies", () => {
 test("says what can be missed, in general and about what's open", () => {
   const p = ask("is anything missable?");
   assert.match(p.reply.text, /^Nothing that counts toward 100%/);
-  assert.ok(p.act.ids.every((id) => byId.get(id).missable));
+  assert.ok(p.remember.list.length > 15, "the finds that go with it");
+  assert.deepEqual(p.act.ids, [...new Set(p.remember.list.map((key) => key.split("/")[0]))], "each find once on the map");
   assert.match(ask("is this missable?", { pinId: "cocaine-flamingos" }).reply.text, /^No\./);
   assert.match(ask("is it missable?", { pinId: "murals-1010" }).reply.text, /^Yes\./);
   assert.match(ask("does this count toward 100%?", { pinId: "cocaine-flamingos" }).reply.text, /^Yes\. For 100%, it goes toward/);

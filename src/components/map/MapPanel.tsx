@@ -27,12 +27,13 @@ import { progress, useProgress } from "@/lib/progress";
 import { overall, setTally } from "@/lib/progress-all";
 import { drawHunt, gamePlaceFocus, orderHunt } from "@/lib/spots";
 import type { CategoryId, Confidence, MapLocation } from "@/lib/types";
-import { CategoryBadge, ConfidenceBadge } from "@/components/Badges";
+import { CategoryBadge, ConfidenceBadge, MissableBadge } from "@/components/Badges";
 import AdSlot from "@/components/AdSlot";
 import { CodeList } from "@/components/CodeList";
 import { Icon } from "@/components/icons";
 import { useMoveProgress } from "@/components/MoveProgress";
 import { CHECKLIST_PAGE, TROPHY_PAGE, countsToward } from "@/lib/goals";
+import { MISSABLES_PAGE } from "@/lib/missables-data";
 import { FEATURES, SITE } from "@/lib/site";
 import ShareButton from "@/components/ShareButton";
 import { shareTextFor } from "@/lib/share";
@@ -355,6 +356,7 @@ function ProgressCard() {
       <p className="progress-card__lists">
         <Link href={CHECKLIST_PAGE}>100% checklist</Link>
         <Link href={TROPHY_PAGE}>Trophies</Link>
+        <Link href={MISSABLES_PAGE}>Missables</Link>
       </p>
     </div>
   );
@@ -459,7 +461,7 @@ function LocationDetail({ loc }: { loc: MapLocation }) {
         <div className="detail__badges">
           <CategoryBadge value={loc.category} />
           <ConfidenceBadge value={loc.confidence} withHelp />
-          {loc.missable && <span className="badge badge--missable">Missable</span>}
+          <MissableBadge loc={loc} />
         </div>
         <h2 className="detail__title">{loc.name}</h2>
         <p className="detail__where">

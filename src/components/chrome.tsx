@@ -4,6 +4,7 @@ import { NEWEST, REGIONS } from "@/lib/data";
 import { shortDate } from "@/lib/format";
 import { BASICS_PAGE } from "@/lib/basics.ts";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
+import { MISSABLES_PAGE } from "@/lib/missables.ts";
 import { liveHubs } from "@/lib/hubs";
 import { PLACES_PAGE, STREETS_PAGE } from "@/lib/place-paths";
 import { REAL_PAGE } from "@/lib/real-life";
@@ -80,6 +81,7 @@ export function SiteFooter() {
             ))}
             <Link href={CHECKLIST_PAGE}>100% checklist</Link>
             <Link href={TROPHY_PAGE}>Trophies</Link>
+            <Link href={MISSABLES_PAGE}>Missables</Link>
             <Link href={REAL_PAGE}>Real-life locations</Link>
             <Link href={PLACES_PAGE}>Shops and buildings</Link>
             <Link href={STREETS_PAGE}>Street names</Link>

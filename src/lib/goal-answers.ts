@@ -20,7 +20,7 @@ const FILLER =
 const ASKING = /^(where|how|what|which|when|who|why|can|could|is|are|was|did|do|does|should|would|will|have i|am i|any|tell|show|list)\b/;
 const GOT = /^(?:i |we )?(?:have |just |already |finally )*(?:got|have|earned|unlocked|did|done|finished|completed|beat)\b|\b(?:mark|tick|check|cross)\b.*\b(?:off|done)\b/;
 const UNDO = /\b(?:un ?mark|un ?tick|un ?check|(?:dont|do not) have|havent (?:got|done|finished|unlocked))\b/;
-const MISSABLE = /\bmissables?\b|\b(?:can|could|do|will|did) (?:i|you|we) (?:be )?(?:miss|locked? out)\b|\b(?:possible|easy) to miss\b|\bmiss(?:ed)? (?:any|some|every)(?:thing)?\b/;
+const MISSABLE = /\bmissables?\b|\bam i missing (?:anything|something|out)\b|\b(?:can|could|do|will|did) (?:i|you|we) (?:be )?(?:miss|locked? out)\b|\b(?:possible|easy) to miss\b|\bmiss(?:ed)? (?:any|some|every)(?:thing)?\b/;
 const LEFT = /\b(left|remaining|missing|still|next|first|close|far|progress|my|start|easy|easiest|quick(?:est)?)\b/;
 
 /** Questions about a total, and the line of the checklist that has it. */
@@ -164,14 +164,11 @@ export function goalTalk(goals: GoalsFile, locations: readonly MapLocation[]): G
     return { act: open(TROPHY_PAGE, "Open the trophy list"), reply: { text, chips: quick.map((t) => `${t.name} trophy`) } };
   }
 
-  function missablePlan(): Plan {
-    const some = locations.filter((l) => l.missable && !l.spoiler);
-    const safe = "Nothing that counts toward 100% or a trophy can be missed: it can all be done after the story.";
-    const text = some.length ? `${safe} ${some.length === 1 ? "One thing" : `${some.length} things`} on the map can be, though: ${join([...some.slice(0, 4).map((l) => l.name), ...(some.length > 4 ? [`${some.length - 4} more`] : [])])}.` : safe;
-    return some.length
-      ? { act: { type: "list", ids: some.map((l) => l.id) }, remember: { pinId: null, item: null, list: some.map((l) => l.id), listPos: -1 }, reply: { text, chips: some.slice(0, 2).map((l) => `Show ${l.name}`) } }
-      : { act: { type: "none" }, reply: { text, chips: ["What do I need for 100%?"] } };
-  }
+  /** For "did I miss anything?" and the like. What a chapter closes is in missables.ts. */
+  const missablePlan = (): Plan => ({
+    act: { type: "none" },
+    reply: { text: "Nothing that counts toward 100% or a trophy can be missed: it can all be done after the story.", chips: ["Is anything missable?", "What's left for 100%?"] },
+  });
 
   const helpedBy = <T extends Goal | Trophy>(xs: readonly T[], l: MapLocation) => xs.filter((x) => refsOf(x).some((r) => r.split("/")[0] === l.id));
 

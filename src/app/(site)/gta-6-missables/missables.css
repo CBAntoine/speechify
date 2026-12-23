@@ -1,0 +1,103 @@
+/* What each chapter closes for good. Rows, ticks and totals are the 100% checklist's own (goals.css). */
+.miss h2[id] {
+  scroll-margin-top: calc(var(--nav-h) + 92px);
+}
+.miss-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+/* What goes, and what you keep, side by side. */
+.miss-swap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+.miss-swap > div {
+  padding: 15px 18px 17px;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--mc) 34%, transparent);
+  background: color-mix(in srgb, var(--mc) 8%, transparent);
+}
+.miss-swap h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 15px/1.3 var(--font-body);
+  letter-spacing: 0;
+  color: var(--mc);
+}
+.miss-swap ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.miss-goes {
+  --mc: #ff8f8f;
+}
+.miss-stays {
+  --mc: var(--green);
+}
+
+.miss-first {
+  margin: 24px 0 0;
+  font: 700 18px/1.35 var(--font-body);
+  letter-spacing: 0;
+}
+.miss-until {
+  display: inline-block;
+  margin-top: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gold);
+}
+.hub-row__text .miss-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 5px;
+}
+.miss-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.miss-links a:hover {
+  color: var(--text);
+}
+/* Where it's from: there to check, not to compete with the two links above it. */
+.miss .goal .hub-row__meta,
+.miss .goal .hub-row__meta a {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.miss .goal .hub-row__meta a {
+  text-decoration-color: var(--line-2);
+}
+.miss .goal .hub-row__meta a:hover {
+  color: var(--text);
+}
+.miss-src {
+  margin-top: 14px;
+}
+.miss-src a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .miss-swap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

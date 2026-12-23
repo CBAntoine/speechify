@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONFIDENCE, LOCATIONS, TIPS, gridRef, isPlaced, isStatewide, locationById, regionById, whereIs } from "@/lib/data";
 import { REAL_PAGE, realTwinOf } from "@/lib/real-life";
-import { CategoryBadge, ConfidenceBadge } from "@/components/Badges";
+import { CategoryBadge, ConfidenceBadge, MissableBadge } from "@/components/Badges";
 import MiniMap from "@/components/MiniMap";
 import AdSlot from "@/components/AdSlot";
 import { Icon } from "@/components/icons";
@@ -110,7 +110,7 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
         <CategoryBadge value={loc.category} />
         <ConfidenceBadge value={loc.confidence} withHelp />
         {loc.spoiler && <span className="badge">Story spoiler</span>}
-        {loc.missable && <span className="badge badge--missable">Missable</span>}
+        <MissableBadge loc={loc} />
       </div>
       <h1 style={{ marginTop: 14 }}>{loc.name}</h1>
       <p className="page__lede">{loc.summary}</p>

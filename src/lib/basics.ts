@@ -206,10 +206,25 @@ const TOPICS: Topic[] = [
   },
   {
     id: "missions",
-    ask: /\b(how many|number of|amount of)\b.*\bmissions?\b|\bmission count\b/,
-    with: words("many number amount mission main story count full whole entire campaign chapter 1 2 3 4 5 first second third fourth fifth per"),
+    ask: /\b(how many|number of|amount of)\b.*\bmissions?\b|\bmission count\b|\bhow (?:long|big) is (?:the )?(?:chapter (?:[1-5]|one|two|three|four|five)|(?:first|second|third|fourth|fifth|last|final) chapter)\b/,
+    with: words("many number amount mission main story count full whole entire campaign chapter 1 2 3 4 5 two three four five first second third fourth fifth last final per long big"),
   },
-  { id: "chapters", ask: /\b(how many|number of) (story |main )?(chapters?|acts|parts)\b/, with: words("many number chapter act acts part parts story main campaign long") },
+  {
+    id: "beginner",
+    ask: /\b(?:i am|im|we are) (?:(?:totally|completely|brand|pretty|kinda|very) )?new\b|\b(?:tips?|advice|help|hints?|guide|tricks?)\b.*\b(?:beginners?|newbies?|noobs?|starters?|new players?|first timers?|starting out|getting started|just started|just starting|early game|the start|the beginning|before (?:i |you )?(?:start|play|playing|starting))\b|\b(?:beginners?|newbies?|noobs?|new players?|starters?|starting|early game|getting started|first timers?)\b.*\b(?:tips?|advice|help|hints?|guide|tricks?)\b|\bjust (?:got|bought|started|starting|installed|downloaded|begun)(?: playing)?(?: (?:the game|gta6|playing|today|yesterday|out))+$|\bwhat (?:should|do) i (?:need to )?know (?:before|first|as a|when)\b|\bnever played\b|^(?:i |we )?(?:have )?just started$/,
+    not: /\b(?:pistol|car|secret|find|pin|news)\b/,
+    with: words("new game gta6 tip advice help hint guide trick beginner newbie noob starter player first timer starting out getting started just early start beginning before play playing got bought installed downloaded begun today yesterday what should know never played good best useful general any today some give totally completely brand pretty kinda very"),
+  },
+  {
+    id: "which-chapter",
+    ask: /\b(?:what|which) chapter (?:am i|are we|is (?:this|it|mine)|i am|we are|do i|did i)\b|\b(?:see|check|tell|know|find out|look up|show)\b.*\b(?:what|which|my|current)\b.*\bchapter\b|\b(?:my|current) chapter\b/,
+    with: words("what which chapter see check tell know find out look up show current progress where how can menu pause screen far story recap get number youre"),
+  },
+  {
+    id: "chapters",
+    ask: /\b(how many|number of) (story |main )?(chapters?|acts|parts)\b|\b(?:longest|shortest|biggest) chapter\b/,
+    with: words("many number chapter act acts part parts story main campaign long longest shortest biggest"),
+  },
   {
     id: "map-size",
     ask: re(
