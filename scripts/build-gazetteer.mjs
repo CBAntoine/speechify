@@ -59,6 +59,14 @@ const copied = new Set(
 );
 const rows = Object.entries(landmarks).flatMap(([id, r]) => read(id, r, index));
 const rowsByName = Map.groupBy(rows, (r) => norm(r.name));
+/** A chain is the same kind of place everywhere: what the game's map says about one branch goes for the others. */
+for (const xs of rowsByName.values()) {
+  const icons = new Set(xs.filter((x) => x.sure).map((x) => x.kind));
+  const vague = (x) => x.kind === "place" || x.kind === "shop";
+  const said = Map.groupBy(xs.filter((x) => !vague(x)), (x) => x.kind);
+  const most = [...said].sort((a, b) => b[1].length - a[1].length)[0]?.[0] ?? (xs.some((x) => x.kind === "shop") ? "shop" : "place");
+  for (const x of xs) if (!x.sure && (icons.size === 1 || vague(x))) x.kind = icons.size === 1 ? [...icons][0] : most;
+}
 const namesOf = (p) => [p.name, ...(p.aliases ?? [])].map(norm);
 const sameName = (p) => namesOf(p).flatMap((n) => rowsByName.get(n) ?? []);
 
@@ -180,7 +188,9 @@ for (const [name, xs] of Map.groupBy(along, (k) => k.name)) {
     if (!lines.length) road = null;
   }
   const mid = [median(spots.map((p) => p[0])), median(spots.map((p) => p[1]))];
-  streets.push({ name, areas: areas.filter(([, n]) => n >= 2).slice(0, 4).map(([p]) => p.id), area, at: mid, count: xs.length, road, lines });
+  // One stray address doesn't stretch a street into the next district, unless that's all there is.
+  const often = areas.filter(([, n]) => n >= 2);
+  streets.push({ name, areas: (often.length ? often : areas).slice(0, 4).map(([p]) => p.id), area, at: mid, count: xs.length, road, lines });
 }
 streets.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 

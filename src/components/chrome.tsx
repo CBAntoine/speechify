@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { NEWS, REGIONS, STATS } from "@/lib/data";
+import { NEWEST, REGIONS } from "@/lib/data";
 import { shortDate } from "@/lib/format";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
 import { liveHubs } from "@/lib/hubs";
+import { PLACES_PAGE, STREETS_PAGE } from "@/lib/place-paths";
 import { REAL_PAGE } from "@/lib/real-life";
 import AskButton from "./AskButton";
 
@@ -49,7 +50,7 @@ export function SiteHeader() {
           </Link>
         </nav>
         <Link href="/news#new-finds" className="launch-pill">
-          <span className="live-dot" aria-hidden="true" /> {STATS.fresh ? `${STATS.fresh} new this week` : `Updated ${shortDate(NEWS.updatedAt)}`}
+          <span className="live-dot" aria-hidden="true" /> {NEWEST.finds.length} new on {shortDate(NEWEST.day)}
         </Link>
         <AskButton />
       </div>
@@ -79,6 +80,8 @@ export function SiteFooter() {
             <Link href={CHECKLIST_PAGE}>100% checklist</Link>
             <Link href={TROPHY_PAGE}>Trophies</Link>
             <Link href={REAL_PAGE}>Real-life locations</Link>
+            <Link href={PLACES_PAGE}>Shops and buildings</Link>
+            <Link href={STREETS_PAGE}>Street names</Link>
             <Link href="/tips">Tips &amp; tricks</Link>
           </div>
           <div>

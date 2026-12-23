@@ -43,6 +43,9 @@ export interface PlaceKindInfo {
   also?: string[];
 }
 
+/** Where a car gets fixed, among all the garages: not a parking garage or a dealer. */
+const MECHANIC = "auto (?:body|shop|center|repairs?|tuning)|autocare|autoshop|body ?shop|repair|tires|transmission|lento auto";
+
 export const PLACE_KINDS = {
   hotel: { group: "stay", one: "Hotel", many: "Hotels", says: ["resort", "place to stay"] },
   motel: { group: "stay", one: "Motel", many: "Motels", says: ["inn", "hostel"] },
@@ -65,9 +68,9 @@ export const PLACE_KINDS = {
   guns: { group: "guns", one: "Gun store", many: "Gun stores", says: ["weapon store", "ammu nation"] },
   range: { group: "guns", one: "Shooting range", many: "Shooting ranges", says: ["gun range"] },
   modshop: { group: "cars", one: "Mod shop", many: "Mod shops", says: ["custom shop", "tuning shop"] },
-  spray: { group: "cars", one: "Paint shop", many: "Paint shops", says: ["pay n spray", "spray shop", "body shop"] },
+  spray: { group: "cars", one: "Paint shop", many: "Paint shops", says: ["pay n spray", "spray shop", "body shop", "car repair shop", "repair shop", "auto repair"] },
   carwash: { group: "cars", one: "Car wash", many: "Car washes" },
-  garage: { group: "cars", one: "Garage or car shop", many: "Garages and car shops", says: ["garage", "mechanic", "auto shop", "car shop", "repair shop"], some: { "car dealer": "dealer|motors|auto sales|cars", "tire shop": "tire|tyre", "car rental": "rent", "parking garage": "parking" }, also: ["bank", "hotel"] },
+  garage: { group: "cars", one: "Garage or car shop", many: "Garages and car shops", says: ["garage"], some: { mechanic: MECHANIC, "auto shop": MECHANIC, "car shop": MECHANIC + "|motors|imports|dealer|autos|cars", "car dealer": "dealer|motors|auto sales|cars", "tire shop": "tire|tyre", "car rental": "rent", "parking garage": "parking" } },
   clothes: { group: "style", one: "Clothes store", many: "Clothes stores", says: ["clothing store", "fashion store", "boutique", "clothes"] },
   suits: { group: "style", one: "Formal wear", many: "Formal wear stores", says: ["suit store", "suit shop"] },
   shoes: { group: "style", one: "Shoe store", many: "Shoe stores", says: ["sneaker store", "shoes", "sneakers"] },
@@ -100,7 +103,7 @@ export const PLACE_KINDS = {
   government: { group: "public", one: "Public office", many: "Public offices", some: { "city hall": "city hall|town hall", "post office": "post", courthouse: "court", library: "library", school: "school|college|universi|academy", college: "school|college|universi|academy", university: "school|college|universi|academy" } },
   church: { group: "sight", one: "Church", many: "Churches", says: ["chapel", "cathedral"] },
   museum: { group: "sight", one: "Museum or theater", many: "Museums and theaters", some: { museum: "museum", gallery: "galler", "art gallery": "galler", theater: "theat|cinema|playhouse", theatre: "theat|cinema|playhouse", cinema: "cinema|theat|movie", "movie theater": "cinema|theat|movie", opera: "opera" } },
-  attraction: { group: "sight", one: "Attraction", many: "Attractions", some: { casino: "casino", zoo: "zoo", aquarium: "aquari|sea ?world", "theme park": "park|world|land", carnival: "carnival|fair" }, also: ["hotel"] },
+  attraction: { group: "sight", one: "Attraction", many: "Attractions", some: { casino: "casino", zoo: "zoo", aquarium: "aquari|sea ?world", "theme park": "fun (?:palace|fair)|oceanarium|big wheel|sky ride", "amusement park": "fun (?:palace|fair)|oceanarium|big wheel|sky ride", carnival: "carnival|fair", "visitor center": "visitor|tourist", "tourist office": "visitor|tourist" }, also: ["hotel"] },
   bridge: { group: "sight", one: "Bridge", many: "Bridges", says: ["causeway", "footbridge"] },
   landmark: { group: "sight", one: "Landmark", many: "Landmarks", says: ["sight"], some: { sculpture: "sculpt|statue", statue: "sculpt|statue", monument: "monument|memorial", memorial: "monument|memorial", "water tower": "water tower", lighthouse: "lighthouse" } },
   park: { group: "sight", one: "Park", many: "Parks", some: { "state park": "state|national", cemetery: "cemet|grave", graveyard: "cemet|grave" } },

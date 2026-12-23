@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import TalkingMap from "@/components/tour/TalkingMap";
 import { REAL_AREAS, REAL_CONFIDENCE, REAL_PAGE, REAL_PLACES, googleUrl, realById, streetViewUrl } from "@/lib/real-life";
 import { REAL_MAP } from "@/lib/real-map";
+import { CITY_PAGES, ELSEWHERE, STREETS_PAGE, cityPath } from "@/lib/place-pages";
 import { REAL_NAMES } from "@/lib/real-names";
 import { SITE, tourLink } from "@/lib/site";
 import type { RealPlace } from "@/lib/types";
@@ -164,6 +165,9 @@ export default function RealLifePage() {
             {a.name} <span className="chip__count">{inArea(a.name).length}</span>
           </a>
         ))}
+        <a href="#buildings" className="chip">
+          Every building
+        </a>
         <a href="#trips" className="chip">
           Day trips
         </a>
@@ -185,6 +189,22 @@ export default function RealLifePage() {
           {i === 1 && <AdSlot variant="inline" />}
         </section>
       ))}
+
+      <section aria-labelledby="buildings" className="real__area">
+        <h2 id="buildings">
+          Every building, street by street <span>Hundreds more real addresses, with what each one is called in the game</span>
+        </h2>
+        <div className="real__jump" style={{ marginTop: 22 }}>
+          {[...CITY_PAGES, ELSEWHERE].map((c) => (
+            <Link key={c.slug} href={cityPath(c)} className="chip">
+              {c.name} <span className="chip__count">{c.spots.length}</span>
+            </Link>
+          ))}
+          <Link href={STREETS_PAGE} className="chip">
+            Street names
+          </Link>
+        </div>
+      </section>
 
       <section aria-labelledby="trips" className="real__area">
         <h2 id="trips">Three trips worth making</h2>

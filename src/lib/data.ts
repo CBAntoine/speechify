@@ -264,6 +264,12 @@ export function latestNews(limit = 8, topic?: string): NewsItem[] {
   return items.slice(0, limit);
 }
 
+/** The newest finds: everything from the last day something was added. Theories don't count as finds. */
+export const NEWEST = (() => {
+  const day = LOCATIONS.reduce((d, l) => (l.addedAt > d ? l.addedAt : d), "");
+  return { day, finds: LOCATIONS.filter((l) => l.addedAt === day && l.confidence !== "theory") };
+})();
+
 export const STATS = (() => {
   const placed = LOCATIONS.filter(isPlaced).length;
   return {
@@ -274,7 +280,5 @@ export const STATS = (() => {
     reported: LOCATIONS.filter((l) => l.confidence === "reported").length,
     theory: LOCATIONS.filter((l) => l.confidence === "theory").length,
     tips: TIPS.length,
-    /** Added in the week before the last update. */
-    fresh: LOCATIONS.filter((l) => Date.parse(NEWS.updatedAt) - Date.parse(l.addedAt) < 7 * 86_400_000).length,
   };
 })();

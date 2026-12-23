@@ -4,10 +4,10 @@ import AdSlot from "@/components/AdSlot";
 import NewsletterForm from "@/components/NewsletterForm";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { CATEGORIES, LOCATIONS, NEWS } from "@/lib/data";
+import { CATEGORIES, NEWEST, NEWS } from "@/lib/data";
 import { longDate, shortDate } from "@/lib/format";
 import { FEATURES } from "@/lib/site";
-import type { CategoryId } from "@/lib/types";
+import type { CategoryId, MapLocation } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "GTA 6 News Today: Daily Updates",
@@ -17,11 +17,30 @@ export const metadata: Metadata = {
 
 /** The latest day pins were added, a few of each kind so one big batch doesn't read as a wall. */
 function newFinds() {
-  const day = LOCATIONS.reduce((d, l) => (l.addedAt > d ? l.addedAt : d), "");
-  const all = LOCATIONS.filter((l) => l.addedAt === day && l.confidence !== "theory");
+  const { day, finds: all } = NEWEST;
   const byCat = new Map<CategoryId, typeof all>();
   for (const l of all) byCat.set(l.category, [...(byCat.get(l.category) ?? []), l]);
-  return { day, total: all.length, picks: [...byCat].flatMap(([, ls]) => ls.slice(0, Math.max(1, Math.round(12 / byCat.size)))).slice(0, 12) };
+  // One of each kind, then a second of each, until there are twelve.
+  const picks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].flatMap((i) => [...byCat.values()].flatMap((ls) => ls.slice(i, i + 1))).slice(0, 12);
+  return { day, total: all.length, picks, rest: [...byCat.values()].flat().filter((l) => !picks.includes(l)) };
+}
+
+function FindRows({ finds }: { finds: MapLocation[] }) {
+  return (
+    <ul>
+      {finds.map((l) => (
+        <li key={l.id}>
+          <Link href={`/locations/${l.id}`} prefetch={false} style={{ "--cc": CATEGORIES[l.category].color } as React.CSSProperties}>
+            <Icon name={l.category} size={18} />
+            <span>
+              <strong>{l.name}</strong>
+              <small>{[CATEGORIES[l.category].label, l.place].filter(Boolean).join(" · ")}</small>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function NewsPage() {
@@ -43,23 +62,12 @@ export default function NewsPage() {
           <h2 id="new-finds-title">
             New on the map <span>{shortDate(fresh.day)}</span>
           </h2>
-          <ul>
-            {fresh.picks.map((l) => (
-              <li key={l.id}>
-                <Link href={`/locations/${l.id}`} style={{ "--cc": CATEGORIES[l.category].color } as React.CSSProperties}>
-                  <Icon name={l.category} size={18} />
-                  <span>
-                    <strong>{l.name}</strong>
-                    <small>{[CATEGORIES[l.category].label, l.place].filter(Boolean).join(" · ")}</small>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {fresh.total > fresh.picks.length && (
-            <Link className="text-btn" href="/guides">
-              All {fresh.total} new finds
-            </Link>
+          <FindRows finds={fresh.picks} />
+          {fresh.rest.length > 0 && (
+            <details>
+              <summary className="text-btn">All {fresh.total} new finds</summary>
+              <FindRows finds={fresh.rest} />
+            </details>
           )}
         </section>
       )}

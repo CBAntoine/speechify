@@ -56,7 +56,7 @@ export const SORTS: Record<string, string> = {
   memorial: "deep-roots-memorial",
 };
 /** A bridge is a place to cross and a stunt to fly: offer the other one too. */
-const BESIDES: Partial<Record<PlaceKind, string>> = { bridge: "bridge-and-knife-flights", convenience: "store-stick-ups", liquor: "store-stick-ups", hotel: "safehouses", motel: "safehouses" };
+export const BESIDES: Partial<Record<PlaceKind, string>> = { bridge: "bridge-and-knife-flights", convenience: "store-stick-ups", liquor: "store-stick-ups", hotel: "safehouses", motel: "safehouses" };
 /** Asked for on their own these mean something else: Jason's house, a hiding place, anything at all. */
 const NOT_ALONE = new Set<PlaceKind>(["house", "place", "nature", "building", "shop", "office", "sport", "industry"]);
 /** "Where can I park?" isn't after a park. */

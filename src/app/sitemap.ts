@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { LOCATIONS, NEWS, REGIONS } from "@/lib/data";
 import { CHECKLIST_PAGE, TROPHY_PAGE } from "@/lib/goals";
 import { liveHubs } from "@/lib/hubs";
+import { AREA_PAGES, CITY_PAGES, ELSEWHERE, KIND_PAGES, PLACES_PAGE, STREETS_PAGE, cityPath } from "@/lib/place-pages";
 import { REAL_PAGE } from "@/lib/real-life";
 import { MAPS } from "@/lib/server/maps";
 import { SITE } from "@/lib/site";
@@ -24,6 +25,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page(CHECKLIST_PAGE, 0.9, "weekly"),
     page(TROPHY_PAGE, 0.9, "weekly"),
     page(REAL_PAGE, 0.9, "weekly"),
+    ...[...CITY_PAGES, ELSEWHERE].map((c) => page(cityPath(c), 0.6, "monthly")),
+    page(PLACES_PAGE, 0.8, "weekly"),
+    page(STREETS_PAGE, 0.8, "weekly"),
+    ...[...KIND_PAGES, ...AREA_PAGES].map((p) => page(`${PLACES_PAGE}/${p.slug}`, 0.6, "weekly")),
     page("/talking-maps", 0.5, "monthly"),
     page("/talking-maps/make", 0.5, "monthly"),
     ...MAPS.filter((m) => m.listed).map((m) => page(`/m/${m.slug}`, 0.4, "monthly")),

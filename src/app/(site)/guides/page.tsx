@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { LOCATIONS, REGIONS, STATS } from "@/lib/data";
 import { CHECKLIST_PAGE, GOALS, TROPHY_PAGE } from "@/lib/goals";
 import { hubColor, hubFinds, hubLede, liveHubs } from "@/lib/hubs";
+import { AREA_PAGES, GAME_STREETS, KIND_PAGES, NAMED_COUNT, PLACES_PAGE, STREETS_PAGE } from "@/lib/place-pages";
 import { REAL_PAGE, REAL_PLACES } from "@/lib/real-life";
 
 export const metadata: Metadata = {
@@ -53,6 +54,20 @@ export default function GuidesPage() {
           <strong>Real-life locations</strong>
           <span>The real Florida places behind the game&apos;s, with exact pins and how to visit.</span>
           <b>{REAL_PLACES.length}</b>
+        </Link>
+        <Link href={PLACES_PAGE} className="guide-card" style={{ "--cc": "#ff8a5c" } as React.CSSProperties}>
+          <Icon name="map" size={24} />
+          <strong>Shops and buildings</strong>
+          <span>
+            Every shop, bar, hotel and building with a name, by kind and by district: {KIND_PAGES.length} kinds of place in {AREA_PAGES.length} districts and towns.
+          </span>
+          <b>{NAMED_COUNT.toLocaleString("en-US")}</b>
+        </Link>
+        <Link href={STREETS_PAGE} className="guide-card" style={{ "--cc": "#5fe0a5" } as React.CSSProperties}>
+          <Icon name="route" size={24} />
+          <strong>Street names</strong>
+          <span>Every street we know a name for, by town, and the real Florida roads behind them.</span>
+          <b>{GAME_STREETS.length}</b>
         </Link>
       </div>
       <h2 className="guide-head">By region</h2>
