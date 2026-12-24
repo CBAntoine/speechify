@@ -226,7 +226,10 @@ export function itemFinder(locations: readonly MapLocation[]): ItemFinder {
       // Sets that are about this ("gun store", "Pay 'n' Spray") first, then items with the words in their own name.
       const about = setIndex.search(query, { limit: 60, minCoverage: 0.75, filter: (l) => !l.spoiler });
       const most = about[0] ? Math.max(...about.map((h) => h.coverage)) : 0;
-      let fits = about.filter((h) => h.coverage >= most - 0.05).flatMap((h) => itemsOf(h.ref));
+      const close = about.filter((h) => h.coverage >= most - 0.05).map((h) => h.ref);
+      // "The nearest helicopter": a set with that in its name, not one where a helicopter is just handy.
+      const titled = close.filter((l) => contentWords(query).every((w) => contentWords(l.name).includes(w)));
+      let fits = (titled.length ? titled : close).flatMap(itemsOf);
       if (!fits.length) {
         const hits = items.search(query, { limit: 400, minCoverage: 0.75 }).filter((h) => h.nameCoverage > 0);
         const best = Math.max(0, ...hits.map((h) => h.coverage));

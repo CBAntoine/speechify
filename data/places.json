@@ -718,7 +718,9 @@
   "name": "Port Vice City",
   "aliases": [
    "VC Port",
-   "PortViceCity"
+   "PortViceCity",
+   "The Port",
+   "The Docks"
   ],
   "type": "island",
   "parent": "Vice City",

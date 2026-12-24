@@ -34,6 +34,16 @@ test("how they travel isn't part of the place", () => {
   assert.equal(by("how far is it from Ocean Beach by bike").mode, "cycling");
 });
 
+test("who's going, and how far it is", () => {
+  const ask = (q) => tripIn(plainText(q));
+  // "Take me to a hospital from the bank" is a trip. The money's isn't.
+  assert.equal(ask("take me to a hospital from the bank").them, true);
+  assert.equal(ask("how do I get to a hospital from the bank").them, true);
+  assert.ok(!ask("how do I get the money from the bank to the garage")?.them);
+  for (const q of ["how far is Orlando", "how far away is the lighthouse from the airport", "distance between the airport and Ocean Beach"]) assert.equal(ask(q).far, true, q);
+  assert.ok(!ask("take me to Orlando from the airport").far);
+});
+
 test("what isn't a trip, or only might be one", () => {
   for (const q of ["how do I get the money from the bank", "get it from the lawyer", "take this", "how long is the game", "how far am I", "what do I get for the nest", "go to Ocean Beach", "clear the route", "secrets from the trailer", "who is it from", "how to get into the safe"]) assert.equal(trip(q), null, q);
   // Worded like a trip: only when both ends are places.

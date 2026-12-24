@@ -14,9 +14,10 @@ import { orderStops } from "./hunt.ts";
 import { missTalk } from "./missables.ts";
 import { shortName, subtitle } from "./names.ts";
 import { STREETS_PAGE } from "./place-paths.ts";
-import { placeTalk, type PlaceTalk } from "./place-talk.ts";
+import { nearIn, type NearAsk } from "./near-ask.ts";
+import { placeTalk, type Beside, type PlaceTalk } from "./place-talk.ts";
 import { REAL_NAMES } from "./real-names.ts";
-import { bareTrip, modeOf, tripIn, type TripAsk } from "./trip-ask.ts";
+import { NOWHERE, bareTrip, modeOf, tripIn, type TripAsk } from "./trip-ask.ts";
 import { codesOf, itemFinder, itemKey, itemTitle, itemsOf, namedAfterPlace, setNoun, spreadKm, walkFrom, type ItemMatch, type SetItem } from "./set-items.ts";
 import type { Gazetteer } from "./gazetteer.ts";
 import type { TravelMode } from "./geo-utils";
@@ -89,6 +90,8 @@ export type Act =
   | { type: "gameplace"; id: string }
   | { type: "place"; query: string }
   | { type: "route"; to: string; from?: string; mode: TravelMode }
+  /** Close to a spot only the street search knows: "gas stations near Lincoln Road". Once that's found, nearSpot() has the answer. */
+  | { type: "around"; ask: NearAsk }
   | { type: "map"; cmd: "reset" | "in" | "out" | "tilt" | "clear-route" }
   | { type: "found"; ids: string[]; found: boolean }
   | { type: "hunt"; ids: string[] }
@@ -175,6 +178,12 @@ const REWARD_Q = /\b(rewards?|prizes?|payout|what (do|will|would|can) (i|you|we)
 const NEEDS_Q =
   /\b(what (do|will|would) (i|you) need|do i need|requirements?|required|when (can|does|do|is|will)|what (chapter|time)|which chapter|how early|how soon|missable|miss it)\b/;
 /** The question is about something locked, so an entry that only lists a code is what they're after. */
+/** Words that could be anywhere, so they name nowhere. */
+const EVERYDAY = /^(beach|beaches|water|coast|ocean|shore|lake|swamp|swamps|river|woods|forest|border|street|streets|roads?|highway|corner|house|houses|hideout|safehouse|mission|missions|start|spawn|there|where|anywhere|somewhere|everything|people|police|cops|night|midnight|noon|death|completion|finish|perfect|impossible)$/;
+/** Asks for the way there, and not only for the place. */
+const ROUTE_Q = /\b(route|directions?|navigate|navigation|plot|drive me|walk me|drive to|walk to|bike to|cycle to|the way to|path to)\b/;
+/** "Anything good near the arena?" asks for whatever there is. */
+const ANYTHING = /^(any|anything|something|everything|stuff|thing|good|cool|fun|interesting|worth|see|seeing|visit|visiting|check|nice|best|popular|famous|else|list|map|all|explore|do|go|tell|about|exactly|located|close)$/;
 const LOCKED = /\b(codes?|safes?|doors?|bunkers?|garages?|vaults?|keypads?|lockup|shed|hatch|combinations?)\b/;
 /** Shooting game, not a tour of secrets. ("Hunt animals in Crosstown" still plans one with the animals there.) */
 const GAME_HUNT = /\b(where|what) (can|could|do|should) (i|we|you) (go )?hunt\b|\bhunt (for |down )?(the |an? |some )?(deer|gators?|alligators?|crocodiles?|boars?|bears?|fox(es)?|panthers?|coyotes?|birds?|ducks?)\b/;
@@ -210,6 +219,9 @@ const vary = <T,>(seed: string, options: readonly T[]): T => {
 
 const RANK: Record<Confidence, number> = { confirmed: 0, reported: 1, theory: 2 };
 
+/** The middle of Vice City, to see whether a question makes sense before the street search is asked where it is. */
+const NOT_YET: Beside = { name: "there", lng: -80.19, lat: 25.775 };
+
 export function createBrain(data: GuideData) {
   const { locations, tips, regions, places, categories, news } = data;
   const byId = new Map(locations.map((l) => [l.id, l]));
@@ -241,8 +253,7 @@ export function createBrain(data: GuideData) {
           },
           spot: (x, lead) => {
             if ("loc" in x) return itemPlan(x, now, "summary", lead);
-            const p = pinPlan(x, now);
-            return { ...p, reply: { ...p.reply, text: `${lead}${p.reply.text}`, speak: `${lead}${p.reply.speak ?? p.reply.text}` } };
+            return ledBy(lead, pinPlan(x, now));
           },
           says: (id, words) => {
             const l = byId.get(id);
@@ -316,6 +327,15 @@ export function createBrain(data: GuideData) {
   }
   const pinNames = new Map(byName);
   for (const p of [...places, ...regions]) byName.delete(normalize(p.name));
+
+  /** "Shayna's call from prison", "Nods to Michael …": these words don't say where a trip starts or ends when they're in a find's name. */
+  const titles = [...pinNames.keys()].filter((n) => /\b(to|from|near|by|around|beside|between|and)\b/.test(n)).sort((a, b) => b.length - a.length);
+  const ONE = "thatfind";
+  /** The question with such a name as one word, and the way back. */
+  const oneWord = (t: string) => {
+    const n = titles.find((x) => ` ${t} `.includes(` ${x} `));
+    return n ? { t: ` ${t} `.replace(` ${n} `, ` ${ONE} `).trim(), back: (w: string) => w.replace(ONE, n) } : { t, back: (w: string) => w };
+  };
 
   const regionOf = (l: MapLocation) => (l.region ? regionById.get(l.region) : undefined);
   const where = (l: MapLocation) => l.area ?? [l.place, regionOf(l)?.name].filter(Boolean).join(", ");
@@ -515,6 +535,9 @@ export function createBrain(data: GuideData) {
     const most = Math.max(...hits);
     return most ? codes.filter((_, i) => hits[i] === most) : codes;
   }
+
+  /** The same answer with something said before it. */
+  const ledBy = (lead: string, p: Plan): Plan => ({ ...p, reply: { ...p.reply, text: `${lead}${p.reply.text}`, speak: `${lead}${p.reply.speak ?? p.reply.text}` } });
 
   function pinPlan(l: MapLocation, ctx: GuideContext, aspect: Aspect = "summary", revealed = false, asked = ""): Plan {
     const remember = { pinId: l.id, item: null as number | null, regionId: l.region, spoilerFor: null as string | null };
@@ -1375,8 +1398,9 @@ export function createBrain(data: GuideData) {
       const text = open ? "Say “route me there” and I'll draw the way." : "Pick a spot first, then ask me to route you there.";
       return { act: { type: "none" }, reply: { text, chips: open ? ["Route me there", "What's nearby?"] : ["Surprise me", "What's nearby?"] } };
     }
-    const trip = tripIn(t, !!ctx.trip && "to" in ctx.trip);
-    const there = trip && tripPlan(trip, ctx);
+    const asWord = oneWord(t);
+    const trip = tripIn(asWord.t, !!ctx.trip && "to" in ctx.trip);
+    const there = trip && tripPlan({ ...trip, to: trip.to && asWord.back(trip.to), from: trip.from && asWord.back(trip.from) }, ctx);
     if (there) return there;
     if (/^(help|help me)$|what (can|do) you do|what can i (ask|say)|how (do|does) (this|you|the map) work|who are you|what are you/.test(t)) {
       return {
@@ -1454,7 +1478,7 @@ export function createBrain(data: GuideData) {
     // ── Progress ──
     if (
       !/\b(sure|certain)\b/.test(t) &&
-      /\b(my progress|progress|how many (have i|did i|i have|do i have)|(what|which ones?) (have|did) i (found|find|miss)|how (far|am i doing|much have i)|what (is|am i) (left|missing|remaining)|whats left|percent(age)?|completion)\b/.test(t)
+      /\b(my progress|progress|how many (have i|did i|i have|do i have)|(what|which ones?) (have|did) i (found|find|miss)|how (far(?! (away )?(is|are|from|to|do|does|can|would|will|should|between)\b(?!.* (end|finish|100|platinum)\b))|am i doing|much have i)|what (is|am i) (left|missing|remaining)|whats left|percent(age)?|completion)\b/.test(t)
     ) {
       return progressPlan(ctx);
     }
@@ -1515,6 +1539,19 @@ export function createBrain(data: GuideData) {
     const cup = goals?.guess(asked);
     if (cup?.named) return cup.plan(ctx);
 
+    // "The nearest gun store to Ocean Drive", "secrets near the Clevelander"
+    const beside = ROUTE_Q.test(bareTrip(t)) || items.exactly(asked) ? null : besidePlan(own, ctx);
+    if (beside) return beside;
+
+    // "Hotels on Ocean Drive": those are on Shore Drive here.
+    const road = own.match(/^(.*)\bon (?:the )?(.+)$/);
+    if (road && data.named?.()?.streetLike(road[2])) {
+      const on = scope(road[1]);
+      const at = on.category || on.anySecret ? besideOf(road[2], ctx) : null;
+      const xs = talk()?.kind(own, ctx, { here: hereOf(ctx) }) ?? (at ? closeTo({ what: road[1], near: road[2], nearest: false, sure: true }, at, ctx) : /^(what|which|is|are|any|show|list)\b/.test(own) ? talk()?.street(road[2]) : null);
+      if (xs) return xs;
+    }
+
     // "Is the Clevelander in the game?" A real place by its real name, and nothing else in the sentence.
     const known = realIn(own, realNames);
     if (known) {
@@ -1527,12 +1564,6 @@ export function createBrain(data: GuideData) {
 
     const said = scope(t);
     const inScope = { area: said.place, cut: said.place ? said.cut : [], here: hereOf(ctx), mine: goesBy(stripAspect(asked)) };
-
-    // "Secrets near the Clevelander"
-    if (known && /\b(near|nearby|around|close to|next to|by|nearest|closest)\b/.test(t)) {
-      const xs = near([known.lng, known.lat], 6, new Set(), said.category);
-      if (xs.length) return listPlan(xs, ctx, `${said.category ? kindName(said.category, xs.length) : "secrets"} closest to ${known.real.replace(/ \(.*/, "")}`, { inOrder: true });
-    }
 
     // ── Surprise me ──
     if (/\b(surprise me|random|feeling lucky|pick (one|something|a)|something (cool|fun|new|good|weird|creepy|scary|spooky)|dealers? choice|bored|coolest|craziest|favou?rite|best (secret|easter egg|one|thing)s?)\b/.test(t)) {
@@ -1593,20 +1624,27 @@ export function createBrain(data: GuideData) {
 
     // ── Routes ──
     const mode = modeOf(t);
-    const bare = bareTrip(t);
-    const toFrom = bare.match(/\b(?:route|directions?|navigate|navigation|drive|walk|bike|cycle|plot|path|the way)\b(?: a course| a route)?(?: me)?(?: (?:to|for|there))?\b(.*?)(?: from (.+))?$/);
-    if (toFrom && /\b(route|directions?|navigate|navigation|plot|drive me|walk me|drive to|walk to|bike to|cycle to|the way to|path to)\b/.test(bare)) {
-      const to = toFrom[1].trim().replace(/^(to|there|me|here)\b/, "").trim();
-      const from = toFrom[2];
+    const bare = bareTrip(asWord.t);
+    const TO_FROM = /\b(?:route|directions?|navigate|navigation|drive|walk|bike|cycle|plot|path|the way)\b(?: a course| a route)?(?: me)?(?: (?:to|for|there))?\b(.*?)(?: from (.+))?$/;
+    const toFrom = bare.match(TO_FROM);
+    if (toFrom && ROUTE_Q.test(bare)) {
+      const to = asWord.back(toFrom[1].trim().replace(/^(to|there|me|here)\b/, "").trim());
+      const from = toFrom[2] && asWord.back(toFrom[2]);
       if (!contentWords(to).length) return tripPlan({ to: null, from, mode, maybe: false, how: false }, ctx)!;
       // Nearest to where they start, when they said where. Else to what's on screen.
       const at = hereOf(ctx) ?? ctx.center;
       if (!from && /\b(nearest|closest)\b/.test(to)) {
+        // "The nearest gun store to Ocean Drive". The route planner looks up a street that isn't on file.
+        const goal = bareTrip(own).match(TO_FROM)?.[1].trim().replace(/^to\b/, "").trim() ?? to;
+        const side = nearIn(goal).find((x) => x.nearest && x.sure && !isArea(x.near) && closeTo(x, NOT_YET, ctx));
+        const spot = side && besideOf(side.near, ctx);
+        const door = spot && talk()?.nearest(/\b(nearest|closest)\b/.test(side.what) ? side.what : `nearest ${side.what}`, undefined, { beside: spot }, ctx.found);
+        if (door || spot || (side && looksReal(side.near, true))) return routeTo(door || goal, undefined, mode);
         const shop = talk()?.nearest(to, at, inScope, ctx.found);
         const closest = !shop && at ? items.nearest(nearestWhat(to, []), at, ctx.found) : null;
         if (shop || closest) return routeTo(shop ?? itemKey(closest!), undefined, mode);
       }
-      return routeTo(to, from, mode);
+      return routeTo(orClosest(to), from && orClosest(from), mode);
     }
 
     // ── Codes ──
@@ -1674,9 +1712,9 @@ export function createBrain(data: GuideData) {
     // "Where can I find a body shop?" Nothing in the list of mod shops says "body", but that's what they are.
     const covering = talk()?.covered(t, inScope) ?? [];
     if (covering.length) return covering.length > 1 && !aspect ? eitherPlan(covering, ctx, /^how many\b/.test(t)) : pinPlan(covering[0], ctx, aspect ?? "summary");
-    const road = talk()?.street(asked, said.place);
+    const street = talk()?.street(asked, said.place);
     // Thompson Avenue is a place of its own on the map: that says more, unless they ask what's on it.
-    if (road && !(said.place && bareName(asked) === bareName(said.place.name))) return road;
+    if (street && !(said.place && bareName(asked) === bareName(said.place.name))) return street;
 
     // ── "The nearest Pay 'n' Spray" ──
     if (/\b(nearest|closest)\b/.test(t) && (!said.category || ["service", "money", "vehicle", "collectible", "activity"].includes(said.category))) {
@@ -1685,13 +1723,8 @@ export function createBrain(data: GuideData) {
       // "The nearest power station": there's one, and it has a name.
       if (said.place && !contentWords(what).length) return placePlan(said.place, ctx);
       if (contentWords(what).length) {
-        const hit = from ? items.nearest(what, from, ctx.found) : null;
-        // Every Pay 'n' Spray is a set of ours. Three of the seven Lombanks are, and Fleeca Field isn't a Fleeca.
-        const shop = goesBy(what) === "exact" ? null : talk()?.called(`nearest ${what}`, ctx, from);
-        const branches = shop && (shop.act.type === "nameds" ? shop.act.ids.length : (shop.remember?.list?.length ?? 1));
-        const whole = !!hit && !!branches && itemsOf(hit.loc).length >= branches && contentWords(what).every((w) => contentWords(hit.loc.name).includes(w));
-        if (shop && !whole) return shop;
-        if (hit) return itemPlan(hit, ctx, "summary", `The closest I have${hit.distanceM ? ` is ${formatDistance(hit.distanceM)} away` : ""}: `);
+        const one = closestCalled(what, from, ctx);
+        if (one) return one;
         // Zoomed right out, "nearest" has nothing to measure from: show them all.
         const all = from ? undefined : pins.search(what, { limit: 1, minCoverage: 0.75, filter: (l) => itemsOf(l).length > 1 })[0];
         if (all) return zoomIn(all.ref, what, ctx);
@@ -1866,10 +1899,20 @@ export function createBrain(data: GuideData) {
       if (s) return { act: { type: "none" }, reply: { text: s, chips: chipsFor(pin, ctx) } };
     }
 
-    if (known && !/\b\d{2,5} [a-z]/.test(own)) return realOne(known, "real");
+    if (known && !/\b\d{2,5} [a-z]/.test(own)) {
+      const side = nearIn(own).find((x) => x.sure && !isArea(x.near));
+      const at = side && besideOf(side.near, ctx);
+      return at ? lostPlan(side, at, ctx) : realOne(known, "real");
+    }
 
     const partly = talk()?.called(query, ctx, inScope.here) ?? talk()?.twin(own, false) ?? (isPlain(query) ? null : talk()?.like(query, ctx, inScope.here));
     if (partly) return partly;
+
+    // "A tractor near the airport": the one find about it, however far that is.
+    const by = nearIn(own).find((x) => x.sure && isArea(x.near));
+    const area = by && areaAt(by.near);
+    const closest = area && (closestCalled(nearestWhat(gameNames(by.what), []), [area.lng, area.lat], ctx, area.name) ?? (isLost(by) ? lostPlan(by, area, ctx) : null));
+    if (closest) return closest;
 
     // Maybe a real street or landmark: the stand-in map knows those.
     const spot = realSpot(own);
@@ -1878,7 +1921,7 @@ export function createBrain(data: GuideData) {
     const looksLikePlace =
       (!activity && /\b(where|show|zoom|fly|go to|take me|bring me|locate|find|look)\b/.test(t)) ||
       /\b(street|st|avenue|ave|boulevard|blvd|drive|road|rd|highway|hwy|bridge|causeway|beach|airport|park|island|key|hotel|stadium|pier|marina|mall|museum|lake|river|bay|county)\b/.test(t);
-    if (looksLikePlace && contentWords(spot).length && spot.split(" ").length <= 7) {
+    if (looksLikePlace && contentWords(spot).length && spot.split(" ").length <= 7 && !/\b(nearest|closest)\b/.test(spot)) {
       return { act: { type: "place", query: spot }, reply: { text: `Looking for ${spot}…`, speak: "" } };
     }
 
@@ -1959,27 +2002,180 @@ export function createBrain(data: GuideData) {
     const all = (said?: string) => said != null && !contentWords(w.replace(said.replace(/^the /, ""), " ")).length;
     if (all(regionIn(w)?.said) || all(placeIn(`the ${w}`)?.said) || !!realIn(w, realNames)) return true;
     const g = data.named?.();
-    if (g && (g.called(w).length || g.street(w) || g.basedOn(w).length)) return true;
+    if (g && (g.called(w).length || g.street(w) || g.streetLike(w) || g.basedOn(w).length || g.isTown(w))) return true;
     if (name) return false;
+    if (pinNames.has(w) || pinNames.has(`the ${w}`)) return true;
     // A find or an item of one by its name, not by a word in it: "the bank" is no place to start from.
     const hit = pins.search(w, { limit: 1, minCoverage: 0.9 })[0];
     const n = contentWords(w).length;
-    const goesByIt = (l: MapLocation) => [l.id.replace(/-/g, " "), ...(l.tags ?? [])].some((x) => asStems(x).includes(asStems(w)));
-    if (hit && (hit.nameCoverage >= 0.5 || goesByIt(hit.ref)) && n >= Math.min(2, contentWords(hit.ref.name).length)) return true;
+    if (hit && (hit.nameCoverage >= 0.5 || goesByIt(hit.ref, w)) && n >= Math.min(2, contentWords(hit.ref.name).length)) return true;
     const one = items.named(w);
     return !!one && contentWords(one.point.name).filter((x) => contentWords(w).includes(x)).length >= Math.max(1, Math.min(2, contentWords(one.point.name).length)) && n >= 2;
   }
 
+  /** One of a find's other names. */
+  const goesByIt = (l: MapLocation, w: string) => [l.id.replace(/-/g, " "), ...(l.tags ?? [])].some((x) => asStems(x).includes(asStems(w)));
+
+  /** "The lighthouse", "a gas station": five go by that, and they mean the closest. For the route planner, which measures from the start. */
+  const orClosest = (w: string) => (isArea(w) || pinNames.has(bareName(w)) || pinNames.has(`the ${bareName(w)}`) ? w : (talk()?.one(w) ?? w));
+
   /** The route for a trip they asked for. Null when it wasn't about a trip after all. */
   function tripPlan(trip: TripAsk, ctx: GuideContext): Plan | null {
-    if (trip.maybe && [trip.from, trip.to].some((w) => w != null && !isSpot(w, trip.maybe === "names"))) return null;
+    const ends = [trip.from, trip.to].filter((w): w is string => w != null);
+    if (trip.maybe === "names" && !ends.every((w) => isSpot(w, true))) return null;
+    if (trip.maybe === true) {
+      const nowhere = ends.filter((w) => !isSpot(w) && orClosest(w) === w);
+      // "How far is Disney World from the airport?" The street search knows.
+      if (nowhere.length && !(trip.far && nowhere.every((w) => looksReal(w)) && !NOWHERE.test(nowhere.join(" ")))) return null;
+      // "Get the money from the bank to the garage" has two kinds of place in it, and isn't about them going.
+      if (!trip.them && ends.length && !ends.some((w) => isSpot(w))) return null;
+    }
     const pin = ctx.pinId ? byId.get(ctx.pinId) : undefined;
     // "How do I get there?" The find itself may say how to get in.
     if (trip.how && pin?.steps?.length && ctx.item == null) return null;
     const to = trip.to ?? openEnd(ctx) ?? (ctx.trip && "to" in ctx.trip && trip.from ? ctx.trip.to : null);
-    if (to) return routeTo(to, trip.from, trip.mode);
+    if (to) return routeTo(to === trip.to ? orClosest(to) : to, trip.from && orClosest(trip.from), trip.mode);
     const text = trip.from ? `Where to? Say “from ${trip.from} to” and a secret, a place or a street.` : "Where do you want to go? Say a secret, a place or a street.";
     return { act: { type: "none" }, reply: { text, chips: ["Surprise me"] } };
+  }
+
+  /** A district, a town or a region. What's in it and just outside has answers of its own. */
+  function isArea(words: string): boolean {
+    const w = gameNames(bareName(words));
+    return [regionIn(w)?.said, placeIn(`the ${w}`)?.said].some((said) => said != null && !contentWords(w.replace(said.replace(/^the /, ""), " ")).length);
+  }
+
+  /** The middle of a district, a town or a region. */
+  function areaAt(words: string): Beside | null {
+    const w = gameNames(bareName(words));
+    const p = placeIn(`the ${w}`)?.place;
+    const r = p ? null : regionIn(w)?.region;
+    return p ? { name: p.name, lng: p.lng, lat: p.lat } : r ? { name: r.name, lng: r.label[0], lat: r.label[1] } : null;
+  }
+
+  /** Something on file to be close to: a real place, a building, a street or a find, by its name. `sure`: some of the name will do. */
+  function besideOf(words: string, ctx: GuideContext, sure = true): Beside | null {
+    const w = bareName(words);
+    const here = hereOf(ctx);
+    // "Moreau", "North Vice City": ours by name, before a shop there with that in its name.
+    const ours = places.find((x) => x.type === "region" && [x.name, ...(x.aliases ?? [])].some((n) => bareName(n) === w));
+    if (ours) return { name: ours.name, lng: ours.lng, lat: ours.lat };
+    const p = realIn(w, realNames);
+    if (p && !contentWords(realNames(p).reduce((s, n) => s.replace(bareName(n), " "), w)).length) return { name: p.real.replace(/ \(.*/, ""), lng: p.lng, lat: p.lat };
+    const g = data.named?.();
+    const some = g && !EVERYDAY.test(w) && !talk()?.one(w) ? [g.called(w), g.basedOn(w), sure ? g.partly(w, here) : []].find((xs) => xs.length && xs.every((x) => x.name === xs[0].name)) : undefined;
+    const door = some && (here ? [...some].sort((a, b) => KM(here, [a.lng, a.lat]) - KM(here, [b.lng, b.lat])) : some)[0];
+    const road = g?.street(w) ?? g?.streetLike(w);
+    const spot = road ?? door;
+    if (spot) return { name: spot.name, lng: spot.lng, lat: spot.lat };
+    const item = items.exactly(w, { near: here });
+    if (item) return { name: item.point.name, lng: item.point.lng, lat: item.point.lat, id: item.loc.id };
+    const l = sure ? findCalled(w) : null;
+    return l && isPlaced(l) && !isSpread(l) ? { name: shortName(l.name), lng: l.lng, lat: l.lat, id: l.id } : null;
+  }
+
+  /** A find by its name, or most of it. */
+  const findCalled = (w: string): MapLocation | null => pins.search(w, { limit: 1, minCoverage: 0.95 }).find((h) => h.nameCoverage >= 0.5)?.ref ?? null;
+
+  /** The closest one of a kind to be close to: "hotels near the hospital". */
+  function besideKind(words: string, ctx: GuideContext): Beside | null {
+    const one = talk()?.one(words);
+    const key = one && talk()?.nearest(one, hereOf(ctx) ?? ctx.center, {}, ctx.found);
+    if (!key) return null;
+    const p = key.startsWith("@") ? data.named?.()?.places[Number(key.slice(1))] : (items.byKey(key)?.point ?? byId.get(key));
+    return p && p.lng != null && p.lat != null ? { name: p.name, lng: p.lng, lat: p.lat } : null;
+  }
+
+  /** Shops, bars and other kinds of place, closest to a spot. */
+  const doorsBy = ({ what, nearest }: NearAsk, at: Beside, ctx: GuideContext): Plan | null => {
+    const t = gameNames(what);
+    return talk()?.kind(nearest && !/\b(nearest|closest)\b/.test(t) ? `nearest ${t}` : t, ctx, { beside: at }) ?? null;
+  };
+
+  /** What they asked for, closest to a spot. Null when it's something nobody has charted. */
+  function closeTo(ask: NearAsk, at: Beside, ctx: GuideContext): Plan | null {
+    const shops = doorsBy(ask, at, ctx);
+    if (shops) return shops;
+    const from: [number, number] = [at.lng, at.lat];
+    const t = gameNames(ask.what);
+    const said = scope(t);
+    if (!contentWords(nearestWhat(said.rest(t), [])).filter((w) => !ANYTHING.test(w)).length) {
+      const xs = near(from, 6, new Set(at.id ? [at.id] : []), said.category);
+      if (!xs.length) return null;
+      const p = listPlan(xs, ctx, `${said.category ? kindName(said.category, xs.length) : "secrets"} closest to ${at.name}`, { inOrder: true });
+      const more = said.category || said.anySecret ? "" : fromSets(items.around(from, 2.5), new Set([...xs.map((l) => l.id), at.id ?? ""]), "Also close by");
+      return { ...p, reply: { ...p.reply, text: `${p.reply.text}${more}` } };
+    }
+    const one = nearestWhat(t, []);
+    return contentWords(one).length ? closestCalled(one, from, ctx, at.name) : null;
+  }
+
+  /** "The nearest gun store to Ocean Drive", "bars near the Clevelander", "what's near Lincoln Road?" Null when it isn't about that. */
+  function besidePlan(own: string, ctx: GuideContext): Plan | null {
+    const asWord = oneWord(own);
+    const asks = nearIn(asWord.t).map((x) => ({ ...x, what: asWord.back(x.what), near: asWord.back(x.near) }));
+    // "How do I get the bike by the pier?" is about the bike.
+    if (!asks.length || asks.some((x) => isArea(x.near)) || CODE_Q.test(own) || /^(?:how (?!far|many|close)|why|when|who|did|does|is (?:the|it|this|that|he|she)\b)/.test(own)) return null;
+    let unknown: NearAsk | undefined;
+    let shops: NearAsk | undefined;
+    for (const ask of asks) {
+      const at = besideOf(ask.near, ctx, ask.sure);
+      const plan = closeTo(ask, at ?? NOT_YET, ctx);
+      if (at && plan) return plan;
+      const kind = at || !plan ? null : besideKind(ask.near, ctx);
+      const doors = kind && doorsBy(ask, kind, ctx);
+      if (doors) return doors;
+      if (at && ask.sure && isLost(ask)) return lostPlan(ask, at, ctx);
+      if (at || kind || !plan) continue;
+      const door = !!doorsBy(ask, NOT_YET, ctx);
+      if (ask.sure && looksReal(ask.near, door)) unknown ??= ask;
+      else if (door && (ask.sure || EVERYDAY.test(ask.near))) shops ??= ask;
+    }
+    if (unknown) return { act: { type: "around", ask: unknown }, reply: { text: `Looking for ${titled(unknown.near)}…`, speak: "" } };
+    // "Gas stations near the beach": which one? The closest to where they're looking, then.
+    const here = shops && !pins.search(own, { limit: 1, minCoverage: 0.8 }).some((h) => h.nameCoverage > 0.3) && talk()?.kind(`${gameNames(shops.what)} near me`, ctx, { here: hereOf(ctx) });
+    if (!shops || !here) return null;
+    return ledBy(`I'm not sure where you mean by “${shops.near}”, so this is from where your map is. `, here);
+  }
+
+  /** Two words or more, or a real town, and not a kind of place: "Lincoln Road" is worth a street search, "the beach" isn't. After a `door` one word will do: "bars near Fontainebleau". */
+  const looksReal = (w: string, door = false) => !findCalled(w) && (contentWords(w).length > 1 || !!talk()?.town(w) || (door && /^\w{5,}$/.test(w) && !EVERYDAY.test(w))) && !talk()?.one(w);
+
+  /** "Is there a Walmart near Ocean Drive?" A thing nobody has charted, and not a question about something else. */
+  const isLost = ({ what }: NearAsk) => {
+    const words = contentWords(nearestWhat(gameNames(what), []));
+    return words.length > 0 && words.length < 3 && !/\b(how|why|when|who|which|does|do|did|can|could|should|will)\b/.test(what) && !pins.search(words.join(" "), { limit: 1, minCoverage: 0.9 }).length && !tipIndex.search(words.join(" "), { limit: 1, minCoverage: 0.9 }).length;
+  };
+  function lostPlan({ what }: NearAsk, at: Beside, ctx: GuideContext): Plan {
+    const p = listPlan(near([at.lng, at.lat], 6), ctx, "secrets are close to it", { inOrder: true });
+    return ledBy(`I don't have “${nearestWhat(gameNames(what), [])}” charted near ${at.name}. `, p);
+  }
+
+  /** The answer to an "around", once the street search has found the place. Null: it hasn't. */
+  function nearSpot(ask: NearAsk, at: Beside | null, ctx: GuideContext): Plan {
+    now = ctx;
+    if (at) return closeTo(ask, at, ctx) ?? miss();
+    return { act: { type: "none" }, reply: { text: `I can't find ${titled(ask.near)} on the map, so I can't say what's close to it. Try a street, a hotel or a district nearby.`, chips: ["What's nearby?", "Surprise me"] } };
+  }
+
+  /** The closest Burger Shot, python or stunt jump: one of a chain or a set, by its name. `to`: what it's measured from, if they said. */
+  function closestCalled(what: string, from: [number, number] | undefined, ctx: GuideContext, to?: string): Plan | null {
+    const hit = from ? items.nearest(what, from, ctx.found) : null;
+    // Every Pay 'n' Spray is a set of ours. Three of the seven Lombanks are, and Fleeca Field isn't a Fleeca.
+    const shop = goesBy(what) === "exact" ? null : talk()?.called(`nearest ${what}`, ctx, from);
+    const branches = shop && (shop.act.type === "nameds" ? shop.act.ids.length : (shop.remember?.list?.length ?? 1));
+    const whole = !!hit && !!branches && itemsOf(hit.loc).length >= branches && contentWords(what).every((w) => contentWords(hit.loc.name).includes(w));
+    if (shop && !whole) return shop;
+    const lead = (m: number | undefined) => `The closest ${to ? `to ${to}` : "I have"}${m ? ` is ${formatDistance(m)} away` : ""}: `;
+    if (hit) return itemPlan(hit, ctx, "summary", lead(hit.distanceM));
+    if (!from) return null;
+    // "The nearest python": not one of a set, but there's a find about it.
+    const [find] = pins
+      .search(what, { limit: 8, minCoverage: 0.95, filter: (l) => isPlaced(l) && !isSpread(l) && !l.spoiler })
+      .filter((h) => h.nameCoverage >= 0.5 || goesByIt(h.ref, what))
+      .map((h) => h.ref)
+      .sort((a, b) => KM(from, [a.lng!, a.lat!]) - KM(from, [b.lng!, b.lat!]));
+    return find ? ledBy(lead(KM(from, [find.lng!, find.lat!]) * 1000), pinPlan(find, ctx)) : null;
   }
 
   /** Said when nothing matches. Also used when the street search comes back empty. */
@@ -2073,7 +2269,7 @@ export function createBrain(data: GuideData) {
       .trim();
   }
 
-  return { understand, miss, pinPlan, itemPlan, entryPlan, foundPlan, greet, startChips: START_CHIPS };
+  return { understand, nearSpot, miss, pinPlan, itemPlan, entryPlan, foundPlan, greet, startChips: START_CHIPS };
 }
 
 export type Brain = ReturnType<typeof createBrain>;

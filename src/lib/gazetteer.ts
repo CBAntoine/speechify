@@ -115,6 +115,8 @@ export interface Gazetteer {
   basedOn(text: string): NamedPlace[];
   /** A street of the game by its name, however it's written: "Thompson Ave". The one in `area`, else the busiest. */
   street(text: string, area?: GamePlace | null): GameStreet | null;
+  /** A street of the game by the real road it follows: "Collins Ave". */
+  streetLike(text: string): GameStreet | null;
   /**
    * Places with these words in their name, best first, when that's surely what they mean: "Hoodwinks" is the
    * Hoodwinks Bar, but Key West isn't the Catalan Key West Bridge and Ocala isn't Ocala Court Apartments.
@@ -354,6 +356,8 @@ export function createGazetteer(raw: RawGazetteer, gamePlaces: readonly GamePlac
     if (same) same.push(s);
     else roads.set(k, [s]);
   }
+  /** The same by the real road a street follows: Ocean Drive is Shore Drive here. A street of the game with that name goes first. */
+  const realRoads = new Map(streets.flatMap((s): [string, GameStreet[]][] => (s.road && !roads.has(roadKey(s.road)) ? [[roadKey(s.road), [s]]] : [])).reverse());
 
   const openFirst = (a: NamedPlace, b: NamedPlace) => Number(b.inside) - Number(a.inside) || Number(b.exact) - Number(a.exact) || a.name.localeCompare(b.name);
 
@@ -437,6 +441,8 @@ export function createGazetteer(raw: RawGazetteer, gamePlaces: readonly GamePlac
       return (inArea && same.find((s) => s.areas.some((a) => within(a, inArea)))) || same[0];
     },
 
+    streetLike: (asked) => realRoads.get(roadKey(asked.split(",")[0]))?.[0] ?? null,
+
     search,
 
     isTown: (asked) => towns.has(nameKey(asked)),
@@ -479,8 +485,9 @@ export function createGazetteer(raw: RawGazetteer, gamePlaces: readonly GamePlac
         }
       }
       const written = roadKey(t);
-      const road = [...roads.keys()].filter((k) => new RegExp(`\\b${k}\\b`).test(written)).sort((a, b) => b.length - a.length)[0];
-      const same = road ? roads.get(road)! : [];
+      const longest = (all: Map<string, GameStreet[]>) => [...all.keys()].filter((k) => new RegExp(`\\b${k}\\b`).test(written)).sort((a, b) => b.length - a.length)[0];
+      const road = longest(roads) ?? longest(realRoads);
+      const same = road ? (roads.get(road) ?? realRoads.get(road)!) : [];
       const street = same.find((s) => area && s.areas.some((a) => within(a, area))) ?? same[0];
       const left = road ? without(written, [road]) : t;
       const kind = kindIn(left);

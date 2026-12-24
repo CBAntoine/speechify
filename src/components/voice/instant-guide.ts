@@ -90,13 +90,20 @@ export function bestHearing(alternatives: string[]): string {
 export async function answer(question: string): Promise<Answer> {
   // The shops and buildings load with the panel. On a slow line the guide answers without them.
   await namedSoon(2500);
-  return run(brain.understand(question, context()));
+  return run(await placed(brain.understand(question, context())));
+}
+
+/** "Gas stations near Lincoln Road": the street search says where that is, and then the guide has the answer. */
+async function placed(plan: Plan): Promise<Plan> {
+  if (plan.act.type !== "around") return plan;
+  const spot = await resolveSpot(plan.act.ask.near, undefined, { sure: true });
+  return brain.nearSpot(plan.act.ask, spot.ok ? spot.end : null, context());
 }
 
 /** The answer, when it's shops, buildings or a street the question is after. Null, and nothing moves, when a find or a tip says more. */
 export async function answerNamed(question: string): Promise<{ text: string; places: NamedPlace[] } | null> {
   const g = await namedSoon(4000);
-  const plan = g && brain.understand(question, context());
+  const plan = g && (await placed(brain.understand(question, context())));
   if (!plan || (plan.act.type !== "named" && plan.act.type !== "nameds")) return null;
   const places = plan.act.type === "named" ? [g.places[plan.act.i]] : plan.act.ids.map((i) => g.places[i]);
   return { text: (await run(plan)).text, places };
@@ -125,6 +132,7 @@ async function carryOut({ act, reply }: Plan): Promise<Done> {
   switch (act.type) {
     case "none":
     case "hush":
+    case "around":
       return { reply };
 
     case "pin": {

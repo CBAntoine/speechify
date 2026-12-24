@@ -8,14 +8,15 @@
  * street or landmark (geocoder) → loose pin match.
  */
 import { LOCATIONS, PLACES, REGIONS, isPlaced, locationById, placeByName, regionById, searchLocations } from "./data";
-import { gameNames, normalize, realAddress } from "./find.ts";
+import { gameNames, normalize, plainText, realAddress } from "./find.ts";
 import type { GameStreet, NamedPlace } from "./gazetteer.ts";
 import { directRoute, formatDistance, formatDuration, haversineM, type GeocodeHit, type LngLat, type RouteResult, type TravelMode } from "./geo-utils";
 import { orderStops } from "./hunt.ts";
 import { mapStore, type MapState, type PlaceFocus, type RouteEnd } from "./map-store";
 import { namedFocus, namedSoon, showStreet } from "./named-places";
 import { pinsNear } from "./near";
-import { pickNamed, pickNearest } from "./place-talk.ts";
+import { nearIn } from "./near-ask.ts";
+import { isKind, pickNamed, pickNearest, type Closest } from "./place-talk.ts";
 import { progress } from "./progress";
 import { realByName, realFocus } from "./real-life";
 import { itemFinder, itemKey, itemTitle, itemsOf, spreadKm, type SetItem } from "./set-items.ts";
@@ -218,7 +219,10 @@ function namedSpot(x: NamedPlace | GameStreet): Spot {
   return "count" in x ? { ok: true, kind: "street", street: x, end } : { ok: true, kind: "place", place: namedFocus(x), end };
 }
 
-export async function resolveSpot(raw: string, from?: LngLat): Promise<Spot> {
+const closestSpot = (x: Closest): Spot => ("item" in x ? itemSpot(x.item) : "find" in x ? pinSpot({ ...x.find, lng: x.lng, lat: x.lat }) : namedSpot(x.named));
+
+/** `from`: where "the nearest" is measured from. `sure`: only what goes by that name, not the find with the most words in common. */
+export async function resolveSpot(raw: string, from?: LngLat, opts: { sure?: boolean } = {}): Promise<Spot> {
   const near = () => from ?? whereNow();
   // "Miami" is Vice City on this map. A full address keeps its real names for the geocoder.
   const asked = raw.trim();
@@ -249,8 +253,22 @@ export async function resolveSpot(raw: string, from?: LngLat): Promise<Spot> {
 
   if (/\b(nearest|closest)\b/i.test(q)) {
     const g = await shops();
+    // "The nearest gun store to Ocean Drive" is measured from there. Districts come next: a gas station can be in one.
+    for (const x of nearIn(plainText(asked))) {
+      const what = x.what.replace(/\b(the|nearest|closest)\b/g, " ").trim();
+      const area = gameNames(x.near);
+      if (!x.nearest || !x.sure || exactRegion(area) || placeByName(area) || placeByName(`the ${area}`)) continue;
+      const kind = !!g && isKind(g, what);
+      if (!kind && !setItems.nearest(what, v.center)) continue;
+      const at = await resolveSpot(x.near, from, { sure: true });
+      if (!at.ok) return at;
+      const beside = at.end;
+      const best = kind ? pickNearest(g, `nearest ${what}`, undefined, locationById, progress.get().found, { beside }) : null;
+      const close = best ? null : setItems.nearest(what, [beside.lng, beside.lat]);
+      if (best || close) return best ? closestSpot(best) : itemSpot(close!);
+    }
     const best = g && pickNearest(g, q, near() ?? v.center, locationById, progress.get().found);
-    if (best) return "item" in best ? itemSpot(best.item) : "find" in best ? pinSpot({ ...best.find, lng: best.lng, lat: best.lat }) : namedSpot(best.named);
+    if (best) return closestSpot(best);
     const close = setItems.nearest(q.replace(/\b(the|nearest|closest)\b/gi, " "), near() ?? v.center);
     if (close) return itemSpot(close);
   }
@@ -289,7 +307,7 @@ export async function resolveSpot(raw: string, from?: LngLat): Promise<Spot> {
   }
 
   // A street number that isn't on the map is a miss, not the find with the most words in common.
-  const loose = /^\d+ /.test(asked) ? undefined : searchLocations({ query: q })[0];
+  const loose = opts.sure || /^\d+ /.test(asked) ? undefined : searchLocations({ query: q })[0];
   if (loose) return isPlaced(loose) ? pinSpot(loose) : { ok: false, reason: "unplaced", loc: loose };
   return { ok: false, reason: hit === "unavailable" ? "unavailable" : "not_found", query: q };
 }

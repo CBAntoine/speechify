@@ -36,6 +36,11 @@ function trouble({ act, link, reply, remember }) {
       return act.ids.every((i) => G.places[i]) ? null : "lists a place that isn't there";
     case "named":
       return G.places[act.i] ? null : `opens place ${act.i}`;
+    case "around": {
+      // Once the street search has it, there has to be an answer.
+      const p = brain.nearSpot(act.ask, { name: "Lincoln Road", lng: -80.1386, lat: 25.7906 }, context());
+      return p.act.type === "around" ? "looks it up twice" : trouble(p);
+    }
     default:
       return null;
   }
