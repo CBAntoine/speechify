@@ -1,21 +1,99 @@
 {
-  "updatedAt": "2026-12-23T17:26:00.761Z",
+  "updatedAt": "2026-12-24T10:56:09.081Z",
   "brief": {
-    "date": "2026-12-23",
-    "headline": "2 new stories today",
+    "date": "2026-12-24",
+    "headline": "6 new stories today",
     "bullets": [
       {
-        "text": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
-        "url": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/"
+        "text": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
+        "url": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/"
       },
       {
-        "text": "The most impressive part of GTA 6, according to other game developers",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/the-most-impressive-part-of-gta-6-according-to-other-game-developers-this-will-probably-be-the-last-game-of-its-kind/"
+        "text": "GTA 6's Lucia Actress Stars in New Travis Scott Music Video",
+        "url": "https://www.pushsquare.com/news/2026/12/gta-6s-lucia-actress-stars-in-new-travis-scott-music-video"
+      },
+      {
+        "text": "5 Ways GTA 6 Out-Horizons Forza (and One Important Way it Doesn’t)",
+        "url": "https://www.ign.com/articles/5-ways-gta-6-out-horizons-forza-and-one-important-way-it-doesnt"
+      },
+      {
+        "text": "Lucia Actor Manni Perez Kicks Ass While Bringing Her GTA 6 Character To Life In New Travis Scott Video",
+        "url": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035"
+      },
+      {
+        "text": "Lucia Actress Manni L. Perez Reprises GTA 6 Role in Newly Released Travis Scott Music Video",
+        "url": "https://www.ign.com/articles/lucia-actress-manni-l-perez-reprises-gta-6-role-in-newly-released-travis-scott-music-video"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "91fe59d1d1c3efaa",
+      "title": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
+      "url": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-24T01:00:17.000Z",
+      "summary": "Volvy's Adventure: Reslimed started as a Devolver Digital joke tweet that went head to head with Grand Theft Auto 6's historic release date.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ba03d2ed063826ee",
+      "title": "GTA 6's Lucia Actress Stars in New Travis Scott Music Video",
+      "url": "https://www.pushsquare.com/news/2026/12/gta-6s-lucia-actress-stars-in-new-travis-scott-music-video",
+      "source": "Push Square",
+      "publishedAt": "2026-12-24T00:30:00.000Z",
+      "summary": "Burn this shhh down. It was pretty much expected after photos of Manni L.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d00f6d1766da07be",
+      "title": "5 Ways GTA 6 Out-Horizons Forza (and One Important Way it Doesn’t)",
+      "url": "https://www.ign.com/articles/5-ways-gta-6-out-horizons-forza-and-one-important-way-it-doesnt",
+      "source": "IGN",
+      "publishedAt": "2026-12-23T22:49:53.000Z",
+      "summary": "How GTA 6 puts the auto in Grand Theft Auto better than any other game in the series.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "20078b99e2b4bd41",
+      "title": "Lucia Actor Manni Perez Kicks Ass While Bringing Her GTA 6 Character To Life In New Travis Scott Video",
+      "url": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-23T21:50:23.000Z",
+      "summary": "Turns out the real Lucia is just as cool and awesome as the one you hung out with in Vice City",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ddf17f4a47e55018",
+      "title": "Lucia Actress Manni L. Perez Reprises GTA 6 Role in Newly Released Travis Scott Music Video",
+      "url": "https://www.ign.com/articles/lucia-actress-manni-l-perez-reprises-gta-6-role-in-newly-released-travis-scott-music-video",
+      "source": "IGN",
+      "publishedAt": "2026-12-23T20:40:43.000Z",
+      "summary": "Lucia actress Manni L.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "19ed54869a6800e0",
+      "title": "Game devs can't get over the NPCs in GTA 6: \"Like actual people you meet on the streets of a city\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/game-devs-cant-get-over-the-npcs-in-gta-6-these-feel-like-actual-people-you-meet-on-the-streets-of-a-city-and-thats-remarkable/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-23T20:00:00.000Z",
+      "summary": "Random people in Grand Theft Auto 6 are better than some side characters",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "f0d2926b19b11a96",
       "title": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
