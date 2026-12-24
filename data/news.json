@@ -1,33 +1,59 @@
 {
-  "updatedAt": "2026-12-24T10:56:09.081Z",
+  "updatedAt": "2026-12-24T17:20:06.507Z",
   "brief": {
     "date": "2026-12-24",
-    "headline": "6 new stories today",
+    "headline": "2 new guides and 1 story today",
     "bullets": [
       {
-        "text": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
-        "url": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/"
+        "text": "How To Register Advanced Tracker Cars in GTA 6—Keep Stolen Cars & Remove All Trackers",
+        "url": "https://insider-gaming.com/register-advanced-tracker-cars-gta-6/"
       },
       {
-        "text": "GTA 6's Lucia Actress Stars in New Travis Scott Music Video",
-        "url": "https://www.pushsquare.com/news/2026/12/gta-6s-lucia-actress-stars-in-new-travis-scott-music-video"
+        "text": "All GTA 6 Permanent Stat Boosts For Health, Focus & Stamina—Every Location",
+        "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/"
       },
       {
-        "text": "5 Ways GTA 6 Out-Horizons Forza (and One Important Way it Doesn’t)",
-        "url": "https://www.ign.com/articles/5-ways-gta-6-out-horizons-forza-and-one-important-way-it-doesnt"
-      },
-      {
-        "text": "Lucia Actor Manni Perez Kicks Ass While Bringing Her GTA 6 Character To Life In New Travis Scott Video",
-        "url": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035"
-      },
-      {
-        "text": "Lucia Actress Manni L. Perez Reprises GTA 6 Role in Newly Released Travis Scott Music Video",
-        "url": "https://www.ign.com/articles/lucia-actress-manni-l-perez-reprises-gta-6-role-in-newly-released-travis-scott-music-video"
+        "text": "All the GTA 6 Christmas easter eggs to enjoy this holiday",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-christmas/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "753f44b83b5bb332",
+      "title": "How To Register Advanced Tracker Cars in GTA 6—Keep Stolen Cars & Remove All Trackers",
+      "url": "https://insider-gaming.com/register-advanced-tracker-cars-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-24T15:10:29.000Z",
+      "summary": "If you want to keep and register the game's best cars, there are tips to do this and remove the Advanced Trackers.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "09a955c2fbaf68d9",
+      "title": "All GTA 6 Permanent Stat Boosts For Health, Focus & Stamina—Every Location",
+      "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-24T14:39:46.000Z",
+      "summary": "You can permanently boost the stats of Jason and Lucia in GTA 6 with some secret missions and methods, let's show you them.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "457c1cdc0f87aa77",
+      "title": "All the GTA 6 Christmas easter eggs to enjoy this holiday",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-christmas/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-24T12:05:38.000Z",
+      "summary": "There are a few GTA 6 holiday secrets hidden around Leonida, so here's where to find them all",
+      "tags": [
+        "easter-egg",
+        "secrets"
+      ]
+    },
     {
       "id": "91fe59d1d1c3efaa",
       "title": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
@@ -2207,28 +2233,6 @@
       "source": "IGN",
       "publishedAt": "2026-12-11T01:24:42.000Z",
       "summary": "Perez stars in GTA 6 as co-leading character Lucia Caminos.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "63c1647f4cd2301c",
-      "title": "The Weeknd Opens The Game Awards 2026 With Spoilery GTA 6 Performance",
-      "url": "https://www.ign.com/articles/the-weeknd-opens-the-game-awards-2026-with-spoilery-gta-6-performance",
-      "source": "IGN",
-      "publishedAt": "2026-12-11T01:16:34.000Z",
-      "summary": "Pop and R&B star The Weeknd opened up The Game Awards 2026 with a GTA 6 performance that also happened to feature some very spoilery moments from late in the…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d63953e6503fe9c4",
-      "title": "The Game Awards 2026 Kicked Off With A GTA 6 Spoiler, Which Should Be Illegal",
-      "url": "https://www.gamespot.com/articles/the-game-awards-2026-kicked-off-with-a-gta-6-spoiler-and-i-demand-an-explanation/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-11T01:14:24.000Z",
-      "summary": "The Game Awards 2026 has begun, and though it'll be full of award winners and big announcements all night, for some reason, it opened with a GTA 6 spoiler.",
       "tags": [
         "news"
       ]
