@@ -1,25 +1,28 @@
 {
-  "updatedAt": "2026-12-24T17:20:06.507Z",
+  "updatedAt": "2026-12-25T11:06:38.365Z",
   "brief": {
-    "date": "2026-12-24",
-    "headline": "2 new guides and 1 story today",
+    "date": "2026-12-25",
+    "headline": "1 new story today",
     "bullets": [
       {
-        "text": "How To Register Advanced Tracker Cars in GTA 6—Keep Stolen Cars & Remove All Trackers",
-        "url": "https://insider-gaming.com/register-advanced-tracker-cars-gta-6/"
-      },
-      {
-        "text": "All GTA 6 Permanent Stat Boosts For Health, Focus & Stamina—Every Location",
-        "url": "https://insider-gaming.com/gta-6-permanent-stat-boost/"
-      },
-      {
-        "text": "All the GTA 6 Christmas easter eggs to enjoy this holiday",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-christmas/"
+        "text": "Of all the GTA 6 details, throwing dog poop at NPCs is one Rockstar boss Rob Nelson's favorites",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/despite-all-of-gta-6s-details-throwing-dog-poop-at-npcs-is-one-rockstar-boss-rob-nelsons-favorites/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "202b2c5dc6e73ad9",
+      "title": "Of all the GTA 6 details, throwing dog poop at NPCs is one Rockstar boss Rob Nelson's favorites",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/despite-all-of-gta-6s-details-throwing-dog-poop-at-npcs-is-one-rockstar-boss-rob-nelsons-favorites/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-24T19:00:00.000Z",
+      "summary": "\"You can do this thing with dog s***\"",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "753f44b83b5bb332",
       "title": "How To Register Advanced Tracker Cars in GTA 6—Keep Stolen Cars & Remove All Trackers",
@@ -2222,17 +2225,6 @@
       "source": "PC Gamer",
       "publishedAt": "2026-12-11T01:26:06.000Z",
       "summary": "That's the first big award for Grand Theft Auto 6 of what will probably be many.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "3212c03da58ca601",
-      "title": "Manni L. Perez Wins Best Performance for GTA 6’s Lucia at The Game Awards",
-      "url": "https://www.ign.com/articles/manni-l-perez-wins-best-performance-for-gta-6s-lucia-at-the-game-awards",
-      "source": "IGN",
-      "publishedAt": "2026-12-11T01:24:42.000Z",
-      "summary": "Perez stars in GTA 6 as co-leading character Lucia Caminos.",
       "tags": [
         "news"
       ]
