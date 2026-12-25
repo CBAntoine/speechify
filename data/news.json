@@ -1,17 +1,44 @@
 {
-  "updatedAt": "2026-12-25T11:06:38.365Z",
+  "updatedAt": "2026-12-25T17:16:14.252Z",
   "brief": {
     "date": "2026-12-25",
-    "headline": "1 new story today",
+    "headline": "2 new guides today",
     "bullets": [
       {
-        "text": "Of all the GTA 6 details, throwing dog poop at NPCs is one Rockstar boss Rob Nelson's favorites",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/despite-all-of-gta-6s-details-throwing-dog-poop-at-npcs-is-one-rockstar-boss-rob-nelsons-favorites/"
+        "text": "Can Jason & Lucia Cheat On Each Other in GTA 6?",
+        "url": "https://insider-gaming.com/jason-lucia-cheat-gta-6/"
+      },
+      {
+        "text": "Here's the best way to play through every chapter in GTA 6",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-all-chapters-guide/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "f1b74f7d8e918802",
+      "title": "Can Jason & Lucia Cheat On Each Other in GTA 6?",
+      "url": "https://insider-gaming.com/jason-lucia-cheat-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-25T16:00:00.000Z",
+      "summary": "This guide explains all about whether Jason or Lucia can cheat on each other, commit adultery, or harm their relationship in GTA 6.",
+      "tags": [
+        "guide",
+        "secrets"
+      ]
+    },
+    {
+      "id": "00bec3e603caafc2",
+      "title": "Here's the best way to play through every chapter in GTA 6",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-all-chapters-guide/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-25T14:00:00.000Z",
+      "summary": "GTA 6 is an absolutely colossal game that can be played in lots of different ways",
+      "tags": [
+        "guide"
+      ]
+    },
     {
       "id": "202b2c5dc6e73ad9",
       "title": "Of all the GTA 6 details, throwing dog poop at NPCs is one Rockstar boss Rob Nelson's favorites",
@@ -2203,28 +2230,6 @@
       "source": "GamesRadar+",
       "publishedAt": "2026-12-11T01:40:25.000Z",
       "summary": "\"Not just systems, not just AI, but people\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "32955a3f6e6da2dd",
-      "title": "GTA 6 Star Takes Shot At AI During The Game Awards Acceptance Speech",
-      "url": "https://www.gamespot.com/articles/gta-6-star-takes-shot-at-ai-during-game-awards-acceptance-speech/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-11T01:39:13.000Z",
-      "summary": "The Game Awards are fully underway in a night that promises plenty of shocks, surprise reveals, and close-up shots of Hideo Kojima.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "610c9126d1c615cf",
-      "title": "Lucia actor Manni L Perez wins Best Performance at The Game Awards, says GTA 6 is a testament to the work of 'actual artists, real people, real creatives'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/lucia-actor-manni-l-perez-wins-best-performance-at-the-game-awards-says-gta-6-is-a-testament-to-the-work-of-actual-artists-real-people-real-creatives/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-11T01:26:06.000Z",
-      "summary": "That's the first big award for Grand Theft Auto 6 of what will probably be many.",
       "tags": [
         "news"
       ]
