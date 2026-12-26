@@ -1,21 +1,28 @@
 {
-  "updatedAt": "2026-12-25T17:16:14.252Z",
+  "updatedAt": "2026-12-26T10:37:46.610Z",
   "brief": {
-    "date": "2026-12-25",
-    "headline": "2 new guides today",
+    "date": "2026-12-26",
+    "headline": "1 new story today",
     "bullets": [
       {
-        "text": "Can Jason & Lucia Cheat On Each Other in GTA 6?",
-        "url": "https://insider-gaming.com/jason-lucia-cheat-gta-6/"
-      },
-      {
-        "text": "Here's the best way to play through every chapter in GTA 6",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-all-chapters-guide/"
+        "text": "All GTA 6 Chapters Ranked From Worst To Best",
+        "url": "https://insider-gaming.com/gta-6-chapters-ranked/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "42847d98e7c14611",
+      "title": "All GTA 6 Chapters Ranked From Worst To Best",
+      "url": "https://insider-gaming.com/gta-6-chapters-ranked/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-25T20:00:00.000Z",
+      "summary": "GTA 6 has five full, meaty chapters of incredible content, but in our ranking, only one can be the best of the best.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "f1b74f7d8e918802",
       "title": "Can Jason & Lucia Cheat On Each Other in GTA 6?",
@@ -2219,17 +2226,6 @@
       "source": "VGC",
       "publishedAt": "2026-12-11T04:11:14.000Z",
       "summary": "Here's everyone who took home a prize at The Game Awards",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "28e19b8b29879215",
-      "title": "GTA 6 Lucia actor uses her Game Awards speech to champion humans, not AI",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-lucia-actor-uses-her-game-awards-speech-to-champion-humans-not-ai-what-happens-when-actual-artists-real-people-real-creatives-come-together/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T01:40:25.000Z",
-      "summary": "\"Not just systems, not just AI, but people\"",
       "tags": [
         "news"
       ]
