@@ -1,17 +1,43 @@
 {
-  "updatedAt": "2026-12-26T10:37:46.610Z",
+  "updatedAt": "2026-12-26T16:29:20.116Z",
   "brief": {
     "date": "2026-12-26",
-    "headline": "1 new story today",
+    "headline": "2 new stories today",
     "bullets": [
       {
-        "text": "All GTA 6 Chapters Ranked From Worst To Best",
-        "url": "https://insider-gaming.com/gta-6-chapters-ranked/"
+        "text": "The best secrets in GTA 6 that Rockstar don't tell you about",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-secrets/"
+      },
+      {
+        "text": "Rockstar Games raises hopes for GTA 6 Online's RP servers after trademarking \"SixM\"",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-games-and-take-two-raise-hopes-for-gta-6-onlines-roleplay-servers-after-trademarking-sixm/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "abc5a8f0e6ee2063",
+      "title": "The best secrets in GTA 6 that Rockstar don't tell you about",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-secrets/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-26T14:00:00.000Z",
+      "summary": "The best hidden missions and secrets in Leonida are all laid out here",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "2703b5ba1b2f9d86",
+      "title": "Rockstar Games raises hopes for GTA 6 Online's RP servers after trademarking \"SixM\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-games-and-take-two-raise-hopes-for-gta-6-onlines-roleplay-servers-after-trademarking-sixm/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-26T13:50:19.000Z",
+      "summary": "Potentially a follow-up to GTA Online's FiveM",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "42847d98e7c14611",
       "title": "All GTA 6 Chapters Ranked From Worst To Best",
@@ -2204,28 +2230,6 @@
       "source": "GamesRadar+",
       "publishedAt": "2026-12-11T04:56:16.000Z",
       "summary": "Rockstar all but sweeped the evening",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ea8216f6d0b0c5fd",
-      "title": "Grand Theft Auto 6 dominates The Game Awards 2026",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto-6-dominates-the-game-awards-2026/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-11T04:34:23.000Z",
-      "summary": "Here's the full list of winners.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "439dc281e7283565",
-      "title": "The Game Awards 2026: Complete list of winners as GTA 6 wins Game of the Year and 7 more awards",
-      "url": "https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/",
-      "source": "VGC",
-      "publishedAt": "2026-12-11T04:11:14.000Z",
-      "summary": "Here's everyone who took home a prize at The Game Awards",
       "tags": [
         "news"
       ]
