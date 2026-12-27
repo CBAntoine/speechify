@@ -1,33 +1,43 @@
 {
-  "updatedAt": "2026-12-27T10:44:11.145Z",
+  "updatedAt": "2026-12-27T14:50:09.995Z",
   "brief": {
     "date": "2026-12-27",
-    "headline": "6 new guides and 2 stories today",
+    "headline": "2 new stories today",
     "bullets": [
       {
-        "text": "Every Easter Egg In GTA 6—Locations & How To Find Them",
-        "url": "https://insider-gaming.com/every-easter-egg-gta-6-locations/"
+        "text": "GTA 6 Update Has Secretly Fixed Vignette Effect, Dataminer Claims",
+        "url": "https://insider-gaming.com/gta-6-vignette-effect-update-dataminer/"
       },
       {
-        "text": "All Bulletproof Car Locations In GTA 6 & Where To Find Them",
-        "url": "https://insider-gaming.com/bulletproof-car-locations-gta-6/"
-      },
-      {
-        "text": "Every Snapmatic Animal Location In GTA 6—Hunting Legendary Animals",
-        "url": "https://insider-gaming.com/every-snapmatic-animal-location-gta-6-hunting-legendary-animals/"
-      },
-      {
-        "text": "GTA 6 100% Completion Walkthrough—A Long Road Trophy & Achievement Guide",
-        "url": "https://insider-gaming.com/gta-6-100-completion-a-long-road-trophy/"
-      },
-      {
-        "text": "All Illegal Operations Locations & Key Valuables In GTA 6",
-        "url": "https://insider-gaming.com/all-illegal-operations-locations-key-valuables-in-gta-6/"
+        "text": "The best games like GTA 6 that you can play right now",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/games-like-gta-6/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "a7152a342bb8b660",
+      "title": "The best games like GTA 6 that you can play right now",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/games-like-gta-6/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-27T14:00:00.000Z",
+      "summary": "Here are the 10 best games like GTA 6 to play right now if you are waiting for Rockstar's latest title to head to PC, or you're looking for something new",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "fa5688da36557920",
+      "title": "GTA 6 Update Has Secretly Fixed Vignette Effect, Dataminer Claims",
+      "url": "https://insider-gaming.com/gta-6-vignette-effect-update-dataminer/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-27T13:39:28.000Z",
+      "summary": "Grand Theft Auto 6's next update might enable a hidden setting that players will be very grateful for, according to a dataminer.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "e165c87a965359e9",
       "title": "All Bulletproof Car Locations In GTA 6 & Where To Find Them",
@@ -2224,28 +2234,6 @@
       "summary": "Fellas, is it gay to have sex with your big-bootied Latina girlfriend on a daily basis?",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "2e9092555717130c",
-      "title": "After rejecting Rockstar, a GTA 6 radio host took the role once he could block bands he didn’t like",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/after-turning-down-rockstar-one-gta-6-radio-host-took-the-role-once-he-could-block-bands-he-didnt-like-i-would-never-pick-that-song-i-hate-this-f-king-band/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T17:34:08.000Z",
-      "summary": "Slayer's guitarist knows what he enjoys",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "c1aef9e7879ebbe6",
-      "title": "Actually, GTA 6 did beat Clair Obscur: Expedition 33's Game Awards record, just not in 1 night",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/actually-gta-6-did-beat-clair-obscur-expedition-33s-game-awards-record-it-just-didnt-do-it-all-in-1-night/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T16:38:31.000Z",
-      "summary": "Rockstar had two statues going in",
-      "tags": [
-        "business"
       ]
     }
   ]
