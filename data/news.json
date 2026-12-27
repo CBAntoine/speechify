@@ -1,21 +1,123 @@
 {
-  "updatedAt": "2026-12-26T16:29:20.116Z",
+  "updatedAt": "2026-12-27T10:44:11.145Z",
   "brief": {
-    "date": "2026-12-26",
-    "headline": "2 new stories today",
+    "date": "2026-12-27",
+    "headline": "6 new guides and 2 stories today",
     "bullets": [
       {
-        "text": "The best secrets in GTA 6 that Rockstar don't tell you about",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-secrets/"
+        "text": "Every Easter Egg In GTA 6—Locations & How To Find Them",
+        "url": "https://insider-gaming.com/every-easter-egg-gta-6-locations/"
       },
       {
-        "text": "Rockstar Games raises hopes for GTA 6 Online's RP servers after trademarking \"SixM\"",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-games-and-take-two-raise-hopes-for-gta-6-onlines-roleplay-servers-after-trademarking-sixm/"
+        "text": "All Bulletproof Car Locations In GTA 6 & Where To Find Them",
+        "url": "https://insider-gaming.com/bulletproof-car-locations-gta-6/"
+      },
+      {
+        "text": "Every Snapmatic Animal Location In GTA 6—Hunting Legendary Animals",
+        "url": "https://insider-gaming.com/every-snapmatic-animal-location-gta-6-hunting-legendary-animals/"
+      },
+      {
+        "text": "GTA 6 100% Completion Walkthrough—A Long Road Trophy & Achievement Guide",
+        "url": "https://insider-gaming.com/gta-6-100-completion-a-long-road-trophy/"
+      },
+      {
+        "text": "All Illegal Operations Locations & Key Valuables In GTA 6",
+        "url": "https://insider-gaming.com/all-illegal-operations-locations-key-valuables-in-gta-6/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "e165c87a965359e9",
+      "title": "All Bulletproof Car Locations In GTA 6 & Where To Find Them",
+      "url": "https://insider-gaming.com/bulletproof-car-locations-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:32:42.000Z",
+      "summary": "Here's where to find every registerable bulletproof car in Grand Theft Auto 6, as well as how to ensure they stay bulletproof.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "4f800286e89b033c",
+      "title": "Every Snapmatic Animal Location In GTA 6—Hunting Legendary Animals",
+      "url": "https://insider-gaming.com/every-snapmatic-animal-location-gta-6-hunting-legendary-animals/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:31:18.000Z",
+      "summary": "Here's where to find all of the Legendary Snapmatic Animals in Grand Theft Auto 6, with each one netting you a hefty reward fee.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "c28006b7ec172303",
+      "title": "GTA 6 100% Completion Walkthrough—A Long Road Trophy & Achievement Guide",
+      "url": "https://insider-gaming.com/gta-6-100-completion-a-long-road-trophy/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:29:48.000Z",
+      "summary": "Here's everything you need to do to achieve 100% completion in Grand Theft Auto 6, earning you the \"A Long Road\" trophy.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "022a8b1a829b603f",
+      "title": "Every Easter Egg In GTA 6—Locations & How To Find Them",
+      "url": "https://insider-gaming.com/every-easter-egg-gta-6-locations/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:28:39.000Z",
+      "summary": "Here's every Easter Egg that we've discovered so far in Grand Theft Auto 6, with more to follow as we find even more.",
+      "tags": [
+        "guide",
+        "easter-egg",
+        "secrets"
+      ]
+    },
+    {
+      "id": "a5116e63f1df75bc",
+      "title": "All Illegal Operations Locations & Key Valuables In GTA 6",
+      "url": "https://insider-gaming.com/all-illegal-operations-locations-key-valuables-in-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:25:54.000Z",
+      "summary": "Here's where to find every Illegal Operation in Grand Theft Auto 6, including all necessary Key Valuables to 100% each one.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "d3b25bca8564564a",
+      "title": "Every Chapter & Story Mission In GTA 6—Game Length, Explained",
+      "url": "https://insider-gaming.com/every-chapter-story-mission-in-gta-6-game-length-explained/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:24:00.000Z",
+      "summary": "Here's the full rundown of Grand Theft Auto 6's campaign, including every chapter and main story mission in the game.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "f8cecd55d6c7f11c",
+      "title": "Top 10 Fastest Motorcycles In GTA 6—All Locations & How To Get Them",
+      "url": "https://insider-gaming.com/top-10-fastest-motorcycles-gta-6-all-locations/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-26T20:21:22.000Z",
+      "summary": "Here's the top 10 fastest motorcycles in Grand Theft Auto 6, as well as where you can find each one scattered across Leonida.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "06477bfed993e4a1",
+      "title": "Why GTA 6 is the ultimate argument against AI, according to devs: \"Can only be made by humans\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/why-gta-6-is-the-ultimate-argument-against-ai-according-to-devs-a-game-like-this-can-only-be-made-by-humans/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-26T17:00:00.000Z",
+      "summary": "Game developers examine the long-term impact of Grand Theft Auto 6 on games",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "abc5a8f0e6ee2063",
       "title": "The best secrets in GTA 6 that Rockstar don't tell you about",
@@ -2144,94 +2246,6 @@
       "summary": "Rockstar had two statues going in",
       "tags": [
         "business"
-      ]
-    },
-    {
-      "id": "c0c434cbdfbe5a89",
-      "title": "With the results in, GTA 6 is the big winner of this year's The Game Awards, and it's technically the show's biggest winner yet",
-      "url": "https://www.eurogamer.net/the-game-awards-2026-gta-6-award-winners",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-11T15:09:20.000Z",
-      "summary": "More specifically, Rockstar's billion dollar crime caper secured the top spot across eight categories: GTA 6 won Game of the Year, Best Game Direction, Best…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "4b497874018d7bff",
-      "title": "The Witcher 4’s Game Director on a GTA 5 to GTA 6-Style Generation Leap: ‘For Sure the Scale, the Fidelity’",
-      "url": "https://www.ign.com/articles/the-witcher-4s-game-director-on-a-gta-5-to-gta-6-style-generation-leap-for-sure-the-scale-the-fidelity",
-      "source": "IGN",
-      "publishedAt": "2026-12-11T14:30:00.000Z",
-      "summary": "The Witcher 4's game director discusses the GTA 5 to GTA 6-like generational leap between Wild Hunt and Ciri's upcoming adventure.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "9c00cd1921a27c4b",
-      "title": "GTA 6 Is Now The Biggest Winner In TGA History, But With A Big Asterisk",
-      "url": "https://www.gamespot.com/articles/gta-6-is-now-the-biggest-winner-in-tga-history-but-with-a-big-asterisk/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-11T14:13:12.000Z",
-      "summary": "Rockstar's GTA 6 won eight total awards at The Game Awards , including overall Game of the Year.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d220ff1922272b31",
-      "title": "Everything looks like GTA VI now",
-      "url": "https://www.theverge.com/entertainment/1054067/gta-6-real-world",
-      "source": "The Verge",
-      "publishedAt": "2026-12-11T14:00:00.000Z",
-      "summary": "Play too much Grand Theft Auto VI and you might experience some strange symptoms.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "521126e58a190eb1",
-      "title": "How to sell and register cars with advanced trackers in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-remove-advanced-tracker/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T11:53:29.000Z",
-      "summary": "Advanced tracker cars in GTA 6 are a pain to deal with, and the ability to register them isn't available until late in the game",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "d476880dd1dd488a",
-      "title": "GTA 6 fans furious as The Game Awards casually spoil one of Rockstar's final missions with 0 warning",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-fans-furious-as-the-game-awards-casually-spoil-one-of-rockstars-final-missions-with-no-warning-i-genuinely-cant-believe-they-did-that/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T11:38:35.000Z",
-      "summary": "\"Who greenlit this?\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "228548d82558bfaa",
-      "title": "How to get the Devil's Rope Gauntlet in GTA 6",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-devils-rope-gauntlet/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-11T06:04:45.000Z",
-      "summary": "A bulletproof standout based on the Bravado Gauntlet Hellfire.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "192bb36663f51268",
-      "title": "GTA 6 boss says players still want \"single-player experiences of all shapes and sizes\"",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-boss-says-players-still-want-single-player-experiences-of-all-shapes-and-sizes-as-rockstar-steamrolls-the-game-awards-and-bags-goty/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T04:56:16.000Z",
-      "summary": "Rockstar all but sweeped the evening",
-      "tags": [
-        "news"
       ]
     }
   ]
