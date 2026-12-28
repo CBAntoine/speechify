@@ -1,33 +1,110 @@
 {
-  "updatedAt": "2026-12-28T12:29:07.972Z",
+  "updatedAt": "2026-12-28T20:53:05.587Z",
   "brief": {
     "date": "2026-12-28",
-    "headline": "1 new guide and 4 stories today",
+    "headline": "1 new guide and 6 stories today",
     "bullets": [
       {
-        "text": "Should You Eat Mutated Strawberry in GTA 6? Both Answers & Solution, Explained",
-        "url": "https://insider-gaming.com/mutated-strawberry-gta-6/"
+        "text": "How to hunt animals in GTA 6",
+        "url": "https://www.polygon.com/gta-6-hunting-unlock-sell-how-to/"
       },
       {
-        "text": "Emergency Doctors Say They Want Violent Hospital Missions Removed From GTA 6 in Letter to Rockstar",
-        "url": "https://www.ign.com/articles/emergency-doctors-say-they-want-violent-hospital-missions-removed-from-gta-6-in-letter-to-rockstar"
+        "text": "GTA 6 Actor Calls Gaming 'Wasted Time' and Has No Plans to Play Rockstar's Latest Title Himself",
+        "url": "https://www.ign.com/articles/gta-6-actor-calls-gaming-wasted-time-and-has-no-plans-to-play-rockstars-latest-title-himself"
       },
       {
-        "text": "Cal Hampton Actor Bobby Moynihan Was Told To Delete Mocap Selfie By Rockstar: ‘I Took One Picture, One Time’",
-        "url": "https://kotaku.com/cal-hampton-actor-bobby-moynihan-was-told-to-delete-mocap-selfie-by-rockstar-i-took-one-picture-one-time-2001013949"
+        "text": "Rockstar devs didn't want GTA 6's postgame to feel like GTA 4's \"purgatory\"",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-devs-didnt-want-gta-6s-postgame-to-feel-like-gta-4s-purgatory-because-that-didnt-make-sense-for-jason-and-lucia/"
       },
       {
-        "text": "YouTuber Plays GTA 6 Off Of A Clearblue Pregnancy Test: ‘I Don’t Think My Dad Knows I Do This’",
-        "url": "https://kotaku.com/youtuber-plays-gta-6-off-of-a-clearblue-pregnancy-test-i-dont-think-my-dad-knows-i-do-this-2001013952"
+        "text": "One of GTA 6's Best Missions Is Getting Officially Getting Backlash From Doctors IRL",
+        "url": "https://www.polygon.com/gta-6-hospital-violence-acep-letter/"
       },
       {
-        "text": "A24’s R-Rated Florida Crime Thriller Is Basically GTA 6, and It’s Free to Stream",
-        "url": "https://www.polygon.com/spring-breakers-gta-6-a24-free-pluto-tv/"
+        "text": "All Safehouses & Places To Sleep in GTA 6",
+        "url": "https://insider-gaming.com/safehouses-gta-6/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "5938d42d147fa47c",
+      "title": "One of GTA 6's Best Missions Is Getting Officially Getting Backlash From Doctors IRL",
+      "url": "https://www.polygon.com/gta-6-hospital-violence-acep-letter/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-28T20:17:52.000Z",
+      "summary": "The American College of Emergency Physicians is urging Rockstar to make GTA 6 hospitals safe zones and support health care workers.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "488957c83bab4591",
+      "title": "All Safehouses & Places To Sleep in GTA 6",
+      "url": "https://insider-gaming.com/safehouses-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-28T20:00:00.000Z",
+      "summary": "There's a lot to do in GTA 6, and Jason and Lucia need rest.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "910058d83eb828ee",
+      "title": "How to hunt animals in GTA 6",
+      "url": "https://www.polygon.com/gta-6-hunting-unlock-sell-how-to/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-28T19:46:49.000Z",
+      "summary": "Here's how to unlock hunting in GTA 6, how hunting works, and how to sell animals you have hunted to earn money.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "8260670895781665",
+      "title": "GTA 6 Actor Calls Gaming 'Wasted Time' and Has No Plans to Play Rockstar's Latest Title Himself",
+      "url": "https://www.ign.com/articles/gta-6-actor-calls-gaming-wasted-time-and-has-no-plans-to-play-rockstars-latest-title-himself",
+      "source": "IGN",
+      "publishedAt": "2026-12-28T18:14:43.000Z",
+      "summary": "GTA 6 actor Michael Jai White has ruffled some feathers after saying he feels gaming is \"wasted time.\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "08f533aa1e5424d9",
+      "title": "Rockstar devs didn't want GTA 6's postgame to feel like GTA 4's \"purgatory\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-devs-didnt-want-gta-6s-postgame-to-feel-like-gta-4s-purgatory-because-that-didnt-make-sense-for-jason-and-lucia/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-28T17:24:38.000Z",
+      "summary": "\"Why would they still be criminals?\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "4ffe5e82b8dda869",
+      "title": "GTA 6's Chapter 4 Comes With A Ragebaiting Catch",
+      "url": "https://www.polygon.com/gta-6-chapter-4-3-hotel-y-fast-travel-tablet-hideout/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-28T16:47:28.000Z",
+      "summary": "A critical PSA for anyone leaving chapter 3 in GTA 6 that's useful to know even if you're already in the middle of chapter 4",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "7481fcba02dbbef1",
+      "title": "Grand Theft Auto 6 Actor Says He’s Not Gonna Play It: ‘To Me, That’s The Definition Of Wasted Time’",
+      "url": "https://kotaku.com/grand-theft-auto-6-gta6-kordell-voice-actor-michael-jai-white-2001014165",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-28T15:30:42.000Z",
+      "summary": "Michael Jai White plays Kordell, one of the antagonists of the game’s fourth chapter",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "ffff5c644adcaed6",
       "title": "Should You Eat Mutated Strawberry in GTA 6? Both Answers & Solution, Explained",
@@ -2169,83 +2246,6 @@
       "summary": "One of GTA 6's greatest side quests is manifested because it puts Lucia in the driver's seat.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "40ded697e0747cf3",
-      "title": "Red Dead Redemption 2 taught Rockstar to be \"really clear\" in GTA 6",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/red-dead-redemption-2s-overproduced-random-encounters-taught-rockstar-that-everything-has-to-rise-to-a-certain-level-in-gta-6/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-13T12:14:40.000Z",
-      "summary": "\"At that level of fidelity, it was jarring.\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "1061a89996e11313",
-      "title": "GTA 6’s Boat Chases Do Not Need to Be So Annoying",
-      "url": "https://www.polygon.com/gta-6-boat-chases/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-12T22:00:17.000Z",
-      "summary": "The thrilling boat chases in Rockstar's latest lose just a bit of their shine thanks to some button-mapping shenanigans",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "610afcac37dd8cfe",
-      "title": "How to Catch the Candy Fish in GTA 6—Candy Cane Lure & Fishing Spot Locations",
-      "url": "https://insider-gaming.com/candy-fish-candy-cane-lure-gta-6/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-12T15:39:51.000Z",
-      "summary": "Here's a guide explaining how to find the Candy Cane Lure and catch the one of the rare Candy fishes in GTA 6.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "0734c051b0529a2c",
-      "title": "GTA 6 Is Nothing Like GTA 5 – and I Love It for That",
-      "url": "https://www.ign.com/articles/gta-6-is-nothing-like-gta-5-and-i-love-it-for-that",
-      "source": "IGN",
-      "publishedAt": "2026-12-12T14:30:00.000Z",
-      "summary": "GTA 6 feels nothing like GTA 5, and that's just one of the reasons why we love it.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "a9925c7408b88b94",
-      "title": "GTA 6 left Rob Nelson \"frustrated\" during 100-hour playthroughs as he couldn't do or see everything",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-left-rockstar-boss-rob-nelson-slightly-frustrated-during-playthroughs-because-even-after-100-hours-he-couldnt-do-everything-he-wanted/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-12T14:04:53.000Z",
-      "summary": "\"Some people have been waiting a long time for this, and it isn't something that's meant to be rushed through.\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "6ccac8904525048a",
-      "title": "How to Find and Complete Lake Tallaloko House in GTA 6—All Key Valuables",
-      "url": "https://insider-gaming.com/gta-6-lake-tallaloko-house-all-key-valuables/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-12T10:55:50.000Z",
-      "summary": "Here’s a detailed guide to finding the mysterious Lake Tallaloko House in GTA 6 and grabbing all its key valuables.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "efff29560ffcd030",
-      "title": "How To Get a Camera in GTA 6—Easiest Method, Explained",
-      "url": "https://insider-gaming.com/gta-6-camera-location-where-to-find-camera-how/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-12T08:46:03.000Z",
-      "summary": "Can you unlock a camera in GTA 6?",
-      "tags": [
-        "guide"
       ]
     }
   ]
