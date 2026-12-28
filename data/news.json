@@ -1,21 +1,88 @@
 {
-  "updatedAt": "2026-12-27T16:59:45.291Z",
+  "updatedAt": "2026-12-28T12:29:07.972Z",
   "brief": {
-    "date": "2026-12-27",
-    "headline": "2 new stories today",
+    "date": "2026-12-28",
+    "headline": "1 new guide and 4 stories today",
     "bullets": [
       {
-        "text": "GTA 6 Update Has Secretly Fixed Vignette Effect, Dataminer Claims",
-        "url": "https://insider-gaming.com/gta-6-vignette-effect-update-dataminer/"
+        "text": "Should You Eat Mutated Strawberry in GTA 6? Both Answers & Solution, Explained",
+        "url": "https://insider-gaming.com/mutated-strawberry-gta-6/"
       },
       {
-        "text": "The best games like GTA 6 that you can play right now",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/games-like-gta-6/"
+        "text": "Emergency Doctors Say They Want Violent Hospital Missions Removed From GTA 6 in Letter to Rockstar",
+        "url": "https://www.ign.com/articles/emergency-doctors-say-they-want-violent-hospital-missions-removed-from-gta-6-in-letter-to-rockstar"
+      },
+      {
+        "text": "Cal Hampton Actor Bobby Moynihan Was Told To Delete Mocap Selfie By Rockstar: ‘I Took One Picture, One Time’",
+        "url": "https://kotaku.com/cal-hampton-actor-bobby-moynihan-was-told-to-delete-mocap-selfie-by-rockstar-i-took-one-picture-one-time-2001013949"
+      },
+      {
+        "text": "YouTuber Plays GTA 6 Off Of A Clearblue Pregnancy Test: ‘I Don’t Think My Dad Knows I Do This’",
+        "url": "https://kotaku.com/youtuber-plays-gta-6-off-of-a-clearblue-pregnancy-test-i-dont-think-my-dad-knows-i-do-this-2001013952"
+      },
+      {
+        "text": "A24’s R-Rated Florida Crime Thriller Is Basically GTA 6, and It’s Free to Stream",
+        "url": "https://www.polygon.com/spring-breakers-gta-6-a24-free-pluto-tv/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "ffff5c644adcaed6",
+      "title": "Should You Eat Mutated Strawberry in GTA 6? Both Answers & Solution, Explained",
+      "url": "https://insider-gaming.com/mutated-strawberry-gta-6/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-28T12:00:00.000Z",
+      "summary": "It's hard to know what to do with a Mutated Strawberry, and you're posed with this very dilemma in GTA 6, thanks to Kyle McKittrick.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "109c4073dee8426f",
+      "title": "Emergency Doctors Say They Want Violent Hospital Missions Removed From GTA 6 in Letter to Rockstar",
+      "url": "https://www.ign.com/articles/emergency-doctors-say-they-want-violent-hospital-missions-removed-from-gta-6-in-letter-to-rockstar",
+      "source": "IGN",
+      "publishedAt": "2026-12-27T23:28:33.000Z",
+      "summary": "The American College of Emergency Physicians (ACEP) has called on Rockstar Games to remove violent missions featuring health care workers from GTA 6 and…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "5bd5dc255e067fab",
+      "title": "YouTuber Plays GTA 6 Off Of A Clearblue Pregnancy Test: ‘I Don’t Think My Dad Knows I Do This’",
+      "url": "https://kotaku.com/youtuber-plays-gta-6-off-of-a-clearblue-pregnancy-test-i-dont-think-my-dad-knows-i-do-this-2001013952",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-27T23:16:29.000Z",
+      "summary": "Currently exclusive to consoles, one hacker is opening his mind to alternative, urine-proof devices to run Rockstar's latest masterpiece on",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d438eefbe5964d88",
+      "title": "A24’s R-Rated Florida Crime Thriller Is Basically GTA 6, and It’s Free to Stream",
+      "url": "https://www.polygon.com/spring-breakers-gta-6-a24-free-pluto-tv/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-27T23:00:17.000Z",
+      "summary": "Now free on Pluto TV, Harmony Korine’s Spring Breakers feels like a cinematic precursor to GTA 6’s neon-soaked Florida crime saga.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "217ca2837b4f9569",
+      "title": "Cal Hampton Actor Bobby Moynihan Was Told To Delete Mocap Selfie By Rockstar: ‘I Took One Picture, One Time’",
+      "url": "https://kotaku.com/cal-hampton-actor-bobby-moynihan-was-told-to-delete-mocap-selfie-by-rockstar-i-took-one-picture-one-time-2001013949",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-27T22:01:21.000Z",
+      "summary": "Grand Theft Auto VI's lengthy development fortified a wall of secrecy, which extends well into the selfies taken by its star performers",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "a7152a342bb8b660",
       "title": "The best games like GTA 6 that you can play right now",
@@ -2179,61 +2246,6 @@
       "summary": "Can you unlock a camera in GTA 6?",
       "tags": [
         "guide"
-      ]
-    },
-    {
-      "id": "90bb5aa7f87aa151",
-      "title": "How to Find and Complete M7 Weed Grow in GTA 6—Location & All Key Valuables",
-      "url": "https://insider-gaming.com/how-to-find-and-complete-m7-weed-grow-in-gta-6-location-all-key-valuables/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-12T00:53:32.000Z",
-      "summary": "Here’s a detailed guide to finding the M7 Weed Grow illegal operation in GTA 6 and grabbing all its key valuables.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "6bdb5ca683b00ce2",
-      "title": "Grand Theft Auto 6 No Longer Has A 99 On Metacritic And That’s Fine",
-      "url": "https://kotaku.com/grand-theft-auto-6-no-longer-has-a-99-on-metacritic-and-thats-fine-2001007945",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-11T21:45:51.000Z",
-      "summary": "Its still one of highest-reviewed games ever, sold a zillion copies, and doesn't need to be defended",
-      "tags": [
-        "reviews"
-      ]
-    },
-    {
-      "id": "c4922da0a0363f40",
-      "title": "GTA 6 Players Can Officially Get a DSLR Camera In-Game, Here's How",
-      "url": "https://www.polygon.com/gta-6-dslr-camera-how-to-get-grand-theft-auto/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-11T20:00:18.000Z",
-      "summary": "You can steal a DSLR camera in GTA 6 from a tourist, but it's missing one key feature: the ability to take photos.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "fa7b183575964791",
-      "title": "God of War lead calls GTA 6 a \"masterpiece that didn’t have to be\"",
-      "url": "https://www.gamesradar.com/games/open-world/god-of-war-lead-says-gta-6-is-a-masterpiece-that-didnt-have-to-be-and-you-almost-wonder-how-it-was-achievable/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-11T19:34:38.000Z",
-      "summary": "Well when you put it like that, I understand all the hype",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "43ac0d1728cae5cf",
-      "title": "GTA 6 Is The Sexiest Game In The Series And It’s Not Even Close",
-      "url": "https://kotaku.com/gta-6-is-atually-the-sexiest-game-in-the-series-2001007859",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-11T18:00:59.000Z",
-      "summary": "Fellas, is it gay to have sex with your big-bootied Latina girlfriend on a daily basis?",
-      "tags": [
-        "news"
       ]
     }
   ]
