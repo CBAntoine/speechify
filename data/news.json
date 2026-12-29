@@ -1,25 +1,176 @@
 {
-  "updatedAt": "2026-12-29T11:41:55.410Z",
+  "updatedAt": "2026-12-29T18:07:54.923Z",
   "brief": {
     "date": "2026-12-29",
-    "headline": "3 new stories today",
+    "headline": "1 new guide and 12 stories today",
     "bullets": [
       {
-        "text": "Actor Sues Rockstar Games, Alleges Dev Used His Likeness for GTA 6 Character Boobie",
-        "url": "https://www.ign.com/articles/actor-sues-rockstar-games-alleges-dev-used-his-likeness-for-gta-6-character-boobie"
+        "text": "Where is Mandy’s House in GTA 6? Location & How To Enter, Explained",
+        "url": "https://insider-gaming.com/mandys-house-gta-6-location/"
       },
       {
-        "text": "My favourite moment of the year was the worst part of GTA 6",
-        "url": "https://www.eurogamer.net/gta-6-best-of-2026"
+        "text": "Upcoming GTA 6 Patch Could Fix One of Fans' Biggest Complaints",
+        "url": "https://www.pushsquare.com/news/2026/12/upcoming-gta-6-patch-could-fix-one-of-fans-biggest-complaints"
       },
       {
-        "text": "RPG dev hopes GTA 6 lead Jason seriously helps some young men \"learn to respect women\"",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/rpg-dev-hopes-gta-6-lead-jason-seriously-helps-some-young-men-learn-to-respect-women/"
+        "text": "Emergency Physicians Ask Rockstar To Remove Hospital Violence From GTA 6: ‘This Is Not A Game, It Is A Reality We Face Every Day’",
+        "url": "https://kotaku.com/grand-theft-auto-6-gta6-hospital-mission-scene-violence-2001014480"
+      },
+      {
+        "text": "Actor Claims Rockstar Stole His Likeness For GTA 6′s Boobie Ike In New Lawsuit",
+        "url": "https://kotaku.com/actor-sues-rockstar-games-claiming-his-likeness-was-used-for-a-main-character-in-gta-6-2001014446"
+      },
+      {
+        "text": "GTA 6 Andy Actor Says Rockstar Put Up Posters Warning the Cast Not to Take Pictures, but Someone Did Anyway",
+        "url": "https://www.ign.com/articles/gta-6-andy-actor-details-rockstars-strict-nda"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "70eb5a7f99e4c999",
+      "title": "GTA 6 just made me love Crimson Desert even more",
+      "url": "https://www.pcgamer.com/games/rpg/gta-6-just-made-me-love-crimson-desert-even-more/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-29T18:00:00.000Z",
+      "summary": "Pywel is just fantasy Florida.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "0d48b35aa906412e",
+      "title": "An Unexpected 'GTA 6' Character Can't Seem To Stay Out Of The Headlines",
+      "url": "https://www.polygon.com/gta-6-boobie-mike-forbs-actor-threats-george-anthony-richardson-lawsuit/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-29T17:12:31.000Z",
+      "summary": "GTA 6's Boobie has attracted fan backlash and is now at the heart of a lawsuit between a voice actor and Rockstar Games",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "aef58e3b9e562655",
+      "title": "Emergency Physicians Ask Rockstar To Remove Hospital Violence From GTA 6: ‘This Is Not A Game, It Is A Reality We Face Every Day’",
+      "url": "https://kotaku.com/grand-theft-auto-6-gta6-hospital-mission-scene-violence-2001014480",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-29T16:30:53.000Z",
+      "summary": "The American College of Emergency Physicians wants in-game hospitals to be ‘protected environments where players cannot engage in violence’",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "ff440323571e76e1",
+      "title": "Actor Claims Rockstar Stole His Likeness For GTA 6′s Boobie Ike In New Lawsuit",
+      "url": "https://kotaku.com/actor-sues-rockstar-games-claiming-his-likeness-was-used-for-a-main-character-in-gta-6-2001014446",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-29T16:00:03.000Z",
+      "summary": "Two Boobies",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "3f6f01ab9adeef0d",
+      "title": "'Make the Fighting Like GTA 6 and Def Jam Vendetta' — Soulja Boy Is Vibe Coding His Own Official AI Video Game",
+      "url": "https://www.ign.com/articles/soulja-boy-vibecode-livestream-rockstar",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T15:20:13.000Z",
+      "summary": "Days after getting out of jail, Soulja Boy has started vibe coding his own official AI video game — typing prompts that ask for elements lifted straight from…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "6eadf5e4a41ee3a3",
+      "title": "GTA 6's credited Boobie Ike hits back at lawsuit claiming the character was based on someone else",
+      "url": "https://www.eurogamer.net/gta-6-actor-lawsuit-rockstar-boobie-ike-likeness",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-29T15:14:20.000Z",
+      "summary": "An actor who worked on GTA 6 is suing Rockstar Games , claiming the studio used his likeness for the character Boobie Ike, who is credited to a different actor.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "e7c064fc513d5e95",
+      "title": "GTA 6 Is an Entirely Different World When You Explore It on Foot",
+      "url": "https://www.ign.com/articles/gta-6-is-an-entirely-different-world-when-you-explore-it-on-foot",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T15:00:00.000Z",
+      "summary": "The world of GTA 6 is amazing, but exploring Leonida and Vice City exclusively on foot reveals all the incredible details that you miss when driving at 100mph.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "11e175aed9c94fdd",
+      "title": "GTA 6 Andy Actor Says Rockstar Put Up Posters Warning the Cast Not to Take Pictures, but Someone Did Anyway",
+      "url": "https://www.ign.com/articles/gta-6-andy-actor-details-rockstars-strict-nda",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T13:49:33.000Z",
+      "summary": "Mallory Wu, who played Lucia’s longterm bestie, Andy, in GTA 6, has opened up about what the cast was and wasn't allowed to do, and in the process revealed…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "bfc3760f3a73d85d",
+      "title": "Upcoming GTA 6 Patch Could Fix One of Fans' Biggest Complaints",
+      "url": "https://www.pushsquare.com/news/2026/12/upcoming-gta-6-patch-could-fix-one-of-fans-biggest-complaints",
+      "source": "Push Square",
+      "publishedAt": "2026-12-29T13:15:00.000Z",
+      "summary": "Back of the vignette.",
+      "tags": [
+        "patch"
+      ]
+    },
+    {
+      "id": "7a99d7af0e094bda",
+      "title": "This is the headset I've been enjoying GTA 6 with, but it's not the one I'd recommend to my mates this Christmas",
+      "url": "https://www.gamesradar.com/hardware/headsets-headphones/this-is-the-headset-ive-been-enjoying-gta-6-with-but-its-not-the-one-id-recommend-to-my-mates-this-christmas/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-29T13:00:00.000Z",
+      "summary": "SteelSeries' top headset might be the best for GTA 6 on paper, but it's far from the model I'd recommend to most players asking me over the holidays.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "f291de6de075eec2",
+      "title": "Rockstar Adds Highly Requested 'Vignette Removal' To GTA 6, But There's A Snag",
+      "url": "https://www.purexbox.com/news/2026/12/rockstar-adds-highly-requested-vignette-removal-to-gta-6-but-theres-a-snag",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "summary": "Datamine reveals it's there, but where?",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "db8258b0e6ddb84c",
+      "title": "Where is Mandy’s House in GTA 6? Location & How To Enter, Explained",
+      "url": "https://insider-gaming.com/mandys-house-gta-6-location/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "summary": "Lucia was temporarily dropped from the headlines in GTA 6 once players discovered Mandy, so find out where her house is.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "20a8597f0abe44d1",
+      "title": "'I Took One Picture' — GTA 6 Cal Actor Bobby Moynihan Says He Was Told to Delete Mocap Selfie",
+      "url": "https://www.ign.com/articles/gta-6-cal-actor-delete-mocap-selfie-rockstar",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T10:18:43.000Z",
+      "summary": "Cal Hampton actor Bobby Moynihan says Rockstar told him to delete a selfie he took while wearing a motion bodysuit.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "d85fbbce78106cfd",
       "title": "My favourite moment of the year was the worst part of GTA 6",
@@ -2093,151 +2244,6 @@
       "summary": "GTA 6 deals took us by surprise over Black Friday, now this retailer has beaten its old record.",
       "tags": [
         "news"
-      ]
-    },
-    {
-      "id": "142b96a270699c98",
-      "title": "GTA 6 feels like a blend of my beloved Watch Dogs 2 and Yakuza, juggling seriousness and silliness with ease",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-feels-like-a-blend-of-my-beloved-watch-dogs-2-and-yakuza/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-14T15:00:00.000Z",
-      "summary": "This crime caper has been far from developed in a vacuum",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "a4d3db425003e7c4",
-      "title": "GTA 6 and Cyberpunk 2077 inspired The Witcher 4 devs to \"up their game\" for their next RPG",
-      "url": "https://www.gamesradar.com/games/the-witcher/gta-6-and-cyberpunk-2077-inspired-the-witcher-4-devs-to-up-their-game-for-their-next-rpg-were-exploring-doing-better-on-every-front/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-14T14:46:52.000Z",
-      "summary": "A touch of Leonida in Cintra and Kovir, anyone?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "5451d26c3b1dc804",
-      "title": "Avenged Sevenfold Singer Suggests Slayer’s Kerry King Dumped The Band From GTA 6 Radio Station",
-      "url": "https://www.gamespot.com/articles/avenged-sevenfold-singer-suggests-slayers-kerry-king-dumped-the-band-from-gta-6-radio-station/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-14T14:24:16.000Z",
-      "summary": "Kerry King and Tom Araya of the metal band Slayer are the hosts for GTA 6 's in-game radio station The Chamber 106.6 , and King has shared some further…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "acf743f664208961",
-      "title": "Microsoft responds after GTA 6 achievement leaves suspended Xbox users cursing AI moderation tools",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/microsoft-weighs-in-after-unavoidable-gta-6-achievement-leaves-suspended-xbox-users-cursing-its-ai-moderation-tools/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-14T11:38:38.000Z",
-      "summary": "\"We've since issued a fix\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "ec3b32a2cdf16f71",
-      "title": "Xbox Is Reversing Player Bans For Earning A GTA 6 Achievement",
-      "url": "https://www.purexbox.com/news/2026/12/xbox-is-reversing-player-bans-for-earning-a-gta-6-achievement",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-14T11:00:00.000Z",
-      "summary": "Talk about pouring cold water.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "d8042fdee13f3107",
-      "title": "Xbox lifts bans triggered by profane GTA VI achievement",
-      "url": "https://www.theverge.com/games/1055594/microsoft-xbox-gta-6-profanity-achievement-ban",
-      "source": "The Verge",
-      "publishedAt": "2026-12-14T10:36:50.000Z",
-      "summary": "Microsoft is retracting suspensions issued to Xbox users who had their accounts reported for profanity after unlocking a cheekily titled achievement in Grand…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "232a1ef597201358",
-      "title": "Xbox says players are being ‘incorrectly suspended’ after earning GTA 6 achievement with swearing in its title",
-      "url": "https://www.videogameschronicle.com/news/xbox-says-players-are-being-incorrectly-suspended-after-earning-gta-6-achievement-with-swearing-in-its-title/",
-      "source": "VGC",
-      "publishedAt": "2026-12-14T10:02:14.000Z",
-      "summary": "The achievement has been appearing in players' feeds and getting reported, Xbox says",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "0b2feecf099c75ce",
-      "title": "GTA 6 Spin On This walkthrough: Tyrone’s final Kitty Litter mission",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-spin-on-this-walkthrough-tyrones-final-kitty-litter-mission/",
-      "source": "VGC",
-      "publishedAt": "2026-12-14T01:06:28.000Z",
-      "summary": "Find out how to complete the GTA 6 Spin On This mission, locate the motel laboratory key, destroy the vats, chase Rocky and unlock all rewards.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "3929731af5eec1e8",
-      "title": "GTA 6 All Kitty Litter lab locations: Where to find all drug labs & North Balsero code",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-kitty-litter-lab-locations/",
-      "source": "VGC",
-      "publishedAt": "2026-12-13T23:00:53.000Z",
-      "summary": "Find all 20 Kitty Litter lab locations in GTA 6 with our complete guide.",
-      "tags": [
-        "guide",
-        "secrets"
-      ]
-    },
-    {
-      "id": "4f40bd089887f0f1",
-      "title": "Should you kill or spare Halifax in GTA 6?",
-      "url": "https://www.videogameschronicle.com/guide/should-you-shoot-halifax-in-gta-6-kill-or-spare-him-in-dubious-provenance/",
-      "source": "VGC",
-      "publishedAt": "2026-12-13T23:00:05.000Z",
-      "summary": "What happens if you shoot Benjamin Halifax?",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "69f90f5d3392d69c",
-      "title": "GTA 6 Drove Red Dead Redemption 2, GTA 4 to New Peak Player Counts",
-      "url": "https://insider-gaming.com/gta-6-drove-red-dead-2-gta-4-new-peak/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-13T21:09:16.000Z",
-      "summary": "GTA 6's release was so impactful that it drove player count boosts across Rockstar Games' GTA and Red Dead estates on Steam.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "b4b45831b4a69cac",
-      "title": "Justice made more music for GTA VI than the rest of their albums combined",
-      "url": "https://www.theverge.com/entertainment/1055558/justice-gta-vi-bbc-interview",
-      "source": "The Verge",
-      "publishedAt": "2026-12-13T19:43:13.000Z",
-      "summary": "Justice have already had a storied career, but now the French electronic duo can add scoring the biggest video game ever to their resume.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "47fb483c4e271a83",
-      "title": "GTA 6 Gliding Man mystery: All fire tower locations, clues and shed code explained",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-gliding-man-mystery-all-fire-tower-locations-clues-and-shed-code-explained/",
-      "source": "VGC",
-      "publishedAt": "2026-12-13T19:03:45.000Z",
-      "summary": "We explain The Gliding Man mystery in GTA 6",
-      "tags": [
-        "guide",
-        "secrets"
       ]
     }
   ]
