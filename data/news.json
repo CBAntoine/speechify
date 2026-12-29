@@ -1,33 +1,58 @@
 {
-  "updatedAt": "2026-12-28T20:53:05.587Z",
+  "updatedAt": "2026-12-29T11:41:55.410Z",
   "brief": {
-    "date": "2026-12-28",
-    "headline": "1 new guide and 6 stories today",
+    "date": "2026-12-29",
+    "headline": "3 new stories today",
     "bullets": [
       {
-        "text": "How to hunt animals in GTA 6",
-        "url": "https://www.polygon.com/gta-6-hunting-unlock-sell-how-to/"
+        "text": "Actor Sues Rockstar Games, Alleges Dev Used His Likeness for GTA 6 Character Boobie",
+        "url": "https://www.ign.com/articles/actor-sues-rockstar-games-alleges-dev-used-his-likeness-for-gta-6-character-boobie"
       },
       {
-        "text": "GTA 6 Actor Calls Gaming 'Wasted Time' and Has No Plans to Play Rockstar's Latest Title Himself",
-        "url": "https://www.ign.com/articles/gta-6-actor-calls-gaming-wasted-time-and-has-no-plans-to-play-rockstars-latest-title-himself"
+        "text": "My favourite moment of the year was the worst part of GTA 6",
+        "url": "https://www.eurogamer.net/gta-6-best-of-2026"
       },
       {
-        "text": "Rockstar devs didn't want GTA 6's postgame to feel like GTA 4's \"purgatory\"",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/rockstar-devs-didnt-want-gta-6s-postgame-to-feel-like-gta-4s-purgatory-because-that-didnt-make-sense-for-jason-and-lucia/"
-      },
-      {
-        "text": "One of GTA 6's Best Missions Is Getting Officially Getting Backlash From Doctors IRL",
-        "url": "https://www.polygon.com/gta-6-hospital-violence-acep-letter/"
-      },
-      {
-        "text": "All Safehouses & Places To Sleep in GTA 6",
-        "url": "https://insider-gaming.com/safehouses-gta-6/"
+        "text": "RPG dev hopes GTA 6 lead Jason seriously helps some young men \"learn to respect women\"",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/rpg-dev-hopes-gta-6-lead-jason-seriously-helps-some-young-men-learn-to-respect-women/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "d85fbbce78106cfd",
+      "title": "My favourite moment of the year was the worst part of GTA 6",
+      "url": "https://www.eurogamer.net/gta-6-best-of-2026",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-29T10:00:00.000Z",
+      "summary": "As 2026 draws to a close, Eurogamer is celebrating another stellar year of releases with a look at some of our favourite video game moments from the last 12…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "9dc973256d391b40",
+      "title": "RPG dev hopes GTA 6 lead Jason seriously helps some young men \"learn to respect women\"",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/rpg-dev-hopes-gta-6-lead-jason-seriously-helps-some-young-men-learn-to-respect-women/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-29T08:00:00.000Z",
+      "summary": "\"It's part of life, and they've reflected it super well\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "1f004b02ce3cfc03",
+      "title": "Actor Sues Rockstar Games, Alleges Dev Used His Likeness for GTA 6 Character Boobie",
+      "url": "https://www.ign.com/articles/actor-sues-rockstar-games-alleges-dev-used-his-likeness-for-gta-6-character-boobie",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T00:02:58.000Z",
+      "summary": "Actor George Anthony Richardson has sued Rockstar Games, alleging the developer used his likeness in GTA 6 for Boobie.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "5938d42d147fa47c",
       "title": "One of GTA 6's Best Missions Is Getting Officially Getting Backlash From Doctors IRL",
@@ -2213,39 +2238,6 @@
       "tags": [
         "guide",
         "secrets"
-      ]
-    },
-    {
-      "id": "29362dc34d094c37",
-      "title": "GTA 6's star-studded album has topped the charts, but its original score is just as deserving of praise",
-      "url": "https://www.pcgamer.com/games/gta-6s-star-studded-album-has-topped-the-charts-but-its-original-score-is-just-as-deserving-of-praise/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-13T18:00:00.000Z",
-      "summary": "Doing Leonida Justice.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "dfb0511c5131ed91",
-      "title": "GTA 6's earnest love story is \"actually very Grand Theft Auto,\" Rockstar boss says",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6s-earnest-love-story-is-actually-very-grand-theft-auto-rockstar-boss-says-because-its-a-rebellious-act-in-a-world-so-polarized-and-so-angry/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-13T15:03:04.000Z",
-      "summary": "\"Where was there for us to go?\"",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "cb0efe702f1ae907",
-      "title": "One of GTA 6’s Best Side Quest Could Not Happen Without Lucia in the Driver’s Seat",
-      "url": "https://www.ign.com/articles/one-of-gta-6s-best-side-quest-could-not-happen-without-lucia-in-the-drivers-seat",
-      "source": "IGN",
-      "publishedAt": "2026-12-13T12:30:00.000Z",
-      "summary": "One of GTA 6's greatest side quests is manifested because it puts Lucia in the driver's seat.",
-      "tags": [
-        "news"
       ]
     }
   ]
