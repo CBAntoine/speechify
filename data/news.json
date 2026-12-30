@@ -1,21 +1,132 @@
 {
-  "updatedAt": "2026-12-30T11:16:07.087Z",
+  "updatedAt": "2026-12-30T17:44:58.132Z",
   "brief": {
     "date": "2026-12-30",
-    "headline": "2 new stories today",
+    "headline": "2 new guides and 7 stories today",
     "bullets": [
       {
-        "text": "GTA 6 Lawsuit Documents Reveal Rockstar Emails to Actor Suing Over Boobie Ike Likeness",
-        "url": "https://www.ign.com/articles/gta-6-lawsuit-documents-reveal-rockstar-emails-to-actor-suing-over-boobie-ike-likeness"
+        "text": "GTA 6's Relationship Now Much More Difficult to Maintain in Secret Rockstar Tweak",
+        "url": "https://www.pushsquare.com/news/2026/12/gta-6s-relationship-now-much-more-difficult-to-maintain-in-secret-rockstar-tweak"
       },
       {
-        "text": "YouTuber Any Austin Responds To Criticism For Vibe-Coding App Used In GTA 6 Video",
-        "url": "https://kotaku.com/youtuber-any-austin-responds-to-criticism-for-vibe-coding-app-used-in-gta-6-video-2001014458"
+        "text": "GTA 6 Fans Believe Rockstar Quietly Made It Harder to Maintain Relationship Level in a Recent Patch",
+        "url": "https://www.ign.com/articles/relationship-level-patch-gta-6"
+      },
+      {
+        "text": "YouTuber Travels to Real Key Lento and Meets GTA 6 NPCs While Touring Iconic Locations",
+        "url": "https://www.ign.com/articles/youtuber-travels-to-real-key-lento-meets-gta-6-npcs"
+      },
+      {
+        "text": "How To Find Nudist Key Lento Bar In GTA 6—Tiki Touchdown Location",
+        "url": "https://insider-gaming.com/nudist-key-lento-location-gta-6-tiki-touchdown/"
+      },
+      {
+        "text": "GTA 6 Update Quietly Makes It Harder To Maintain Your Relationship",
+        "url": "https://www.purexbox.com/news/2026/12/gta-6-update-quietly-makes-it-harder-to-maintain-your-relationship"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "3ee440082a9bd243",
+      "title": "YouTuber Travels to Real Key Lento and Meets GTA 6 NPCs While Touring Iconic Locations",
+      "url": "https://www.ign.com/articles/youtuber-travels-to-real-key-lento-meets-gta-6-npcs",
+      "source": "IGN",
+      "publishedAt": "2026-12-30T16:46:39.000Z",
+      "summary": "YouTuber The Scenic Gamer went to Key Largo in Florida, which is what GTA 6’s first chapter area, Key Lento, is based on.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "ac16936711e22d0d",
+      "title": "Devs hope GTA 6 gives other games the confidence to be weird",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/devs-hope-gta-6-gives-other-games-the-confidence-to-be-weird-you-dont-have-to-sand-off-the-weirdness-or-the-meanness-or-the-stupid-s-in-order-to-have-broad-appeal/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-30T15:34:28.000Z",
+      "summary": "\"I hope that other games can take inspiration from the way that it lets the player fail\"",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "10e9db3be1989f71",
+      "title": "GTA 6 Dataminers Claim To Have Found A Currently Unused Setting To Reduce The Vignette",
+      "url": "https://kotaku.com/gta-6-dataminers-claim-theyve-found-a-currently-unused-setting-to-reduce-the-vignette-2001014820",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-30T15:31:07.000Z",
+      "summary": "Players might soon have an option to reduce that dark area at the top of the screen",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "49122ed302073884",
+      "title": "GTA 6 Quietly Makes One of Most Controversial Features Worse, Fans Say",
+      "url": "https://www.polygon.com/grand-theft-auto-6-gta-6-relationship-meter-controversy/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-30T15:20:35.000Z",
+      "summary": "According to GTA 6 dataminers, it has become harder to maintain the max relationship status between Lucia and Jason.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "6c8c2e148df9bbee",
+      "title": "GTA 6's Relationship Now Much More Difficult to Maintain in Secret Rockstar Tweak",
+      "url": "https://www.pushsquare.com/news/2026/12/gta-6s-relationship-now-much-more-difficult-to-maintain-in-secret-rockstar-tweak",
+      "source": "Push Square",
+      "publishedAt": "2026-12-30T12:30:00.000Z",
+      "summary": "Not-so hot together. GTA 6 may do its very best to fool you into thinking its open world is real, but like almost any game its systems are based on numbers…",
+      "tags": [
+        "secrets"
+      ]
+    },
+    {
+      "id": "93877b9de44893cd",
+      "title": "GTA 6 Fans Believe Rockstar Quietly Made It Harder to Maintain Relationship Level in a Recent Patch",
+      "url": "https://www.ign.com/articles/relationship-level-patch-gta-6",
+      "source": "IGN",
+      "publishedAt": "2026-12-30T12:20:11.000Z",
+      "summary": "One of the more prolific Rockstar fan accounts has been digging through the game’s metadata lately and they believe Rockstar quietly nerfed relationship…",
+      "tags": [
+        "patch"
+      ]
+    },
+    {
+      "id": "8c95856faec8faf3",
+      "title": "How To Find Nudist Key Lento Bar In GTA 6—Tiki Touchdown Location",
+      "url": "https://insider-gaming.com/nudist-key-lento-location-gta-6-tiki-touchdown/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-30T12:00:00.000Z",
+      "summary": "If you're looking for a nudist location early on in GTA 6, you should check out the Tiki Touchdown bar in Key Lento.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "e3c55d3c463072f4",
+      "title": "GTA 6 Update Quietly Makes It Harder To Maintain Your Relationship",
+      "url": "https://www.purexbox.com/news/2026/12/gta-6-update-quietly-makes-it-harder-to-maintain-your-relationship",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-30T11:31:00.000Z",
+      "summary": "Checking in. Over the Christmas break, I've played GTA 6 for over 100 hours.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "af367f883134e67e",
+      "title": "GTA 6 Players Are Making Maps and Studying Cut Content to Predict Potential Single-Player DLC",
+      "url": "https://www.ign.com/articles/gta-6-players-are-making-maps-and-studying-cut-content-to-predict-potential-single-player-dlc",
+      "source": "IGN",
+      "publishedAt": "2026-12-30T09:36:29.000Z",
+      "summary": "GTA 6 fans believe cut content indicates potential single-player DLC expansions.",
+      "tags": [
+        "patch"
+      ]
+    },
     {
       "id": "59f79589813da363",
       "title": "GTA 6 Lawsuit Documents Reveal Rockstar Emails to Actor Suing Over Boobie Ike Likeness",
@@ -2130,106 +2241,6 @@
       "source": "Eurogamer",
       "publishedAt": "2026-12-15T11:07:40.000Z",
       "summary": "We're closing in on the release date of the final part of the Final Fantasy 7 Remake series, with Final Fantasy 7 Revelation due to launch 8th April, 2027 for…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "4d78df2772954365",
-      "title": "How to Find the Snapmatic Black Bear in GTA 6—Location",
-      "url": "https://insider-gaming.com/gta-6-snapmatic-black-bear-location/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-15T00:46:27.000Z",
-      "summary": "This detailed guide will help you find the Snapmatic Black Bear in GTA 6 and get it to Bret in pristine condition.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "531c3e1fa479e1f8",
-      "title": "How to Find the Snapmatic Buck in GTA 6—Location",
-      "url": "https://insider-gaming.com/how-to-find-the-snapmatic-buck-in-gta-6-location/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-15T00:19:57.000Z",
-      "summary": "This detailed guide will help you find the Snapmatic Buck in GTA 6 and get it to Bret in pristine condition.",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "cb5059b7b0298de3",
-      "title": "Epic Games COO Says Making a Game Like GTA 6 Is 'Not Out of Reach' for AI",
-      "url": "https://www.ign.com/articles/epic-games-coo-says-making-a-game-like-gta-6-is-not-out-of-reach-for-ai",
-      "source": "IGN",
-      "publishedAt": "2026-12-15T00:17:02.000Z",
-      "summary": "Epic Games COO Daniel Vogel believes AI could make something comparable to GTA 6 in a matter of months.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "30362bc7bf93c502",
-      "title": "Epic COO Claims Grand Theft Auto 6’s Features Are Not ‘Out Of Reach Of AI’",
-      "url": "https://kotaku.com/grand-theft-auto-6-fortnite-ai-epic-games-coo-daniel-vogel-2001008621",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-14T22:00:13.000Z",
-      "summary": "The Fortnite company leadership’s AI psychosis continues",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "eb11210700fef618",
-      "title": "Epic Games COO reckons AI could make a GTA 6 as you mostly need people for \"human validation of fun\"",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/epic-games-coo-reckons-ai-could-make-a-gta-6-as-you-mostly-need-people-for-human-validation-of-fun/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-14T21:49:12.000Z",
-      "summary": "GPT 6.3 Astra was a \"turning point,\" exec says",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "7201363ff71b9968",
-      "title": "How To Use A Cheat Code To Turn GTA 6 Into A Chaos Simulator",
-      "url": "https://kotaku.com/how-to-use-a-cheat-code-to-turn-gta-6-into-a-chaos-simulator-2001008554",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-14T20:00:53.000Z",
-      "summary": "Sometimes you just want to blow up a bunch of cars or see how long you can fight off police",
-      "tags": [
-        "guide",
-        "secrets"
-      ]
-    },
-    {
-      "id": "b9ff61622b89707a",
-      "title": "GTA 6 boss says it's \"harder to know where to stop\" with complexity in games thanks to new consoles",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-boss-says-its-harder-to-know-where-to-stop-with-complexity-in-games-as-new-consoles-like-ps6-and-xbox-helix-loom/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-14T17:34:28.000Z",
-      "summary": "Rob Nelson says \"you have to figure out where you draw that line\" when it comes to that sophistication",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "349df21d4fbfec86",
-      "title": "At 250GB, Final Fantasy 7 Revelation Is Bigger Than GTA 6, PC Specs Confirmed",
-      "url": "https://www.ign.com/articles/final-fantasy-7-pc-system-requirements",
-      "source": "IGN",
-      "publishedAt": "2026-12-14T16:24:32.000Z",
-      "summary": "Final Fantasy 7 Revelation is going to be the first of the remake trilogy to actually come out on PC day-and-date with the console version, and while the…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "52e0fb5e2dfbf439",
-      "title": "GTA 6 Players Have Already Found a Way To Break the Game's Physics and Go Flying Into the Air",
-      "url": "https://www.ign.com/articles/gta-6-exploit-flying-physics-broken",
-      "source": "IGN",
-      "publishedAt": "2026-12-14T15:53:10.000Z",
-      "summary": "Like other GTA games before it, GTA 6 has a bug that launches you right into the sky.",
       "tags": [
         "news"
       ]
