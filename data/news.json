@@ -1,33 +1,43 @@
 {
-  "updatedAt": "2026-12-29T18:07:54.923Z",
+  "updatedAt": "2026-12-30T11:16:07.087Z",
   "brief": {
-    "date": "2026-12-29",
-    "headline": "1 new guide and 12 stories today",
+    "date": "2026-12-30",
+    "headline": "2 new stories today",
     "bullets": [
       {
-        "text": "Where is Mandy’s House in GTA 6? Location & How To Enter, Explained",
-        "url": "https://insider-gaming.com/mandys-house-gta-6-location/"
+        "text": "GTA 6 Lawsuit Documents Reveal Rockstar Emails to Actor Suing Over Boobie Ike Likeness",
+        "url": "https://www.ign.com/articles/gta-6-lawsuit-documents-reveal-rockstar-emails-to-actor-suing-over-boobie-ike-likeness"
       },
       {
-        "text": "Upcoming GTA 6 Patch Could Fix One of Fans' Biggest Complaints",
-        "url": "https://www.pushsquare.com/news/2026/12/upcoming-gta-6-patch-could-fix-one-of-fans-biggest-complaints"
-      },
-      {
-        "text": "Emergency Physicians Ask Rockstar To Remove Hospital Violence From GTA 6: ‘This Is Not A Game, It Is A Reality We Face Every Day’",
-        "url": "https://kotaku.com/grand-theft-auto-6-gta6-hospital-mission-scene-violence-2001014480"
-      },
-      {
-        "text": "Actor Claims Rockstar Stole His Likeness For GTA 6′s Boobie Ike In New Lawsuit",
-        "url": "https://kotaku.com/actor-sues-rockstar-games-claiming-his-likeness-was-used-for-a-main-character-in-gta-6-2001014446"
-      },
-      {
-        "text": "GTA 6 Andy Actor Says Rockstar Put Up Posters Warning the Cast Not to Take Pictures, but Someone Did Anyway",
-        "url": "https://www.ign.com/articles/gta-6-andy-actor-details-rockstars-strict-nda"
+        "text": "YouTuber Any Austin Responds To Criticism For Vibe-Coding App Used In GTA 6 Video",
+        "url": "https://kotaku.com/youtuber-any-austin-responds-to-criticism-for-vibe-coding-app-used-in-gta-6-video-2001014458"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "59f79589813da363",
+      "title": "GTA 6 Lawsuit Documents Reveal Rockstar Emails to Actor Suing Over Boobie Ike Likeness",
+      "url": "https://www.ign.com/articles/gta-6-lawsuit-documents-reveal-rockstar-emails-to-actor-suing-over-boobie-ike-likeness",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T23:22:11.000Z",
+      "summary": "Court documents have shone new light on actor George Anthony Richardson's lawsuit with Rockstar Games over the character Boobie Ike in GTA 6.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "f8238096313bbf12",
+      "title": "YouTuber Any Austin Responds To Criticism For Vibe-Coding App Used In GTA 6 Video",
+      "url": "https://kotaku.com/youtuber-any-austin-responds-to-criticism-for-vibe-coding-app-used-in-gta-6-video-2001014458",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-29T22:00:32.000Z",
+      "summary": "The detail-oriented content creator has upset fans after stating that his GTA 6 app was Claude-coded in a comment on YouTube",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "70eb5a7f99e4c999",
       "title": "GTA 6 just made me love Crimson Desert even more",
@@ -2220,28 +2230,6 @@
       "source": "IGN",
       "publishedAt": "2026-12-14T15:53:10.000Z",
       "summary": "Like other GTA games before it, GTA 6 has a bug that launches you right into the sky.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "6574ed43b8184979",
-      "title": "GTA 6 Players Have Found A Pretty Crappy Way To Rob Jewelry Stores",
-      "url": "https://www.gamespot.com/articles/gta-6-players-have-found-a-pretty-crappy-way-to-rob-jewelry-stores/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-14T15:50:59.000Z",
-      "summary": "Robbing a jewelry store in GTA 6 carries certain risks, but players have discovered a (disgusting) way to burgle a joint and get away scot-free in the process.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "5cf0dd60183aa789",
-      "title": "GTA 6 deals are back in action, and now they're cheaper than Black Friday",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-just-took-an-extra-discount-on-ps5-now-cheaper-than-black-friday/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-14T15:40:04.000Z",
-      "summary": "GTA 6 deals took us by surprise over Black Friday, now this retailer has beaten its old record.",
       "tags": [
         "news"
       ]
