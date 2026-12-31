@@ -1,29 +1,99 @@
 {
-  "updatedAt": "2026-12-31T11:36:12.360Z",
+  "updatedAt": "2026-12-31T17:57:05.886Z",
   "brief": {
     "date": "2026-12-31",
-    "headline": "1 new guide and 3 stories today",
+    "headline": "1 new guide and 8 stories today",
     "bullets": [
       {
-        "text": "All gang hideout locations in GTA 6",
-        "url": "https://www.polygon.com/gta-6-gang-hideout-operations-locations/"
+        "text": "How To Find Nudist Rooftop Bar In GTA 6—Calique Bar Location",
+        "url": "https://insider-gaming.com/nudist-rooftop-bar-gta-6-calique-bar-location/"
       },
       {
-        "text": "We cannot allow Grand Theft Auto 6 to be the last game of its kind",
-        "url": "https://www.eurogamer.net/gta-6-game-of-the-year-cannot-be-last-game-of-its-kind"
+        "text": "GTA 6 Update Quietly Hides a Highly-Requested Feature, but There’s a Catch",
+        "url": "https://www.polygon.com/grand-theft-auto-6-update-reduce-vignette-feature-revealed-datamine/"
       },
       {
-        "text": "GTA 6 is \"a smart game that assumes its players are smart,\" veteran dev says",
-        "url": "https://www.gamesradar.com/games/grand-theft-auto/its-one-thing-to-spend-a-lot-of-money-its-another-thing-to-spend-it-this-well-gta-6-is-a-smart-game-that-assumes-its-players-are-smart-veteran-dev-says/"
+        "text": "Why GTA 6 Players Believe Rockstar Will Soon Add an Options Toggle to Reduce the Vignette Effect",
+        "url": "https://www.ign.com/articles/toggle-reduce-gta-6-vignette-effect"
       },
       {
-        "text": "GTA 6 is Eurogamer's game of the year 2026: Five developers from across the industry tell us why it's so special",
-        "url": "https://www.eurogamer.net/gta-6-best-of-2026-developers-why-its-so-special"
+        "text": "My Friend Died Before GTA 6. Now I’m Playing for Both of Us",
+        "url": "https://www.ign.com/articles/my-friend-died-before-gta-6-now-im-playing-for-both-of-us"
+      },
+      {
+        "text": "Year In Review: Did GTA 6 Live Up To The Hype?",
+        "url": "https://insider-gaming.com/year-in-review-did-gta-6-live-up-to-the-hype/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "4cecb05df5299839",
+      "title": "GTA 6 has sold over 65 million copies, according to new analyst estimates",
+      "url": "https://www.eurogamer.net/gta-6-sales-estimate-65-million-alinea",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-31T17:24:40.000Z",
+      "summary": "GTA 6 has reportedly sold more than 65 million copies since launch.",
+      "tags": [
+        "business"
+      ]
+    },
+    {
+      "id": "c38915e77c9813a1",
+      "title": "GTA 6 Update Quietly Hides a Highly-Requested Feature, but There’s a Catch",
+      "url": "https://www.polygon.com/grand-theft-auto-6-update-reduce-vignette-feature-revealed-datamine/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-31T17:14:15.000Z",
+      "summary": "GTA 6 dataminer uncovers fan-requested option to reduce vignetting in latest updates, but you can’t use it yet",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "86d01cb50c7868ee",
+      "title": "Why GTA 6 Players Believe Rockstar Will Soon Add an Options Toggle to Reduce the Vignette Effect",
+      "url": "https://www.ign.com/articles/toggle-reduce-gta-6-vignette-effect",
+      "source": "IGN",
+      "publishedAt": "2026-12-31T15:39:26.000Z",
+      "summary": "The vignette effect in GTA 6 has been one of the most controversial design decisions Rockstar made with its open-world crime sequel.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "a8c5519a06b3d1d3",
+      "title": "My Friend Died Before GTA 6. Now I’m Playing for Both of Us",
+      "url": "https://www.ign.com/articles/my-friend-died-before-gta-6-now-im-playing-for-both-of-us",
+      "source": "IGN",
+      "publishedAt": "2026-12-31T15:00:00.000Z",
+      "summary": "The wait for GTA 6 was too long for some.",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "00633497299c13fa",
+      "title": "Year In Review: Did GTA 6 Live Up To The Hype?",
+      "url": "https://insider-gaming.com/year-in-review-did-gta-6-live-up-to-the-hype/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-31T14:00:00.000Z",
+      "summary": "GTA 6 was touted as the biggest video game ever—the biggest multimedia launch in history—but was it worth the hype and the wait?",
+      "tags": [
+        "reviews"
+      ]
+    },
+    {
+      "id": "bf5933dae8e26e05",
+      "title": "How To Find Nudist Rooftop Bar In GTA 6—Calique Bar Location",
+      "url": "https://insider-gaming.com/nudist-rooftop-bar-gta-6-calique-bar-location/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-31T12:00:00.000Z",
+      "summary": "If you're looking for a nudist location in GTA 6, you should check out the Calique Rooftop Bar right in the heart of Vice City.",
+      "tags": [
+        "guide"
+      ]
+    },
     {
       "id": "7a67ae0be6326903",
       "title": "GTA 6 is Eurogamer's game of the year 2026: Five developers from across the industry tell us why it's so special",
@@ -31,6 +101,17 @@
       "source": "Eurogamer",
       "publishedAt": "2026-12-31T11:32:40.000Z",
       "summary": "So there you have it!",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "01870b61c13ad5f4",
+      "title": "GTA 6 Kordell Actor Michael Jai White Clarifies Comments After Calling Gaming 'The Definition of Wasted Time'",
+      "url": "https://www.ign.com/articles/gta-6-kordell-actor-michael-jai-white-clarifies-video-games-waste-of-time",
+      "source": "IGN",
+      "publishedAt": "2026-12-31T11:02:48.000Z",
+      "summary": "Michael Jai White, the actor behind GTA 6 musclehead Kordell Grant, has clarified his recent statements where he called video games a waste of time.",
       "tags": [
         "news"
       ]
@@ -2158,83 +2239,6 @@
       "source": "Kotaku",
       "publishedAt": "2026-12-15T16:32:07.000Z",
       "summary": "Poop and dead animals can help you rob banks better than any firearm",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "a9505b89ffd87cce",
-      "title": "Looking for GTA 6 Collectible Cards? The Search Is Over with This Simple Exploit",
-      "url": "https://www.pushsquare.com/news/2026/12/looking-for-gta-6-collectible-cards-the-search-is-over-with-this-simple-exploit",
-      "source": "Push Square",
-      "publishedAt": "2026-12-15T16:30:00.000Z",
-      "summary": "Bank on it. GTA 6 contains many, many collectibles to hunt down across its open world, and among them are collectible cards , of which there are hundreds to…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "f46ff27a518b04d4",
-      "title": "GTA 6’s Crudest Achievement Is Getting Xbox Players Banned",
-      "url": "https://www.gamespot.com/articles/gta-6s-crudest-achievement-is-getting-xbox-players-in-trouble/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-15T15:50:54.000Z",
-      "summary": "GTA 6 players on Xbox might want to set their profiles to private, as completing Chapter 2 could earn you a two-day ban.",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "f5502a6ea80a0c43",
-      "title": "The Rockstar employment tribunal: when might we hear a verdict, what happens next, and what could its outcomes mean?",
-      "url": "https://www.eurogamer.net/rockstar-tribunal-fired-gta-6-employees-iwgb-verdict-possible-outcomes",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-15T15:43:10.000Z",
-      "summary": "A year ago, 34 people were suddenly fired from Grand Theft Auto 6 maker Rockstar .",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "95edd51f1a48c5f3",
-      "title": "What are meteorites in GTA 6 and where did they come from?",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-meteorites/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-15T15:39:14.000Z",
-      "summary": "You can sell GTA 6 meteorites, but dig deeper and you'll uncover a mystery surrounding their origin and powers",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "81daf54ca3bb5698",
-      "title": "Grand Theft Auto 6 complete walkthrough hub",
-      "url": "https://www.videogameschronicle.com/guide/grand-theft-auto-6-complete-walkthrough-hub/",
-      "source": "VGC",
-      "publishedAt": "2026-12-15T15:30:06.000Z",
-      "summary": "How to get started with GTA 6, secret mission walkthroughs, easter eggs, vehicle locations, and much more",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "f9a041b886d60762",
-      "title": "GTA 6 Fastest Bike: Nagasaki SFB 1000 motorcycle location",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-fastest-bike-nagasaki-sfb-1000-motorcycle-location/",
-      "source": "VGC",
-      "publishedAt": "2026-12-15T15:11:05.000Z",
-      "summary": "How to get the fastest motorcycle in Grand Theft Auto 6, the SFB 1000, for free",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "e78aa9b2dd8e9023",
-      "title": "Grand Theft Auto 6's metal radio station cohost vetoed bands, one of which may have been Avenged Sevenfold: 'I hate this 'f**king band'",
-      "url": "https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-6s-metal-radio-station-cohost-vetoed-bands-one-of-which-may-have-been-avenged-sevenfold-i-hate-this-f-king-band/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-15T15:00:46.000Z",
-      "summary": "Sevenfold was paid by Rockstar for music and likeness, but \"it hasn't shown up yet\".",
       "tags": [
         "news"
       ]
