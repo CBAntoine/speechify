@@ -1,33 +1,73 @@
 {
-  "updatedAt": "2026-12-30T17:44:58.132Z",
+  "updatedAt": "2026-12-31T11:36:12.360Z",
   "brief": {
-    "date": "2026-12-30",
-    "headline": "2 new guides and 7 stories today",
+    "date": "2026-12-31",
+    "headline": "1 new guide and 3 stories today",
     "bullets": [
       {
-        "text": "GTA 6's Relationship Now Much More Difficult to Maintain in Secret Rockstar Tweak",
-        "url": "https://www.pushsquare.com/news/2026/12/gta-6s-relationship-now-much-more-difficult-to-maintain-in-secret-rockstar-tweak"
+        "text": "All gang hideout locations in GTA 6",
+        "url": "https://www.polygon.com/gta-6-gang-hideout-operations-locations/"
       },
       {
-        "text": "GTA 6 Fans Believe Rockstar Quietly Made It Harder to Maintain Relationship Level in a Recent Patch",
-        "url": "https://www.ign.com/articles/relationship-level-patch-gta-6"
+        "text": "We cannot allow Grand Theft Auto 6 to be the last game of its kind",
+        "url": "https://www.eurogamer.net/gta-6-game-of-the-year-cannot-be-last-game-of-its-kind"
       },
       {
-        "text": "YouTuber Travels to Real Key Lento and Meets GTA 6 NPCs While Touring Iconic Locations",
-        "url": "https://www.ign.com/articles/youtuber-travels-to-real-key-lento-meets-gta-6-npcs"
+        "text": "GTA 6 is \"a smart game that assumes its players are smart,\" veteran dev says",
+        "url": "https://www.gamesradar.com/games/grand-theft-auto/its-one-thing-to-spend-a-lot-of-money-its-another-thing-to-spend-it-this-well-gta-6-is-a-smart-game-that-assumes-its-players-are-smart-veteran-dev-says/"
       },
       {
-        "text": "How To Find Nudist Key Lento Bar In GTA 6—Tiki Touchdown Location",
-        "url": "https://insider-gaming.com/nudist-key-lento-location-gta-6-tiki-touchdown/"
-      },
-      {
-        "text": "GTA 6 Update Quietly Makes It Harder To Maintain Your Relationship",
-        "url": "https://www.purexbox.com/news/2026/12/gta-6-update-quietly-makes-it-harder-to-maintain-your-relationship"
+        "text": "GTA 6 is Eurogamer's game of the year 2026: Five developers from across the industry tell us why it's so special",
+        "url": "https://www.eurogamer.net/gta-6-best-of-2026-developers-why-its-so-special"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "7a67ae0be6326903",
+      "title": "GTA 6 is Eurogamer's game of the year 2026: Five developers from across the industry tell us why it's so special",
+      "url": "https://www.eurogamer.net/gta-6-best-of-2026-developers-why-its-so-special",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-31T11:32:40.000Z",
+      "summary": "So there you have it!",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "d4b37c9659637c14",
+      "title": "We cannot allow Grand Theft Auto 6 to be the last game of its kind",
+      "url": "https://www.eurogamer.net/gta-6-game-of-the-year-cannot-be-last-game-of-its-kind",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-31T10:00:00.000Z",
+      "summary": "Here's a Grand Theft Auto 6 anecdote that never made it into the review : at some point, deep into the game's fourth chapter, I successfully robbed a bank…",
+      "tags": [
+        "news"
+      ]
+    },
+    {
+      "id": "042f766366b0a522",
+      "title": "All gang hideout locations in GTA 6",
+      "url": "https://www.polygon.com/gta-6-gang-hideout-operations-locations/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-30T23:04:49.000Z",
+      "summary": "GTA 6's gang hideouts are your ticket to cash, rare weapons, and standout vehicles.",
+      "tags": [
+        "guide"
+      ]
+    },
+    {
+      "id": "65f970ea2b598574",
+      "title": "GTA 6 is \"a smart game that assumes its players are smart,\" veteran dev says",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/its-one-thing-to-spend-a-lot-of-money-its-another-thing-to-spend-it-this-well-gta-6-is-a-smart-game-that-assumes-its-players-are-smart-veteran-dev-says/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-30T18:11:03.000Z",
+      "summary": "Rockstar created an \"anecdote engine\"",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "3ee440082a9bd243",
       "title": "YouTuber Travels to Real Key Lento and Meets GTA 6 NPCs While Touring Iconic Locations",
@@ -2195,52 +2235,6 @@
       "source": "PC Gamer",
       "publishedAt": "2026-12-15T15:00:46.000Z",
       "summary": "Sevenfold was paid by Rockstar for music and likeness, but \"it hasn't shown up yet\".",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "e21321bc666b7bf0",
-      "title": "Crushing police cars under my tires in GTA 6, I finally understand the appeal of the big American truck (and wish I didn't)",
-      "url": "https://www.gamesradar.com/games/grand-theft-auto/crushing-police-cars-under-my-tires-in-gta-6-i-finally-understand-the-appeal-of-the-big-american-truck-and-wish-i-didnt/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-15T15:00:00.000Z",
-      "summary": "Too many gridlock getaways have led to me living the big truck lifestyle",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "263e86acbc0c130e",
-      "title": "GTA 6: Full Leviathan Sea Monster roar easter egg walkthrough",
-      "url": "https://www.videogameschronicle.com/guide/gta-6-leviathan-sea-monster-roar-easter-egg-walkthrough/",
-      "source": "VGC",
-      "publishedAt": "2026-12-15T14:29:30.000Z",
-      "summary": "All sea monster carcass locations to unlock the Leviathan roar easter egg in Grand Theft Auto 6",
-      "tags": [
-        "guide",
-        "easter-egg",
-        "secrets"
-      ]
-    },
-    {
-      "id": "c757e381d711b018",
-      "title": "Epic Games CCO claims Grand Theft Auto 6 features are not \"out of reach of AI\" as the Fortnite community rebels against genAI",
-      "url": "https://www.eurogamer.net/epic-games-cco-grand-theft-auto-6-feature-not-out-of-reach-ai",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-15T11:28:50.000Z",
-      "summary": "Fortnite creator Epic Game's infatuation with generative AI continues, with the company's chief creative officer sharing his belief that even the features…",
-      "tags": [
-        "news"
-      ]
-    },
-    {
-      "id": "c4ff4f8ac9a3ca5e",
-      "title": "Final Fantasy 7 Revelation specs reveal the game needs \"250GB or more\" SSD space, 40GB more than even GTA 6",
-      "url": "https://www.eurogamer.net/final-fantasy-7-revelation-specs-250gb-or-more-ssd-gta-6",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-15T11:07:40.000Z",
-      "summary": "We're closing in on the release date of the final part of the Final Fantasy 7 Remake series, with Final Fantasy 7 Revelation due to launch 8th April, 2027 for…",
       "tags": [
         "news"
       ]
