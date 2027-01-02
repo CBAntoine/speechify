@@ -1,25 +1,32 @@
 {
-  "updatedAt": "2027-01-02T10:51:02.201Z",
+  "updatedAt": "2027-01-02T16:56:54.342Z",
   "brief": {
     "date": "2027-01-02",
-    "headline": "3 new stories today",
+    "headline": "2 new stories today",
     "bullets": [
       {
         "text": "The Rockstar employment tribunal: when might we hear a verdict, what happens next, and what could its outcomes mean?",
         "url": "https://www.eurogamer.net/rockstar-tribunal-fired-gta-6-employees-iwgb-verdict-possible-outcomes"
       },
       {
-        "text": "Epic Games CCO claims Grand Theft Auto 6 features are not \"out of reach of AI\" as the Fortnite community rebels against genAI",
-        "url": "https://www.eurogamer.net/epic-games-cco-grand-theft-auto-6-feature-not-out-of-reach-ai"
-      },
-      {
-        "text": "Final Fantasy 7 Revelation specs reveal the game needs \"250GB or more\" SSD space, 40GB more than even GTA 6",
-        "url": "https://www.eurogamer.net/final-fantasy-7-revelation-specs-250gb-or-more-ssd-gta-6"
+        "text": "Long before GTA 6 was cutting to the chase with slick montages, there was Thirty Flights of Loving",
+        "url": "https://www.pcgamer.com/games/grand-theft-auto/long-before-gta-6-was-cutting-to-the-chase-with-slick-montages-there-was-thirty-flights-of-loving/"
       }
     ],
     "model": "auto"
   },
   "items": [
+    {
+      "id": "af69b115082e1f87",
+      "title": "Long before GTA 6 was cutting to the chase with slick montages, there was Thirty Flights of Loving",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/long-before-gta-6-was-cutting-to-the-chase-with-slick-montages-there-was-thirty-flights-of-loving/",
+      "source": "PC Gamer",
+      "publishedAt": "2027-01-02T16:00:00.000Z",
+      "summary": "The bitesize spy stories of Blendo Games made brevity an artform.",
+      "tags": [
+        "news"
+      ]
+    },
     {
       "id": "1d9c3691d71b9205",
       "title": "Game of the Year: #1 - GTA 6 Is the Game of the Generation",
@@ -2220,17 +2227,6 @@
       "source": "GamesRadar+",
       "publishedAt": "2026-12-15T17:14:05.000Z",
       "summary": "End Chapter 3 with a bang by getting all the money in the GTA 6 Cartel Heist",
-      "tags": [
-        "guide"
-      ]
-    },
-    {
-      "id": "29306379771e6982",
-      "title": "Best Early Locations For Easy Cash in GTA 6—Fast Money-Making, Explained",
-      "url": "https://insider-gaming.com/gta-6-early-game-locations-make-money/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-15T17:04:03.000Z",
-      "summary": "In GTA 6, there are a few easy-to-access locations you'll want to take advantage of early to make a good stack of cash.",
       "tags": [
         "guide"
       ]
